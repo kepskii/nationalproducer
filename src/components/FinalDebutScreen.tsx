@@ -1,0 +1,106 @@
+import React from 'react';
+import { BarChart3, Crown, RotateCcw } from 'lucide-react';
+import { GameState, Trainee } from '../types/game';
+import { CharacterPortrait } from './CharacterPortrait';
+import { Top11PyramidStage } from './ProduceRankingVisuals';
+import { TitleStageBackdrop } from './SceneArt';
+
+interface FinalDebutScreenProps {
+  trainees: Trainee[];
+  state: GameState;
+  onViewFullRanking: () => void;
+  onResetGame: () => void;
+}
+
+export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
+  trainees,
+  state,
+  onViewFullRanking,
+  onResetGame,
+}) => {
+  const centerMember = trainees[0];
+  const bias = trainees.find((t) => t.id === state.biasId)!;
+  const biasRank = trainees.findIndex((t) => t.id === state.biasId) + 1;
+  const biasDebuted = biasRank <= 11;
+
+  return (
+    <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
+      <TitleStageBackdrop />
+      <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
+        {/* Hero */}
+        <div className="text-center">
+          <div className="game-plaque inline-block rounded-full px-4 py-1 text-xs font-extrabold">
+            Lineup Debut Resmi · The Final XI
+          </div>
+          <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-[#24103A] sm:text-5xl">
+            {state.ep5DebutName}
+          </h1>
+          <p className="mt-1.5 text-sm font-extrabold text-purple-900">
+            {bias.name}:{' '}
+            <span className={biasDebuted ? 'text-pink-600' : 'text-rose-600'}>
+              {biasDebuted ? `Debut Peringkat #${biasRank}!` : `Peringkat #${biasRank}`}
+            </span>
+          </p>
+        </div>
+
+        {/* Full Produce 1-4-6 Pyramid Debut Stage */}
+        <Top11PyramidStage
+          trainees={trainees}
+          biasId={state.biasId}
+          title={`FORMASI DEBUT ${state.ep5DebutName}`}
+        />
+
+        {/* #1 Center Produce Diamond Banner */}
+        {centerMember && (
+          <div className="prism-card-bg flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-pink-300 p-4 text-center shadow-sm sm:flex-row sm:text-left">
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <CharacterPortrait trainee={centerMember} size="xl" showCrown />
+              <div>
+                <div className="inline-flex items-center gap-1 rounded-full bg-pink-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <Crown className="h-3.5 w-3.5" />
+                  <span>#1 Center Nasional</span>
+                </div>
+                <h2 className="mt-1 font-display text-3xl font-black text-[#24103A]">
+                  {centerMember.name}
+                  {centerMember.id === state.biasId ? ' (Biasmu)' : ''}
+                </h2>
+                <div className="text-xs font-bold text-pink-700">
+                  {centerMember.country} · {centerMember.pos}
+                </div>
+              </div>
+            </div>
+
+            <div className="font-mono-num text-center sm:text-right">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
+                Total Vote Final
+              </div>
+              <div className="text-2xl font-extrabold text-pink-600">
+                {centerMember.points.toLocaleString('id-ID')}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={onViewFullRanking}
+            className="game-btn-pink inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-extrabold"
+          >
+            <BarChart3 className="h-4 w-4" />
+            <span>Lihat Kartu Siaran Lengkap</span>
+          </button>
+          <button
+            type="button"
+            onClick={onResetGame}
+            className="game-btn-pearl inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-extrabold"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Main Ulang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

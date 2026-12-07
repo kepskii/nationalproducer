@@ -1,0 +1,6 @@
+{
+  "name": "National Producer : XI",
+  "description": "Simulasi survival idol K-J-G mewah dengan 96 peserta, 5 episode penuh, dan berbagai minigame panggung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

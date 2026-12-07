@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>National Producer : XI — v0.5.0 (Ep 1–5 FINAL)</title>
+<style>
+  :root { --pink:#ff3b8d; --pink-soft:#ff85b8; --purple:#6c2bd9; --bg:#0f0a1a; --card:#1b132e; --card-light:#271c42; --gold:#ffd700; --text:#f7f4ff; --muted:#b0a4cc; --ok:#2ed573; --bad:#ff4757; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; justify-content:center; height:100vh; height:100dvh; overflow:hidden; touch-action:manipulation; }
+  #app { width:100%; max-width:460px; height:100%; background:linear-gradient(180deg,#160e29 0%,#0d0817 100%); position:relative; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 30px rgba(255,59,141,0.15); }
+  .screen { display:none; flex-direction:column; flex:1; min-height:0; padding:12px 14px; overflow-y:auto; animation:fadeIn 0.25s ease; }
+  .screen.active { display:flex; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .logo-box { text-align:center; margin:auto 0; padding:8px 4px; }
+  .logo-tag { display:inline-block; padding:4px 12px; border-radius:20px; background:rgba(255,59,141,0.2); border:1px solid var(--pink); color:var(--pink-soft); font-size:11px; letter-spacing:1.5px; font-weight:700; }
+  h1 { font-size:26px; margin:8px 0 6px; line-height:1.15; background:linear-gradient(90deg,#fff,var(--pink-soft),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .subtitle { color:var(--muted); font-size:12px; line-height:1.45; margin-bottom:12px; }
+  .btn { width:100%; padding:10px 14px; border:none; border-radius:13px; font-size:13px; font-weight:700; cursor:pointer; transition:0.15s; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; box-shadow:0 4px 14px rgba(255,59,141,0.35); margin-bottom:6px; }
+  .btn:last-child { margin-bottom:0; }
+  .btn:active { transform:scale(0.97); }
+  .btn:disabled { opacity:0.38; cursor:not-allowed; box-shadow:none; }
+  .btn-secondary { background:var(--card-light); box-shadow:none; border:1px solid rgba(255,255,255,0.14); }
+  .btn-gold { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#111; box-shadow:0 4px 16px rgba(255,215,0,0.35); }
+  .btn-choice { text-align:left; font-size:12.5px; padding:10px 12px; line-height:1.4; background:var(--card-light); border:1px solid rgba(255,59,141,0.35); box-shadow:none; }
+  .btn-choice b { color:var(--gold); }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; flex-shrink:0; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:8px; }
+  .top-bar h2 { font-size:15px; margin:0; }
+  .ep-pill { font-size:10.5px; background:var(--purple); padding:4px 9px; border-radius:12px; font-weight:700; }
+  .tabs { display:flex; gap:4px; margin-bottom:7px; flex-wrap:wrap; flex-shrink:0; }
+  .tab { flex:1; min-width:48px; padding:6px 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:var(--card); color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; }
+  .tab.active { background:var(--pink); color:#fff; border-color:var(--pink); }
+  .search-input { width:100%; padding:8px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:var(--card); color:#fff; font-size:12.5px; margin-bottom:7px; outline:none; flex-shrink:0; }
+  .roster-list { flex:1; min-height:140px; overflow-y:auto; padding-right:2px; }
+  .t-card { display:flex; align-items:center; gap:9px; padding:8px 9px; background:var(--card); border-radius:11px; margin-bottom:6px; border:1.5px solid transparent; cursor:pointer; transition:0.15s; }
+  .t-card.selected { border-color:var(--pink); background:rgba(255,59,141,0.16); }
+  .t-card.locked { opacity:0.38; cursor:not-allowed; background:#140e22; }
+  .t-card.is-bias { border-color:var(--gold); background:rgba(255,215,0,0.08); opacity:0.6; }
+  .avatar { width:40px; height:40px; border-radius:50%; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .cat-K { background:linear-gradient(135deg,#4b6cb7,#182848); }
+  .cat-J { background:linear-gradient(135deg,#ff5e99,#9b1d54); }
+  .cat-G { background:linear-gradient(135deg,#11998e,#245c4f); }
+  .t-info { flex:1; min-width:0; }
+  .t-name { font-weight:700; font-size:13px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+  .t-meta { font-size:10.5px; color:var(--pink-soft); margin:2px 0; }
+  .t-bio { font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grade-badge { width:27px; height:27px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12.5px; flex-shrink:0; }
+  .g-unknown { background:#2c2246; color:#9c8ec2; border:1px dashed #685894; }
+  .g-A { background:linear-gradient(135deg,#ff3b8d,#ff85b8); color:#fff; }
+  .g-B { background:#ff9800; color:#111; }
+  .g-C { background:#ffd700; color:#111; }
+  .g-D { background:#4caf50; color:#fff; }
+  .g-F { background:#607d8b; color:#fff; }
+  .sticky-footer { flex-shrink:0; padding-top:8px; padding-bottom:4px; border-top:1px solid rgba(255,255,255,0.1); margin-top:6px; }
+  .sel-preview { font-size:11.5px; color:var(--muted); margin-bottom:7px; text-align:center; line-height:1.35; }
+  .rule-box { flex-shrink:0; background:var(--card-light); padding:8px 10px; border-radius:10px; font-size:11px; margin-bottom:7px; line-height:1.45; }
+  .quota-row { display:flex; gap:5px; margin-top:5px; }
+  .q-pill { flex:1; text-align:center; padding:4px 3px; border-radius:7px; background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.12); font-weight:700; font-size:10.5px; }
+  .q-pill.done { background:rgba(46,213,115,0.18); border-color:var(--ok); color:var(--ok); }
+  .reeval-hero { flex-shrink:0; text-align:center; padding:12px; border-radius:14px; background:linear-gradient(135deg,rgba(108,43,217,0.3),rgba(255,59,141,0.18)); border:1.5px solid var(--gold); margin-bottom:8px; }
+  .shift-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border-radius:8px; font-size:11px; font-weight:800; background:rgba(0,0,0,0.3); }
+  .vs-card { flex-shrink:0; background:linear-gradient(135deg,rgba(255,59,141,0.16),rgba(108,43,217,0.22)); border:1.5px solid var(--pink); border-radius:13px; padding:10px; margin-bottom:8px; }
+  .vs-row { display:flex; align-items:stretch; gap:7px; margin-top:6px; }
+  .vs-team { flex:1; background:rgba(15,10,26,0.7); border-radius:9px; padding:7px; font-size:10.5px; line-height:1.4; border:1px solid rgba(255,255,255,0.1); }
+  .vs-badge { align-self:center; font-weight:900; font-size:12px; color:var(--gold); background:#2b1847; padding:4px 6px; border-radius:50%; border:1px solid var(--gold); }
+  .song-match-card { background:var(--card); border-radius:11px; padding:9px; margin-bottom:7px; border:1px solid rgba(255,255,255,0.08); font-size:11px; }
+  .song-match-card.my-song { border-color:var(--gold); background:rgba(255,215,0,0.06); }
+  .song-title-bar { display:flex; justify-content:space-between; font-weight:800; color:var(--pink-soft); margin-bottom:5px; font-size:12px; }
+  .team-line { padding:5px 7px; border-radius:7px; background:rgba(255,255,255,0.03); margin-top:4px; line-height:1.35; }
+  .team-win { border-left:3px solid var(--ok); background:rgba(46,213,115,0.08); }
+  .team-lose { border-left:3px solid var(--bad); opacity:0.72; }
+  .stage-visual { flex:1; min-height:130px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:radial-gradient(circle at center,#2d1b54 0%,#110b1f 78%); border-radius:15px; margin-bottom:9px; padding:12px; text-align:center; }
+  .spotlight { width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; box-shadow:0 0 32px rgba(255,59,141,0.5); border:3px solid rgba(255,255,255,0.4); }
+  .story-box { flex-shrink:0; background:rgba(27,19,46,0.96); border:1px solid rgba(255,59,141,0.4); border-radius:14px; padding:12px; margin-bottom:9px; }
+  .speaker { font-size:11px; font-weight:800; color:var(--pink-soft); text-transform:uppercase; margin-bottom:4px; }
+  .dialogue { font-size:13px; line-height:1.45; min-height:44px; }
+  #drama-choices { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .rhythm-hud { display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:5px; flex-shrink:0; }
+  .rhythm-arena { flex:1; min-height:275px; background:#090512; border-radius:15px; border:1px solid rgba(255,255,255,0.12); position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  canvas { width:100%; flex:1; min-height:0; display:block; }
+  .tap-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:8px; background:#140d24; flex-shrink:0; }
+  .tap-btn { height:58px; border-radius:12px; border:2px solid rgba(255,255,255,0.2); background:#23183d; color:#fff; font-weight:900; font-size:16px; cursor:pointer; }
+  .tap-btn.pressed { background:var(--pink); border-color:#fff; transform:scale(0.95); }
+  .judge-pop { position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); font-size:24px; font-weight:900; pointer-events:none; text-shadow:0 2px 10px #000; z-index:5; }
+  .puzzle-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:auto 0; padding:8px 0; }
+  .p-tile { height:74px; border-radius:12px; background:var(--card-light); border:2px solid rgba(255,59,141,0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:26px; cursor:pointer; user-select:none; }
+  .p-tile span { font-size:10px; font-weight:700; margin-top:3px; color:var(--muted); }
+  .p-tile.flipped { background:var(--purple); border-color:#fff; }
+  .p-tile.matched { background:rgba(46,213,115,0.22); border-color:var(--ok); pointer-events:none; }
+  .seq-pad { height:86px; border-radius:14px; background:#22173a; border:2px solid rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:22px; font-weight:900; cursor:pointer; transition:0.1s; user-select:none; }
+  .seq-pad.lit { background:var(--pink); border-color:#fff; box-shadow:0 0 24px var(--pink); transform:scale(0.96); }
+  .seq-pad.ok { background:var(--ok); border-color:#fff; }
+  .seq-pad.err { background:var(--bad); border-color:#fff; }
+
+  .studio-box { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; background:radial-gradient(circle,#261645,#0e081a); border-radius:16px; padding:18px; border:1.5px solid var(--pink); }
+  .timing-track { width:100%; height:44px; background:#120a21; border-radius:22px; border:2px solid rgba(255,255,255,0.2); position:relative; overflow:hidden; margin:20px 0; }
+  .timing-good { position:absolute; top:0; bottom:0; background:rgba(56,189,248,0.28); border-left:2px solid #38bdf8; border-right:2px solid #38bdf8; }
+  .timing-perf { position:absolute; top:0; bottom:0; background:rgba(255,215,0,0.45); border-left:2px solid var(--gold); border-right:2px solid var(--gold); }
+  .timing-needle { position:absolute; top:-2px; bottom:-2px; width:8px; background:#fff; border-radius:4px; box-shadow:0 0 14px #fff, 0 0 20px var(--pink); transform:translateX(-50%); }
+
+  .osu-arena { flex:1; min-height:290px; background:radial-gradient(circle,#2a1447,#0b0614); border-radius:15px; border:2px solid var(--pink); position:relative; overflow:hidden; }
+  .osu-target { position:absolute; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle,var(--pink),#8e185c); border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; color:#fff; cursor:pointer; transform:translate(-50%,-50%); box-shadow:0 0 22px var(--pink); z-index:4; }
+  .osu-ring { position:absolute; inset:-18px; border-radius:50%; border:3px solid var(--gold); pointer-events:none; animation:shrinkRing 1.15s linear forwards; }
+  @keyframes shrinkRing { from{transform:scale(1.7);opacity:0.9} to{transform:scale(0.9);opacity:1} }
+  .reveal-card { text-align:center; padding:20px 14px; background:var(--card); border-radius:18px; border:1px solid rgba(255,215,0,0.35); margin:auto 0; }
+  .big-grade { width:86px; height:86px; border-radius:20px; margin:12px auto; display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:900; }
+  .rank-row { display:flex; align-items:center; gap:8px; padding:7px 9px; background:var(--card); border-radius:10px; margin-bottom:5px; font-size:12px; }
+  .rank-top11 { border-left:4px solid var(--gold); background:rgba(255,215,0,0.08); }
+  .rank-elim { border-left:4px solid var(--bad); opacity:0.56; }
+  .rank-mine { outline:1.5px solid var(--pink); }
+  .rank-num { width:32px; font-weight:900; text-align:center; line-height:1.1; }
+  .delta-up { font-size:9.5px; color:var(--ok); font-weight:800; }
+  .delta-dn { font-size:9.5px; color:var(--bad); font-weight:800; }
+  .split-box { flex-shrink:0; background:var(--card-light); padding:8px 10px; border-radius:11px; margin-bottom:6px; font-size:11.5px; line-height:1.4; }
+  .twist-box { flex-shrink:0; background:rgba(255,59,141,0.11); border:1px solid rgba(255,59,141,0.4); border-radius:10px; padding:7px 10px; margin-bottom:6px; font-size:10.5px; line-height:1.4; }
+  .chip-member { display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.08); padding:3px 7px; border-radius:8px; margin:2px; font-size:11px; }
+  .debut-hero { flex-shrink:0; text-align:center; padding:12px; border-radius:15px; background:radial-gradient(circle at top,rgba(255,215,0,0.22),rgba(255,59,141,0.16),rgba(15,10,26,0.95)); border:2px solid var(--gold); margin-bottom:8px; }
+  .debut-card { display:flex; align-items:center; gap:9px; padding:8px 10px; background:linear-gradient(90deg,rgba(255,215,0,0.11),rgba(27,19,46,0.95)); border:1px solid rgba(255,215,0,0.35); border-radius:11px; margin-bottom:6px; font-size:12px; }
+  .debut-card.is-center { border:2px solid var(--gold); background:linear-gradient(90deg,rgba(255,215,0,0.25),rgba(255,59,141,0.18)); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scr-title" class="screen active">
+    <div class="logo-box">
+      <div class="logo-tag">FULL SEASON v0.5.0 • EPISODE 1–5 (FINAL)</div>
+      <h1>NATIONAL PRODUCER : XI</h1>
+      <p class="subtitle">
+        96 gadis dari <b>Korea</b>, <b>Jepang</b>, dan <b>Global</b> bersaing merebut <b>11 kursi debut</b>.<br><br>
+        • <b>Ep 1–2:</b> Audisi (19 Kelas F), Group Battle 9 Lagu (96→66)<br>
+        • <b>Ep 3:</b> Re-Evaluasi Kelas & Undian Tim Acak Position (66→33)<br>
+        • <b>Ep 4:</b> Concept Evaluation (2 Pilihan + 3 Acak) & Studio Recording (33→22)<br>
+        • <b>Ep 5 (FINAL):</b> Debut Song 11 vs 11 & Pengumuman <b>TOP 11 DEBUT!</b>
+      </p>
+      <button class="btn btn-gold" id="btn-continue" style="display:none;" onclick="loadProgress()">LANJUTKAN PROGRESS TERSIMPAN</button>
+      <button class="btn" onclick="startGame(1)">MULAI DARI EPISODE 1</button>
+      <button class="btn btn-secondary" onclick="startGame(2)">⚡ TES CEPAT EPISODE 2</button>
+      <button class="btn btn-secondary" onclick="startGame(3)">🔥 TES CEPAT EPISODE 3</button>
+      <button class="btn btn-secondary" onclick="startGame(4)">💎 TES CEPAT EPISODE 4 (33→22)</button>
+      <button class="btn btn-secondary" style="border-color:var(--gold);color:var(--gold);" onclick="startGame(5)">👑 TES CEPAT FINAL EP 5 (22→11)</button>
+    </div>
+  </div>
+
+  <div id="scr-bias" class="screen">
+    <div class="top-bar"><h2 id="bias-header">Pilih 1 Bias (1-Pick)</h2><span class="ep-pill">GRADE: ?</span></div>
+    <div class="tabs" id="bias-tabs">
+      <button class="tab active" onclick="filterList('bias','ALL',this)">Semua (96)</button>
+      <button class="tab" onclick="filterList('bias','K',this)">🇰🇷 Korea</button>
+      <button class="tab" onclick="filterList('bias','J',this)">🇯🇵 Jepang</button>
+      <button class="tab" onclick="filterList('bias','G',this)">🌏 Global</button>
+    </div>
+    <input type="text" class="search-input" id="bias-search" placeholder="Cari nama atau negara..." oninput="renderBiasList()">
+    <div class="roster-list" id="bias-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="bias-preview">Belum ada Bias dipilih. (Grade masih dirahasiakan)</div>
+      <button class="btn" id="btn-lock-bias" disabled onclick="confirmBias()">KUNCI BIAS</button>
+    </div>
+  </div>
+
+  <div id="scr-support" class="screen">
+    <div class="top-bar"><h2 id="sup-header">Pilih Support</h2><span class="ep-pill" id="sup-count">0 / 5</span></div>
+    <div class="rule-box" id="sup-rules"></div>
+    <div class="tabs" id="sup-tabs">
+      <button class="tab active" onclick="filterSup('cat','ALL',this)">Semua</button>
+      <button class="tab" onclick="filterSup('cat','K',this)">🇰🇷 K</button>
+      <button class="tab" onclick="filterSup('cat','J',this)">🇯🇵 J</button>
+      <button class="tab" onclick="filterSup('cat','G',this)">🌏 G</button>
+      <button class="tab" id="tab-grade-a" style="display:none;" onclick="filterSup('grade','A',this)">Kelas A</button>
+      <button class="tab" onclick="filterSup('grade','BCD',this)">B/C/D</button>
+      <button class="tab" onclick="filterSup('grade','F',this)">Kelas F</button>
+    </div>
+    <input type="text" class="search-input" id="sup-search" placeholder="Cari nama, negara, atau grade..." oninput="renderSupportList()">
+    <div class="roster-list" id="sup-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="sup-preview"></div>
+      <button class="btn" id="btn-lock-sup" disabled onclick="confirmSupport()">KUNCI TIM SUPPORT</button>
+    </div>
+  </div>
+
+  <div id="scr-song" class="screen">
+    <div class="top-bar"><h2>Pilih Lagu & Nama Grup</h2><span class="ep-pill">9 LAGU • 18 GRUP</span></div>
+    <div class="rule-box"><b>Group Battle:</b> 96 peserta dibagi ke <b>18 Grup</b> (5–6 orang, 2 tim berduel per lagu!). Buat nama grupmu dan pilih 1 dari 9 lagu:</div>
+    <label style="font-size:12px;font-weight:700;color:var(--pink-soft);margin-bottom:4px;flex-shrink:0;">Nama Grup Kamu:</label>
+    <input type="text" class="search-input" id="custom-group-name" maxlength="22" value="Aurora XI" placeholder="Ketik nama grup buatanmu...">
+    <div class="roster-list" id="song-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="song-preview">Pilih 1 dari 9 lagu di atas</div>
+      <button class="btn" id="btn-lock-song" disabled onclick="generate18TeamsAndShowBracket()">BUAT GRUP & LIHAT RIVAL BATTLE</button>
+    </div>
+  </div>
+
+  <div id="scr-bracket" class="screen">
+    <div class="top-bar"><h2 id="bracket-header">Daftar Grup</h2><span class="ep-pill" id="bracket-pill">GRUP</span></div>
+    <div class="vs-card" id="my-vs-card"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;flex-shrink:0;" id="bracket-sub">Seluruh Tim:</div>
+    <div class="roster-list" id="all-bracket-list"></div>
+    <div class="sticky-footer"><button class="btn" id="btn-bracket-go" onclick="proceedFromBracket()">MASUK DISKUSI TIM →</button></div>
+  </div>
+
+  <div id="scr-reeval" class="screen">
+    <div class="top-bar"><h2>Ep 3: Re-Evaluasi Kelas!</h2><span class="ep-pill">66 SURVIVORS</span></div>
+    <div class="reeval-hero" id="reeval-bias-card"></div>
+    <div class="tabs" id="reeval-tabs">
+      <button class="tab active" onclick="renderReEvalList('SHIFT',this)">Perubahan Kelas</button>
+      <button class="tab" onclick="renderReEvalList('UP',this)">▲ Naik Kelas</button>
+      <button class="tab" onclick="renderReEvalList('DN',this)">▼ Turun Kelas</button>
+      <button class="tab" onclick="renderReEvalList('ALL',this)">Semua (66)</button>
+    </div>
+    <div class="roster-list" id="reeval-list"></div>
+    <div class="sticky-footer"><button class="btn" onclick="goEp3Position()">LANJUT KE POSITION BATTLE (VOCAL / DANCE / RAP) →</button></div>
+  </div>
+
+  <div id="scr-pos" class="screen">
+    <div class="top-bar"><h2>Ep 3: Position Battle</h2><span class="ep-pill">66 → 33 (11 TIM)</span></div>
+    <div class="rule-box">Pilih posisi & lagu untuk Biasmu! Anggota unit Support (5 orang) akan <b>diacak otomatis</b> oleh sistem: <b>1 Kelas A + 1 Kelas B + 3 Kelas C/D/F</b>!</div>
+    <div class="tabs" id="pos-tabs">
+      <button class="tab active" onclick="selectPosition('Vocal',this)">🎤 Vocal (4 Tim)</button>
+      <button class="tab" onclick="selectPosition('Dance',this)">💃 Dance (4 Tim)</button>
+      <button class="tab" onclick="selectPosition('Rap',this)">🎧 Rap (3 Tim)</button>
+    </div>
+    <label style="font-size:12px;font-weight:700;color:var(--pink-soft);margin-bottom:4px;flex-shrink:0;">Nama Unit Position Kamu:</label>
+    <input type="text" class="search-input" id="ep3-group-name" maxlength="22" value="Starlight Unit" placeholder="Ketik nama unit kamu...">
+    <div class="roster-list" id="pos-song-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="pos-preview">Pilih 1 lagu Position di atas</div>
+      <button class="btn" id="btn-lock-pos" disabled onclick="drawEp3RandomSupportAndShowBracket()">🎲 ACAK TIM (1 A, 1 B, 3 C/D/F) & LIHAT UNIT →</button>
+    </div>
+  </div>
+
+  <div id="scr-concept" class="screen">
+    <div class="top-bar"><h2>Ep 4: Concept Evaluation</h2><span class="ep-pill">33 → 22 (6 LAGU)</span></div>
+    <div class="rule-box">
+      Selamat datang di <b>33 Besar!</b> Pilih <b>1 dari 6 Lagu Konsep Orisinal</b> untuk Biasmu. Di babak ini kamu memilih <b>2 member</b>, lalu <b>3 member lagi diacak sistem</b>!
+    </div>
+    <label style="font-size:12px;font-weight:700;color:var(--pink-soft);margin-bottom:4px;flex-shrink:0;">Nama Tim Konsep Kamu:</label>
+    <input type="text" class="search-input" id="ep4-group-name" maxlength="22" value="XI Mirage" placeholder="Ketik nama tim konsep kamu...">
+    <div class="roster-list" id="concept-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="concept-preview">Pilih 1 Lagu Konsep Orisinal di atas</div>
+      <button class="btn" id="btn-lock-concept" disabled onclick="goPickSupport(4)">PILIH 2 MEMBER + 3 ACAK DARI 33 SURVIVOR →</button>
+    </div>
+  </div>
+
+  <!-- EP 5: FINAL DEBUT SONG & GROUP NAME -->
+  <div id="scr-final" class="screen">
+    <div class="top-bar"><h2>👑 Ep 5: Final Debut Night</h2><span class="ep-pill">22 → 11 (XI)</span></div>
+    <div class="rule-box">
+      Selamat datang di <b>Malam Puncak Final (22 Besar)</b>! Tentukan <b>Nama Grup Debut</b> pilihanmu dan pilih <b>1 dari 2 Lagu Final (11 vs 11)</b>. Lalu pilih 3 rekan finalis!
+    </div>
+    <label style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px;flex-shrink:0;">Nama Grup Debut Resmi (jika lolos XI):</label>
+    <input type="text" class="search-input" id="ep5-debut-name" maxlength="22" value="AURORA XI" placeholder="Ketik nama grup debut impianmu...">
+    <div class="roster-list" id="final-song-list"></div>
+    <div class="sticky-footer">
+      <div class="sel-preview" id="final-preview">Pilih 1 Lagu Final di atas</div>
+      <button class="btn btn-gold" id="btn-lock-final" disabled onclick="goPickSupport(5)">PILIH 3 REKAN FINAL DARI 22 FINALIS →</button>
+    </div>
+  </div>
+
+  <div id="scr-story" class="screen">
+    <div class="top-bar"><h2 id="story-title">Episode 1</h2><span class="ep-pill" id="story-tag">STORY</span></div>
+    <div class="stage-visual">
+      <div class="spotlight" id="story-avatar">?</div>
+      <div style="margin-top:10px;font-weight:800;font-size:16px;" id="story-char-name"></div>
+      <div style="font-size:11.5px;color:var(--pink-soft);" id="story-char-meta"></div>
+      <div style="font-size:11px;color:var(--gold);margin-top:5px;" id="story-chem-bar"></div>
+    </div>
+    <div class="story-box">
+      <div class="speaker" id="story-speaker">MC Nasional</div>
+      <div class="dialogue" id="story-text"></div>
+      <div id="drama-choices"></div>
+    </div>
+    <div class="sticky-footer" style="border:none;padding-top:0;"><button class="btn" id="btn-story-next" onclick="nextStoryStep()">LANJUT</button></div>
+  </div>
+
+  <div id="scr-studio" class="screen">
+    <div class="top-bar"><h2>🎙️ Studio Recording (Ep 4)</h2><span class="ep-pill" id="stu-take">TAKE 1 / 5</span></div>
+    <div class="studio-box">
+      <div style="font-size:12px;color:var(--pink-soft);font-weight:800;" id="stu-song-label">Merekam Lagu Konsep...</div>
+      <div style="font-size:20px;font-weight:900;margin:8px 0;color:var(--gold);" id="stu-score-txt">Skor Studio: 0</div>
+      <div class="timing-track">
+        <div class="timing-good" id="stu-good-zone"></div>
+        <div class="timing-perf" id="stu-perf-zone"></div>
+        <div class="timing-needle" id="stu-needle" style="left:50%;"></div>
+      </div>
+      <div style="height:26px;font-size:16px;font-weight:900;margin-bottom:14px;" id="stu-judge">Tap saat jarum masuk zona EMAS!</div>
+      <button class="btn" id="btn-stu-tap" onpointerdown="tapStudioRecord()">🎙️ REKAM SEKARANG!</button>
+    </div>
+  </div>
+
+  <div id="scr-rhythm" class="screen">
+    <div class="top-bar"><h2 id="rhythm-title">Panggung Evaluasi</h2><span class="ep-pill" id="rhythm-timer">16s</span></div>
+    <div id="rhythm-vs-banner" style="display:none;font-size:11px;text-align:center;background:var(--card-light);padding:4px 8px;border-radius:8px;margin-bottom:5px;color:var(--pink-soft);font-weight:700;flex-shrink:0;"></div>
+    <div class="rhythm-hud"><span>Skor: <b id="r-score" style="color:var(--gold)">0</b></span><span>Combo: <b id="r-combo" style="color:var(--pink-soft)">0x</b></span><span>Akurasi: <b id="r-acc">100%</b></span></div>
+    <div class="rhythm-arena">
+      <canvas id="r-canvas" width="400" height="305"></canvas>
+      <div class="judge-pop" id="judge-pop"></div>
+      <div class="tap-row">
+        <button class="tap-btn" onpointerdown="hitLane(0,this)" onpointerup="relLane(this)">♪</button>
+        <button class="tap-btn" onpointerdown="hitLane(1,this)" onpointerup="relLane(this)">♫</button>
+        <button class="tap-btn" onpointerdown="hitLane(2,this)" onpointerup="relLane(this)">★</button>
+        <button class="tap-btn" onpointerdown="hitLane(3,this)" onpointerup="relLane(this)">XI</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scr-puzzle" class="screen">
+    <div class="top-bar"><h2>Latihan Koreo & Bahasa</h2><span class="ep-pill" id="puz-timer">25s</span></div>
+    <div class="split-box" style="text-align:center;">Cocokkan <b>6 pasang kartu</b> secepat mungkin untuk menyatukan <i>Chemistry</i> tim!<div style="margin-top:4px;color:var(--gold);font-weight:700;" id="puz-status">Pasangan: 0 / 6</div></div>
+    <div class="puzzle-grid" id="puz-grid"></div>
+  </div>
+
+  <div id="scr-seq" class="screen">
+    <div class="top-bar"><h2>Latihan Formasi & Beat (Ep 3)</h2><span class="ep-pill" id="seq-round">RONDE 1 / 3</span></div>
+    <div class="split-box" style="text-align:center;"><span id="seq-msg" style="font-weight:700;color:var(--gold);">Perhatikan urutan kotak...</span><div style="font-size:11px;color:var(--muted);margin-top:3px;" id="seq-score-txt">Skor Formasi: 0</div></div>
+    <div class="puzzle-grid" id="seq-grid" style="margin:auto 0;"></div>
+  </div>
+
+  <div id="scr-osu" class="screen">
+    <div class="top-bar"><h2>📸 ENDING FAIRY! (Osu Mode)</h2><span class="ep-pill" id="osu-timer">7s</span></div>
+    <div class="split-box" style="text-align:center;">Lampu kamera menyala! <b>Tap lingkaran</b> sebelum cincin emasnya menutup!<span style="color:var(--gold);font-weight:800;display:block;" id="osu-score-txt">Bonus Viral: +0</span></div>
+    <div class="osu-arena" id="osu-arena"></div>
+  </div>
+
+  <div id="scr-reveal" class="screen">
+    <div class="reveal-card">
+      <div class="logo-tag">PENGUMUMAN GRADE AWAL</div>
+      <h2 style="margin:10px 0 4px;" id="rev-name">Nama Trainee</h2>
+      <div style="font-size:13px;color:var(--muted);" id="rev-country">Negara</div>
+      <div class="big-grade" id="rev-grade-box">A</div>
+      <p style="font-size:13px;line-height:1.5;" id="rev-desc"></p>
+      <div style="font-size:12px;color:var(--gold);margin:10px 0;">✨ Grade seluruh 96 peserta kini telah TERBUKA (19 peserta masuk Kelas F)!</div>
+      <button class="btn" onclick="goPickSupport(1)">PILIH 4–5 SUPPORT (EPISODE 1)</button>
+    </div>
+  </div>
+
+  <!-- EP 5: PODIUM LINEUP DEBUT RESMI XI -->
+  <div id="scr-final-debut" class="screen">
+    <div class="top-bar"><h2>👑 LINEUP DEBUT RESMI</h2><span class="ep-pill">THE FINAL XI</span></div>
+    <div class="debut-hero" id="debut-hero-box"></div>
+    <div class="split-box" id="debut-comp-box" style="text-align:center;"></div>
+    <div class="roster-list" id="debut-11-list"></div>
+    <div class="sticky-footer">
+      <button class="btn" onclick="showRankingUI()">📊 LIHAT RANKING LENGKAP & DETAIL VOTE</button>
+      <button class="btn btn-secondary" onclick="resetAndReload()">🔄 MAIN ULANG / COBA BIAS LAIN</button>
+    </div>
+  </div>
+
+  <div id="scr-ranking" class="screen">
+    <div class="top-bar"><h2 id="rank-header">Ranking Episode 1</h2><span class="ep-pill" id="rank-pill">TOP 11 = XI</span></div>
+    <div class="split-box" id="split-summary"></div>
+    <div class="twist-box" id="twist-feed"></div>
+    <div class="tabs" id="rank-tabs">
+      <button class="tab active" onclick="renderRankings('ALL',this)">Semua</button>
+      <button class="tab" onclick="renderRankings('TOP11',this)">Top 11</button>
+      <button class="tab" onclick="renderRankings('MINE',this)">Pilihanku</button>
+      <button class="tab" id="tab-groups" style="display:none;" onclick="renderRankings('GROUPS',this)">Grup</button>
+      <button class="tab" id="tab-elim" style="display:none;" onclick="renderRankings('ELIM',this)">Gugur</button>
+    </div>
+    <div class="roster-list" id="rank-list"></div>
+    <div class="sticky-footer" id="rank-footer"></div>
+  </div>
+</div>
+
+<script>
+const RAW_ROSTER = [
+  ["K01","Karina",22,"K","Korea","All-Rounder","A","Ace","Visual memukau, tajam di dance & vokal."],
+  ["K02","Kim Min Ji",20,"K","Korea","Visual/All-Rounder","A","Leader","Aura klasik, tenang, jadi panutan tim."],
+  ["K03","Park Ji-woo",18,"K","Korea","Dance","A","Perfectionist","Juara kompetisi street dance."],
+  ["K04","Choi Yoo-na",20,"K","Korea","Vocal","A","Shy Genius","Suara emas, demam panggung di balik layar."],
+  ["K05","Jung Ye-jin",21,"K","Korea","Rap","A","Ice Princess","Rapper tajam, tatapan dingin tapi perhatian."],
+  ["K06","Han Chae-won",19,"K","Korea","Visual/Dance","B","Perfectionist","Langganan model iklan remaja."],
+  ["K07","Kim Min-seo",20,"K","Korea","Vocal","B","Ice Princess","Aura elegan, jago lagu ballad."],
+  ["K08","Yoon Da-hye",24,"K","Korea","All-Rounder","B","Veteran","Mantan member girlgrup yang bubar."],
+  ["K09","Jang Ha-rin",16,"K","Korea","Dance","B","Sunshine","Maknae imut dengan energi tak terbatas."],
+  ["K10","Seo Eun-bi",21,"K","Korea","Dance","B","Leader","Jago bikin koreografi sendiri."],
+  ["K11","Lim Hye-rin",18,"K","Korea","Vocal","B","Shy Genius","Pemalu, baru keluar dari ruang latihan."],
+  ["K12","Shin Bo-ram",22,"K","Korea","Vocal","B","Veteran","Pernah gagal di 2 acara survival."],
+  ["K13","Kwon Na-young",23,"K","Korea","All-Rounder","B","Leader","Kakak tertua yang sangat ngemong."],
+  ["K14","Baek Su-jin",19,"K","Korea","Visual/Vocal","B","Ace","Visual klasik favorit penonton Korea."],
+  ["K15","Cho Ga-eul",18,"K","Korea","Dance","B","Sunshine","Senyumnya selalu bikin tim semangat."],
+  ["K16","Song Ah-reum",20,"K","Korea","Dance","C","Sunshine","Spesialis konsep cute & energetic."],
+  ["K17","Ahn Ye-seo",17,"K","Korea","Rap","C","Quirky","Tingkahnya kocak, sering viral jadi meme."],
+  ["K18","Moon Seul-gi",21,"K","Korea","Rap","C","Underdog","Penulis lirik rap berbakat agensi kecil."],
+  ["K19","Ryu Tae-yeon",23,"K","Korea","Vocal","C","Veteran","Mantan aktris teater musikal."],
+  ["K20","Oh Ha-na",19,"K","Korea","Vocal","C","Underdog","Suara unik serak-serak basah."],
+  ["K21","Jeon So-young",18,"K","Korea","All-Rounder","C","Perfectionist","Sangat keras pada diri sendiri."],
+  ["K22","Nam Ji-hye",22,"K","Korea","Dance","C","Leader","Jago mengatur jadwal latihan tim."],
+  ["K23","Cha Yu-ri",17,"K","Korea","Dance","D","Quirky","Pecinta kucing dengan reaksi ekspresif."],
+  ["K24","Hong Dan-bi",20,"K","Korea","Vocal","D","Shy Genius","Jago main gitar & bikin lagu."],
+  ["K25","Hwang Mi-rae",19,"K","Korea","Dance","D","Underdog","Latihan 14 jam sehari demi kejar ketertinggalan."],
+  ["K26","Ko Eun-chae",16,"K","Korea","Visual/Vocal","F","Quirky","Ceria meski sering lupa lirik saat gugup."],
+  ["K27","Heo Jin-joo",18,"K","Korea","Vocal","D","Shy Genius","Suara lembut, butuh dorongan percaya diri."],
+  ["K28","Do Kyung-min",20,"K","Korea","Rap","F","Ice Princess","Gaya tomboy, canggung dengan kamera & tempo."],
+  ["K29","Yang Se-ri",17,"K","Korea","Dance","F","Sunshine","Mantan pemandu sorak, vokal masih dasar."],
+  ["K30","Pyo Jin-sol",21,"K","Korea","All-Rounder","F","Underdog","Trainee independen tanpa agensi."],
+  ["K31","Bae Hyun-ji",18,"K","Korea","Dance","F","Underdog","Baru trainee 3 bulan, tekadnya gila."],
+  ["K32","Gu Yeon-woo",19,"K","Korea","Visual","F","Quirky","Visual memukau, tapi tariannya masih kaku."],
+  ["J01","Miyawaki Sakura",24,"J","Jepang","Visual/All-Rounder","A","Veteran","Idol senior dengan mental baja & fanbase raksasa."],
+  ["J02","Matsui Jurina",24,"J","Jepang","Dance/All-Rounder","A","Ace","Energi panggung eksplosif, kompetitif & karismatik."],
+  ["J03","Watanabe Mayu",23,"J","Jepang","Vocal","A","Perfectionist","Idol klasik dengan vokal stabil & standar tinggi."],
+  ["J04","Oguri Yui",21,"J","Jepang","Visual/Dance","A","Sunshine","Center populer dengan tarian bersih & senyum ikonik."],
+  ["J05","Ueno Ritsuki",17,"J","Jepang","All-Rounder","C","Quirky","Berdarah Jepang-Indonesia, jago menghibur & cepat akrab."],
+  ["J06","Watanabe Yui",18,"J","Jepang","Vocal","B","Shy Genius","Suara bening, fans berat K-Pop."],
+  ["J07","Nakamura Sora",20,"J","Jepang","Rap","B","Quirky","Bisa nge-rap cepat bahasa Jepang & Korea."],
+  ["J08","Kato Reina",19,"J","Jepang","Visual/Dance","B","Ice Princess","Mantan model majalah fashion."],
+  ["J09","Yoshida Nanami",23,"J","Jepang","Vocal","B","Leader","Kapten tim idol, sangat disiplin."],
+  ["J10","Matsumoto Riko",21,"J","Jepang","Vocal","B","Perfectionist","Latihan vokal klasik sejak kecil."],
+  ["J11","Inoue Tsubasa",19,"J","Jepang","All-Rounder","B","Ace","Jago akrobatik dan stage presence."],
+  ["J12","Hashimoto Kanon",17,"J","Jepang","Dance","B","Sunshine","Ending fairy terbaik dari Jepang."],
+  ["J13","Ito Kokoro",18,"J","Jepang","Vocal","C","Sunshine","Ratu fan service, disukai penonton."],
+  ["J14","Sasaki Mei",17,"J","Jepang","Dance","C","Quirky","Ekspresi wajahnya bikin ngakak sekaligus gemas."],
+  ["J15","Yamaguchi Hana",22,"J","Jepang","Vocal","C","Veteran","Idol teater yang menantang pasar global."],
+  ["J16","Hayashi Natsuki",20,"J","Jepang","Rap","C","Leader","Selalu bawa kamus saku Korea-Jepang."],
+  ["J17","Shimizu Kotone",18,"J","Jepang","Vocal","C","Shy Genius","Pendiam, tapi jago nada tinggi."],
+  ["J18","Mori Yurika",21,"J","Jepang","Visual","C","Ice Princess","Dijuluki Putri Salju dari Hokkaido."],
+  ["J19","Ikeda Chihiro",19,"J","Jepang","Vocal","D","Underdog","Berusaha ubah gaya nyanyi J-Pop ke K-Pop."],
+  ["J20","Murakami Nao",20,"J","Jepang","Dance","C","Perfectionist","Penghafal koreo tercepat di grup J."],
+  ["J21","Fujita Akari",22,"J","Jepang","Dance","C","Leader","Penengah kalau tim J dan K salah paham."],
+  ["J22","Sakamoto Yuna",18,"J","Jepang","All-Rounder","D","Sunshine","Selalu menyapa staf dengan ramah."],
+  ["J23","Nishimura Runa",19,"J","Jepang","Rap","D","Quirky","Gaya busana harajuku yang nyentrik."],
+  ["J24","Kimura Ayaka",17,"J","Jepang","Dance","F","Sunshine","Belum bisa bahasa Korea, pakai bahasa tubuh."],
+  ["J25","Abe Momoka",16,"J","Jepang","Vocal","D","Sunshine","Adik kesayangan semua peserta."],
+  ["J26","Ishikawa Mana",19,"J","Jepang","Dance","F","Underdog","Keteteran koreo K-Pop cepat, tapi pantang menyerah."],
+  ["J27","Ogawa Suzu",18,"J","Jepang","Visual","F","Quirky","Sering salah paham instruksi pelatih."],
+  ["J28","Goto Misaki",23,"J","Jepang","Vocal","D","Veteran","Datang untuk kesempatan terakhirnya."],
+  ["J29","Kondo Shiori",20,"J","Jepang","Vocal","F","Shy Genius","Demam panggung berat saat audisi solo."],
+  ["J30","Aoki Koharu",16,"J","Jepang","Dance","F","Shy Genius","Masih polos, baru belajar koreo K-Pop."],
+  ["J31","Kobayashi Hina",17,"J","Jepang","Dance","F","Underdog","Perkembangan tariannya paling pesat."],
+  ["J32","Okada Himari",18,"J","Jepang","Vocal","F","Underdog","Nol pengalaman dance, mulai dari nol."],
+  ["G01","Carmen",19,"G","Indonesia","Vocal/All-Rounder","A","Sunshine","Asal Bali, jago nyanyi, rap & instrumen musik."],
+  ["G02","Hoop",22,"G","Thailand","Dance/All-Rounder","A","Leader","Kapten karismatik asal Bangkok, lincah & tegas."],
+  ["G03","Sophia Laforteza",21,"G","Filipina","Vocal","A","Leader","Vokalis powerhouse berjiwa pemimpin kelas dunia."],
+  ["G04","Lin Xiao-mei",21,"G","Tiongkok","Dance","A","Ice Princess","Mantan penari balet tradisional & modern."],
+  ["G05","Chen Zi-yan",20,"G","Tiongkok","Vocal","A","Ace","Nada tingginya bikin juri merinding."],
+  ["G06","Maya Jenkins",19,"G","USA","Vocal","A","Ace","Gaya R&B dan ad-lib level diva."],
+  ["G07","Skylar Brooks",21,"G","USA","Rap","A","Perfectionist","Rapper underground dengan flow mematikan."],
+  ["G08","Camila Silva",22,"G","Brasil","Dance","A","Veteran","Energi panggung eksplosif, jago hip-hop & samba."],
+  ["G09","Shania Gracia",24,"G","Indonesia","All-Rounder","A","Leader","Kapten hangat asal Jakarta, menjaga kekompakan tim."],
+  ["G10","Marsha Lenathea",20,"G","Indonesia","Visual/Dance","B","Ice Princess","Visual bak karakter anime, memikat di panggung."],
+  ["G11","Freya Jayawardana",20,"G","Indonesia","Vocal/All-Rounder","B","Sunshine","Karisma lembut, senyum manis, kesayangan penonton."],
+  ["G12","Yi Shyan",21,"G","Malaysia","All-Rounder","B","Leader","Kapten manis asal Malaysia yang menjaga harmoni tim."],
+  ["G13","Nelli Mutaf",20,"G","Indonesia","Vocal","B","Perfectionist","Tekun berlatih, warna vokal unik pemikat juri."],
+  ["G14","Nattaporn 'Minnie'",18,"G","Thailand","Vocal","B","Shy Genius","Suara manis, jago bikin harmoni."],
+  ["G15","Kyla Santos",19,"G","Filipina","Dance","B","Sunshine","Selalu bikin suasana latihan pecah."],
+  ["G16","Linh Nguyen",20,"G","Vietnam","All-Rounder","B","Underdog","Datang dengan modal nekat & latihan otodidak."],
+  ["G17","Chloe Lim",21,"G","Singapura","Rap","B","Ice Princess","Rapper dwibahasa Inggris-Mandarin elegan."],
+  ["G18","Zhao Yu-tong",23,"G","Tiongkok","All-Rounder","B","Veteran","Pernah debut di C-Pop sebelum acara ini."],
+  ["G19","Huang Pei-shan",18,"G","Taiwan","Dance","B","Sunshine","Imut dengan gerakan tari yang bersih."],
+  ["G20","Chloe Dubois",20,"G","Prancis","Visual/All-Rounder","B","Ice Princess","Mantan model Paris berselera fashion tinggi."],
+  ["G21","Wing-yan Cheung",22,"G","Hong Kong","All-Rounder","C","Leader","Cepat belajar bahasa Korea, penerjemah tim."],
+  ["G22","Elena Morales",19,"G","USA/Meksiko","Dance","C","Sunshine","Karismatik dan sangat ekspresif."],
+  ["G23","Hannah Choi-Miller",20,"G","Kanada","All-Rounder","C","Leader","Keturunan Korea-Kanada, jembatan budaya."],
+  ["G24","Sienna Patel",18,"G","UK","Vocal","C","Shy Genius","Suara soulful dengan aksen British unik."],
+  ["G25","Mila Novak",19,"G","Australia","Rap","D","Underdog","Semangat tinggi dan penuh kejutan."],
+  ["G26","Alina Kim",20,"G","Kazakhstan","Dance","D","Perfectionist","Penari kontemporer yang sangat lentur."],
+  ["G27","Daria Volkov",19,"G","Rusia","Dance","F","Ice Princess","Tinggi semampai, gerakan masih agak kaku."],
+  ["G28","Baimai Chanthara",18,"G","Thailand","Rap","F","Quirky","Sering bikin tawa pecah, pitch masih goyang."],
+  ["G29","Beatriz Costa",18,"G","Brasil","Vocal","F","Underdog","Latihan otodidak dari kamar, baru masuk agensi."],
+  ["G30","Ruby Anderson",17,"G","Australia","Vocal","F","Sunshine","Maknae ceria, napas masih pendek saat menari."],
+  ["G31","Chou Ting-wei",18,"G","Taiwan","Visual","F","Underdog","Ikut audisi setelah viral di TikTok."],
+  ["G32","Olivia Wright",19,"G","UK","Dance","F","Quirky","Koreo masih berantakan, tapi super menghibur."]
+];
+
+const EP2_SONGS = [
+  { id:0, title:"Neon Pulse", genre:"Girl Crush / EDM", bonus:150, chem:0 },
+  { id:1, title:"Starlight Bloom", genre:"Pure / Cute Pop", bonus:50, chem:10 },
+  { id:2, title:"Velvet Echo", genre:"Power Vocal / Ballad", bonus:120, chem:5 },
+  { id:3, title:"Cyber Queen", genre:"Futuristic Hyperpop", bonus:140, chem:0 },
+  { id:4, title:"Sakura Wind", genre:"Dreamy J-K Fusion", bonus:80, chem:10 },
+  { id:5, title:"Midnight Fever", genre:"Retro Disco", bonus:100, chem:5 },
+  { id:6, title:"Crown XI", genre:"Hip-Hop / Swag", bonus:150, chem:0 },
+  { id:7, title:"Bubble Pop!", genre:"Teen Crush / Energetic", bonus:70, chem:12 },
+  { id:8, title:"Savage Heart", genre:"Dark Rock Pop", bonus:140, chem:0 }
+];
+
+const EP3_SONGS = {
+  Vocal: [
+    { id:0, title:"Before Dawn", desc:"Ballad emosional dengan high note 3 oktaf" },
+    { id:1, title:"Glass Melody", desc:"Pop akustik harmonis 6 suara" },
+    { id:2, title:"Paper Moon", desc:"R&B vokal penuh ad-lib dramatis" },
+    { id:3, title:"Horizon", desc:"Anthem orkestra penuh kekuatan vokal" }
+  ],
+  Dance: [
+    { id:4, title:"Ignition", desc:"Koreografi hip-hop intens & sinkronisasi tajam" },
+    { id:5, title:"Phantom Step", desc:"Urban dance dengan dance break cepat" },
+    { id:6, title:"Kryptonite", desc:"Girl crush power dance bertenaga penuh" },
+    { id:7, title:"Viper", desc:"Kontemporer sensual & akrobatik panggung" }
+  ],
+  Rap: [
+    { id:8, title:"Crownless", desc:"Boom-bap keras dengan lirik pembuktian diri" },
+    { id:9, title:"Neon Riot", desc:"Trap tempo cepat dengan rap berantai" },
+    { id:10, title:"Zero Mercy", desc:"Swag hip-hop penuh hook adiktif" }
+  ]
+};
+
+const EP4_CONCEPTS = [
+  { id:0, title:"Velvet Mirage", concept:"Elegant / Dreamy", fit:["Ice Princess","Shy Genius","Veteran"], desc:"Lagu pop orkestra anggun dengan koreografi memukau." },
+  { id:1, title:"Voltage X", concept:"Cyber Girl Crush", fit:["Ace","Perfectionist","Ice Princess"], desc:"Beat elektronik agresif dengan rap & dance break mematikan." },
+  { id:2, title:"Candy Cloud", concept:"Bright / Refreshing", fit:["Sunshine","Quirky","Underdog"], desc:"Konsep ceria penuh warna dan fan-service manis." },
+  { id:3, title:"Crimson Crown", concept:"Royal / Majestic", fit:["Leader","Ace","Veteran"], desc:"Aura ratu panggung yang megah dengan nada tinggi epik." },
+  { id:4, title:"1000 Miles", concept:"Emotional / Sentimental", fit:["Shy Genius","Underdog","Leader"], desc:"Pop melankolis yang menyentuh hati penonton." },
+  { id:5, title:"Tropical Rush", concept:"Summer Funk / Groove", fit:["Sunshine","Quirky","Perfectionist"], desc:"Ritme funk enerjik penuh karisma musim panas." }
+];
+
+const EP5_SONGS = [
+  { id:0, title:"XI: Starlight Symphony", concept:"Anthem / Inspirational", fit:["Leader","Shy Genius","Veteran","Sunshine"], desc:"Lagu perpisahan sekaligus awal baru penuh harmoni orkestra dan nada tinggi megah." },
+  { id:1, title:"XI: Crown Ignition", concept:"Power Pop / Iconic", fit:["Ace","Perfectionist","Ice Princess","Quirky","Underdog"], desc:"Beat panggung final penuh ledakan karisma, dance break cepat, dan rap ikonik." }
+];
+
+const NPC_GROUP_NAMES = ["Valkyrie","Lumina","Eclipse","Prism-6","Nova Rush","Seraphim","Velvet Crown","Mirage","Blossom","Aether","Solstice","Ignite","Siren-X","Starry","Tempest","Zenith","Celeste","Vortex","Pixie Dust","Veritas","Crimson","Harmony"];
+const GRADE_BASE_POP = { A:2150, B:1750, C:1350, D:1020, F:760 };
+const GRADES_ORDER = ["A","B","C","D","F"];
+const SAVE_KEY = "npxi_save_v050";
+
+let trainees = [];
+let state = {};
+
+function createDefaultState() {
+  return {
+    episode:1, biasId:null,
+    ep1SupportIds:[], ep2SupportIds:[], ep3SupportIds:[], ep4SupportIds:[], ep4ManualIds:[], ep4RandomIds:[], ep5SupportIds:[], supportIds:[],
+    gradesRevealed:false, biasFilter:"ALL", supFilterCat:"ALL", supFilterGrade:"ALL",
+    phase:"AUDITION", testJumpEp:1, storyQueue:[], storyIdx:0,
+    auditionScore:0, auditionAcc:1, themeScore:0, themeAcc:1,
+    ep2SongIdx:null, ep2GroupName:"Aurora XI", ep2RivalGroupName:"", ep2Bracket:[],
+    ep2Chem:55, ep2StageBonus:0, ep2Roles:{leader:"",mainVocal:"",center:""},
+    ep2UnderdogViral:false, ep2BiasSpotlight:false, ep2PuzzleScore:0, ep2RhythmScore:0, ep2RhythmAcc:1, ep2OsuScore:0,
+    ep3Pos:"Vocal", ep3SongId:null, ep3GroupName:"Starlight Unit", ep3Teams:[],
+    ep3Chem:60, ep3StageBonus:0, ep3BiasSpotlight:false, ep3AngelEdit:false,
+    ep3SeqScore:0, ep3RhythmScore:0, ep3RhythmAcc:1, ep3OsuScore:0,
+    ep4ConceptId:null, ep4GroupName:"XI Mirage", ep4Teams:[],
+    ep4Chem:60, ep4StageBonus:0, ep4BiasSpotlight:false, ep4ViralClip:false,
+    ep4StudioScore:0, ep4RhythmScore:0, ep4RhythmAcc:1, ep4OsuScore:0,
+    ep5SongId:null, ep5DebutName:"AURORA XI", ep5Teams:[],
+    ep5Chem:65, ep5StageBonus:0, ep5BiasCenter:false, ep5HeartfeltSpeech:false,
+    ep5RhythmScore:0, ep5RhythmAcc:1, ep5OsuScore:0, finalFinished:false,
+    twists:[], eliminatedIds:[], supWarn:""
+  };
+}
+
+window.onload = () => { try { if (localStorage.getItem(SAVE_KEY)) document.getElementById('btn-continue').style.display = 'block'; } catch(e){} };
+function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ trainees, state })); } catch(e){} }
+function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (data && data.trainees && data.state) {
+      trainees = data.trainees; state = Object.assign(createDefaultState(), data.state); initAudio();
+      if (state.episode === 2 && state.eliminatedIds.length === 0) goPickSupport(2);
+      else if (state.episode === 4 && state.eliminatedIds.length === 63) goEp4Concept();
+      else if (state.episode === 5 && !state.finalFinished) goEp5Final();
+      else if (state.episode === 5 && state.finalFinished) showFinalDebutScreen();
+      else showRankingUI();
+    }
+  } catch(e) { alert("Gagal memuat save."); }
+}
+function resetAndReload() { try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }
+
+function initData() {
+  trainees = RAW_ROSTER.map(r => ({
+    id:r[0], name:r[1], age:r[2], cat:r[3], country:r[4], pos:r[5], grade:r[6], oldGrade:r[6], gradeShift:0, arch:r[7], bio:r[8], img:"",
+    points:Math.round(GRADE_BASE_POP[r[6]]*(0.7+Math.random()*0.6)), playerPoints:0, prevRank:null, lastEvent:"", eliminated:false
+  }));
+}
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function getInitials(n) { return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function renderAvatarHTML(t) { return t.img ? `<img src="${t.img}" alt="${t.name}">` : getInitials(t.name); }
+function getBias() { return trainees.find(t=>t.id===state.biasId); }
+
+function startGame(jumpEp) {
+  initAudio(); initData();
+  state = createDefaultState();
+  state.testJumpEp = jumpEp;
+  document.getElementById('bias-header').textContent = jumpEp===1 ? "Pilih 1 Bias (1-Pick)" : `Pilih Bias (Tes Cepat Ep ${jumpEp})`;
+  renderBiasList(); showScreen('scr-bias');
+}
+
+function filterList(mode, cat, btn) {
+  state.biasFilter = cat;
+  document.querySelectorAll('#bias-tabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active'); renderBiasList();
+}
+
+function renderBiasList() {
+  const q = document.getElementById('bias-search').value.toLowerCase();
+  const box = document.getElementById('bias-list'); box.innerHTML = '';
+  trainees.filter(t => (state.biasFilter==='ALL'||t.cat===state.biasFilter) && (t.name.toLowerCase().includes(q)||t.country.toLowerCase().includes(q)||t.pos.toLowerCase().includes(q)))
+  .forEach(t => {
+    const div = document.createElement('div');
+    div.className = 't-card' + (state.biasId===t.id ? ' selected' : '');
+    div.onclick = () => {
+      state.biasId = t.id;
+      document.getElementById('bias-preview').innerHTML = `Bias: <b style="color:var(--pink-soft)">${t.name}</b> (${t.country}) • Grade: <b>?</b>`;
+      document.getElementById('btn-lock-bias').disabled = false; renderBiasList();
+    };
+    div.innerHTML = `<div class="avatar cat-${t.cat}">${renderAvatarHTML(t)}</div><div class="t-info"><div class="t-name">${t.name} <span style="font-size:11px;color:var(--muted)">(${t.age})</span></div><div class="t-meta">${t.country} • ${t.pos} • ${t.arch}</div><div class="t-bio">${t.bio}</div></div><div class="grade-badge g-unknown">?</div>`;
+    box.appendChild(div);
+  });
+}
+
+function ensureBiasInsideCutoff(cut) {
+  trainees.sort((a,b)=>b.points-a.points);
+  const idx = trainees.findIndex(t=>t.id===state.biasId);
+  if (idx >= cut) {
+    const target = trainees[Math.max(0, cut - 5)];
+    const tmp = target.points;
+    target.points = getBias().points;
+    getBias().points = tmp + 80;
+    trainees.sort((a,b)=>b.points-a.points);
+  }
+}
+
+function confirmBias() {
+  if (state.testJumpEp >= 2) {
+    state.gradesRevealed = true;
+    const pool = trainees.filter(t=>t.id!==state.biasId);
+    for (let i=0;i<4;i++) state.ep1SupportIds.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);
+    trainees.forEach(t => {
+      if (['D','F'].includes(t.grade) && Math.random()<0.28) { t.points+=1050; t.lastEvent="🌟 KEJUTAN VIRAL!"; }
+      if (['A','B'].includes(t.grade) && Math.random()<0.22) { t.points-=700; t.lastEvent="💔 VOICE CRACK!"; }
+      t.points = Math.max(200, t.points);
+    });
+    getBias().points += 1200;
+    trainees.sort((a,b)=>b.points-a.points);
+    trainees.forEach((t,i)=>t.prevRank=i+1);
+    if (state.testJumpEp === 2) { goPickSupport(2); return; }
+
+    // Simulasi Ep 2 -> Top 66
+    trainees.forEach(t=>t.points+=Math.round(GRADE_BASE_POP[t.grade]*(0.4+Math.random()*0.6)));
+    getBias().points += 1500;
+    ensureBiasInsideCutoff(66);
+    trainees.forEach((t,idx)=>{ t.eliminated = idx>=66; });
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    if (state.testJumpEp === 3) { startReEvaluation(); return; }
+
+    // Simulasi Ep 3 -> Top 33
+    const surv3 = trainees.filter(t=>!t.eliminated);
+    surv3.forEach((t,i)=>{
+      const g = i<8?"A":(i<18?"B":(i<25?"C":(i<30?"D":"F")));
+      t.grade = g; t.points += Math.round(GRADE_BASE_POP[g]*(0.45+Math.random()*0.55));
+    });
+    getBias().points += 1800;
+    ensureBiasInsideCutoff(33);
+    trainees.forEach((t,idx)=>{ t.eliminated = idx>=33; t.prevRank = idx+1; });
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    if (state.testJumpEp === 4) { goEp4Concept(); return; }
+
+    // Simulasi Ep 4 -> Top 22 Finalis untuk Tes Cepat Ep 5
+    const surv4 = trainees.filter(t=>!t.eliminated);
+    surv4.forEach(t=>{ t.points += Math.round(GRADE_BASE_POP[t.grade]*(0.45+Math.random()*0.6)); });
+    getBias().points += 1900;
+    ensureBiasInsideCutoff(22);
+    trainees.forEach((t,idx)=>{ t.eliminated = idx>=22; t.prevRank = idx+1; });
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    goEp5Final();
+  } else { goAuditionStory(); }
+}
+
+// === EP 3: RE-EVALUASI KELAS ===
+function startReEvaluation() {
+  state.episode = 3;
+  const b = getBias();
+  if (b.eliminated) {
+    const r66 = trainees[65]; r66.eliminated=true; b.eliminated=false; b.points=r66.points+10;
+    trainees.sort((a,b)=>b.points-a.points);
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    b.lastEvent = "🎟️ WILDCARD SAVE";
+  }
+  const survivors = trainees.filter(t=>!t.eliminated);
+  const scored = survivors.map((t, idx) => {
+    t.oldGrade = t.grade;
+    let sc = (66 - idx) * 2.0;
+    if (t.lastEvent.includes("VIRAL") || t.lastEvent.includes("DARK HORSE")) sc += 52;
+    if (t.lastEvent.includes("CRACK") || t.lastEvent.includes("SALAH") || t.lastEvent.includes("INSIDEN")) sc -= 48;
+    if (state.ep2SupportIds.includes(t.id) && state._ep2Summary && state._ep2Summary.myWon) sc += 25;
+    sc += (Math.random() * 48 - 24);
+    return { t, sc };
+  }).sort((a, b) => b.sc - a.sc);
+
+  scored.forEach((item, rankIdx) => {
+    const newG = rankIdx < 10 ? "A" : (rankIdx < 26 ? "B" : (rankIdx < 42 ? "C" : (rankIdx < 54 ? "D" : "F")));
+    item.t.gradeShift = GRADES_ORDER.indexOf(item.t.oldGrade) - GRADES_ORDER.indexOf(newG);
+    item.t.grade = newG;
+  });
+
+  const shiftTxt = b.gradeShift>0 ? `<span style="color:var(--ok)">🔥 NAIK ${b.gradeShift} KELAS!</span>` : (b.gradeShift<0 ? `<span style="color:var(--bad)">💔 TURUN ${Math.abs(b.gradeShift)} KELAS!</span>` : `<span style="color:var(--gold)">✨ BERTAHAN</span>`);
+  document.getElementById('reeval-bias-card').innerHTML = `
+    <div style="font-size:11px;color:var(--pink-soft);font-weight:800;">HASIL RE-EVALUASI BIAS KAMU</div>
+    <div style="font-size:18px;font-weight:900;margin:4px 0;">${b.name} (${b.country})</div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0;">
+      <div class="grade-badge g-${b.oldGrade}" style="width:42px;height:42px;font-size:20px;">${b.oldGrade}</div>
+      <span style="font-size:20px;font-weight:900;">➔</span>
+      <div class="grade-badge g-${b.grade}" style="width:48px;height:48px;font-size:24px;box-shadow:0 0 18px rgba(255,215,0,0.5);">${b.grade}</div>
+    </div>
+    <div style="font-size:13px;font-weight:800;">${shiftTxt}</div>`;
+  saveProgress();
+  renderReEvalList('SHIFT', document.querySelector('#reeval-tabs .tab'));
+  showScreen('scr-reeval');
+}
+
+function renderReEvalList(mode, btn) {
+  if (btn) { document.querySelectorAll('#reeval-tabs .tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); }
+  const box = document.getElementById('reeval-list'); box.innerHTML = '';
+  let list = trainees.filter(t=>!t.eliminated);
+  if (mode==='SHIFT') list = list.filter(t=>t.gradeShift!==0).sort((a,b)=>Math.abs(b.gradeShift)-Math.abs(a.gradeShift));
+  else if (mode==='UP') list = list.filter(t=>t.gradeShift>0).sort((a,b)=>b.gradeShift-a.gradeShift);
+  else if (mode==='DN') list = list.filter(t=>t.gradeShift<0).sort((a,b)=>a.gradeShift-b.gradeShift);
+  if (!list.length) { box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px;">Tidak ada perubahan kelas di kategori ini.</div>`; return; }
+  list.forEach(t => {
+    const isMine = t.id===state.biasId || state.ep2SupportIds.includes(t.id);
+    const arrow = t.gradeShift>0 ? `<span style="color:var(--ok)">▲${t.gradeShift}</span>` : (t.gradeShift<0 ? `<span style="color:var(--bad)">▼${Math.abs(t.gradeShift)}</span>` : `<span style="color:var(--muted)">—</span>`);
+    const div = document.createElement('div');
+    div.className = 't-card' + (isMine?' selected':''); div.style.cursor='default';
+    div.innerHTML = `<div class="avatar cat-${t.cat}">${renderAvatarHTML(t)}</div><div class="t-info"><div class="t-name">${t.name} ${t.id===state.biasId?'<span style="color:var(--gold);font-size:10px;">[BIAS]</span>':(state.ep2SupportIds.includes(t.id)?'<span style="color:var(--pink-soft);font-size:10px;">[SUP EP2]</span>':'')}</div><div class="t-meta">${t.country} • ${t.pos}</div></div><div class="shift-pill"><span class="grade-badge g-${t.oldGrade}" style="width:22px;height:22px;font-size:10px;">${t.oldGrade}</span><span>→</span><span class="grade-badge g-${t.grade}" style="width:24px;height:24px;font-size:11px;">${t.grade}</span>${arrow}</div>`;
+    box.appendChild(div);
+  });
+}
+
+// === EP 3: POSITION BATTLE ===
+function goEp3Position() {
+  state.ep3Pos="Vocal"; state.ep3SongId=null;
+  document.querySelectorAll('#pos-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.getElementById('btn-lock-pos').disabled=true;
+  document.getElementById('pos-preview').textContent="Pilih 1 lagu Position di atas";
+  renderPosSongs(); showScreen('scr-pos');
+}
+function selectPosition(pos, btn) {
+  state.ep3Pos=pos; state.ep3SongId=null;
+  document.querySelectorAll('#pos-tabs .tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('btn-lock-pos').disabled=true;
+  document.getElementById('pos-preview').textContent=`Pilih 1 lagu ${pos} di atas`; renderPosSongs();
+}
+function renderPosSongs() {
+  const box = document.getElementById('pos-song-list'); box.innerHTML = '';
+  EP3_SONGS[state.ep3Pos].forEach(s => {
+    const div = document.createElement('div');
+    div.className = 't-card' + (state.ep3SongId===s.id?' selected':'');
+    div.onclick = () => { state.ep3SongId=s.id; document.getElementById('btn-lock-pos').disabled=false; document.getElementById('pos-preview').innerHTML=`Posisi: <b style="color:var(--gold)">${state.ep3Pos}</b> • Lagu: <b>${s.title}</b>`; renderPosSongs(); };
+    div.innerHTML = `<div class="avatar cat-${state.ep3Pos==='Vocal'?'G':(state.ep3Pos==='Dance'?'J':'K')}">${state.ep3Pos==='Vocal'?'🎤':(state.ep3Pos==='Dance'?'💃':'🎧')}</div><div class="t-info"><div class="t-name">${s.title}</div><div class="t-meta">${state.ep3Pos} Position Battle (6 Member)</div><div class="t-bio">${s.desc}</div></div>`;
+    box.appendChild(div);
+  });
+}
+
+function drawEp3RandomSupportAndShowBracket() {
+  playTone(783.99, 0.15);
+  state.ep3GroupName = document.getElementById('ep3-group-name').value.trim() || "Starlight Unit";
+  const pool = trainees.filter(t => !t.eliminated && t.id !== state.biasId);
+  const pickRandom = (arr, count) => arr.slice().sort(() => Math.random() - 0.5).slice(0, count);
+  state.ep3SupportIds = [
+    ...pickRandom(pool.filter(t=>t.grade==='A'), 1),
+    ...pickRandom(pool.filter(t=>t.grade==='B'), 1),
+    ...pickRandom(pool.filter(t=>['C','D','F'].includes(t.grade)), 3)
+  ].map(t => t.id);
+
+  const allSongs = [...EP3_SONGS.Vocal.map(s=>({...s,pos:'Vocal'})),...EP3_SONGS.Dance.map(s=>({...s,pos:'Dance'})),...EP3_SONGS.Rap.map(s=>({...s,pos:'Rap'}))];
+  const myIds = new Set([state.biasId, ...state.ep3SupportIds]);
+  const others = trainees.filter(t=>!t.eliminated&&!myIds.has(t.id)).sort(()=>Math.random()-0.5);
+  const npcChunks = Array.from({length:10},()=>[]); others.forEach((t,i)=>npcChunks[i%10].push(t.id));
+  const poolNames = NPC_GROUP_NAMES.filter(n=>n.toLowerCase()!==state.ep3GroupName.toLowerCase()).sort(()=>Math.random()-0.5);
+  let nIdx=0, cIdx=0;
+  state.ep3Teams = allSongs.map(s => {
+    const isMe = s.id === state.ep3SongId;
+    return { songId:s.id, title:s.title, pos:s.pos, isPlayer:isMe, name:isMe?state.ep3GroupName:poolNames[nIdx++], members:isMe?[state.biasId,...state.ep3SupportIds]:npcChunks[cIdx++], score:0, wonPos:false, mvpName:"", note:"" };
+  });
+
+  const myT = state.ep3Teams.find(t=>t.isPlayer);
+  const chipsHTML = myT.members.map(id => {
+    const m = trainees.find(x => x.id === id), isB = id === state.biasId;
+    return `<span class="chip-member" style="border:1px solid ${isB?'var(--gold)':'rgba(255,255,255,0.15)'};"><b class="g-${m.grade}" style="padding:1px 5px;border-radius:4px;font-size:10px;">${m.grade}</b>${isB?'🌟':''}${m.name}</span>`;
+  }).join('');
+
+  document.getElementById('bracket-header').textContent = "🎲 Hasil Undian Unit Acak Ep 3";
+  document.getElementById('bracket-pill').textContent = "1A • 1B • 3C/D/F";
+  document.getElementById('my-vs-card').innerHTML = `<div style="text-align:center;font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">${myT.pos==='Vocal'?'🎤':(myT.pos==='Dance'?'💃':'🎧')} UNIT KAMU: "${myT.name}" • "${myT.title}"</div><div style="font-size:10.5px;color:var(--pink-soft);text-align:center;margin-bottom:5px;">Hasil Undian Acak (1 Bias + 1 A + 1 B + 3 C/D/F):</div><div style="text-align:center;">${chipsHTML}</div>`;
+  document.getElementById('bracket-sub').textContent = "Seluruh 11 Tim (4 Vocal, 4 Dance, 3 Rap):";
+  const box = document.getElementById('all-bracket-list'); box.innerHTML = '';
+  state.ep3Teams.forEach(tm => {
+    const div = document.createElement('div'); div.className = 'song-match-card' + (tm.isPlayer?' my-song':'');
+    div.innerHTML = `<div class="song-title-bar"><span>${tm.pos==='Vocal'?'🎤':(tm.pos==='Dance'?'💃':'🎧')} ${tm.name}${tm.isPlayer?' (KAMU)':''}</span><span style="color:var(--gold);font-size:10.5px;">${tm.pos} • "${tm.title}"</span></div><div style="color:var(--muted);line-height:1.35;">${formatTeamMembers(tm.members)}</div>`;
+    box.appendChild(div);
+  });
+  document.getElementById('btn-bracket-go').textContent = "MASUK DRAMA & LATIHAN POSITION BATTLE →";
+  showScreen('scr-bracket');
+}
+
+// === EP 4: CONCEPT EVALUATION ===
+function goEp4Concept() {
+  state.episode = 4;
+  const b = getBias();
+  if (b.eliminated) {
+    const r33 = trainees[32]; r33.eliminated=true; b.eliminated=false; b.points=r33.points+15;
+    trainees.sort((a,b)=>b.points-a.points);
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    b.lastEvent = "🎟️ WILDCARD SAVE";
+  }
+  state.ep4ConceptId = null;
+  document.getElementById('btn-lock-concept').disabled = true;
+  document.getElementById('concept-preview').textContent = "Pilih 1 Lagu Konsep Orisinal di atas";
+  renderConceptList(); saveProgress(); showScreen('scr-concept');
+}
+
+function renderConceptList() {
+  const b = getBias();
+  const box = document.getElementById('concept-list'); box.innerHTML = '';
+  EP4_CONCEPTS.forEach(c => {
+    const biasFits = c.fit.includes(b.arch);
+    const div = document.createElement('div');
+    div.className = 't-card' + (state.ep4ConceptId===c.id ? ' selected' : '');
+    div.onclick = () => {
+      state.ep4ConceptId = c.id;
+      document.getElementById('btn-lock-concept').disabled = false;
+      document.getElementById('concept-preview').innerHTML = `Konsep: <b style="color:var(--gold)">${c.title}</b> (${c.concept})`;
+      renderConceptList();
+    };
+    div.innerHTML = `<div class="avatar cat-${c.id%3===0?'K':(c.id%3===1?'J':'G')}">💎</div><div class="t-info"><div class="t-name">${c.title} ${biasFits?'<span style="color:var(--ok);font-size:10px;">[COCOK BIAS!]</span>':''}</div><div class="t-meta">${c.concept} • Cocok: ${c.fit.join(', ')}</div><div class="t-bio">${c.desc}</div></div>`;
+    box.appendChild(div);
+  });
+}
+
+function generateEp4TeamsAndShowBracket() {
+  state.ep4GroupName = document.getElementById('ep4-group-name').value.trim() || "XI Mirage";
+  const myIds = new Set([state.biasId, ...state.ep4SupportIds]);
+  const others = trainees.filter(t => !t.eliminated && !myIds.has(t.id)).sort(() => Math.random() - 0.5);
+  const npcChunks = Array.from({ length: 5 }, () => []);
+  others.forEach((t, i) => npcChunks[i % 5].push(t.id));
+
+  const poolNames = NPC_GROUP_NAMES.filter(n => n.toLowerCase() !== state.ep4GroupName.toLowerCase()).sort(() => Math.random() - 0.5);
+  let nIdx = 0, cIdx = 0;
+
+  state.ep4Teams = EP4_CONCEPTS.map(c => {
+    const isMe = c.id === state.ep4ConceptId;
+    return {
+      conceptId: c.id, title: c.title, concept: c.concept, fit: c.fit, isPlayer: isMe,
+      name: isMe ? state.ep4GroupName : poolNames[nIdx++],
+      members: isMe ? [state.biasId, ...state.ep4SupportIds] : npcChunks[cIdx++],
+      score: 0, wonConcept: false, mvpName: "", note: ""
+    };
+  });
+
+  const myT = state.ep4Teams.find(t => t.isPlayer);
+  const chipsHTML = myT.members.map(id => {
+    const m = trainees.find(x => x.id === id), isB = id === state.biasId, isManual = state.ep4ManualIds.includes(id);
+    const icon = isB ? '🌟' : (isManual ? '🎯' : '🎲');
+    const bCol = isB ? 'var(--gold)' : (isManual ? '#38bdf8' : 'rgba(255,133,184,0.65)');
+    return `<span class="chip-member" style="border:1px solid ${bCol};"><b class="g-${m.grade}" style="padding:1px 5px;border-radius:4px;font-size:10px;">${m.grade}</b>${icon} ${m.name}</span>`;
+  }).join('');
+
+  document.getElementById('bracket-header').textContent = "Ep 4: 6 Tim Concept Evaluation";
+  document.getElementById('bracket-pill').textContent = "33 SURVIVORS";
+  document.getElementById('my-vs-card').innerHTML = `<div style="text-align:center;font-size:12px;font-weight:800;color:var(--gold);margin-bottom:5px;">💎 TIM KAMU: "${myT.name}" • Lagu: "${myT.title}"</div><div style="font-size:10.5px;color:var(--pink-soft);text-align:center;margin-bottom:5px;">🌟 Bias • 🎯 2 Pilihanmu • 🎲 3 Acak Sistem:</div><div style="text-align:center;">${chipsHTML}</div>`;
+  document.getElementById('bracket-sub').textContent = "Seluruh 6 Lagu Konsep Orisinal (33 Peserta):";
+  const box = document.getElementById('all-bracket-list'); box.innerHTML = '';
+  state.ep4Teams.forEach(tm => {
+    const div = document.createElement('div'); div.className = 'song-match-card' + (tm.isPlayer ? ' my-song' : '');
+    div.innerHTML = `<div class="song-title-bar"><span>💎 ${tm.name} (${tm.members.length} org)${tm.isPlayer?' — KAMU':''}</span><span style="color:var(--gold);font-size:10.5px;">"${tm.title}"</span></div><div style="color:var(--muted);line-height:1.35;">${formatTeamMembers(tm.members)}</div>`;
+    box.appendChild(div);
+  });
+  document.getElementById('btn-bracket-go').textContent = "MASUK DRAMA KONSEP & STUDIO RECORDING →";
+  showScreen('scr-bracket');
+}
+
+// === EP 5: FINAL DEBUT NIGHT (22 -> 11) ===
+function goEp5Final() {
+  state.episode = 5;
+  state.finalFinished = false;
+  const b = getBias();
+  if (b.eliminated) {
+    const r22 = trainees[21]; r22.eliminated=true; b.eliminated=false; b.points=r22.points+20;
+    trainees.sort((a,b)=>b.points-a.points);
+    state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+    b.lastEvent = "🎟️ WILDCARD FINAL";
+  }
+  state.ep5SongId = null;
+  document.getElementById('btn-lock-final').disabled = true;
+  document.getElementById('final-preview').textContent = "Pilih 1 Lagu Final di atas";
+  renderFinalSongList(); saveProgress(); showScreen('scr-final');
+}
+
+function renderFinalSongList() {
+  const b = getBias();
+  const box = document.getElementById('final-song-list'); box.innerHTML = '';
+  EP5_SONGS.forEach(s => {
+    const fit = s.fit.includes(b.arch);
+    const div = document.createElement('div');
+    div.className = 't-card' + (state.ep5SongId===s.id ? ' selected' : '');
+    div.onclick = () => {
+      state.ep5SongId = s.id;
+      document.getElementById('btn-lock-final').disabled = false;
+      document.getElementById('final-preview').innerHTML = `Lagu Final: <b style="color:var(--gold)">${s.title}</b> (11 vs 11)`;
+      renderFinalSongList();
+    };
+    div.innerHTML = `<div class="avatar cat-${s.id===0?'G':'K'}">👑</div><div class="t-info"><div class="t-name">${s.title} ${fit?'<span style="color:var(--ok);font-size:10px;">[COCOK BIAS!]</span>':''}</div><div class="t-meta">${s.concept} • 11 Finalis</div><div class="t-bio">${s.desc}</div></div>`;
+    box.appendChild(div);
+  });
+}
+
+function generateEp5TeamsAndShowBracket() {
+  state.ep5DebutName = document.getElementById('ep5-debut-name').value.trim().toUpperCase() || "AURORA XI";
+  const myPicked = new Set([state.biasId, ...state.ep5SupportIds]);
+  const remaining = trainees.filter(t => !t.eliminated && !myPicked.has(t.id)).sort(() => Math.random() - 0.5);
+  // 22 finalis -> 4 dipilih pemain (1 Bias + 3 Support), 18 sisanya dibagi: 7 masuk tim pemain (=11), 11 masuk tim lawan (=11)!
+  const myExtra = remaining.slice(0, 7).map(t => t.id);
+  const rivalMembers = remaining.slice(7).map(t => t.id);
+  const myFullTeam = [state.biasId, ...state.ep5SupportIds, ...myExtra];
+
+  state.ep5Teams = EP5_SONGS.map(s => {
+    const isMe = s.id === state.ep5SongId;
+    return {
+      songId:s.id, title:s.title, concept:s.concept, fit:s.fit, isPlayer:isMe,
+      name: isMe ? `Tim ${s.title.replace('XI: ','')} (KAMU)` : `Tim ${s.title.replace('XI: ','')} (RIVAL)`,
+      members: isMe ? myFullTeam : rivalMembers,
+      score:0, wonFinal:false, mvpName:"", note:""
+    };
+  });
+
+  const myT = state.ep5Teams.find(t => t.isPlayer);
+  const rivT = state.ep5Teams.find(t => !t.isPlayer);
+  document.getElementById('bracket-header').textContent = "👑 Ep 5: Formasi 11 vs 11 Final";
+  document.getElementById('bracket-pill').textContent = "22 FINALIS";
+  document.getElementById('my-vs-card').innerHTML = `<div style="text-align:center;font-size:12px;font-weight:800;color:var(--gold);">👑 DEBUT NIGHT: "${myT.title}" VS "${rivT.title}"</div><div style="font-size:10.5px;color:var(--pink-soft);text-align:center;margin-top:4px;">Grup Debut Impianmu: <b style="color:#fff">${state.ep5DebutName}</b> • Bias + 3 Supportmu + 7 Finalis lain</div>`;
+  document.getElementById('bracket-sub').textContent = "Susunan Lengkap 2 Tim Lagu Final (11 vs 11):";
+  const box = document.getElementById('all-bracket-list'); box.innerHTML = '';
+  state.ep5Teams.forEach(tm => {
+    const div = document.createElement('div'); div.className = 'song-match-card' + (tm.isPlayer ? ' my-song' : '');
+    const listStr = tm.members.map(id => {
+      const m = trainees.find(x => x.id === id);
+      const tag = id===state.biasId ? "🌟" : (state.ep5SupportIds.includes(id) ? "🤝" : "");
+      return `${tag}${m.name} (${m.grade})`;
+    }).join(", ");
+    div.innerHTML = `<div class="song-title-bar"><span>👑 ${tm.name} (${tm.members.length} Org)</span><span style="color:var(--gold);font-size:10.5px;">${tm.concept}</span></div><div style="color:var(--muted);line-height:1.4;">${listStr}</div>`;
+    box.appendChild(div);
+  });
+  document.getElementById('btn-bracket-go').textContent = "MASUK PANGGUNG FINAL DEBUT NIGHT →";
+  showScreen('scr-bracket');
+}
+
+function proceedFromBracket() {
+  if (state.episode === 2) startEp2Drama();
+  else if (state.episode === 3) startEp3Drama();
+  else if (state.episode === 4) startEp4Drama();
+  else startEp5Drama();
+}
+
+// === EP 2: LAGU & 18 GRUP ===
+function goPickSongAndName() {
+  state.ep2SongIdx=null; document.getElementById('btn-lock-song').disabled=true;
+  document.getElementById('song-preview').textContent="Pilih 1 dari 9 lagu di atas"; renderSongList(); showScreen('scr-song');
+}
+function renderSongList() {
+  const box = document.getElementById('song-list'); box.innerHTML = '';
+  EP2_SONGS.forEach((s, idx) => {
+    const div = document.createElement('div'); div.className = 't-card' + (state.ep2SongIdx===idx?' selected':'');
+    div.onclick = () => { state.ep2SongIdx=idx; document.getElementById('btn-lock-song').disabled=false; document.getElementById('song-preview').innerHTML=`Lagu terpilih: <b style="color:var(--gold)">${s.title}</b> (${s.genre})`; renderSongList(); };
+    div.innerHTML = `<div class="avatar cat-${idx%3===0?'K':(idx%3===1?'J':'G')}">🎵</div><div class="t-info"><div class="t-name">${idx+1}. ${s.title}</div><div class="t-meta">${s.genre}</div><div class="t-bio">2 Tim (5–6 orang) berduel untuk +750 Benefit!</div></div>`;
+    box.appendChild(div);
+  });
+}
+function generate18TeamsAndShowBracket() {
+  state.ep2GroupName = document.getElementById('custom-group-name').value.trim() || "Aurora XI";
+  const myIds = new Set([state.biasId,...state.ep2SupportIds]);
+  const myMembers = trainees.filter(t=>myIds.has(t.id));
+  const others = trainees.filter(t=>!myIds.has(t.id)).sort(()=>Math.random()-0.5);
+  const npcTeams = Array.from({length:17},()=>[]); others.forEach((t,i)=>npcTeams[i%17].push(t));
+  const poolNames = NPC_GROUP_NAMES.filter(n=>n.toLowerCase()!==state.ep2GroupName.toLowerCase()).sort(()=>Math.random()-0.5);
+  let nIdx=0, tIdx=0;
+  state.ep2Bracket = EP2_SONGS.map((song, sIdx) => {
+    if (sIdx===state.ep2SongIdx) {
+      const rName = poolNames[nIdx++]; state.ep2RivalGroupName = rName;
+      return { song, isMyMatch:true, teamA:{name:state.ep2GroupName,isPlayer:true,members:myMembers.map(m=>m.id),score:0,won:false,note:""}, teamB:{name:rName,isPlayer:false,members:npcTeams[tIdx++].map(m=>m.id),score:0,won:false,note:""} };
+    }
+    return { song, isMyMatch:false, teamA:{name:poolNames[nIdx++],isPlayer:false,members:npcTeams[tIdx++].map(m=>m.id),score:0,won:false,note:""}, teamB:{name:poolNames[nIdx++],isPlayer:false,members:npcTeams[tIdx++].map(m=>m.id),score:0,won:false,note:""} };
+  });
+  document.getElementById('bracket-header').textContent="Daftar 9 Lagu & 18 Grup"; document.getElementById('bracket-pill').textContent="5–6 ORG / GRUP";
+  document.getElementById('bracket-sub').textContent="Seluruh Matchup 9 Lagu (18 Grup = 96 Peserta):";
+  document.getElementById('btn-bracket-go').textContent="MASUK DISKUSI TIM (LEADER, VOCAL, CENTER) →";
+  const m = state.ep2Bracket.find(x=>x.isMyMatch);
+  document.getElementById('my-vs-card').innerHTML = `<div style="text-align:center;font-size:12px;font-weight:800;color:var(--gold);">⚔️ DUEL LAGU: "${m.song.title}" (${m.song.genre})</div><div class="vs-row"><div class="vs-team" style="border-color:var(--pink);"><b style="color:var(--pink-soft);font-size:11.5px;">${m.teamA.name} (${m.teamA.members.length} Org)</b><br>${formatTeamMembers(m.teamA.members)}</div><div class="vs-badge">VS</div><div class="vs-team"><b style="color:#38bdf8;font-size:11.5px;">${m.teamB.name} (${m.teamB.members.length} Org)</b><br>${formatTeamMembers(m.teamB.members)}</div></div>`;
+  const box = document.getElementById('all-bracket-list'); box.innerHTML = '';
+  state.ep2Bracket.forEach((x, idx) => {
+    const div = document.createElement('div'); div.className = 'song-match-card' + (x.isMyMatch?' my-song':'');
+    div.innerHTML = `<div class="song-title-bar"><span>🎵 Lagu ${idx+1}: ${x.song.title}</span><span style="color:var(--muted);font-size:10px;">${x.song.genre}</span></div><div class="team-line"><b style="color:${x.teamA.isPlayer?'var(--gold)':'#fff'}">${x.teamA.name} (${x.teamA.members.length} org)${x.teamA.isPlayer?' — KAMU':''}</b>:<br><span style="color:var(--muted)">${formatTeamMembers(x.teamA.members)}</span></div><div class="team-line"><b style="color:${x.isMyMatch?'#38bdf8':'#fff'}">${x.teamB.name} (${x.teamB.members.length} org)${x.isMyMatch?' — RIVAL':''}</b>:<br><span style="color:var(--muted)">${formatTeamMembers(x.teamB.members)}</span></div>`;
+    box.appendChild(div);
+  });
+  showScreen('scr-bracket');
+}
+function formatTeamMembers(ids) { return ids.map(id=>{ const t=trainees.find(x=>x.id===id); return `${id===state.biasId?"🌟":""}${t.name} (${t.grade})`; }).join(", "); }
+
+// === STORY & DRAMA ===
+function goAuditionStory() {
+  const b = getBias(); state.phase="AUDITION";
+  state.storyQueue = [
+    { speaker:"MC Nasional", text:`Selamat datang di <b>National Producer : XI</b>! 96 gadis dari Korea, Jepang, dan Global bersaing merebut 11 kursi debut.` },
+    { speaker:"Narator", text:`Kamu memilih mendukung <b>${b.name}</b> (${b.country}). Ingat, di panggung live nanti apa pun bisa terjadi!` },
+    { speaker:b.name, text:`"Aku gugup sekaligus bersemangat untuk Evaluasi Awal ini. Tolong dukung aku, National Producer!"` },
+    { speaker:"Mentor Utama", text:`Tunjukkan bakatmu, ${b.name}! Mainkan Minigame Rhythm sekarang untuk menentukan Grade awalmu!` }
+  ];
+  state.storyIdx=0; setupStoryUI("Episode 1: Evaluasi Awal","AUDISI",b); showScreen('scr-story');
+}
+function goThemeSongStory() {
+  const b = getBias(), sups = trainees.filter(t=>state.ep1SupportIds.includes(t.id)).map(s=>s.name).join(', ');
+  state.phase="THEME";
+  state.storyQueue = [
+    { speaker:"Narator", text:`Grade A–F telah diumumkan! Banyak peserta berbakat yang harus berjuang dari Kelas F!` },
+    { speaker:"Asrama K-J-G", text:`${b.name} (Grade ${b.grade}) berlatih bersama Support Episode 1: <b>${sups}</b>.` },
+    { speaker:"Sutradara Panggung", text:`Tekanan panggung live bisa membuat Grade A terpeleset, atau membuat Grade F tampil ajaib!` }
+  ];
+  state.storyIdx=0; setupStoryUI("Episode 1: Theme Song","MISI UTAMA",b); showScreen('scr-story');
+}
+function startEp2Drama() {
+  const b = getBias(), song = EP2_SONGS[state.ep2SongIdx], team = [b, ...trainees.filter(t=>state.ep2SupportIds.includes(t.id))];
+  state.phase="EP2_BATTLE"; state.ep2Chem=55+song.chem; state.ep2StageBonus=song.bonus; state.ep2UnderdogViral=false; state.ep2BiasSpotlight=false;
+  const fM = team.find(m=>m.grade==='F')||team[team.length-1], lC = team.find(m=>m.id!==b.id&&m.arch==='Leader')||team.find(m=>m.id!==b.id);
+  const vC = team.slice().sort((a,b)=>GRADES_ORDER.indexOf(a.grade)-GRADES_ORDER.indexOf(b.grade)).find(m=>m.id!==b.id)||team[1];
+  const multi = new Set(team.map(m=>m.cat)).size > 1;
+  state.storyQueue = [
+    { speaker:`Ruang Latihan "${state.ep2GroupName}"`, text:`Grup <b>${state.ep2GroupName}</b> (${team.length} org) bersiap membawakan <b>"${song.title}"</b> melawan <b>${state.ep2RivalGroupName}</b>!` },
+    { speaker:multi?"Konflik Bahasa K-J-G!":"Diskusi Ruang Latihan", text:multi?`Latihan macet karena kendala bahasa antar peserta! Siapa jadi <b>LEADER</b>?`:`Tekanan duel memuncak! Siapa jadi <b>LEADER</b> grup ${state.ep2GroupName}?`,
+      choices:[
+        { label:`👑 Tunjuk <b>${lC.name}</b> — menenangkan tim (+15 Chemistry)`, action:()=>{state.ep2Roles.leader=lC.name; state.ep2Chem+=15;} },
+        { label:`🌟 Jadikan <b>${b.name}</b> (Bias) sebagai Leader (+Bias Spotlight, +5 Chem)`, action:()=>{state.ep2Roles.leader=b.name; state.ep2Chem+=5; state.ep2BiasSpotlight=true;} },
+        { label:`🤝 Sistem Co-Leader K-J-G (+20 Chemistry!)`, action:()=>{state.ep2Roles.leader="Co-Leader Tim"; state.ep2Chem+=20;} }
+      ]
+    },
+    { speaker:"Drama Posisi MAIN VOCAL", text:`${fM.name} (Grade ${fM.grade}) ingin mencoba nada tinggi utama, sementara ${vC.name} (Grade ${vC.grade}) juga mengincarnya.`,
+      choices:[
+        { label:`🎤 Berikan ke <b>${vC.name}</b> (Grade ${vC.grade}) (+260 Skor Grup)`, action:()=>{state.ep2Roles.mainVocal=vC.name; state.ep2StageBonus+=260;} },
+        { label:`🔥 Beri kesempatan Underdog <b>${fM.name}</b> (Grade ${fM.grade})! (Peluang keajaiban tinggi!)`, action:()=>{state.ep2Roles.mainVocal=fM.name; state.ep2UnderdogViral=true; state.ep2Chem+=8;} },
+        { label:`🌟 Dorong <b>${b.name}</b> (Bias) ambil nada tinggi (+Bias Spotlight, +150 Skor)`, action:()=>{state.ep2Roles.mainVocal=b.name; state.ep2StageBonus+=150; state.ep2BiasSpotlight=true;} }
+      ]
+    },
+    { speaker:"Perebutan Posisi CENTER", text:`Siapa yang berdiri sebagai <b>CENTER</b> grup <b>${state.ep2GroupName}</b>?`,
+      choices:[
+        { label:`✨ Voting adil antar member (+15 Chemistry & +200 Skor)`, action:()=>{state.ep2Roles.center="Pilihan Tim"; state.ep2Chem+=15; state.ep2StageBonus+=200;} },
+        { label:`🌟 Wajibkan <b>${b.name}</b> (Bias) jadi Center mutlak! (+300 Potensi Bias, -8 Chem)`, action:()=>{state.ep2Roles.center=b.name; state.ep2Chem=Math.max(20,state.ep2Chem-8); state.ep2BiasSpotlight=true;} }
+      ]
+    },
+    { speaker:"Pelatih Koreografi", text:`Formasi siap! Selesaikan <b>Puzzle Latihan</b> sebelum naik panggung duel!` }
+  ];
+  state.storyIdx=0; setupStoryUI(`Ep 2: ${state.ep2GroupName}`,"DISKUSI TIM",b); showScreen('scr-story');
+}
+function startEp3Drama() {
+  const b = getBias(), myT = state.ep3Teams.find(t=>t.isPlayer), teamObjs = myT.members.map(id=>trainees.find(t=>t.id===id));
+  const matchCount = teamObjs.filter(t=>t.pos.includes(state.ep3Pos)||t.pos.includes("All-Rounder")).length;
+  state.phase="EP3_POSITION"; state.ep3Chem=55+matchCount*5; state.ep3StageBonus=matchCount*90; state.ep3BiasSpotlight=false; state.ep3AngelEdit=false;
+  const rMate = teamObjs.find(t=>t.id!==b.id)||teamObjs[1], uMate = teamObjs.find(t=>t.id!==b.id&&['C','D','F'].includes(t.grade))||rMate;
+  state.storyQueue = [
+    { speaker:`Ruang Latihan ${state.ep3Pos}: "${myT.name}"`, text:`Tim hasil undian acak (1 A, 1 B, 3 C/D/F) berkumpul membawakan <b>"${myT.title}"</b>! Sinergi Posisi cocok: <b>${matchCount}/6 org</b> (+${matchCount*90} bonus)!` },
+    { speaker:`Drama Killing Part (${state.ep3Pos})`, text:`Pelatih meminta menentukan pembuat aransemen/koreo & <i>Killing Part</i>. ${rMate.name} (${rMate.grade}) menawarkan ide berani, sementara ${b.name} juga ingin mengambil bagian utama.`,
+      choices:[
+        { label:`🔥 Kolaborasi penuh: <b>${b.name}</b> & <b>${rMate.name}</b> berbagi sorotan (+20 Chem, +220 Skor)`, action:()=>{state.ep3Chem+=20; state.ep3StageBonus+=220;} },
+        { label:`🌟 Jadikan <b>${b.name}</b> (Bias) pengambil <i>Killing Part</i> tunggal (+Bias Spotlight, -5 Chem)`, action:()=>{state.ep3BiasSpotlight=true; state.ep3Chem=Math.max(20,state.ep3Chem-5); state.ep3StageBonus+=150;} },
+        { label:`💎 Beri panggung ke <b>${uMate.name}</b> (Grade ${uMate.grade}) untuk kejutan emosional! (+15 Chem)`, action:()=>{state.ep3Chem+=15; state.ep3StageBonus+=180;} }
+      ]
+    },
+    { speaker:"⚠️ WASPADA EVIL EDITING KAMERA!", text:`Saat latihan larut malam, ${uMate.name} kelelahan dan berdebat kecil. Kamera acara sedang menyorot kalian! Sikap ${b.name}?`,
+      choices:[
+        { label:`🤗 Rangkul & bantu latihan privat semalaman — memicu <b>Angel Edit</b> penonton! (+20 Chem, +Viral!)`, action:()=>{state.ep3AngelEdit=true; state.ep3Chem+=20;} },
+        { label:`😤 Fokus keras mengejar kesempurnaan koreo & vokal demi juara #1 (+320 Skor, -5 Chem)`, action:()=>{state.ep3StageBonus+=320; state.ep3Chem=Math.max(20,state.ep3Chem-5);} }
+      ]
+    },
+    { speaker:"Mentor Position", text:`Persiapan selesai! Sebelum naik panggung <b>${myT.title}</b>, uji kekompakan tim di minigame <b>Beat Sequence 3×3</b>!` }
+  ];
+  state.storyIdx=0; setupStoryUI(`Ep 3: ${myT.name}`,state.ep3Pos.toUpperCase(),b); showScreen('scr-story');
+}
+
+function startEp4Drama() {
+  const b = getBias(), myT = state.ep4Teams.find(t=>t.isPlayer), teamObjs = myT.members.map(id=>trainees.find(t=>t.id===id));
+  const fitCount = teamObjs.filter(t=>myT.fit.includes(t.arch)).length;
+  state.phase="EP4_CONCEPT"; state.ep4Chem=58+fitCount*6; state.ep4StageBonus=fitCount*130;
+  state.ep4BiasSpotlight=false; state.ep4ViralClip=false;
+
+  const mate1 = teamObjs.find(t=>t.id!==b.id)||teamObjs[1];
+  const mismatchMate = teamObjs.find(t=>t.id!==b.id&&!myT.fit.includes(t.arch))||mate1;
+
+  state.storyQueue = [
+    { speaker:`Produser Musik: "${myT.title}"`, text:`Selamat datang di <b>Concept Evaluation</b>! Lagu orisinal <b>"${myT.title}"</b> (${myT.concept}) butuh penghayatan total. Kecocokan konsep timmu: <b>${fitCount}/6 member</b> (+${fitCount*130} bonus)!` },
+    { speaker:"Drama Adaptasi Konsep!", text:`${mismatchMate.name} (karakter <i>${mismatchMate.arch}</i>) kesulitan menangkap ekspresi <b>${myT.concept}</b> dan sempat dimarahi produser di ruang rekaman. Apa strategimu?`,
+      choices:[
+        { label:`🎬 Latih ekspresi di depan cermin bersama tim — bikin klip latihan lucu & mengharukan (+20 Chem, +Viral Clip!)`, action:()=>{state.ep4Chem+=20; state.ep4ViralClip=true;} },
+        { label:`🔥 Ubah aransemen vokal agar <b>${b.name}</b> mengambil part klimaks paling sulit (+Bias Spotlight, +260 Skor)`, action:()=>{state.ep4BiasSpotlight=true; state.ep4StageBonus+=260;} }
+      ]
+    },
+    { speaker:"Tawaran Transfer dari Tim Sebelah!", text:`Tim konsep lain kekurangan member karena ada yang pindah konsep, dan meminta <b>${mate1.name}</b> pindah! Jika bertahan, kalian harus kerja ekstra keras. Keputusanmu?`,
+      choices:[
+        { label:`🛡️ Pertahankan formasi 6 orang utuh! Kekompakan kalian bikin produser kagum (+18 Chem, +240 Skor)`, action:()=>{state.ep4Chem+=18; state.ep4StageBonus+=240;} },
+        { label:`⚡ Latihan 16 jam non-stop mengejar Juara #1 demi <b>Benefit Tim</b>! (+380 Skor, risiko kelelahan -6 Chem)`, action:()=>{state.ep4StageBonus+=380; state.ep4Chem=Math.max(25,state.ep4Chem-6);} }
+      ]
+    },
+    { speaker:"Produser Studio", text:`Saatnya masuk ruang rekaman! Rekam 5 <i>Take</i> vokal lagu <b>"${myT.title}"</b> di minigame <b>Studio Recording</b> sekarang!` }
+  ];
+  state.storyIdx=0; setupStoryUI(`Ep 4: ${myT.name}`,"CONCEPT",b); showScreen('scr-story');
+}
+
+function startEp5Drama() {
+  const b = getBias(), myT = state.ep5Teams.find(t=>t.isPlayer), teamObjs = myT.members.map(id=>trainees.find(t=>t.id===id));
+  const fitCount = teamObjs.filter(t=>myT.fit.includes(t.arch)).length;
+  state.phase="EP5_FINAL"; state.ep5Chem=65+fitCount*4; state.ep5StageBonus=fitCount*100;
+  state.ep5BiasCenter=false; state.ep5HeartfeltSpeech=false;
+
+  const rivalA = teamObjs.find(t=>t.id!==b.id && t.grade==='A') || teamObjs[1];
+
+  state.storyQueue = [
+    { speaker:"MC Nasional (Siaran Langsung Final)", text:`Malam penentuan <b>${state.ep5DebutName}</b> telah tiba! 22 finalis dari Korea, Jepang, dan Global berdiri untuk terakhir kalinya di panggung ini sebelum <b>Top 11</b> diumumkan!` },
+    { speaker:`Perebutan Center "${myT.title}"`, text:`Untuk lagu final beranggotakan 11 orang ini, <b>${b.name}</b> dan <b>${rivalA.name}</b> bersaing ketat menjadi <b>Center Killing Part</b>. Pilihanmu?`,
+      choices:[
+        { label:`👑 Dorong <b>${b.name}</b> (Bias) maju menjadi Center Final mutlak! (+Bias Center Spotlight, +300 Skor)`, action:()=>{state.ep5BiasCenter=true; state.ep5StageBonus+=300;} },
+        { label:`🤝 Dual Center <b>${b.name}</b> & <b>${rivalA.name}</b> — harmoni 11 orang memukau juri (+20 Chem, +350 Skor Tim)`, action:()=>{state.ep5Chem+=20; state.ep5StageBonus+=350;} }
+      ]
+    },
+    { speaker:"Surat Terakhir untuk National Producer", text:`Sebelum naik panggung terakhir, kamera menyorot ruang tunggu 22 finalis yang menangis haru mengingat perjuangan dari Episode 1.`,
+      choices:[
+        { label:`💌 ${b.name} membacakan surat terima kasih untuk fans K-J-G (+Heartfelt Viral, +15 Chem)`, action:()=>{state.ep5HeartfeltSpeech=true; state.ep5Chem+=15;} },
+        { label:`🔥 ${b.name} menyalakan semangat tim: "Apapun hasilnya malam ini, kita sudah menang!" (+400 Skor Tim)`, action:()=>{state.ep5StageBonus+=400;} }
+      ]
+    },
+    { speaker:"Sutradara Final Live", text:`Lampu stadion menyala! Pimpin <b>${b.name}</b> di <b>Panggung Live Terakhir</b> sekarang!` }
+  ];
+  state.storyIdx=0; setupStoryUI(`FINAL: ${state.ep5DebutName}`,"DEBUT NIGHT",b); showScreen('scr-story');
+}
+
+function setupStoryUI(title, tag, char) {
+  document.getElementById('story-title').textContent=title; document.getElementById('story-tag').textContent=tag;
+  const av=document.getElementById('story-avatar'); av.className=`spotlight cat-${char.cat}`; av.innerHTML=renderAvatarHTML(char);
+  document.getElementById('story-char-name').textContent=char.name;
+  document.getElementById('story-char-meta').textContent=`${char.country} • ${char.pos} • Grade: ${state.gradesRevealed?char.grade:'?'}`;
+  renderStoryLine();
+}
+function renderStoryLine() {
+  const s = state.storyQueue[state.storyIdx];
+  document.getElementById('story-speaker').textContent=s.speaker; document.getElementById('story-text').innerHTML=s.text;
+  document.getElementById('story-chem-bar').textContent = state.phase==="EP2_BATTLE" ? `🤝 Chemistry ${state.ep2GroupName}: ${state.ep2Chem}%` : (state.phase==="EP3_POSITION" ? `🤝 Chemistry ${state.ep3GroupName}: ${state.ep3Chem}%` : (state.phase==="EP4_CONCEPT" ? `🤝 Chemistry ${state.ep4GroupName}: ${state.ep4Chem}%` : (state.phase==="EP5_FINAL" ? `👑 Chemistry Tim Final: ${state.ep5Chem}%` : '')));
+  const cBox=document.getElementById('drama-choices'), nextBtn=document.getElementById('btn-story-next'); cBox.innerHTML='';
+  if (s.choices) {
+    nextBtn.style.display='none';
+    s.choices.forEach(ch=>{ const b=document.createElement('button'); b.className='btn btn-choice'; b.innerHTML=ch.label; b.onclick=()=>{playTone(659.25,0.1); ch.action(); nextStoryStep();}; cBox.appendChild(b); });
+  } else {
+    nextBtn.style.display='block';
+    nextBtn.textContent = state.storyIdx===state.storyQueue.length-1 ? (state.phase==="EP2_BATTLE"?"MULAI PUZZLE LATIHAN 🧩":(state.phase==="EP3_POSITION"?"MULAI BEAT SEQUENCE 3×3 ⚡":(state.phase==="EP4_CONCEPT"?"MASUK STUDIO RECORDING 🎙️":(state.phase==="EP5_FINAL"?"NAIK PANGGUNG FINAL LIVE 👑":"MULAI MINIGAME RHYTHM ♪")))) : "LANJUT";
+  }
+}
+function nextStoryStep() {
+  state.storyIdx++;
+  if (state.storyIdx<state.storyQueue.length) renderStoryLine();
+  else {
+    if(state.phase==="EP2_BATTLE") startPuzzleGame();
+    else if(state.phase==="EP3_POSITION") startSequenceGame();
+    else if(state.phase==="EP4_CONCEPT") startStudioGame();
+    else startRhythmGame();
+  }
+}
+
+// === AUDIO & MINIGAMES ===
+let audioCtx=null;
+function initAudio() { try{ if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){} }
+function playTone(freq,dur=0.12,type='triangle',vol=0.12) {
+  if(!audioCtx) return;
+  try{ const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime); g.gain.setValueAtTime(vol,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur); }catch(e){}
+}
+
+let stuLoop=null, stuTake=1, stuScore=0, stuPos=50, stuDir=1, stuPerfStart=42, stuPerfW=16, stuGoodStart=30, stuGoodW=40, stuCanTap=true, stuLastT=0;
+function startStudioGame() {
+  showScreen('scr-studio');
+  const myT = state.ep4Teams.find(t=>t.isPlayer);
+  document.getElementById('stu-song-label').textContent = `Merekam Lagu Orisinal: "${myT.title}"`;
+  stuTake=1; stuScore=0;
+  document.getElementById('stu-score-txt').textContent="Skor Studio: 0";
+  setupStudioTake();
+}
+function setupStudioTake() {
+  stuCanTap=true;
+  document.getElementById('stu-take').textContent=`TAKE ${stuTake} / 5`;
+  document.getElementById('stu-judge').textContent="Tap saat jarum masuk zona EMAS!";
+  document.getElementById('stu-judge').style.color="var(--text)";
+  document.getElementById('btn-stu-tap').disabled=false;
+
+  stuPerfW = Math.max(8, 18 - stuTake * 2);
+  stuGoodW = stuPerfW + 22;
+  stuPerfStart = 20 + Math.random() * (60 - stuPerfW);
+  stuGoodStart = Math.max(4, stuPerfStart - 11);
+
+  document.getElementById('stu-good-zone').style.left = stuGoodStart + "%";
+  document.getElementById('stu-good-zone').style.width = Math.min(92-stuGoodStart, stuGoodW) + "%";
+  document.getElementById('stu-perf-zone').style.left = stuPerfStart + "%";
+  document.getElementById('stu-perf-zone').style.width = stuPerfW + "%";
+
+  stuPos = Math.random() < 0.5 ? 5 : 95;
+  stuDir = stuPos < 50 ? 1 : -1;
+  stuLastT = performance.now();
+  if (stuLoop) cancelAnimationFrame(stuLoop);
+  stuLoop = requestAnimationFrame(studioTick);
+}
+function studioTick(now) {
+  const dt = Math.min(50, now - stuLastT);
+  stuLastT = now;
+  const speed = 0.085 + stuTake * 0.016;
+  stuPos += stuDir * speed * dt;
+  if (stuPos >= 98) { stuPos = 98; stuDir = -1; }
+  if (stuPos <= 2) { stuPos = 2; stuDir = 1; }
+  document.getElementById('stu-needle').style.left = stuPos + "%";
+  if (stuCanTap) stuLoop = requestAnimationFrame(studioTick);
+}
+function tapStudioRecord() {
+  if (!stuCanTap) return;
+  stuCanTap = false;
+  cancelAnimationFrame(stuLoop);
+  document.getElementById('btn-stu-tap').disabled = true;
+
+  const j = document.getElementById('stu-judge');
+  if (stuPos >= stuPerfStart && stuPos <= stuPerfStart + stuPerfW) {
+    stuScore += 280;
+    state.ep4Chem = Math.min(100, state.ep4Chem + 4);
+    j.textContent = "🔥 PERFECT TAKE! (+280)"; j.style.color = "var(--gold)";
+    playTone(880, 0.16, 'triangle', 0.16);
+  } else if (stuPos >= stuGoodStart && stuPos <= stuGoodStart + stuGoodW) {
+    stuScore += 150;
+    j.textContent = "✨ GOOD TAKE! (+150)"; j.style.color = "#38bdf8";
+    playTone(659.25, 0.14, 'triangle', 0.14);
+  } else {
+    stuScore += 40;
+    j.textContent = "😅 OFF-PITCH! (+40)"; j.style.color = "var(--bad)";
+    playTone(196, 0.18, 'sawtooth', 0.12);
+  }
+  document.getElementById('stu-score-txt').textContent = `Skor Studio: ${stuScore}`;
+
+  setTimeout(() => {
+    if (stuTake < 5) { stuTake++; setupStudioTake(); }
+    else { state.ep4StudioScore = stuScore; startRhythmGame(); }
+  }, 550);
+}
+
+let rLoop=null, notes=[], rScore=0, rCombo=0, rTotal=0, rHits=0, songStart=0, nextBeatIdx=0;
+const SONG_DURATION=16000, MELODY=[523.25,587.33,659.25,783.99,659.25,783.99,880.00,783.99];
+function startRhythmGame() {
+  initAudio(); showScreen('scr-rhythm');
+  const banner = document.getElementById('rhythm-vs-banner');
+  if (state.phase==="EP2_BATTLE") {
+    const t=EP2_SONGS[state.ep2SongIdx].title; document.getElementById('rhythm-title').textContent=`Battle: ${t}`;
+    banner.style.display='block'; banner.textContent=`⚔️ ${state.ep2GroupName} VS ${state.ep2RivalGroupName} • "${t}"`;
+  } else if (state.phase==="EP3_POSITION") {
+    const m=state.ep3Teams.find(t=>t.isPlayer); document.getElementById('rhythm-title').textContent=`${m.pos}: ${m.title}`;
+    banner.style.display='block'; banner.textContent=`🔥 ${m.name} • Position Battle (${m.pos})`;
+  } else if (state.phase==="EP4_CONCEPT") {
+    const m=state.ep4Teams.find(t=>t.isPlayer); document.getElementById('rhythm-title').textContent=`Concept: ${m.title}`;
+    banner.style.display='block'; banner.textContent=`💎 ${m.name} • ${m.concept} Showcase`;
+  } else if (state.phase==="EP5_FINAL") {
+    const m=state.ep5Teams.find(t=>t.isPlayer); document.getElementById('rhythm-title').textContent=`FINAL: ${m.title}`;
+    banner.style.display='block'; banner.textContent=`👑 FINAL DEBUT STAGE • ${state.ep5DebutName}`;
+  } else {
+    document.getElementById('rhythm-title').textContent=state.phase==="AUDITION"?"Audisi: Evaluasi Awal":"Theme Song: Pick XI";
+    banner.style.display='none';
+  }
+  notes=[]; rScore=0; rCombo=0; rTotal=0; rHits=0; nextBeatIdx=0;
+  const iv = state.phase==="AUDITION"?560:(state.phase==="THEME"?450:(state.phase==="EP2_BATTLE"?410:(state.phase==="EP3_POSITION"?380:(state.phase==="EP4_CONCEPT"?360:335))));
+  for(let i=0;i<Math.floor((SONG_DURATION-2000)/iv);i++) notes.push({lane:Math.floor(Math.random()*4),targetTime:1500+i*iv,hit:false,missed:false,freq:MELODY[i%MELODY.length]});
+  rTotal=notes.length; updateRhythmHUD(); songStart=performance.now();
+  if(rLoop) cancelAnimationFrame(rLoop); rLoop=requestAnimationFrame(rhythmTick);
+}
+function rhythmTick(now) {
+  const el=now-songStart; document.getElementById('rhythm-timer').textContent=Math.max(0,Math.ceil((SONG_DURATION-el)/1000))+"s";
+  if(el>nextBeatIdx*440&&el<SONG_DURATION-900){ playTone(nextBeatIdx%2===0?130.8:196.0,0.09,'sine',0.07); nextBeatIdx++; }
+  const c=document.getElementById('r-canvas'), ctx=c.getContext('2d'), W=c.width, H=c.height, lW=W/4, hitY=H-34;
+  const spd=state.phase==="AUDITION"?0.24:(state.phase==="EP5_FINAL"?0.35:(state.phase==="EP4_CONCEPT"?0.33:(state.phase==="EP3_POSITION"?0.31:0.29)));
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<4;i++){ ctx.fillStyle=i%2===0?'rgba(255,255,255,0.02)':'rgba(255,255,255,0.04)'; ctx.fillRect(i*lW,0,lW,H); ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(i*lW,0); ctx.lineTo(i*lW,H); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,59,141,0.22)'; ctx.fillRect(0,hitY-14,W,28); ctx.strokeStyle='#ff3b8d'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,hitY); ctx.lineTo(W,hitY); ctx.stroke();
+  const cols=['#ff3b8d','#a855f7','#ffd700','#38bdf8'];
+  notes.forEach(n=>{
+    if(n.hit||n.missed) return;
+    const y=hitY-(n.targetTime-el)*spd;
+    if(y>H+25){ n.missed=true; rCombo=0; showJudge("MISS","#ff4757"); updateRhythmHUD(); return; }
+    if(y>-30){ ctx.fillStyle=cols[n.lane]; ctx.beginPath(); ctx.roundRect(n.lane*lW+12,y-12,lW-24,24,8); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }
+  });
+  if(el>=SONG_DURATION) finishRhythmGame(); else rLoop=requestAnimationFrame(rhythmTick);
+}
+function hitLane(lane,btn) {
+  if(btn) btn.classList.add('pressed');
+  const el=performance.now()-songStart, cand=notes.find(n=>!n.hit&&!n.missed&&n.lane===lane&&Math.abs(n.targetTime-el)<235);
+  if(cand){ const err=Math.abs(cand.targetTime-el); cand.hit=true; rHits++; rCombo++; if(err<110){rScore+=120+rCombo*5;showJudge("PERFECT!","#ffd700");}else{rScore+=75+rCombo*2;showJudge("GOOD","#38bdf8");} playTone(cand.freq,0.14,'triangle',0.15); }
+  else playTone(175,0.05,'sawtooth',0.04);
+  updateRhythmHUD();
+}
+function relLane(btn){if(btn)btn.classList.remove('pressed');}
+function showJudge(t,c){const e=document.getElementById('judge-pop');e.textContent=t;e.style.color=c;clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent='';},350);}
+function updateRhythmHUD(){document.getElementById('r-score').textContent=rScore;document.getElementById('r-combo').textContent=rCombo+"x";document.getElementById('r-acc').textContent=(rTotal?Math.round((rHits/rTotal)*100):100)+"%";}
+function finishRhythmGame() {
+  cancelAnimationFrame(rLoop); const acc=rTotal?(rHits/rTotal):0;
+  if (state.phase==="AUDITION") {
+    state.auditionScore=rScore; state.auditionAcc=acc; const b=getBias(); let idx=GRADES_ORDER.indexOf(b.grade);
+    let msg=`Audisi ${b.name} selesai dengan akurasi ${Math.round(acc*100)}%!`;
+    if(acc>=0.80&&idx>0){idx--;b.grade=GRADES_ORDER[idx];msg=`🔥 Kejutan! Penampilan ${b.name} (${Math.round(acc*100)}%) menaikkan Grade ke <b>${b.grade}</b>!`;}
+    else if(acc<0.45&&idx<4){idx++;b.grade=GRADES_ORDER[idx];msg=`💔 Kesalahan koreo (${Math.round(acc*100)}%), juri menurunkannya ke kelas <b>${b.grade}</b>!`;}
+    else if(idx===0&&Math.random()<0.25){idx=1;b.grade="B";msg=`😱 Plot Twist! Juri menilai nada tinggi ${b.name} kurang stabil—masuk kelas <b>B</b>!`;}
+    b.oldGrade=b.grade; state.gradesRevealed=true;
+    document.getElementById('rev-name').textContent=b.name; document.getElementById('rev-country').textContent=`${b.country} • ${b.pos}`;
+    const gb=document.getElementById('rev-grade-box'); gb.className=`big-grade g-${b.grade}`; gb.textContent=b.grade;
+    document.getElementById('rev-desc').innerHTML=msg;
+    playTone(523.25,0.2); setTimeout(()=>playTone(659.25,0.25),140); setTimeout(()=>playTone(783.99,0.35),280);
+    showScreen('scr-reveal');
+  } else if (state.phase==="THEME") { state.themeScore=rScore; state.themeAcc=acc; calculateEpisode1Results(); }
+  else if (state.phase==="EP2_BATTLE") { state.ep2RhythmScore=rScore; state.ep2RhythmAcc=acc; startOsuEndingFairy(); }
+  else if (state.phase==="EP3_POSITION") { state.ep3RhythmScore=rScore; state.ep3RhythmAcc=acc; startOsuEndingFairy(); }
+  else if (state.phase==="EP4_CONCEPT") { state.ep4RhythmScore=rScore; state.ep4RhythmAcc=acc; startOsuEndingFairy(); }
+  else { state.ep5RhythmScore=rScore; state.ep5RhythmAcc=acc; startOsuEndingFairy(); }
+}
+
+let puzTimer=null,puzCards=[],puzFlipped=[],puzMatched=0,puzTimeLeft=25;
+const PUZ_ICONS=[{icon:"🎤",label:"Vocal"},{icon:"💃",label:"Dance"},{icon:"👑",label:"Center"},{icon:"🇰🇷",label:"Korea"},{icon:"🇯🇵",label:"Jepang"},{icon:"🌏",label:"Global"}];
+function startPuzzleGame() {
+  showScreen('scr-puzzle'); puzMatched=0; puzFlipped=[]; puzTimeLeft=25;
+  puzCards=[...PUZ_ICONS,...PUZ_ICONS].sort(()=>Math.random()-0.5).map((item,i)=>({...item,idx:i,done:false}));
+  document.getElementById('puz-status').textContent="Pasangan: 0 / 6"; document.getElementById('puz-timer').textContent=puzTimeLeft+"s";
+  renderPuzzleGrid(); clearInterval(puzTimer);
+  puzTimer=setInterval(()=>{ puzTimeLeft--; document.getElementById('puz-timer').textContent=puzTimeLeft+"s"; if(puzTimeLeft<=0) finishPuzzle(false); },1000);
+}
+function renderPuzzleGrid() {
+  const grid=document.getElementById('puz-grid'); grid.innerHTML='';
+  puzCards.forEach((c,i)=>{
+    const open=c.done||puzFlipped.includes(i), tile=document.createElement('div');
+    tile.className='p-tile'+(c.done?' matched':(open?' flipped':''));
+    tile.innerHTML=open?`${c.icon}<span>${c.label}</span>`:`❓<span>Tap</span>`;
+    tile.onclick=()=>tapPuzzleTile(i); grid.appendChild(tile);
+  });
+}
+function tapPuzzleTile(i) {
+  if(puzFlipped.length>=2||puzCards[i].done||puzFlipped.includes(i)) return;
+  playTone(587.33,0.08); puzFlipped.push(i); renderPuzzleGrid();
+  if(puzFlipped.length===2){
+    const [a,b]=puzFlipped;
+    if(puzCards[a].label===puzCards[b].label){
+      puzCards[a].done=true; puzCards[b].done=true; puzMatched++; puzFlipped=[]; playTone(880,0.14);
+      document.getElementById('puz-status').textContent=`Pasangan: ${puzMatched} / 6`; renderPuzzleGrid();
+      if(puzMatched===6) setTimeout(()=>finishPuzzle(true),350);
+    } else setTimeout(()=>{ puzFlipped=[]; renderPuzzleGrid(); },480);
+  }
+}
+function finishPuzzle(won) {
+  clearInterval(puzTimer);
+  state.ep2Chem=Math.min(100,state.ep2Chem+(won?(10+puzTimeLeft):(puzMatched*3)));
+  state.ep2PuzzleScore=won?(400+puzTimeLeft*30):(puzMatched*60); startRhythmGame();
+}
+
+const SEQ_FREQS=[392,440,493.88,523.25,587.33,659.25,698.46,783.99,880];
+let seqRound=1,seqPattern=[],seqInput=[],seqCanTap=false,seqScore=0;
+function startSequenceGame() {
+  showScreen('scr-seq'); seqRound=1; seqScore=0; document.getElementById('seq-score-txt').textContent="Skor Formasi: 0";
+  const grid=document.getElementById('seq-grid'); grid.innerHTML='';
+  for(let i=0;i<9;i++){
+    const p=document.createElement('div'); p.className='seq-pad'; p.id=`seq-pad-${i}`;
+    p.innerHTML=`${i+1}<span style="font-size:10px;color:var(--muted)">POS</span>`;
+    p.onpointerdown=()=>tapSeqPad(i,p); grid.appendChild(p);
+  }
+  runSeqRound();
+}
+function runSeqRound() {
+  seqCanTap=false; seqInput=[]; seqPattern=Array.from({length:2+seqRound},()=>Math.floor(Math.random()*9));
+  document.getElementById('seq-round').textContent=`RONDE ${seqRound} / 3`;
+  document.getElementById('seq-msg').textContent="👀 Perhatikan urutan panggung yang menyala..."; document.getElementById('seq-msg').style.color="var(--gold)";
+  seqPattern.forEach((pIdx,step)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(`seq-pad-${pIdx}`); el.classList.add('lit'); playTone(SEQ_FREQS[pIdx],0.16,'sine',0.16);
+      setTimeout(()=>el.classList.remove('lit'),320);
+      if(step===seqPattern.length-1) setTimeout(()=>{ seqCanTap=true; document.getElementById('seq-msg').textContent="👆 Giliranmu! Tap urutan tadi!"; document.getElementById('seq-msg').style.color="var(--ok)"; },420);
+    },550+step*520);
+  });
+}
+function tapSeqPad(idx,el) {
+  if(!seqCanTap) return;
+  if(idx===seqPattern[seqInput.length]){
+    seqInput.push(idx); el.classList.add('ok'); playTone(SEQ_FREQS[idx],0.14,'triangle',0.16); setTimeout(()=>el.classList.remove('ok'),200);
+    seqScore+=80; document.getElementById('seq-score-txt').textContent=`Skor Formasi: ${seqScore}`;
+    if(seqInput.length===seqPattern.length){
+      seqCanTap=false; seqScore+=150; state.ep3Chem=Math.min(100,state.ep3Chem+7);
+      document.getElementById('seq-score-txt').textContent=`Skor Formasi: ${seqScore}`;
+      if(seqRound<3){ seqRound++; setTimeout(runSeqRound,650); } else { state.ep3SeqScore=seqScore; setTimeout(startRhythmGame,650); }
+    }
+  } else {
+    seqCanTap=false; el.classList.add('err'); playTone(150,0.25,'sawtooth',0.15); setTimeout(()=>el.classList.remove('err'),300);
+    document.getElementById('seq-msg').textContent="😅 Salah formasi! Lanjut..."; document.getElementById('seq-msg').style.color="var(--bad)";
+    if(seqRound<3){ seqRound++; setTimeout(runSeqRound,900); } else { state.ep3SeqScore=seqScore; setTimeout(startRhythmGame,900); }
+  }
+}
+
+let osuScore=0,osuSpawnTimer=null,osuCount=0;
+function startOsuEndingFairy() {
+  showScreen('scr-osu'); osuScore=0; osuCount=0;
+  document.getElementById('osu-score-txt').textContent="Bonus Viral: +0"; document.getElementById('osu-arena').innerHTML='';
+  let rem=7; document.getElementById('osu-timer').textContent=rem+"s"; spawnOsuCircle();
+  const cd=setInterval(()=>{
+    rem--; document.getElementById('osu-timer').textContent=Math.max(0,rem)+"s";
+    if(rem<=0){
+      clearInterval(cd); clearTimeout(osuSpawnTimer);
+      if(state.phase==="EP2_BATTLE"){state.ep2OsuScore=osuScore;setTimeout(calculateEpisode2Results,500);}
+      else if(state.phase==="EP3_POSITION"){state.ep3OsuScore=osuScore;setTimeout(calculateEpisode3Results,500);}
+      else if(state.phase==="EP4_CONCEPT"){state.ep4OsuScore=osuScore;setTimeout(calculateEpisode4Results,500);}
+      else {state.ep5OsuScore=osuScore;setTimeout(calculateEpisode5Results,500);}
+    }
+  },1000);
+}
+function spawnOsuCircle() {
+  if(osuCount>=6) return; osuCount++;
+  const arena=document.getElementById('osu-arena'), t=document.createElement('div');
+  t.className='osu-target'; t.style.left=(18+Math.random()*64)+'%'; t.style.top=(20+Math.random()*60)+'%';
+  t.innerHTML=`#${osuCount}<div class="osu-ring"></div>`;
+  let hit=false;
+  t.onpointerdown=()=>{ if(hit)return; hit=true; osuScore+=220; playTone(987.77,0.14); document.getElementById('osu-score-txt').textContent=`Bonus Viral: +${osuScore}`; t.style.background='#2ed573'; t.innerHTML='SNAP!'; setTimeout(()=>t.remove(),180); };
+  arena.appendChild(t); setTimeout(()=>{if(!hit)t.remove();},1150); osuSpawnTimer=setTimeout(spawnOsuCircle,950);
+}
+
+// === SUPPORT PICKER (EP 1, EP 2, EP 4, EP 5) ===
+function goPickSupport(ep) {
+  state.episode=ep; state.supportIds=[]; state.supFilterCat="ALL"; state.supFilterGrade="ALL"; state.supWarn="";
+  if(ep===4) state.ep4GroupName = document.getElementById('ep4-group-name').value.trim() || "XI Mirage";
+  if(ep===5) state.ep5DebutName = document.getElementById('ep5-debut-name').value.trim().toUpperCase() || "AURORA XI";
+  document.querySelectorAll('#sup-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.getElementById('tab-grade-a').style.display=ep>=2?'inline-block':'none';
+  document.getElementById('sup-search').value='';
+  document.getElementById('sup-header').textContent=ep===1?"Ep 1: Pilih 4–5 Support":(ep===2?"Ep 2: Pilih 5 Support Baru":(ep===4?"Ep 4: Pilih 2 Rekan Konsep":"Ep 5: Pilih 3 Rekan Final"));
+  document.getElementById('btn-lock-sup').textContent=ep===1?"MASUK THEME SONG":(ep===2?"LANJUT PILIH LAGU & NAMA GRUP →":(ep===4?"🎲 KUNCI 2 MEMBER & ACAK 3 REKAN →":"LIHAT FORMASI 11 VS 11 FINAL →"));
+  renderSupportList(); showScreen('scr-support');
+}
+function filterSup(type,val,btn){
+  if(type==='cat'){state.supFilterCat=val;state.supFilterGrade='ALL';}else{state.supFilterGrade=val;state.supFilterCat='ALL';}
+  document.querySelectorAll('#sup-tabs .tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); renderSupportList();
+}
+function getEp2QuotaStatus(){
+  const avail=trainees.filter(t=>t.id!==state.biasId&&!state.ep1SupportIds.includes(t.id));
+  const reqA=Math.min(2,avail.filter(t=>t.grade==='A').length), reqBCD=Math.min(2,avail.filter(t=>['B','C','D'].includes(t.grade)).length), reqF=Math.min(1,avail.filter(t=>t.grade==='F').length);
+  const sel=trainees.filter(t=>state.supportIds.includes(t.id));
+  const aCount=sel.filter(t=>t.grade==='A').length, bcdCount=sel.filter(t=>['B','C','D'].includes(t.grade)).length, fCount=sel.filter(t=>t.grade==='F').length;
+  return {ok:(aCount===reqA)&&(bcdCount===reqBCD)&&(fCount===reqF), aCount, bcdCount, fCount, reqA, reqBCD, reqF, totalReq:reqA+reqBCD+reqF};
+}
+function renderSupportList() {
+  const q=document.getElementById('sup-search').value.toLowerCase(), box=document.getElementById('sup-list'); box.innerHTML='';
+  const qStat=getEp2QuotaStatus();
+  const cObj = state.episode===4 ? EP4_CONCEPTS.find(c=>c.id===state.ep4ConceptId) : null;
+  const fObj = state.episode===5 ? EP5_SONGS.find(s=>s.id===state.ep5SongId) : null;
+
+  if(state.episode===1){ document.getElementById('sup-rules').innerHTML=`Pilih <b>4–5 member</b> untuk menemani Bias di Theme Song. Skor: <b>60% Bias / 40% Support</b>.`; }
+  else if(state.episode===2){
+    document.getElementById('sup-rules').innerHTML=`<b>Komposisi Wajib Grup Ep 2 (Total 6 Member = 1 Bias + 5 Support):</b><span style="color:#ff85b8;display:block;font-size:10.5px;">❌ Member yang dipilih di Episode 1 tidak bisa dipilih lagi.</span><div class="quota-row"><div class="q-pill ${qStat.aCount===qStat.reqA?'done':''}">Kelas A: ${qStat.aCount}/${qStat.reqA}</div><div class="q-pill ${qStat.bcdCount===qStat.reqBCD?'done':''}">B/C/D: ${qStat.bcdCount}/${qStat.reqBCD}</div><div class="q-pill ${qStat.fCount===qStat.reqF?'done':''}">Kelas F: ${qStat.fCount}/${qStat.reqF}</div></div>`;
+  } else if(state.episode===4){
+    const selObjs=trainees.filter(t=>state.supportIds.includes(t.id)||t.id===state.biasId);
+    const fitC=selObjs.filter(t=>cObj.fit.includes(t.arch)).length;
+    document.getElementById('sup-rules').innerHTML=`<b>Concept "${cObj.title}" (${cObj.concept}):</b> Pilih <b>2 member pilihanmu</b> dari 33 survivor! <b>3 member lainnya akan ditentukan acak oleh sistem.</b><br>💎 Sinergi Konsep sementara (<i>${cObj.fit.join(', ')}</i>): <b style="color:var(--gold)">${fitC} / 3</b> (+130 skor/org)`;
+  } else {
+    document.getElementById('sup-rules').innerHTML=`<b>Lagu Final "${fObj.title}":</b> Pilih <b>3 rekan finalis</b> dari 22 Besar untuk tampil satu tim dengan Biasmu (7 finalis lain otomatis melengkapi tim menjadi 11 vs 11).`;
+  }
+
+  let list=trainees.filter(t=>{
+    if((state.episode===4||state.episode===5)&&t.eliminated) return false;
+    const mC=state.supFilterCat==='ALL'||t.cat===state.supFilterCat;
+    const mG=state.supFilterGrade==='ALL'||(state.supFilterGrade==='A'&&t.grade==='A')||(state.supFilterGrade==='BCD'&&['B','C','D'].includes(t.grade))||(state.supFilterGrade==='F'&&t.grade==='F');
+    const mQ=t.name.toLowerCase().includes(q)||t.country.toLowerCase().includes(q)||t.grade.toLowerCase()===q||t.arch.toLowerCase().includes(q);
+    return mC&&mG&&mQ;
+  });
+  if(state.episode===2) list.sort((a,b)=>((a.id===state.biasId||state.ep1SupportIds.includes(a.id))?1:0)-((b.id===state.biasId||state.ep1SupportIds.includes(b.id))?1:0));
+  else if(state.episode===4) list.sort((a,b)=>{ if(a.id===state.biasId)return 1; if(b.id===state.biasId)return -1; return (cObj.fit.includes(a.arch)?0:1)-(cObj.fit.includes(b.arch)?0:1); });
+  else if(state.episode===5) list.sort((a,b)=>{ if(a.id===state.biasId)return 1; if(b.id===state.biasId)return -1; return 0; });
+
+  list.forEach(t=>{
+    const isBias=t.id===state.biasId, wasEp1=state.episode===2&&state.ep1SupportIds.includes(t.id), isSel=state.supportIds.includes(t.id);
+    const div=document.createElement('div'); div.className='t-card'+(isBias?' is-bias':(wasEp1?' locked':(isSel?' selected':'')));
+    div.onclick=()=>{
+      if(isBias||wasEp1) return; state.supWarn="";
+      if(isSel) state.supportIds=state.supportIds.filter(id=>id!==t.id);
+      else {
+        if(state.episode===1){ if(state.supportIds.length>=5){state.supWarn="Maksimal 5 Support!";renderSupportList();return;} state.supportIds.push(t.id); }
+        else if(state.episode===4){ if(state.supportIds.length>=2){state.supWarn="Maksimal 2 member pilihanmu! (3 lagi akan diacak sistem)";renderSupportList();return;} state.supportIds.push(t.id); }
+        else if(state.episode===5){ if(state.supportIds.length>=3){state.supWarn="Maksimal 3 Rekan Final!";renderSupportList();return;} state.supportIds.push(t.id); }
+        else {
+          const cur=getEp2QuotaStatus();
+          if(t.grade==='A'&&cur.aCount>=cur.reqA){state.supWarn=`⚠️ Kuota Kelas A penuh (${cur.reqA}/${cur.reqA})!`;renderSupportList();return;}
+          if(['B','C','D'].includes(t.grade)&&cur.bcdCount>=cur.reqBCD){state.supWarn=`⚠️ Kuota B/C/D penuh (${cur.reqBCD}/${cur.reqBCD})!`;renderSupportList();return;}
+          if(t.grade==='F'&&cur.fCount>=cur.reqF){state.supWarn=`⚠️ Kuota Kelas F penuh (${cur.reqF}/${cur.reqF})!`;renderSupportList();return;}
+          state.supportIds.push(t.id);
+        }
+      }
+      renderSupportList();
+    };
+    const fitBadge = (state.episode===4 && cObj.fit.includes(t.arch)) ? '<span style="color:var(--ok);font-size:10px;">[COCOK]</span>' : ((state.episode===5 && fObj.fit.includes(t.arch)) ? '<span style="color:var(--ok);font-size:10px;">[COCOK]</span>' : '');
+    const statusTag=isBias?'<span style="color:var(--gold);font-size:10px;">[BIAS]</span>':(wasEp1?'<span style="color:#ff6b81;font-size:10px;">[TERKUNCI EP 1]</span>':fitBadge);
+    div.innerHTML=`<div class="avatar cat-${t.cat}">${renderAvatarHTML(t)}</div><div class="t-info"><div class="t-name">${t.name} ${statusTag}</div><div class="t-meta">${t.country} • ${t.pos} • ${t.arch}</div><div class="t-bio">${t.bio}</div></div><div class="grade-badge g-${t.grade}">${t.grade}</div>`;
+    box.appendChild(div);
+  });
+  const c=state.supportIds.length, maxC=state.episode===2?qStat.totalReq:(state.episode===4?2:(state.episode===5?3:5));
+  document.getElementById('sup-count').textContent=`${c} / ${maxC}`;
+  if(state.episode===1){
+    document.getElementById('btn-lock-sup').disabled=c<4;
+    document.getElementById('sup-preview').innerHTML=state.supWarn?`<span style="color:var(--gold)">${state.supWarn}</span>`:(c>=4?`Siap dengan ${c} Support! (40% dibagi ${Math.round(40/c)}% per orang)`:`Pilih ${4-c} member lagi (4–5 member)`);
+  } else if(state.episode===2){
+    document.getElementById('btn-lock-sup').disabled=!qStat.ok;
+    if(state.supWarn) document.getElementById('sup-preview').innerHTML=`<span style="color:var(--gold);font-weight:700;">${state.supWarn}</span>`;
+    else if(qStat.ok) document.getElementById('sup-preview').innerHTML=`<span style="color:var(--ok);font-weight:700;">✅ Grup Lengkap: 1 Bias + 5 Support (6 Member)!</span>`;
+    else { let n=[]; if(qStat.aCount<qStat.reqA)n.push(`${qStat.reqA-qStat.aCount} Kelas A`); if(qStat.bcdCount<qStat.reqBCD)n.push(`${qStat.reqBCD-qStat.bcdCount} B/C/D`); if(qStat.fCount<qStat.reqF)n.push(`${qStat.reqF-qStat.fCount} Kelas F`); document.getElementById('sup-preview').textContent=`Kurang: ${n.join(' • ')}`; }
+  } else if(state.episode===4){
+    document.getElementById('btn-lock-sup').disabled=c<2;
+    document.getElementById('sup-preview').innerHTML=state.supWarn?`<span style="color:var(--gold)">${state.supWarn}</span>`:(c===2?`<span style="color:var(--ok);font-weight:700;">✅ 2 Member dipilih! Klik untuk mengacak 3 member sisanya.</span>`:`Pilih ${2-c} member lagi (3 sisanya akan diacak sistem)`);
+  } else {
+    document.getElementById('btn-lock-sup').disabled=c<3;
+    document.getElementById('sup-preview').innerHTML=state.supWarn?`<span style="color:var(--gold)">${state.supWarn}</span>`:(c===3?`<span style="color:var(--ok);font-weight:700;">✅ 3 Rekan Final siap mendampingi Bias!</span>`:`Pilih ${3-c} Finalis lagi`);
+  }
+}
+function confirmSupport() {
+  if(state.episode===1){state.ep1SupportIds=[...state.supportIds];goThemeSongStory();}
+  else if(state.episode===2){state.ep2SupportIds=[...state.supportIds];goPickSongAndName();}
+  else if(state.episode===4){
+    playTone(783.99, 0.15);
+    state.ep4ManualIds = [...state.supportIds];
+    const pool = trainees.filter(t => !t.eliminated && t.id !== state.biasId && !state.ep4ManualIds.includes(t.id));
+    state.ep4RandomIds = pool.sort(() => Math.random() - 0.5).slice(0, 3).map(t => t.id);
+    state.ep4SupportIds = [...state.ep4ManualIds, ...state.ep4RandomIds];
+    generateEp4TeamsAndShowBracket();
+  } else {
+    playTone(880, 0.15);
+    state.ep5SupportIds = [...state.supportIds];
+    generateEp5TeamsAndShowBracket();
+  }
+}
+
+// === SKORING, VARIASI INDIVIDUAL & PENYEIMBANG SURVIVAL TIM SUPPORT ===
+function applyStageTwist(t,isBias,riskFactor){
+  t.lastEvent=""; const roll=Math.random();
+  if(['F','D'].includes(t.grade)&&roll<0.25){ const b=850+Math.floor(Math.random()*550); t.points+=b; t.lastEvent="🌟 KEJUTAN VIRAL!"; return {msg:`🌟 <b>${t.name} (Grade ${t.grade})</b> meledak di luar dugaan! Fancam-nya viral (+${b} pts)`}; }
+  if(['A','B'].includes(t.grade)&&!isBias&&roll<0.22){ const p=550+Math.floor(Math.random()*450); t.points=Math.max(200,t.points-p); t.lastEvent="💔 VOICE CRACK!"; return {msg:`💔 <b>${t.name} (Grade ${t.grade})</b> melakukan kesalahan di klimaks lagu (-${p} pts)`}; }
+  if(isBias&&roll<riskFactor){ const p=450+Math.floor(Math.random()*450); t.points=Math.max(200,t.points-p); t.lastEvent="😰 INSIDEN LIVE!"; return {msg:`😰 <b>${t.name} (BIAS)</b> sempat goyah karena tekanan kamera! Skor tertahan (-${p} pts)`}; }
+  return null;
+}
+
+function balanceSupportSurvival(pool, supIds, cutoff, preferKeepIds = []) {
+  pool.sort((a, b) => b.points - a.points);
+  const idxOf = id => pool.findIndex(t => t.id === id);
+  const survIds = supIds.filter(id => idxOf(id) >= 0 && idxOf(id) < cutoff);
+  const elimIds = supIds.filter(id => idxOf(id) >= cutoff);
+
+  if (survIds.length > 0 && elimIds.length > 0) return;
+
+  const biasWasSafe = idxOf(state.biasId) < cutoff;
+
+  if (elimIds.length === 0 && survIds.length >= 2) {
+    const targetElim = (cutoff === 33) ? 2 : (cutoff === 11 ? 1 : (Math.random() < 0.45 ? 2 : 1));
+    const candidates = survIds.slice().sort((a, b) => {
+      const pA = preferKeepIds.includes(a) ? 1 : 0;
+      const pB = preferKeepIds.includes(b) ? 1 : 0;
+      if (pA !== pB) return pA - pB;
+      return idxOf(b) - idxOf(a);
+    }).slice(0, Math.min(targetElim, survIds.length - 1));
+
+    const refIdx = Math.min(pool.length - 1, cutoff + candidates.length - 1);
+    const refPts = pool[refIdx].points;
+    candidates.forEach((id, k) => {
+      const s = trainees.find(t => t.id === id);
+      const newPts = Math.max(150, refPts - (35 + k * 50 + Math.floor(Math.random() * 40)));
+      const diff = s.points - newPts;
+      s.points = newPts;
+      s.playerPoints = Math.max(0, (s.playerPoints || 0) - diff);
+      if (!s.lastEvent) s.lastEvent = Math.random() < 0.5 ? "📉 MINIM SCREEN TIME!" : "💔 SALAH PART LIVE!";
+      state.twists.push(`💔 <b>${s.name}</b> dari tim supportmu kurang disorot kamera & kehilangan suara di detik akhir!`);
+    });
+  } else if (survIds.length === 0 && elimIds.length >= 2) {
+    const targetSave = (cutoff === 33) ? 2 : (cutoff === 11 ? 1 : (Math.random() < 0.5 ? 2 : 1));
+    const candidates = elimIds.slice().sort((a, b) => {
+      const pA = preferKeepIds.includes(a) ? 0 : 1;
+      const pB = preferKeepIds.includes(b) ? 0 : 1;
+      if (pA !== pB) return pA - pB;
+      return idxOf(a) - idxOf(b);
+    }).slice(0, Math.min(targetSave, elimIds.length - 1));
+
+    const refIdx = Math.max(0, cutoff - candidates.length);
+    const refPts = pool[refIdx].points;
+    candidates.forEach((id, k) => {
+      const s = trainees.find(t => t.id === id);
+      const newPts = refPts + (40 + k * 55 + Math.floor(Math.random() * 45));
+      const gain = Math.max(0, newPts - s.points);
+      s.points = newPts;
+      s.playerPoints = (s.playerPoints || 0) + gain;
+      s.lastEvent = "🌟 FANCAM VIRAL!";
+      state.twists.unshift(`🌟 <b>${s.name}</b> dari tim supportmu mendadak viral lewat fancam individu dan selamat!`);
+    });
+  }
+
+  pool.sort((a, b) => b.points - a.points);
+  if (biasWasSafe && idxOf(state.biasId) >= cutoff) {
+    const b = getBias();
+    b.points = pool[cutoff - 1].points + 30;
+    pool.sort((a, b) => b.points - a.points);
+  }
+}
+
+function calculateEpisode1Results() {
+  state.twists=[]; const totalPts=Math.max(400,state.auditionScore+state.themeScore);
+  let biasPts=Math.round(totalPts*0.60); const supEachPts=Math.round((totalPts-biasPts)/state.ep1SupportIds.length);
+  const b=getBias(), btw=applyStageTwist(b,true,state.themeAcc<0.72?0.55:0.22);
+  if(btw){biasPts=Math.round(biasPts*0.65);state.twists.push(btw.msg);}
+  b.playerPoints=biasPts; b.points+=biasPts;
+  state.ep1SupportIds.forEach(id=>{const s=trainees.find(t=>t.id===id);s.playerPoints=supEachPts;s.points+=supEachPts;});
+  trainees.filter(t=>t.id!==state.biasId).sort(()=>Math.random()-0.5).forEach(t=>{const tw=applyStageTwist(t,false,0);if(tw&&state.twists.length<4)state.twists.push(tw.msg);});
+  trainees.sort((a,b)=>b.points-a.points); trainees.forEach((t,i)=>t.prevRank=i+1);
+  saveProgress(); showRankingUI();
+}
+function teamBaseScore(memberIds) {
+  const gs={A:560,B:450,C:360,D:280,F:200}; let tot=0, notes=[];
+  memberIds.forEach(id=>{
+    const t=trainees.find(x=>x.id===id); let s=gs[t.grade], r=Math.random();
+    if(['F','D'].includes(t.grade)&&r<0.28){s=720+Math.floor(Math.random()*200);notes.push(`${t.name}(${t.grade})🔥`);}
+    else if(['A','B'].includes(t.grade)&&r<0.24){s=160+Math.floor(Math.random()*120);notes.push(`${t.name}(${t.grade})💔`);}
+    tot+=s;
+  });
+  return {score:Math.round((tot/memberIds.length)*4.4+Math.random()*480), note:notes.join(" ")};
+}
+function calculateEpisode2Results() {
+  state.twists=[]; const b=getBias();
+  trainees.forEach((t,idx)=>{if(!t.prevRank)t.prevRank=idx+1;});
+  trainees.forEach(t=>{
+    t.lastEvent=""; t.playerPoints=0; t.points+=Math.round(GRADE_BASE_POP[t.grade]*(0.45+Math.random()*0.55));
+    if(t.id!==state.biasId&&!state.ep2SupportIds.includes(t.id)){const tw=applyStageTwist(t,false,0);if(tw&&state.twists.length<3)state.twists.push(tw.msg);}
+  });
+  let raw=state.ep2PuzzleScore+state.ep2RhythmScore+state.ep2OsuScore+state.ep2StageBonus+Math.round(state.ep2Chem*6);
+  const btw=applyStageTwist(b,true,(state.ep2Chem<75||state.ep2RhythmAcc<0.72)?0.52:0.25); let bMult=1.0;
+  if(btw){bMult=0.62;raw=Math.round(raw*0.85);state.twists.unshift(btw.msg);}
+  const supEx={};
+  state.ep2SupportIds.forEach(id=>{
+    const s=trainees.find(t=>t.id===id); supEx[id]=0;
+    if(['F','D'].includes(s.grade)&&Math.random()<(state.ep2UnderdogViral?0.58:0.35)){
+      const boom=750+Math.floor(Math.random()*550); supEx[id]=boom; s.lastEvent="🌟 DARK HORSE!"; raw+=240;
+      state.twists.unshift(`🌟 <b>${s.name} (Grade ${s.grade})</b> tampil spektakuler! (+${boom} pts)`);
+    } else if(Math.random()<0.30){
+      const drop=380+Math.floor(Math.random()*320);
+      s.points=Math.max(200,s.points-drop); s.lastEvent="💔 SALAH NADA!"; raw=Math.max(500,raw-180);
+      state.twists.push(`💔 <b>${s.name} (Grade ${s.grade})</b> kehilangan fokus di panggung (-${drop} pts)`);
+    }
+  });
+  let myWon=false, rivalTotal=0, rivalNote="";
+  state.ep2Bracket.forEach(m=>{
+    if(m.isMyMatch){
+      m.teamA.score=raw; const rRes=teamBaseScore(m.teamB.members);
+      m.teamB.score=rRes.score; m.teamB.note=rRes.note; rivalTotal=rRes.score; rivalNote=rRes.note;
+      m.teamA.won=m.teamA.score>=m.teamB.score; m.teamB.won=!m.teamA.won; myWon=m.teamA.won;
+      if(m.teamB.won) m.teamB.members.forEach(id=>trainees.find(t=>t.id===id).points+=750);
+    } else {
+      const rA=teamBaseScore(m.teamA.members), rB=teamBaseScore(m.teamB.members);
+      m.teamA.score=rA.score; m.teamA.note=rA.note; m.teamB.score=rB.score; m.teamB.note=rB.note;
+      m.teamA.won=m.teamA.score>=m.teamB.score; m.teamB.won=!m.teamA.won;
+      (m.teamA.won?m.teamA.members:m.teamB.members).forEach(id=>trainees.find(t=>t.id===id).points+=750);
+    }
+  });
+  const ben=myWon?750:0;
+  const biasPts=Math.round(raw*0.60*bMult)+(state.ep2BiasSpotlight&&!btw?300:0)+ben;
+  const supEachPts=Math.round((raw*0.40)/state.ep2SupportIds.length)+ben;
+  b.playerPoints=biasPts; b.points+=biasPts;
+  state.ep2SupportIds.forEach(id=>{
+    const s=trainees.find(t=>t.id===id);
+    const shareMult = 0.55 + Math.random()*0.9;
+    s.playerPoints=Math.round(supEachPts*shareMult)+(supEx[id]||0);
+    s.points+=s.playerPoints;
+  });
+
+  balanceSupportSurvival(trainees, state.ep2SupportIds, 66, []);
+  state.eliminatedIds=[];
+  trainees.forEach((t,idx)=>{t.eliminated=idx>=66;if(t.eliminated)state.eliminatedIds.push(t.id);});
+  state._ep2Summary={playerTotal:raw,rivalTotal,myWon,biasPts,supEachPts,rivalNote};
+  saveProgress(); showRankingUI();
+}
+function calculateEpisode3Results() {
+  state.twists=[]; const b=getBias();
+  const surv=trainees.filter(t=>!t.eliminated);
+  surv.forEach((t,idx)=>{t.prevRank=idx+1;t.lastEvent="";t.playerPoints=0;});
+  surv.forEach(t=>{
+    t.points+=Math.round(GRADE_BASE_POP[t.grade]*(0.45+Math.random()*0.55));
+    if(t.id!==state.biasId&&!state.ep3SupportIds.includes(t.id)){const tw=applyStageTwist(t,false,0);if(tw&&state.twists.length<3)state.twists.push(tw.msg);}
+  });
+  let raw=state.ep3SeqScore+state.ep3RhythmScore+state.ep3OsuScore+state.ep3StageBonus+Math.round(state.ep3Chem*6);
+  const btw=applyStageTwist(b,true,(state.ep3Chem<75||state.ep3RhythmAcc<0.72)?0.50:0.22); let bMult=1.0;
+  if(btw){bMult=0.65;raw=Math.round(raw*0.85);state.twists.unshift(btw.msg);}
+  if(state.ep3AngelEdit){raw+=350;state.twists.unshift(`😇 <b>ANGEL EDIT!</b> Kebaikan ${b.name} di ruang latihan viral dan banjir pujian!`);}
+  state.ep3Teams.forEach(tm=>{
+    if(tm.isPlayer) tm.score=raw; else { const r=teamBaseScore(tm.members); tm.score=r.score+400; tm.note=r.note; }
+    tm.wonPos=false;
+  });
+  let myWonPos=false;
+  ["Vocal","Dance","Rap"].forEach(pos=>{
+    const g=state.ep3Teams.filter(t=>t.pos===pos).sort((a,b)=>b.score-a.score);
+    if(g.length){
+      const w=g[0]; w.wonPos=true;
+      const mvpId=w.isPlayer?(Math.random()<0.65?state.biasId:w.members[Math.floor(Math.random()*w.members.length)]):w.members[Math.floor(Math.random()*w.members.length)];
+      const mvp=trainees.find(t=>t.id===mvpId); w.mvpName=mvp.name; mvp.points+=1600; mvp.lastEvent=`👑 MVP ${pos.toUpperCase()}!`;
+      if(w.isPlayer) myWonPos=true; else w.members.forEach(id=>trainees.find(t=>t.id===id).points+=800);
+    }
+  });
+  const ben=myWonPos?800:0;
+  const biasPts=Math.round(raw*0.60*bMult)+(state.ep3BiasSpotlight&&!btw?350:0)+(state.ep3AngelEdit?550:0)+ben;
+  const supEachPts=Math.round((raw*0.40)/5)+ben;
+  b.playerPoints=biasPts; b.points+=biasPts;
+  state.ep3SupportIds.forEach(id=>{
+    const s=trainees.find(t=>t.id===id);
+    const shareMult = 0.50 + Math.random()*0.95;
+    const ex=(['F','D'].includes(s.grade)&&Math.random()<0.35)?700:0; if(ex)s.lastEvent="🌟 BREAKOUT!";
+    s.playerPoints=Math.round(supEachPts*shareMult)+ex; s.points+=s.playerPoints;
+  });
+
+  const sortedSurv=trainees.filter(t=>!t.eliminated).sort((a,b)=>b.points-a.points), oldElim=trainees.filter(t=>t.eliminated);
+  balanceSupportSurvival(sortedSurv, state.ep3SupportIds, 33, []);
+  sortedSurv.forEach((t,idx)=>{t.eliminated=idx>=33;});
+  trainees=[...sortedSurv,...oldElim]; state.eliminatedIds=trainees.filter(t=>t.eliminated).map(t=>t.id);
+  state._ep3Summary={playerTotal:raw,myWonPos,biasPts,supEachPts};
+  saveProgress(); showRankingUI();
+}
+
+function calculateEpisode4Results() {
+  state.twists=[]; const b=getBias();
+  const surv=trainees.filter(t=>!t.eliminated);
+  surv.forEach((t,idx)=>{t.prevRank=idx+1;t.lastEvent="";t.playerPoints=0;});
+  surv.forEach(t=>{
+    t.points+=Math.round(GRADE_BASE_POP[t.grade]*(0.45+Math.random()*0.65));
+    if(t.id!==state.biasId&&!state.ep4SupportIds.includes(t.id)){
+      const tw=applyStageTwist(t,false,0);
+      if(tw&&state.twists.length<3)state.twists.push(tw.msg);
+    }
+  });
+
+  let raw=state.ep4StudioScore+state.ep4RhythmScore+state.ep4OsuScore+state.ep4StageBonus+Math.round(state.ep4Chem*6);
+  const btw=applyStageTwist(b,true,(state.ep4Chem<75||state.ep4RhythmAcc<0.74)?0.48:0.22);
+  let bMult=1.0;
+  if(btw){bMult=0.65;raw=Math.round(raw*0.86);state.twists.unshift(btw.msg);}
+  if(state.ep4ViralClip){raw+=300;state.twists.unshift(`🎬 <b>VIRAL!</b> Klip latihan ${state.ep4GroupName} trending #1 sebelum panggung!`);}
+
+  state.ep4Teams.forEach(tm=>{
+    if(tm.isPlayer) tm.score=raw;
+    else { const r=teamBaseScore(tm.members); tm.score=r.score+520; tm.note=r.note; }
+    tm.wonConcept=false;
+  });
+
+  const sortedTeams = state.ep4Teams.slice().sort((a,b)=>b.score-a.score);
+  const winTeam = sortedTeams[0];
+  winTeam.wonConcept = true;
+  const mvpId = winTeam.isPlayer
+    ? (Math.random()<0.65 ? state.biasId : winTeam.members[Math.floor(Math.random()*winTeam.members.length)])
+    : winTeam.members[Math.floor(Math.random()*winTeam.members.length)];
+  const mvpObj = trainees.find(t=>t.id===mvpId);
+  winTeam.mvpName = mvpObj.name;
+  mvpObj.points += 2500;
+  mvpObj.lastEvent = "👑 CONCEPT MVP (+2500)!";
+  if(!winTeam.isPlayer) winTeam.members.forEach(id=>trainees.find(t=>t.id===id).points+=1100);
+
+  const myWonConcept = winTeam.isPlayer;
+  const ben = myWonConcept ? 1100 : 0;
+  const biasPts = Math.round(raw*0.60*bMult) + (state.ep4BiasSpotlight&&!btw?400:0) + (state.ep4ViralClip?450:0) + ben;
+  const supEachPts = Math.round((raw*0.40)/5) + ben;
+
+  b.playerPoints = biasPts; b.points += biasPts;
+  state.ep4SupportIds.forEach(id=>{
+    const s = trainees.find(t=>t.id===id);
+    const shareMult = 0.45 + Math.random()*1.05;
+    const ex = (['C','D','F'].includes(s.grade)&&Math.random()<0.35) ? 750 : 0;
+    if(ex) s.lastEvent="🌟 CONCEPT DARK HORSE!";
+    s.playerPoints = Math.round(supEachPts*shareMult) + ex;
+    s.points += s.playerPoints;
+  });
+
+  const sortedSurv = trainees.filter(t=>!t.eliminated).sort((a,b)=>b.points-a.points);
+  const oldElim = trainees.filter(t=>t.eliminated);
+  balanceSupportSurvival(sortedSurv, state.ep4SupportIds, 22, state.ep4ManualIds);
+  sortedSurv.forEach((t,idx)=>{ t.eliminated = idx >= 22; });
+  trainees = [...sortedSurv, ...oldElim];
+  state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+  state._ep4Summary = { playerTotal:raw, myWonConcept, winTitle:winTeam.title, winName:winTeam.name, biasPts, supEachPts };
+  saveProgress(); showRankingUI();
+}
+
+function calculateEpisode5Results() {
+  state.twists=[]; const b=getBias();
+  const surv=trainees.filter(t=>!t.eliminated);
+  surv.forEach((t,idx)=>{t.prevRank=idx+1;t.lastEvent="";t.playerPoints=0;});
+  surv.forEach(t=>{
+    // Final global live vote surge
+    t.points+=Math.round(GRADE_BASE_POP[t.grade]*(0.55+Math.random()*0.75));
+    if(t.id!==state.biasId&&!state.ep5SupportIds.includes(t.id)){
+      const tw=applyStageTwist(t,false,0);
+      if(tw&&state.twists.length<3)state.twists.push(tw.msg);
+    }
+  });
+
+  let raw=state.ep5RhythmScore+state.ep5OsuScore+state.ep5StageBonus+Math.round(state.ep5Chem*8);
+  const btw=applyStageTwist(b,true,(state.ep5Chem<75||state.ep5RhythmAcc<0.74)?0.40:0.18);
+  let bMult=1.0;
+  if(btw){bMult=0.70;raw=Math.round(raw*0.88);state.twists.unshift(btw.msg);}
+  if(state.ep5HeartfeltSpeech){raw+=380;state.twists.unshift(`💌 <b>VIRAL FINAL!</b> Surat ${b.name} membuat jutaan National Producer tersentuh!`);}
+
+  let myWonFinal=false, rivalTotal=0;
+  state.ep5Teams.forEach(tm=>{
+    if(tm.isPlayer) tm.score=raw;
+    else { const r=teamBaseScore(tm.members); tm.score=r.score+950; tm.note=r.note; rivalTotal=tm.score; }
+    tm.wonFinal=false;
+  });
+
+  const sortedF = state.ep5Teams.slice().sort((a,b)=>b.score-a.score);
+  const winT = sortedF[0];
+  winT.wonFinal=true;
+  myWonFinal = winT.isPlayer;
+
+  const mvpId = winT.isPlayer ? (Math.random()<0.70?state.biasId:winT.members[Math.floor(Math.random()*winT.members.length)]) : winT.members[Math.floor(Math.random()*winT.members.length)];
+  const mvpObj = trainees.find(t=>t.id===mvpId);
+  winT.mvpName = mvpObj.name;
+  mvpObj.points += 1800;
+  mvpObj.lastEvent = "👑 FINAL STAGE MVP!";
+
+  // Bonus tim pemenang
+  if(!winT.isPlayer) winT.members.forEach(id=>trainees.find(t=>t.id===id).points+=900);
+
+  const ben = myWonFinal ? 900 : 0;
+  const biasPts = Math.round(raw*0.65*bMult) + (state.ep5BiasCenter&&!btw?550:0) + (state.ep5HeartfeltSpeech?550:0) + ben;
+  const supEachPts = Math.round((raw*0.35)/3) + ben;
+
+  b.playerPoints = biasPts; b.points += biasPts;
+  state.ep5SupportIds.forEach(id=>{
+    const s = trainees.find(t=>t.id===id);
+    const shareMult = 0.45 + Math.random()*1.10;
+    s.playerPoints = Math.round(supEachPts*shareMult);
+    s.points += s.playerPoints;
+  });
+
+  const sortedSurv = trainees.filter(t=>!t.eliminated).sort((a,b)=>b.points-a.points);
+  const oldElim = trainees.filter(t=>t.eliminated);
+  balanceSupportSurvival(sortedSurv, state.ep5SupportIds, 11, []);
+  sortedSurv.forEach((t,idx)=>{ t.eliminated = idx >= 11; });
+  trainees = [...sortedSurv, ...oldElim];
+  state.eliminatedIds = trainees.filter(t=>t.eliminated).map(t=>t.id);
+  state.finalFinished = true;
+  state._ep5Summary = { playerTotal:raw, rivalTotal, myWonFinal, winTitle:winT.title };
+  saveProgress();
+  playTone(523.25,0.2); setTimeout(()=>playTone(659.25,0.2),140); setTimeout(()=>playTone(783.99,0.25),280); setTimeout(()=>playTone(1046.5,0.45),420);
+  showFinalDebutScreen();
+}
+
+function showFinalDebutScreen() {
+  const b = getBias(), biasRank = trainees.findIndex(t=>t.id===state.biasId)+1;
+  const top11 = trainees.slice(0, 11);
+  const kC = top11.filter(t=>t.cat==='K').length, jC = top11.filter(t=>t.cat==='J').length, gC = top11.filter(t=>t.cat==='G').length;
+  const biasDebuted = biasRank <= 11;
+
+  document.getElementById('debut-hero-box').innerHTML = `
+    <div style="font-size:11px;color:var(--gold);font-weight:800;letter-spacing:1.2px;">✨ LINEUP DEBUT RESMI ✨</div>
+    <div style="font-size:24px;font-weight:900;margin:4px 0;background:linear-gradient(90deg,#fff,var(--gold),var(--pink-soft));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${state.ep5DebutName}</div>
+    <div style="font-size:12.5px;margin-top:4px;">
+      🌟 Bias Kamu (<b>${b.name}</b>): <b style="color:${biasDebuted?'var(--ok)':'var(--bad)'}">${biasDebuted ? (biasRank===1 ? '👑 DEBUT SEBAGAI #1 CENTER!' : `🎉 RESMI DEBUT DI RANK #${biasRank}!`) : `💔 TERHENTI DI RANK #${biasRank} (NYARIS DEBUT)`}</b>
+    </div>`;
+
+  document.getElementById('debut-comp-box').innerHTML = `
+    <b>Komposisi Global ${state.ep5DebutName}:</b> 🇰🇷 ${kC} Korea • 🇯🇵 ${jC} Jepang • 🌏 ${gC} Global<br>
+    ${formatSupportStatusLine(state.ep5SupportIds)}`;
+
+  const box = document.getElementById('debut-11-list'); box.innerHTML = '';
+  top11.forEach((t, i) => {
+    const rank = i + 1;
+    const isBias = t.id === state.biasId, isSup = state.ep5SupportIds.includes(t.id);
+    const d = document.createElement('div');
+    d.className = 'debut-card' + (rank===1 ? ' is-center' : '');
+    const roleTag = rank===1 ? '<span style="color:var(--gold);font-weight:900;">👑 CENTER</span>' : (t.pos.includes('Vocal')?'🎤 Vocal':(t.pos.includes('Dance')?'💃 Dance':(t.pos.includes('Rap')?'🎧 Rap':'✨ All-Rounder')));
+    d.innerHTML = `
+      <div style="width:28px;font-weight:900;font-size:14px;color:${rank===1?'var(--gold)':'#fff'};text-align:center;">#${rank}</div>
+      <div class="avatar cat-${t.cat}" style="width:36px;height:36px;font-size:12px;">${renderAvatarHTML(t)}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:800;">${t.name} ${isBias?'<span style="color:var(--gold);font-size:10px;">[BIAS]</span>':(isSup?'<span style="color:var(--pink-soft);font-size:10px;">[SUP]</span>':'')}</div>
+        <div style="font-size:10.5px;color:var(--muted);">${t.country} • ${roleTag} • Grade ${t.grade}</div>
+      </div>
+      <div style="font-weight:800;color:var(--gold);font-size:11.5px;">${t.points.toLocaleString()}</div>`;
+    box.appendChild(d);
+  });
+  showScreen('scr-final-debut');
+}
+
+function formatSupportStatusLine(supIds) {
+  const objs = supIds.map(id => trainees.find(t => t.id === id)).filter(Boolean);
+  const lol = objs.filter(t => !t.eliminated);
+  const gug = objs.filter(t => t.eliminated);
+  return `🤝 <b>Tim Support (${objs.length} org):</b> <span style="color:var(--ok)">${lol.length} Lolos</span> (${lol.map(t=>t.name).join(', ')||'-'}) • <span style="color:var(--bad)">${gug.length} Gugur</span> (${gug.map(t=>t.name).join(', ')||'-'})`;
+}
+
+function showRankingUI() {
+  const b=getBias(), biasRank=trainees.findIndex(t=>t.id===state.biasId)+1;
+  const twBox=document.getElementById('twist-feed');
+  if(state.twists&&state.twists.length){ twBox.style.display='block'; twBox.innerHTML=`<b>⚡ Momen Tak Terduga di Panggung:</b><br>`+state.twists.slice(0,3).join('<br>'); } else twBox.style.display='none';
+
+  if(state.episode===1){
+    const tp=Math.max(400,state.auditionScore+state.themeScore);
+    document.getElementById('rank-header').textContent="Ranking Episode 1"; document.getElementById('rank-pill').textContent="96 PESERTA";
+    document.getElementById('tab-groups').style.display='none'; document.getElementById('tab-elim').style.display='none';
+    document.getElementById('split-summary').innerHTML=`<b>Skor Episode 1: ${tp.toLocaleString()} pts</b><br>🌟 <b>Bias (${b.name})</b>: +${b.playerPoints} pts → Rank <b>#${biasRank}</b><br>🤝 <b>Support Ep 1 (${state.ep1SupportIds.length} org)</b>: Terima 40% poin`;
+    document.getElementById('rank-footer').innerHTML=`<button class="btn" onclick="goPickSupport(2)">LANJUT KE EPISODE 2: GROUP BATTLE →</button>`;
+  } else if(state.episode===2){
+    const sm=state._ep2Summary||{playerTotal:0,rivalTotal:0,myWon:true}; const sT=EP2_SONGS[state.ep2SongIdx].title;
+    document.getElementById('rank-header').textContent="Eliminasi 1 (96 → 66)"; document.getElementById('rank-pill').textContent="TOP 66 LOLOS";
+    document.getElementById('tab-groups').style.display='block'; document.getElementById('tab-groups').textContent='18 Grup';
+    document.getElementById('tab-elim').style.display='block'; document.getElementById('tab-elim').textContent='Gugur (30)';
+    document.getElementById('split-summary').innerHTML=`<b>⚔️ ${state.ep2GroupName} (${sm.playerTotal}) vs ${state.ep2RivalGroupName} (${sm.rivalTotal})</b> • 🎵 <i>${sT}</i><br>Hasil: <b style="color:${sm.myWon?'var(--ok)':'var(--bad)'}">${sm.myWon?'MENANG! (+750 Benefit!)':'KALAH'}</b><br>🌟 <b>${b.name}</b>: Rank <b>#${biasRank}</b> (${biasRank<=66?'✅ LOLOS Top 66!':'⚠️ Zona Bahaya!'})<br>${formatSupportStatusLine(state.ep2SupportIds)}`;
+    document.getElementById('rank-footer').innerHTML=biasRank<=66
+      ? `<button class="btn" onclick="startReEvaluation()">LANJUT KE EPISODE 3: RE-EVALUASI KELAS →</button>`
+      : `<button class="btn btn-gold" onclick="startReEvaluation()">🎟️ GUNAKAN PRODUCER PASS (SELAMATKAN BIAS KE EP 3) →</button>`;
+  } else if(state.episode===3){
+    const sm=state._ep3Summary||{playerTotal:0,myWonPos:false}, myT=state.ep3Teams.find(t=>t.isPlayer);
+    document.getElementById('rank-header').textContent="Eliminasi 2 (66 → 33)"; document.getElementById('rank-pill').textContent="TOP 33 LOLOS";
+    document.getElementById('tab-groups').style.display='block'; document.getElementById('tab-groups').textContent='11 Unit';
+    document.getElementById('tab-elim').style.display='block'; document.getElementById('tab-elim').textContent='Gugur';
+    document.getElementById('split-summary').innerHTML=`<b>🔥 Unit ${myT.pos}: ${myT.name} ("${myT.title}") — ${sm.playerTotal} pts</b><br>Status: <b style="color:${sm.myWonPos?'var(--ok)':'var(--muted)'}">${sm.myWonPos?'🏆 JUARA #1 POSISI (+800 Benefit!)':'Tampil Baik'}</b><br>🌟 <b>${b.name}</b>: Rank <b>#${biasRank}</b> (${biasRank<=33?'✅ LOLOS KE TOP 33 (EP 4)!':'⚠️ Zona Bahaya!'})<br>${formatSupportStatusLine(state.ep3SupportIds)}`;
+    document.getElementById('rank-footer').innerHTML=biasRank<=33
+      ? `<button class="btn" onclick="goEp4Concept()">LANJUT KE EPISODE 4: CONCEPT EVALUATION →</button>`
+      : `<button class="btn btn-gold" onclick="goEp4Concept()">🎟️ GUNAKAN PRODUCER PASS (SELAMATKAN BIAS KE EP 4) →</button>`;
+  } else if(state.episode===4){
+    const sm=state._ep4Summary||{playerTotal:0,myWonConcept:false,winName:"",winTitle:""}, myT=state.ep4Teams.find(t=>t.isPlayer);
+    document.getElementById('rank-header').textContent="Eliminasi 3 (33 → 22)"; document.getElementById('rank-pill').textContent="TOP 22 FINALIS";
+    document.getElementById('tab-groups').style.display='block'; document.getElementById('tab-groups').textContent='6 Konsep';
+    document.getElementById('tab-elim').style.display='block'; document.getElementById('tab-elim').textContent='Gugur';
+    document.getElementById('split-summary').innerHTML=`<b>💎 Concept "${myT.title}" (${myT.name}) — ${sm.playerTotal} pts</b><br>Juara #1: <b style="color:var(--gold)">${sm.winName} ("${sm.winTitle}")</b> ${sm.myWonConcept?'🏆 (+1.100 Benefit!)':''}<br>🌟 <b>${b.name}</b>: Rank <b>#${biasRank}</b> (${biasRank<=22?'✅ LOLOS KE FINAL DEBUT NIGHT (TOP 22)!':'⚠️ Zona Bahaya!'})<br>${formatSupportStatusLine(state.ep4SupportIds)}`;
+    document.getElementById('rank-footer').innerHTML=biasRank<=22
+      ? `<button class="btn btn-gold" onclick="goEp5Final()">👑 LANJUT KE EPISODE 5: FINAL DEBUT NIGHT (22→11) →</button>`
+      : `<button class="btn btn-gold" onclick="goEp5Final()">🎟️ GUNAKAN PRODUCER PASS (SELAMATKAN BIAS KE FINAL) →</button>`;
+  } else {
+    const sm=state._ep5Summary||{playerTotal:0,rivalTotal:0,myWonFinal:false}, myT=state.ep5Teams.find(t=>t.isPlayer);
+    document.getElementById('rank-header').textContent=`Final Debut Night (${state.ep5DebutName})`; document.getElementById('rank-pill').textContent="TOP 11 DEBUT";
+    document.getElementById('tab-groups').style.display='block'; document.getElementById('tab-groups').textContent='2 Lagu Final';
+    document.getElementById('tab-elim').style.display='block'; document.getElementById('tab-elim').textContent='Gugur';
+    document.getElementById('split-summary').innerHTML=`<b>👑 "${myT.title}" (${sm.playerTotal} vs ${sm.rivalTotal})</b> • <b style="color:${sm.myWonFinal?'var(--ok)':'var(--muted)'}">${sm.myWonFinal?'MENANG (+900 Benefit!)':'Tim Lawan Menang'}</b><br>🌟 <b>${b.name}</b>: Rank <b>#${biasRank}</b> (${biasRank<=11?'🎉 RESMI DEBUT DI '+state.ep5DebutName+'!':'💔 Gagal masuk Top 11'})<br>${formatSupportStatusLine(state.ep5SupportIds)}`;
+    document.getElementById('rank-footer').innerHTML=`<button class="btn btn-gold" onclick="showFinalDebutScreen()">👑 BUKA PODIUM LINEUP DEBUT ${state.ep5DebutName}</button><button class="btn btn-secondary" onclick="resetAndReload()">🔄 MAIN ULANG / COBA STRATEGI LAIN</button>`;
+  }
+  renderRankings('ALL',document.querySelector('#rank-tabs .tab')); showScreen('scr-ranking');
+}
+
+function renderRankings(mode, btn) {
+  if(btn){document.querySelectorAll('#rank-tabs .tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+  const box=document.getElementById('rank-list'); box.innerHTML='';
+  if(mode==='GROUPS'){
+    if(state.episode===2){
+      state.ep2Bracket.forEach((m,idx)=>{
+        const d=document.createElement('div'); d.className='song-match-card'+(m.isMyMatch?' my-song':'');
+        d.innerHTML=`<div class="song-title-bar"><span>🎵 ${idx+1}. ${m.song.title}</span><span style="color:var(--muted);font-size:10px;">${m.song.genre}</span></div><div class="team-line ${m.teamA.won?'team-win':'team-lose'}"><b>${m.teamA.name}${m.teamA.isPlayer?' — KAMU':''}</b> — ${m.teamA.score} pts ${m.teamA.won?'🏆 +750':''}<br><span style="color:var(--muted)">${formatTeamMembers(m.teamA.members)}</span></div><div class="team-line ${m.teamB.won?'team-win':'team-lose'}"><b>${m.teamB.name}${m.isMyMatch?' — RIVAL':''}</b> — ${m.teamB.score} pts ${m.teamB.won?'🏆 +750':''}<br><span style="color:var(--muted)">${formatTeamMembers(m.teamB.members)}</span></div>`;
+        box.appendChild(d);
+      });
+    } else if(state.episode===3){
+      state.ep3Teams.forEach(tm=>{
+        const d=document.createElement('div'); d.className='song-match-card'+(tm.isPlayer?' my-song':'');
+        d.innerHTML=`<div class="song-title-bar"><span>${tm.pos==='Vocal'?'🎤':(tm.pos==='Dance'?'💃':'🎧')} ${tm.name}${tm.isPlayer?' (KAMU)':''}</span><span style="color:var(--gold);font-size:10.5px;">${tm.pos} • "${tm.title}"</span></div><div class="team-line ${tm.wonPos?'team-win':''}">Skor Unit: <b>${tm.score} pts</b> ${tm.wonPos?`🏆 JUARA ${tm.pos.toUpperCase()} • MVP: ${tm.mvpName} (+1600)`:''} ${tm.note?`<span style="color:var(--gold)">${tm.note}</span>`:''}<br><span style="color:var(--muted)">${formatTeamMembers(tm.members)}</span></div>`;
+        box.appendChild(d);
+      });
+    } else if(state.episode===4){
+      state.ep4Teams.slice().sort((a,b)=>b.score-a.score).forEach((tm,i)=>{
+        const d=document.createElement('div'); d.className='song-match-card'+(tm.isPlayer?' my-song':'');
+        d.innerHTML=`<div class="song-title-bar"><span>#${i+1} 💎 ${tm.name}${tm.isPlayer?' (KAMU)':''}</span><span style="color:var(--gold);font-size:10.5px;">"${tm.title}" (${tm.concept})</span></div><div class="team-line ${tm.wonConcept?'team-win':''}">Skor Konsep: <b>${tm.score} pts</b> ${tm.wonConcept?`🏆 JUARA #1 (+1100/org) • MVP: ${tm.mvpName} (+2500)`:''} ${tm.note?`<span style="color:var(--gold)">${tm.note}</span>`:''}<br><span style="color:var(--muted)">${formatTeamMembers(tm.members)}</span></div>`;
+        box.appendChild(d);
+      });
+    } else {
+      state.ep5Teams.slice().sort((a,b)=>b.score-a.score).forEach((tm,i)=>{
+        const d=document.createElement('div'); d.className='song-match-card'+(tm.isPlayer?' my-song':'');
+        d.innerHTML=`<div class="song-title-bar"><span>#${i+1} 👑 ${tm.title}</span><span style="color:var(--gold);font-size:10.5px;">${tm.isPlayer?'TIM KAMU':'TIM RIVAL'}</span></div><div class="team-line ${tm.wonFinal?'team-win':''}">Skor Final: <b>${tm.score} pts</b> ${tm.wonFinal?`🏆 MENANG (+900/org) • MVP: ${tm.mvpName} (+1800)`:''}<br><span style="color:var(--muted)">${formatTeamMembers(tm.members)}</span></div>`;
+        box.appendChild(d);
+      });
+    }
+    return;
+  }
+  const curSups = state.episode===1?state.ep1SupportIds:(state.episode===2?state.ep2SupportIds:(state.episode===3?state.ep3SupportIds:(state.episode===4?state.ep4SupportIds:state.ep5SupportIds)));
+  trainees.forEach((t,i)=>{
+    const rank=i+1, isBias=t.id===state.biasId, isSup=curSups.includes(t.id), isMine=isBias||isSup;
+    if(mode==='ALL'&&state.episode===3&&rank>66) return;
+    if(mode==='ALL'&&state.episode===4&&rank>33) return;
+    if(mode==='ALL'&&state.episode===5&&rank>22) return;
+    if(mode==='TOP11'&&rank>11) return;
+    if(mode==='MINE'&&!isMine) return;
+    if(mode==='ELIM'&&!t.eliminated) return;
+    let dHTML='';
+    if(state.episode>=2&&t.prevRank&&!t.eliminated){ const df=t.prevRank-rank; if(df>0)dHTML=`<div class="delta-up">▲${df}</div>`; else if(df<0)dHTML=`<div class="delta-dn">▼${Math.abs(df)}</div>`; }
+    const d=document.createElement('div');
+    d.className='rank-row'+(rank<=11&&!t.eliminated?' rank-top11':(t.eliminated?' rank-elim':''))+(isMine?' rank-mine':'');
+    let supLbl = '🤝 SUP';
+    if(isSup && state.episode===4) supLbl = state.ep4ManualIds.includes(t.id) ? '🎯 PILIHANMU' : '🎲 ACAK';
+    if(isSup && state.episode===5) supLbl = '👑 FINAL SUP';
+    const tag = isBias ? (t.eliminated?'🌟 BIAS ❌ GUGUR':(state.episode===5?'🌟 BIAS 👑 DEBUT!':'🌟 BIAS')) : (isSup ? (t.eliminated?`${supLbl} ❌ GUGUR`:(state.episode===5?`${supLbl} 👑 DEBUT!`:supLbl)) : (t.eliminated?'❌ GUGUR':(state.episode===5?'👑 DEBUT':'')));
+    const ev=t.lastEvent?`<span style="color:var(--gold);font-size:10px;"> • ${t.lastEvent}</span>`:'';
+    d.innerHTML=`<div class="rank-num" style="color:${rank<=11&&!t.eliminated?'var(--gold)':(t.eliminated?'var(--bad)':'#fff')}">#${rank}${dHTML}</div><div class="grade-badge g-${t.grade}" style="width:24px;height:24px;font-size:11px;">${t.grade}</div><div style="flex:1;min-width:0;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name} <span style="color:${t.eliminated?'var(--bad)':'var(--pink-soft)'};font-size:10px;">${tag}</span>${ev}</div><div style="font-size:10.5px;color:var(--muted);">${t.country} • ${t.pos}</div></div><div style="text-align:right;font-weight:700;">${t.points.toLocaleString()}${t.playerPoints?`<div style="font-size:10px;color:var(--gold)">+${t.playerPoints}</div>`:''}</div>`;
+    box.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
