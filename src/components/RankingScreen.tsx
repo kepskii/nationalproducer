@@ -4,6 +4,7 @@ import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { ProduceBroadcastCard, Top11PyramidStage } from './ProduceRankingVisuals';
 import { BroadcastStudioBackdrop } from './SceneArt';
+import { RankReveal } from './RankReveal';
 
 interface RankingScreenProps {
   trainees: Trainee[];
@@ -23,6 +24,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   onGoHome,
 }) => {
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
+  const [revealing, setRevealing] = useState(true);
   const cardsAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   const bias = trainees.find((t) => t.id === state.biasId);
@@ -86,6 +88,15 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
       <BroadcastStudioBackdrop />
+
+      {revealing && (
+        <RankReveal
+          trainees={trainees}
+          biasId={state.biasId}
+          episode={state.episode}
+          onDone={() => setRevealing(false)}
+        />
+      )}
 
       {onGoHome && (
         <div className="relative z-10 mx-auto mb-2.5 flex w-full max-w-6xl items-center justify-between gap-2">
