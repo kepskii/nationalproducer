@@ -45,6 +45,7 @@ import { SongSelectScreen } from './components/SongSelectScreen';
 import { StoryScreen } from './components/StoryScreen';
 import { SupportSelectScreen } from './components/SupportSelectScreen';
 import { TitleScreen } from './components/TitleScreen';
+import { SecondChance } from './components/SecondChance';
 import { BonusGame, BonusKind } from './components/minigames/BonusGame';
 import { OsuEndingFairy } from './components/minigames/OsuEndingFairy';
 import { PuzzleGame } from './components/minigames/PuzzleGame';
@@ -589,7 +590,7 @@ export default function App() {
       setTrainees(wc.trainees);
       setState(nextState);
       persistProgress(wc.trainees, nextState);
-      setScreen('FINAL');
+      setScreen('SECOND_CHANCE');
     }
   };
 
@@ -818,6 +819,20 @@ export default function App() {
             setScreen('SUPPORT');
           }}
           onBack={() => setScreen('RANKING')}
+        />
+      )}
+
+      {screen === 'SECOND_CHANCE' && (
+        <SecondChance
+          trainees={trainees}
+          biasId={state.biasId}
+          onDone={(next) => {
+            const nextState = { ...state, eliminatedIds: next.filter((t) => t.eliminated).map((t) => t.id) };
+            setTrainees(next);
+            setState(nextState);
+            persistProgress(next, nextState);
+            setScreen('FINAL');
+          }}
         />
       )}
 

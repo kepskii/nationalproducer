@@ -85,7 +85,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
       <header className="relative z-20 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 rounded-xl border-2 border-pink-400/70 bg-[#1B0B32]/90 px-3.5 py-1.5 text-white shadow-lg">
           <span className="rounded bg-pink-600 px-2 py-0.5 font-mono-num text-[11px] font-extrabold">
-            EP {state.episode}
+            EP {state.episode === 5 ? 6 : state.episode}
           </span>
           <div className="min-w-0">
             <div className="truncate text-xs font-extrabold text-pink-200 sm:text-sm">

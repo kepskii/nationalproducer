@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
+import { playMusic, stopMusic } from '../utils/bgm';
 
 interface RankRevealProps {
   trainees: Trainee[]; // sudah urut peringkat
@@ -17,6 +18,11 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
   const shown = duel ? trainees.slice(0, 2) : [trainees[rank - 1]];
   // Urutan duel diacak lewat nama supaya posisi kiri tidak membocorkan pemenang.
   const cards = duel ? [...shown].sort((a, b) => a.name.localeCompare(b.name)) : shown;
+
+  useEffect(() => {
+    playMusic('tense');
+    return stopMusic;
+  }, []);
 
   // Jeda dramatis: makin dekat #1, makin lama.
   useEffect(() => {
