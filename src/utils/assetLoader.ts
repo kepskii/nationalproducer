@@ -1,6 +1,6 @@
 import { soundEngine } from './audio';
 
-export const ASSET_CACHE_NAME = 'npxi-media-v1';
+export const ASSET_CACHE_NAME = 'npxi-media-v2';
 
 export interface AssetCatalogEntry {
   url: string;
@@ -26,7 +26,7 @@ export interface AssetDownloadProgress {
 }
 
 export const ASSET_CATALOG: AssetCatalogEntry[] = [
-  { url: '/logo-np.png', label: 'Logo National Producer XI', kind: 'image' },
+  { url: '/logo-np.png?v=2', label: 'Logo National Producer XI', kind: 'image' },
   {
     url: '/assets/aistudio/gemini_generated_video_b968a9d6_18cb6323.mp4',
     label: 'Video Pembuka Panggung',
@@ -75,6 +75,14 @@ export async function discoverAndPreloadAssets(
   let cache: Cache | null = null;
   if (typeof caches !== 'undefined') {
     try {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.map((k) => {
+          if (k !== ASSET_CACHE_NAME) {
+            return caches.delete(k);
+          }
+        })
+      );
       cache = await caches.open(ASSET_CACHE_NAME);
     } catch {
       cache = null;

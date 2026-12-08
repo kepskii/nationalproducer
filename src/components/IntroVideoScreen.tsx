@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { ASSET_CACHE_NAME } from '../utils/assetLoader';
 
 interface IntroVideoScreenProps {
@@ -13,7 +13,6 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
   const [resolvedSrc, setResolvedSrc] = useState<string>(VIDEO_SRC);
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [ended, setEnded] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
@@ -48,29 +47,36 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
     };
   }, []);
 
-  // Play unmuted by default; if mobile browser blocks unmuted autoplay before gesture, show tap-to-play prompt
+  // Play unmuted; if mobile browser blocks unmuted autoplay, fall back to muted autoplay immediately so video never blocks
   useEffect(() => {
     const el = videoRef.current;
     if (!el || videoFailed) return;
 
-    el.defaultMuted = false;
-    el.muted = false;
     el.playsInline = true;
     el.setAttribute('playsinline', '');
     el.setAttribute('webkit-playsinline', '');
 
+    el.muted = false;
     const attempt = el.play();
     if (attempt && typeof attempt.catch === 'function') {
       attempt.catch(() => {
-        setAutoplayBlocked(true);
+        el.muted = true;
+        setMuted(true);
+        el.play().catch(() => {
+          setVideoFailed(true);
+        });
       });
     }
 
     const stallTimer = window.setTimeout(() => {
       if (videoRef.current && videoRef.current.paused && !videoRef.current.ended) {
-        setAutoplayBlocked(true);
+        videoRef.current.muted = true;
+        setMuted(true);
+        videoRef.current.play().catch(() => {
+          setVideoFailed(true);
+        });
       }
-    }, 1400);
+    }, 1200);
 
     return () => window.clearTimeout(stallTimer);
   }, [resolvedSrc, videoFailed]);
@@ -93,18 +99,6 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canStart, onContinue]);
 
-  const handleManualPlayWithSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const el = videoRef.current;
-    if (!el) return;
-    el.muted = false;
-    setMuted(false);
-    setAutoplayBlocked(false);
-    el.play().catch(() => {
-      setVideoFailed(true);
-    });
-  };
-
   return (
     <div
       onClick={() => {
@@ -126,28 +120,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
         }}
       />
 
-      {/* Fallback logo + Tap-to-Play button if mobile browser blocks unmuted autoplay */}
-      {(!playing || videoFailed || autoplayBlocked) && !ended && (
-        <div className="relative z-10 flex flex-col items-center justify-center px-6 text-center">
-          <img
-            src="/logo-np.png"
-            alt="National Producer XI"
-            className="w-60 max-w-full drop-shadow-2xl sm:w-72"
-          />
-          {autoplayBlocked && !videoFailed && (
-            <button
-              type="button"
-              onClick={handleManualPlayWithSound}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl border border-amber-200/70 bg-[#2A0845]/95 px-6 py-3 text-sm font-extrabold text-amber-100 shadow-xl"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              <span>Putar Intro Bersuara</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Single crisp <video> element playing unmuted */}
+      {/* Single crisp <video> element starting immediately without fallback buttons */}
       {!videoFailed && (
         <video
           ref={videoRef}
@@ -158,12 +131,10 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
           preload="auto"
           onPlaying={() => {
             setPlaying(true);
-            setAutoplayBlocked(false);
           }}
           onTimeUpdate={(e) => {
             if (e.currentTarget.currentTime > 0.05 && !playing) {
               setPlaying(true);
-              setAutoplayBlocked(false);
             }
           }}
           onEnded={() => {
@@ -171,9 +142,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
             setEnded(true);
           }}
           onError={() => setVideoFailed(true)}
-          className={`z-10 h-dvh w-full max-w-[460px] object-contain sm:object-cover ${
-            playing || ended ? 'relative opacity-100' : 'pointer-events-none absolute opacity-0'
-          }`}
+          className="z-10 h-dvh w-full max-w-[460px] object-contain sm:object-cover relative"
         />
       )}
 

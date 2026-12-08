@@ -106,7 +106,7 @@ export async function drawResultCard(
   c.textAlign = 'center';
 
   // Latest National Producer XI Logo
-  const logo = await load('/logo-np.png');
+  const logo = await load('/logo-np.png?v=2');
   if (logo) {
     const lh = 225;
     const lw = (lh * logo.width) / logo.height;

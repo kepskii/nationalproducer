@@ -101,7 +101,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <img src={`/portraits/${face(i)}.jpg`} alt="" style={{ animationDelay: `${i * 0.05}s` }} />
           </div>
         ))}
-        <img className="lp-logo" src="/logo-np.png" alt="National Producer XI" />
+        <img className="lp-logo" src="/logo-np.png?v=2" alt="National Producer XI" />
       </div>
       <div className="lp-tag">96 KONTESTAN · 11 KURSI DEBUT</div>
 
