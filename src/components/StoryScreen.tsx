@@ -35,27 +35,26 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   onNext,
 }) => {
   const chemVal =
-    state.phase === 'EP2_BATTLE'
+    state.phase === 'BATTLE'
       ? state.ep2Chem
-      : state.phase === 'EP3_POSITION'
+      : state.phase === 'POSITION'
         ? state.ep3Chem
-        : state.phase === 'EP4_CONCEPT'
+        : state.phase === 'CONCEPT'
           ? state.ep4Chem
-          : state.phase === 'EP5_FINAL'
+          : state.phase === 'FINAL'
             ? state.ep5Chem
             : null;
 
-  // Seluruh anggota tim sesuai episode (final bisa 11 orang)
   const teamIds =
-    state.phase === 'THEME'
-      ? state.ep1SupportIds
-      : state.phase === 'EP2_BATTLE'
+    state.phase === 'AUDITION' || state.phase === 'THEME'
+      ? state.ep1AuditionIds
+      : state.phase === 'BATTLE'
         ? state.ep2SupportIds
-        : state.phase === 'EP3_POSITION'
+        : state.phase === 'POSITION'
           ? state.ep3Teams.find((t) => t.isPlayer)?.members
-          : state.phase === 'EP4_CONCEPT'
+          : state.phase === 'CONCEPT'
             ? state.ep4Teams.find((t) => t.isPlayer)?.members
-            : state.phase === 'EP5_FINAL'
+            : state.phase === 'FINAL'
               ? state.ep5Teams.find((t) => t.isPlayer)?.members
               : [];
   const mates = trainees.filter((t) => t.id !== bias.id && teamIds?.includes(t.id));
@@ -64,7 +63,6 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
 
   const [typed, talking] = useTypewriter(line.text);
 
-  // Quick Enter/Space advance when there are no branching choices
   useEffect(() => {
     if (hasChoices) return;
     const onKey = (e: KeyboardEvent) => {
@@ -77,6 +75,12 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [hasChoices, onNext]);
 
+  const caption = !state.gradesRevealed
+    ? `${bias.name} · ${bias.cat}-Group (Audisi)`
+    : !state.votesRevealed
+      ? `${bias.name} · Kelas ${bias.grade}`
+      : `${bias.name} · #${biasRank} · Kelas ${bias.grade}`;
+
   return (
     <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip px-3 py-3 sm:px-6 sm:py-5">
       <TitleStageBackdrop />
@@ -85,7 +89,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
       <header className="relative z-20 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 rounded-xl border-2 border-pink-400/70 bg-[#1B0B32]/90 px-3.5 py-1.5 text-white shadow-lg">
           <span className="rounded bg-pink-600 px-2 py-0.5 font-mono-num text-[11px] font-extrabold">
-            EP {state.episode === 5 ? 6 : state.episode}
+            EP {state.episode}
           </span>
           <div className="min-w-0">
             <div className="truncate text-xs font-extrabold text-pink-200 sm:text-sm">
@@ -103,9 +107,11 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
               Chemistry: <span className="text-white">{chemVal}%</span>
             </div>
           )}
-          <div className="rounded-xl border-2 border-amber-300/70 bg-[#1B0B32]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-amber-200 shadow-lg">
-            Vote: <span className="text-white">{bias.points.toLocaleString('id-ID')}</span>
-          </div>
+          {state.votesRevealed && (
+            <div className="rounded-xl border-2 border-amber-300/70 bg-[#1B0B32]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-amber-200 shadow-lg">
+              Vote: <span className="text-white">{bias.points.toLocaleString('id-ID')}</span>
+            </div>
+          )}
         </div>
       </header>
 
@@ -114,17 +120,16 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
         <RoomScene
           bias={bias}
           mates={mates}
-          stage={state.phase === 'EP5_FINAL' ? state.ep5DebutName : undefined}
-          caption={`${bias.name} · ${state.gradesRevealed ? `Kelas ${bias.grade}` : `#${biasRank}`}`}
+          stage={state.phase === 'FINAL' ? state.ep5DebutName : undefined}
+          caption={caption}
         />
       </main>
 
-      {/* Bottom Visual Novel Checkered Dialogue Box (Gambar 3 Style) */}
+      {/* Bottom Visual Novel Checkered Dialogue Box */}
       <section className="relative z-20 mx-auto w-full max-w-5xl pt-2">
         <div className="pointer-events-none -mb-2 flex justify-end pr-3">
           <Host speaker={line.speaker} talking={talking} />
         </div>
-        {/* Angled Speaker Tag */}
         <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#9c17cb] to-[#762892] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
           {line.speaker}
         </div>

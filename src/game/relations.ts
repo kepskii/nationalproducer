@@ -49,6 +49,20 @@ const SCENES: Record<number, Scene> = {
   },
   5: {
     who: 'friend',
+    text: (b, o) => `Di ruang Concept Evaluation, ${o} menyodorkan botol air ke ${b}. "Konsep kali ini berat, ayo saling jaga sampai 22 besar."`,
+    gone: (b, o) => `${o} mengirim pesan suara sebelum tampil: "Jangan ragu di panggung Concept!"`,
+    warm: 'Tos penyemangat bersama',
+    cool: '"Kita kejar skor tim #1"',
+  },
+  6: {
+    who: 'rival',
+    text: (b, o) => `Menjelang Special Comeback, ${o} berbisik ke ${b}, "2 peserta akan kembali. Peta 24 besar bakal berubah!"`,
+    gone: (b, o) => `${o} menyaksikan pengumuman comeback dari monitor studio.`,
+    warm: 'Sambut siapa pun yang kembali secara adil',
+    cool: '"Aku fokus menjaga posisiku sendiri"',
+  },
+  7: {
+    who: 'friend',
     text: (b, o) => `Malam final, ${o} menggenggam tangan ${b}. "Apa pun hasilnya, janji kita tetap berteman?"`,
     gone: (b, o) => `${o} duduk di bangku penonton membawa papan bertuliskan nama ${b}.`,
     warm: 'Janji kelingking',

@@ -30,8 +30,8 @@ export const PositionSelectScreen: React.FC<PositionSelectScreenProps> = ({
 
   return (
     <CozyCounterShell
-      title="Pilih Posisi & Lagu Ep 3"
-      subtitle="Rekan acak otomatis: 1 Kelas A + 1 B + 3 C/D/F."
+      title="Episode 4 · Pilih Posisi & Lagu"
+      subtitle="#1 tiap grup +5.000 poin · #1 kategori (Vocal/Dance/Rap) +100.000 poin!"
       coachQuote={
         selectedSong
           ? `Unit ${pos} "${selectedSong.title}" siap diacak!`

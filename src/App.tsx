@@ -3,14 +3,15 @@ import { Home, Volume2, VolumeX } from 'lucide-react';
 import { EP2_SONGS, EP4_CONCEPTS } from './data/episodes';
 import { createInitialTrainees } from './data/roster';
 import {
-  calculateEpisode1Results,
-  calculateEpisode2Results,
-  calculateEpisode3Results,
-  calculateEpisode4Results,
-  calculateEpisode5Results,
+  calculateEpisode3BattleResults,
+  calculateEpisode4PositionResults,
+  calculateEpisode5ConceptResults,
+  calculateEpisode7FinalResults,
   createDefaultState,
+  drawEp1AuditionGroup,
   drawEp3RandomSupportAndBracket,
   evaluateAuditionGrade,
+  evaluateThemeSongEp2,
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
@@ -21,23 +22,38 @@ import {
 import { getActiveStagePerformers } from './game/stage';
 import {
   buildAuditionStory,
-  buildEp2Drama,
-  buildEp3Drama,
-  buildEp4Drama,
-  buildEp5Drama,
+  buildEp3BattleDrama,
+  buildEp4PositionDrama,
+  buildEp5ConceptDrama,
+  buildEp7FinalDrama,
   buildThemeSongStory,
 } from './game/stories';
-import { resetTopics, shakeRanking, withTopic } from './game/drama';
+import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
+import {
+  BadgeDef,
+  BadgeId,
+  loadProducerRecords,
+  ProducerRecords,
+  recordArcadeResult,
+  recordDebutFinish,
+  saveProducerRecords,
+  unlockBadges,
+} from './game/achievements';
 import { GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
+import { AssetLoaderScreen } from './components/AssetLoaderScreen';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
 import { BracketScreen } from './components/BracketScreen';
 import { CharacterPortrait } from './components/CharacterPortrait';
 import { ConceptSelectScreen } from './components/ConceptSelectScreen';
 import { FinalDebutScreen } from './components/FinalDebutScreen';
 import { FinalSelectScreen } from './components/FinalSelectScreen';
+import { FreePlayScreen } from './components/FreePlayScreen';
 import { GradeRevealScreen } from './components/GradeRevealScreen';
+import { HallOfFameModal } from './components/HallOfFameModal';
+import { IntroVideoScreen } from './components/IntroVideoScreen';
+import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
 import { PositionSelectScreen } from './components/PositionSelectScreen';
 import { RankingScreen } from './components/RankingScreen';
 import { ReEvalScreen } from './components/ReEvalScreen';
@@ -54,14 +70,14 @@ import { RhythmGame } from './components/minigames/RhythmGame';
 import { SequenceGame } from './components/minigames/SequenceGame';
 import { StudioGame } from './components/minigames/StudioGame';
 
-const SAVE_KEY = 'npxi_save_v050';
+const SAVE_KEY = 'npxi_save_v070';
 
 export default function App() {
   const [trainees, setTrainees] = useState<Trainee[]>(() =>
     createInitialTrainees()
   );
   const [state, setState] = useState<GameState>(() => createDefaultState(1));
-  const [screen, setScreen] = useState<ScreenId>('TITLE');
+  const [screen, setScreen] = useState<ScreenId>('KEPSDEV');
   const [storyQueue, setStoryQueue] = useState<StoryLine[]>([]);
   const [storyIdx, setStoryIdx] = useState(0);
   const [finalMission, setFinalMission] = useState(false);
@@ -72,6 +88,10 @@ export default function App() {
     finalLabel: 'Mulai Minigame',
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [records, setRecords] = useState<ProducerRecords>(() => loadProducerRecords());
+  const [finaleBadges, setFinaleBadges] = useState<BadgeDef[]>([]);
+  const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
 
@@ -100,12 +120,78 @@ export default function App() {
     }
   }, []);
 
-  // Mirror state to body for automation & accessibility
   useEffect(() => {
     if (screen === 'TITLE') document.body.dataset.state = 'title';
     else if (screen === 'FINAL_DEBUT') document.body.dataset.state = 'gameover';
     else document.body.dataset.state = 'playing';
   }, [screen]);
+
+  useEffect(() => {
+    const isMinigameNow =
+      Boolean(bonus) ||
+      finalMission ||
+      Boolean(freePlayUrl) ||
+      screen === 'RHYTHM' ||
+      screen === 'PUZZLE' ||
+      screen === 'SEQUENCE' ||
+      screen === 'STUDIO' ||
+      screen === 'OSU';
+
+    if (isMinigameNow) {
+      let candidates: string[] = ['/music/rhythm.mp3'];
+      if (freePlayUrl) {
+        candidates = [freePlayUrl, '/music/rhythm.mp3'];
+      } else if (bonus) {
+        candidates = ['/music/bonus.mp3', '/music/rhythm.mp3'];
+      } else if (finalMission) {
+        candidates = ['/music/bonus.mp3', '/music/rhythm-final.mp3', '/music/rhythm.mp3'];
+      } else if (screen === 'PUZZLE') {
+        candidates = ['/music/puzzle.mp3', '/music/rhythm.mp3'];
+      } else if (screen === 'SEQUENCE') {
+        candidates = ['/music/sequence.mp3', '/music/rhythm.mp3'];
+      } else if (screen === 'STUDIO') {
+        candidates = ['/music/studio.mp3', '/music/rhythm.mp3'];
+      } else if (screen === 'OSU') {
+        candidates = ['/music/ending-fairy.mp3', '/music/rhythm.mp3'];
+      } else if (screen === 'RHYTHM') {
+        const phaseTrack: Record<string, string> = {
+          AUDITION: '/music/rhythm-audisi.mp3',
+          THEME: '/music/rhythm-themesong.mp3',
+          BATTLE: '/music/rhythm-battle.mp3',
+          POSITION: '/music/rhythm-position.mp3',
+          CONCEPT: '/music/rhythm-concept.mp3',
+          FINAL: '/music/rhythm-final.mp3',
+        };
+        const specific = phaseTrack[state.phase];
+        candidates = specific ? [specific, '/music/rhythm.mp3'] : ['/music/rhythm.mp3'];
+      }
+      void soundEngine.playMinigameBgm(candidates);
+      return;
+    }
+
+    soundEngine.pauseMinigameBgm();
+
+    const isThemeBgmScreen =
+      screen === 'TITLE' ||
+      (screen === 'FREE_PLAY' && !freePlayUrl) ||
+      screen === 'CAMPUS' ||
+      screen === 'BIAS' ||
+      screen === 'SUPPORT' ||
+      screen === 'SONG' ||
+      screen === 'POSITION' ||
+      screen === 'CONCEPT' ||
+      screen === 'FINAL' ||
+      screen === 'BRACKET' ||
+      screen === 'STORY' ||
+      screen === 'RE_EVAL' ||
+      screen === 'REVEAL';
+
+    if (isThemeBgmScreen) {
+      soundEngine.playThemeBgm();
+    } else {
+      soundEngine.pauseThemeBgm();
+    }
+  }, [screen, bonus, finalMission, freePlayUrl, state.phase]);
 
   const startNewGame = useCallback(() => {
     soundEngine.init();
@@ -117,27 +203,39 @@ export default function App() {
     setScreen('BIAS');
   }, []);
 
-  // ?autostart=1 support + Title keyboard handshake (Enter / Space)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1' && screen === 'TITLE') {
+    if (
+      params.get('autostart') === '1' &&
+      (screen === 'KEPSDEV' ||
+        screen === 'LOADING' ||
+        screen === 'INTRO' ||
+        screen === 'TITLE')
+    ) {
       startNewGame();
       return;
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (galleryOpen) return;
+      if (galleryOpen || hallOfFameOpen) return;
       if (screen === 'TITLE' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         startNewGame();
-      } else if (e.key.toLowerCase() === 'm' && screen !== 'RHYTHM') {
+      } else if (
+        e.key.toLowerCase() === 'm' &&
+        screen !== 'RHYTHM' &&
+        !freePlayUrl &&
+        screen !== 'INTRO' &&
+        screen !== 'LOADING' &&
+        screen !== 'KEPSDEV'
+      ) {
         const nextM = soundEngine.toggleMute();
         setMuted(nextM);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, galleryOpen, startNewGame]);
+  }, [screen, galleryOpen, hallOfFameOpen, freePlayUrl, startNewGame]);
 
   const handleContinueSaved = () => {
     try {
@@ -149,7 +247,6 @@ export default function App() {
       };
       if (parsed.trainees && parsed.state) {
         soundEngine.init();
-        // Hydrate appearance if missing from older saves
         const defaultRoster = createInitialTrainees();
         const hydrated = parsed.trainees.map((t) => {
           if (t.appearance) return t;
@@ -160,19 +257,20 @@ export default function App() {
         setTrainees(hydrated);
         setState(mergedState);
 
-        if (mergedState.episode === 2 && mergedState.eliminatedIds.length === 0) {
+        if (mergedState.episode === 2 && mergedState.ep2CenterId) {
+          setScreen('RE_EVAL');
+        } else if (mergedState.episode === 3 && mergedState.eliminatedIds.length === 0) {
           setState({ ...mergedState, supportIds: [] });
           setScreen('SUPPORT');
-        } else if (
-          mergedState.episode === 4 &&
-          mergedState.eliminatedIds.length === 63
-        ) {
+        } else if (mergedState.episode === 4 && mergedState.eliminatedIds.length === 30) {
+          setScreen('RE_EVAL');
+        } else if (mergedState.episode === 5 && mergedState.eliminatedIds.length === 63) {
           setScreen('CONCEPT');
-        } else if (mergedState.episode === 5 && mergedState.comebackDone === false) {
+        } else if (mergedState.episode === 6 && !mergedState.comebackDone) {
           setScreen('SECOND_CHANCE');
-        } else if (mergedState.episode === 5 && !mergedState.finalFinished) {
+        } else if (mergedState.episode === 7 && !mergedState.finalFinished) {
           setScreen('FINAL');
-        } else if (mergedState.episode === 5 && mergedState.finalFinished) {
+        } else if (mergedState.episode === 7 && mergedState.finalFinished) {
           setScreen('FINAL_DEBUT');
         } else {
           setScreen('RANKING');
@@ -205,14 +303,63 @@ export default function App() {
   const handleConfirmBias = () => {
     if (!bias) return;
     soundEngine.playTone(587.33, 0.1);
-    const lines = buildAuditionStory(bias);
-    setState((prev) => ({ ...prev, phase: 'AUDITION' }));
+    const ep1AuditionIds = drawEp1AuditionGroup(trainees, bias.id);
+    const auditionMates = trainees.filter(
+      (t) => t.id !== bias.id && ep1AuditionIds.includes(t.id)
+    );
+    const lines = buildAuditionStory(bias, auditionMates);
+    setState((prev) => ({
+      ...prev,
+      episode: 1,
+      phase: 'AUDITION',
+      ep1AuditionIds,
+      gradesRevealed: false,
+      votesRevealed: false,
+    }));
     setStoryQueue(lines);
     setStoryIdx(0);
     setStoryMeta({
-      title: 'Evaluasi Awal',
+      title: `Evaluasi Awal · ${bias.cat}-Group`,
       tag: 'Episode 1',
-      finalLabel: 'Mulai Audisi',
+      finalLabel: 'Mulai Panggung Audisi',
+    });
+    setScreen('STORY');
+  };
+
+  const handleStartEpisode2ThemeSong = () => {
+    if (!bias) return;
+    soundEngine.playTone(659.25, 0.12);
+    const auditionMates = trainees.filter(
+      (t) => t.id !== bias.id && state.ep1AuditionIds.includes(t.id)
+    );
+    const nextState: GameState = {
+      ...state,
+      episode: 2,
+      phase: 'THEME',
+      ep1SupportIds: [...state.ep1AuditionIds],
+      ...pickRelations(trainees, bias.id),
+    };
+    setState(nextState);
+    setStoryQueue(
+      withRelation(
+        withTopic(
+          buildThemeSongStory(bias, auditionMates),
+          bias,
+          trainees,
+          null,
+          nextState.ep1AuditionIds
+        ),
+        2,
+        bias,
+        trainees,
+        nextState
+      )
+    );
+    setStoryIdx(0);
+    setStoryMeta({
+      title: 'Theme Song "PICK X1"',
+      tag: 'Episode 2',
+      finalLabel: 'Mulai Evaluasi Theme Song',
     });
     setScreen('STORY');
   };
@@ -228,27 +375,23 @@ export default function App() {
       return {};
     }
 
-    if (ep === 1) {
-      if (state.supportIds.length >= 5) {
-        return { warn: 'Maksimal 5 Support untuk Theme Song.' };
-      }
-    } else if (ep === 4) {
+    if (ep === 5) {
       if (state.supportIds.length >= 2) {
         return {
-          warn: 'Maksimal 2 member pilihanmu (3 sisanya diacak sistem).',
+          warn: 'Maksimal 2 member pilihanmu (2 sisanya diacak sistem).',
         };
       }
-    } else if (ep === 5) {
+    } else if (ep === 7) {
       if (state.supportIds.length >= 3) {
         return { warn: 'Maksimal 3 Rekan Final.' };
       }
-    } else if (ep === 2) {
+    } else if (ep === 3) {
       const target = trainees.find((t) => t.id === id);
       if (!target) return {};
       const qStat = getEp2QuotaStatus(
         trainees,
         state.biasId,
-        state.ep1SupportIds,
+        state.ep1AuditionIds,
         state.supportIds
       );
       if (target.grade === 'A' && qStat.aCount >= qStat.reqA) {
@@ -273,44 +416,14 @@ export default function App() {
 
   const handleConfirmSupport = () => {
     if (!bias) return;
-    if (state.episode === 1) {
-      const nextState: GameState = {
-        ...state,
-        phase: 'THEME',
-        ep1SupportIds: [...state.supportIds],
-        ...pickRelations(trainees, bias.id),
-      };
-      setState(nextState);
-      setStoryQueue(
-        withRelation(
-          withTopic(
-            buildThemeSongStory(bias, trainees, nextState.ep1SupportIds),
-            bias,
-            trainees,
-            null,
-            nextState.ep1SupportIds
-          ),
-          1,
-          bias,
-          trainees,
-          nextState
-        )
-      );
-      setStoryIdx(0);
-      setStoryMeta({
-        title: 'Episode 1 · Theme Song',
-        tag: 'Misi Utama',
-        finalLabel: 'Mulai Panggung Theme Song',
-      });
-      setScreen('STORY');
-    } else if (state.episode === 2) {
+    if (state.episode === 3) {
       setState((prev) => ({
         ...prev,
         ep2SupportIds: [...prev.supportIds],
         ep2SongIdx: null,
       }));
       setScreen('SONG');
-    } else if (state.episode === 4) {
+    } else if (state.episode === 5) {
       soundEngine.playTone(783.99, 0.15);
       const manualIds = [...state.supportIds];
       const draw = generateEp4TeamsAndBracket(
@@ -329,19 +442,19 @@ export default function App() {
         ep4GroupName: draw.cleanGroupName,
       }));
       setScreen('BRACKET');
-    } else if (state.episode === 5) {
+    } else if (state.episode === 7) {
       soundEngine.playTone(880, 0.15);
-      const sup5 = [...state.supportIds];
+      const sup7 = [...state.supportIds];
       const draw = generateEp5TeamsAndBracket(
         trainees,
         bias.id,
-        sup5,
+        sup7,
         state.ep5SongId ?? 0,
         state.ep5DebutName
       );
       setState((prev) => ({
         ...prev,
-        ep5SupportIds: sup5,
+        ep5SupportIds: sup7,
         ep5Teams: draw.teams,
         ep5DebutName: draw.cleanDebutName,
       }));
@@ -349,7 +462,7 @@ export default function App() {
     }
   };
 
-  const handleConfirmEp2Song = () => {
+  const handleConfirmEp3BattleSong = () => {
     if (!bias || state.ep2SongIdx === null) return;
     const br = generateEp2Bracket(
       trainees,
@@ -367,7 +480,7 @@ export default function App() {
     setScreen('BRACKET');
   };
 
-  const handleConfirmEp3Position = () => {
+  const handleConfirmEp4Position = () => {
     if (!bias || state.ep3SongId === null) return;
     soundEngine.playTone(783.99, 0.15);
     const draw = drawEp3RandomSupportAndBracket(
@@ -387,46 +500,46 @@ export default function App() {
 
   const handleBracketProceed = () => {
     if (!bias) return;
-    if (state.episode === 2) {
-      const { lines, initPatch } = buildEp2Drama(bias, trainees, state);
+    if (state.episode === 3) {
+      const { lines, initPatch } = buildEp3BattleDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 2, bias, trainees, state));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 2 · ${state.ep2GroupName}`,
-        tag: 'Diskusi Tim Duel',
+        title: `Episode 3 · ${state.ep2GroupName}`,
+        tag: 'Group Battle',
         finalLabel: 'Mulai Puzzle Latihan',
       });
       setScreen('STORY');
-    } else if (state.episode === 3) {
-      const { lines, initPatch } = buildEp3Drama(bias, trainees, state);
+    } else if (state.episode === 4) {
+      const { lines, initPatch } = buildEp4PositionDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 3, bias, trainees, state));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 3 · ${state.ep3GroupName}`,
+        title: `Episode 4 · ${state.ep3GroupName}`,
         tag: `${state.ep3Pos} Position Battle`,
         finalLabel: 'Mulai Beat Sequence 3×3',
       });
       setScreen('STORY');
-    } else if (state.episode === 4) {
-      const { lines, initPatch } = buildEp4Drama(bias, trainees, state);
+    } else if (state.episode === 5) {
+      const { lines, initPatch } = buildEp5ConceptDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 4, bias, trainees, state));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 4 · ${state.ep4GroupName}`,
+        title: `Episode 5 · ${state.ep4GroupName}`,
         tag: 'Concept Evaluation',
         finalLabel: 'Masuk Studio Recording',
       });
       setScreen('STORY');
     } else {
-      const { lines, initPatch } = buildEp5Drama(bias, trainees, state);
+      const { lines, initPatch } = buildEp7FinalDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 5, bias, trainees, state));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Final · ${state.ep5DebutName}`,
+        title: `Episode 7 Final · ${state.ep5DebutName}`,
         tag: 'Debut Night Live',
         finalLabel: 'Naik Panggung Final Live',
       });
@@ -440,11 +553,10 @@ export default function App() {
       return;
     }
     const next: ScreenId =
-      currentState.phase === 'EP2_BATTLE' ? 'PUZZLE'
-      : currentState.phase === 'EP3_POSITION' ? 'SEQUENCE'
-      : currentState.phase === 'EP4_CONCEPT' ? 'STUDIO'
+      currentState.phase === 'BATTLE' ? 'PUZZLE'
+      : currentState.phase === 'POSITION' ? 'SEQUENCE'
+      : currentState.phase === 'CONCEPT' ? 'STUDIO'
       : 'RHYTHM';
-    // Audisi langsung main; setelah itu tiap episode dapat satu misi bonus.
     if (currentState.phase === 'AUDITION') return setScreen(next);
     const kinds: BonusKind[] = ['stylist', 'koreo', 'fancam'];
     setBonus({ kind: kinds[(currentState.episode - 1) % 3], next });
@@ -454,11 +566,11 @@ export default function App() {
     if (!bonus) return;
     const key = (
       {
-        THEME: 'auditionScore',
-        EP2_BATTLE: 'ep2StageBonus',
-        EP3_POSITION: 'ep3StageBonus',
-        EP4_CONCEPT: 'ep4StageBonus',
-        EP5_FINAL: 'ep5StageBonus',
+        THEME: 'themeScore',
+        BATTLE: 'ep2StageBonus',
+        POSITION: 'ep3StageBonus',
+        CONCEPT: 'ep4StageBonus',
+        FINAL: 'ep5StageBonus',
       } as const
     )[state.phase as 'THEME'];
     if (key) setState((prev) => ({ ...prev, [key]: prev[key] + points }));
@@ -477,10 +589,21 @@ export default function App() {
     advanceStory(merged);
   };
 
-  const handleRhythmFinish = (rScore: number, acc: number) => {
+  const handleRhythmFinish = (rScore: number, acc: number, maxCombo = 0) => {
     if (!bias) return;
+    const earnedIds: BadgeId[] = [];
+    if (acc >= 0.95) earnedIds.push('perfect_stage');
+    if (maxCombo >= 25) earnedIds.push('combo_master');
+
     if (state.phase === 'AUDITION') {
-      const res = evaluateAuditionGrade(trainees, bias.id, rScore, acc);
+      const res = evaluateAuditionGrade(
+        trainees,
+        bias.id,
+        rScore,
+        acc,
+        Math.random,
+        state.ep1AuditionIds
+      );
       setTrainees(res.trainees);
       setState((prev) => ({
         ...prev,
@@ -492,28 +615,28 @@ export default function App() {
       soundEngine.playFanfare();
       setScreen('REVEAL');
     } else if (state.phase === 'THEME') {
-      const nextState = { ...state, themeScore: rScore, themeAcc: acc };
-      const res = calculateEpisode1Results(trainees, nextState);
-      res.trainees = shakeRanking(res.trainees, res.state.biasId, 1);
+      const res = evaluateThemeSongEp2(trainees, state, rScore, acc);
+      if (res.state.ep2CenterId === bias.id) earnedIds.push('pick_center');
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
-      setScreen('RANKING');
-    } else if (state.phase === 'EP2_BATTLE') {
+      soundEngine.playFanfare();
+      setScreen('RE_EVAL');
+    } else if (state.phase === 'BATTLE') {
       setState((prev) => ({
         ...prev,
         ep2RhythmScore: rScore,
         ep2RhythmAcc: acc,
       }));
       setScreen('OSU');
-    } else if (state.phase === 'EP3_POSITION') {
+    } else if (state.phase === 'POSITION') {
       setState((prev) => ({
         ...prev,
         ep3RhythmScore: rScore,
         ep3RhythmAcc: acc,
       }));
       setScreen('OSU');
-    } else if (state.phase === 'EP4_CONCEPT') {
+    } else if (state.phase === 'CONCEPT') {
       setState((prev) => ({
         ...prev,
         ep4RhythmScore: rScore,
@@ -528,67 +651,75 @@ export default function App() {
       }));
       setScreen('OSU');
     }
+
+    if (earnedIds.length > 0) {
+      setRecords((prev) => {
+        const res = unlockBadges(prev, earnedIds);
+        saveProducerRecords(res.next);
+        return res.next;
+      });
+    }
   };
 
   const handleOsuFinish = (osuScore: number) => {
-    if (state.phase === 'EP2_BATTLE') {
+    if (state.phase === 'BATTLE') {
       const nextState = { ...state, ep2OsuScore: osuScore };
-      const res = calculateEpisode2Results(trainees, nextState);
-      res.trainees = shakeRanking(res.trainees, res.state.biasId, 2);
+      const res = calculateEpisode3BattleResults(trainees, nextState);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
       setScreen('RANKING');
-    } else if (state.phase === 'EP3_POSITION') {
+    } else if (state.phase === 'POSITION') {
       const nextState = { ...state, ep3OsuScore: osuScore };
-      const res = calculateEpisode3Results(trainees, nextState);
-      res.trainees = shakeRanking(res.trainees, res.state.biasId, 3);
+      const res = calculateEpisode4PositionResults(trainees, nextState);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
       setScreen('RANKING');
-    } else if (state.phase === 'EP4_CONCEPT') {
+    } else if (state.phase === 'CONCEPT') {
       const nextState = { ...state, ep4OsuScore: osuScore };
-      const res = calculateEpisode4Results(trainees, nextState);
-      res.trainees = shakeRanking(res.trainees, res.state.biasId, 4);
+      const res = calculateEpisode5ConceptResults(trainees, nextState);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
       setScreen('RANKING');
     } else {
-      // Evaluasi debut punya satu misi tambahan sebelum hasil dihitung.
       setState((prev) => ({ ...prev, ep5OsuScore: osuScore }));
       setFinalMission(true);
     }
   };
 
   const finishFinal = (extra: number) => {
-      setFinalMission(false);
-      const nextState = { ...state, ep5StageBonus: state.ep5StageBonus + extra };
-      const res = calculateEpisode5Results(trainees, nextState);
-      res.trainees = shakeRanking(res.trainees, res.state.biasId, 5);
-      setTrainees(res.trainees);
-      setState(res.state);
-      persistProgress(res.trainees, res.state);
-      soundEngine.playFanfare();
-      setScreen('FINAL_DEBUT');
+    setFinalMission(false);
+    const nextState = { ...state, ep5StageBonus: state.ep5StageBonus + extra };
+    const res = calculateEpisode7FinalResults(trainees, nextState);
+    setTrainees(res.trainees);
+    setState(res.state);
+    persistProgress(res.trainees, res.state);
+
+    const hof = recordDebutFinish(records, res.trainees, res.state);
+    setRecords(hof.next);
+    saveProducerRecords(hof.next);
+    setFinaleBadges(hof.newlyUnlocked);
+
+    soundEngine.playFanfare();
+    soundEngine.playCrowdCheer(0.85);
+    setScreen('FINAL_DEBUT');
   };
 
   const handleNextEpisodeFromRanking = () => {
-    if (state.episode === 1) {
-      setState((prev) => ({ ...prev, episode: 2, supportIds: [] }));
-      setScreen('SUPPORT');
-    } else if (state.episode === 2) {
+    if (state.episode === 3) {
       const re = performReEvaluation(trainees, state);
       setTrainees(re.trainees);
       setState(re.state);
       persistProgress(re.trainees, re.state);
       setScreen('RE_EVAL');
-    } else if (state.episode === 3) {
+    } else if (state.episode === 4) {
       const wc = promoteBiasByWildcard(trainees, state, 33);
       const nextState: GameState = {
         ...wc.state,
-        episode: 4,
+        episode: 5,
+        phase: 'CONCEPT',
         ep4ConceptId: null,
         supportIds: [],
       };
@@ -596,13 +727,12 @@ export default function App() {
       setState(nextState);
       persistProgress(wc.trainees, nextState);
       setScreen('CONCEPT');
-    } else if (state.episode === 4) {
+    } else if (state.episode === 5) {
       const wc = promoteBiasByWildcard(trainees, state, 22);
       const nextState: GameState = {
         ...wc.state,
-        episode: 5,
-        ep5SongId: null,
-        finalFinished: false,
+        episode: 6,
+        phase: 'COMEBACK',
         comebackDone: false,
         supportIds: [],
       };
@@ -615,26 +745,32 @@ export default function App() {
 
   const getRhythmMeta = () => {
     if (state.phase === 'AUDITION') {
-      return { title: 'Audisi: Evaluasi Awal', banner: undefined };
+      return {
+        title: `Audisi Awal · ${bias?.cat ?? 'K'}-Group`,
+        banner: 'Penentuan Kelas Awal A / B / C / D / F (Belum ada vote)',
+      };
     }
     if (state.phase === 'THEME') {
-      return { title: 'Theme Song: Pick XI', banner: undefined };
+      return {
+        title: 'Theme Song: PICK X1',
+        banner: 'Evaluasi Ulang Kelas & Perebutan Center PICK X1 (+1.000 pts)',
+      };
     }
-    if (state.phase === 'EP2_BATTLE') {
+    if (state.phase === 'BATTLE') {
       const songTitle = EP2_SONGS[state.ep2SongIdx ?? 0]?.title ?? '';
       return {
         title: `Group Battle: ${songTitle}`,
         banner: `${state.ep2GroupName} vs ${state.ep2RivalGroupName} · "${songTitle}"`,
       };
     }
-    if (state.phase === 'EP3_POSITION') {
+    if (state.phase === 'POSITION') {
       const myT = state.ep3Teams.find((t) => t.isPlayer);
       return {
         title: `${state.ep3Pos}: ${myT?.title ?? ''}`,
-        banner: `${myT?.name ?? ''} · Position Battle`,
+        banner: `${myT?.name ?? ''} · Position Evaluation`,
       };
     }
-    if (state.phase === 'EP4_CONCEPT') {
+    if (state.phase === 'CONCEPT') {
       const myT = state.ep4Teams.find((t) => t.isPlayer);
       return {
         title: `Concept: ${myT?.title ?? ''}`,
@@ -643,26 +779,41 @@ export default function App() {
     }
     const myT = state.ep5Teams.find((t) => t.isPlayer);
     return {
-      title: `Final: ${myT?.title ?? ''}`,
+      title: `Final Ep 7: ${myT?.title ?? ''}`,
       banner: `Final Debut Night · ${state.ep5DebutName}`,
     };
   };
 
-  const isMinigameScreen =
-    screen === 'RHYTHM' ||
-    screen === 'OSU' ||
-    screen === 'PUZZLE' ||
-    screen === 'SEQUENCE' ||
-    screen === 'STUDIO';
+  const handleKepsdevComplete = useCallback(() => {
+    setScreen('LOADING');
+  }, []);
+
+  const handleLoaderComplete = useCallback(() => {
+    setScreen('INTRO');
+  }, []);
+
+  const showGlobalTopBar =
+    screen !== 'KEPSDEV' &&
+    screen !== 'LOADING' &&
+    screen !== 'INTRO' &&
+    screen !== 'TITLE' &&
+    screen !== 'FREE_PLAY';
+
+  const auditionMembers = useMemo(
+    () =>
+      state.ep1AuditionIds
+        .map((id) => trainees.find((t) => t.id === id))
+        .filter((t): t is Trainee => Boolean(t)),
+    [trainees, state.ep1AuditionIds]
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
-      {/* Compact Top Stage Bar only during Minigames */}
-      {isMinigameScreen && (
-        <div className="sticky top-0 z-30 border-b-2 border-pink-400/50 bg-[#1F0B3B] px-3 py-2 text-white sm:px-6">
+      {showGlobalTopBar && (
+        <div className="sticky top-0 z-40 border-b-2 border-pink-400/50 bg-[#1F0B3B] px-3 py-2 text-white shadow-md sm:px-6">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="font-display text-base font-extrabold text-pink-300 whitespace-nowrap">
+              <span className="font-display text-sm font-extrabold text-pink-300 whitespace-nowrap sm:text-base">
                 NP : XI · Ep {state.episode}
               </span>
               {bias && (
@@ -690,35 +841,99 @@ export default function App() {
               <button
                 type="button"
                 aria-label="Kembali ke Menu Utama"
-                onClick={() => setScreen('TITLE')}
-                className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold"
+                onClick={() => {
+                  setBonus(null);
+                  setFinalMission(false);
+                  setScreen('TITLE');
+                }}
+                className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
               >
                 <Home className="h-3.5 w-3.5" />
-                <span>Menu</span>
+                <span>Menu Utama</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Active Screen Switch */}
+      {screen === 'KEPSDEV' && <KepsdevSplashScreen onComplete={handleKepsdevComplete} />}
+
+      {screen === 'LOADING' && <AssetLoaderScreen onComplete={handleLoaderComplete} />}
+
+      {screen === 'INTRO' && (
+        <IntroVideoScreen
+          onContinue={() => {
+            soundEngine.init();
+            soundEngine.playThemeBgm();
+            setScreen('TITLE');
+          }}
+        />
+      )}
+
       {screen === 'TITLE' && (
         <TitleScreen
           hasSavedGame={hasSavedGame}
           muted={muted}
+          badgeCount={Object.keys(records.unlockedBadges).length}
           onContinue={handleContinueSaved}
           onStartNewGame={startNewGame}
+          onOpenFreePlay={() => {
+            soundEngine.init();
+            setFreePlayUrl(null);
+            setScreen('FREE_PLAY');
+          }}
+          onOpenHallOfFame={() => setHallOfFameOpen(true)}
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
         />
       )}
 
+      {screen === 'FREE_PLAY' && (
+        <FreePlayScreen
+          trainees={trainees}
+          records={records}
+          playingUrl={freePlayUrl}
+          onStartPlay={(url) => {
+            soundEngine.init();
+            setFreePlayUrl(url);
+          }}
+          onStopPlay={() => setFreePlayUrl(null)}
+          onRecordScore={(trackId, score, acc, maxCombo, diff) => {
+            const outcome = recordArcadeResult(
+              records,
+              trackId,
+              score,
+              acc,
+              maxCombo,
+              diff
+            );
+            setRecords(outcome.next);
+            saveProducerRecords(outcome.next);
+            return {
+              newlyUnlocked: outcome.newlyUnlocked,
+              isNewHighScore: outcome.isNewHighScore,
+            };
+          }}
+          onBackHome={() => {
+            setFreePlayUrl(null);
+            setScreen('TITLE');
+          }}
+        />
+      )}
+
       {screen === 'BIAS' && (
         <BiasSelectScreen
           trainees={trainees}
+          selectedRegion={state.selectedRegion}
           biasId={state.biasId}
-          testJumpEp={state.testJumpEp}
+          onSelectRegion={(reg) =>
+            setState((prev) => ({
+              ...prev,
+              selectedRegion: reg,
+              biasId: null,
+            }))
+          }
           onSelectBias={(id) => setState((prev) => ({ ...prev, biasId: id }))}
           onConfirmBias={handleConfirmBias}
           onBack={() => setScreen('TITLE')}
@@ -732,10 +947,9 @@ export default function App() {
           onToggleSupport={handleToggleSupport}
           onConfirmSupport={handleConfirmSupport}
           onBack={() => {
-            if (state.episode === 1) setScreen('REVEAL');
-            else if (state.episode === 2) setScreen('TITLE');
-            else if (state.episode === 4) setScreen('CONCEPT');
-            else if (state.episode === 5) setScreen('FINAL');
+            if (state.episode === 3) setScreen('RE_EVAL');
+            else if (state.episode === 5) setScreen('CONCEPT');
+            else if (state.episode === 7) setScreen('FINAL');
             else setScreen('TITLE');
           }}
         />
@@ -751,7 +965,7 @@ export default function App() {
           onSelectSong={(idx) =>
             setState((prev) => ({ ...prev, ep2SongIdx: idx }))
           }
-          onConfirm={handleConfirmEp2Song}
+          onConfirm={handleConfirmEp3BattleSong}
           onBack={() => setScreen('SUPPORT')}
         />
       )}
@@ -762,8 +976,8 @@ export default function App() {
           state={state}
           onProceed={handleBracketProceed}
           onBack={() => {
-            if (state.episode === 2) setScreen('SONG');
-            else if (state.episode === 3) setScreen('POSITION');
+            if (state.episode === 3) setScreen('SONG');
+            else if (state.episode === 4) setScreen('POSITION');
             else setScreen('SUPPORT');
           }}
         />
@@ -773,13 +987,25 @@ export default function App() {
         <ReEvalScreen
           trainees={trainees}
           state={state}
+          mode={state.episode === 2 ? 'EP2_THEME' : 'EP4_MENTOR'}
           onProceed={() => {
-            setState((prev) => ({
-              ...prev,
-              ep3Pos: 'Vocal',
-              ep3SongId: null,
-            }));
-            setScreen('POSITION');
+            if (state.episode === 2) {
+              setState((prev) => ({
+                ...prev,
+                episode: 3,
+                phase: 'BATTLE',
+                votesRevealed: true,
+                supportIds: [],
+              }));
+              setScreen('SUPPORT');
+            } else {
+              setState((prev) => ({
+                ...prev,
+                ep3Pos: 'Vocal',
+                ep3SongId: null,
+              }));
+              setScreen('POSITION');
+            }
           }}
         />
       )}
@@ -798,7 +1024,7 @@ export default function App() {
           onChangeGroupName={(name) =>
             setState((prev) => ({ ...prev, ep3GroupName: name }))
           }
-          onConfirm={handleConfirmEp3Position}
+          onConfirm={handleConfirmEp4Position}
           onBack={() => setScreen('RE_EVAL')}
         />
       )}
@@ -815,7 +1041,7 @@ export default function App() {
             setState((prev) => ({ ...prev, ep4GroupName: name }))
           }
           onConfirm={() => {
-            setState((prev) => ({ ...prev, episode: 4, supportIds: [] }));
+            setState((prev) => ({ ...prev, episode: 5, supportIds: [] }));
             setScreen('SUPPORT');
           }}
           onBack={() => setScreen('TITLE')}
@@ -834,7 +1060,7 @@ export default function App() {
             setState((prev) => ({ ...prev, ep5DebutName: name }))
           }
           onConfirm={() => {
-            setState((prev) => ({ ...prev, episode: 5, supportIds: [] }));
+            setState((prev) => ({ ...prev, episode: 7, supportIds: [] }));
             setScreen('SUPPORT');
           }}
           onBack={() => setScreen('TITLE')}
@@ -842,7 +1068,7 @@ export default function App() {
       )}
 
       {finalMission && bias && (
-        <div className="fixed inset-0 z-50 overflow-auto">
+        <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto">
           <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
         </div>
       )}
@@ -852,7 +1078,15 @@ export default function App() {
           trainees={trainees}
           biasId={state.biasId}
           onDone={(next) => {
-            const nextState = { ...state, comebackDone: true, eliminatedIds: next.filter((t) => t.eliminated).map((t) => t.id) };
+            const nextState: GameState = {
+              ...state,
+              episode: 7,
+              phase: 'FINAL',
+              comebackDone: true,
+              ep5SongId: null,
+              finalFinished: false,
+              eliminatedIds: next.filter((t) => t.eliminated).map((t) => t.id),
+            };
             setTrainees(next);
             setState(nextState);
             persistProgress(next, nextState);
@@ -901,7 +1135,7 @@ export default function App() {
         <PuzzleGame
           performers={activePerformers}
           biasId={state.biasId}
-          stageLabel={`Ep 2 Duel · ${state.ep2GroupName}`}
+          stageLabel={`Ep 3 Duel · ${state.ep2GroupName}`}
           onFinish={(puzScore, chemGain) => {
             setState((prev) => ({
               ...prev,
@@ -917,7 +1151,7 @@ export default function App() {
         <SequenceGame
           performers={activePerformers}
           biasId={state.biasId}
-          stageLabel={`Ep 3 Position · ${state.ep3GroupName}`}
+          stageLabel={`Ep 4 Position · ${state.ep3GroupName}`}
           onFinish={(seqScore, chemGain) => {
             setState((prev) => ({
               ...prev,
@@ -942,7 +1176,7 @@ export default function App() {
 
       {screen === 'OSU' && (
         <OsuEndingFairy
-          long={state.phase === 'EP5_FINAL'}
+          long={state.phase === 'FINAL'}
           performers={activePerformers}
           biasId={state.biasId}
           stageLabel={getRhythmMeta().title}
@@ -953,16 +1187,13 @@ export default function App() {
       {screen === 'REVEAL' && bias && (
         <GradeRevealScreen
           bias={bias}
+          auditionMembers={auditionMembers}
           message={state.auditionMsg}
-          onContinue={() => {
-            setState((prev) => ({ ...prev, episode: 1, supportIds: [] }));
-            setScreen('SUPPORT');
-          }}
+          onContinue={handleStartEpisode2ThemeSong}
         />
       )}
 
-      {bonus && <div className="fixed inset-0 z-50 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} bias={bias!} onFinish={handleBonusFinish} /></div>}
-
+      {bonus && <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} bias={bias!} onFinish={handleBonusFinish} /></div>}
 
       {screen === 'RANKING' && (
         <RankingScreen
@@ -971,7 +1202,6 @@ export default function App() {
           onNextEpisode={handleNextEpisodeFromRanking}
           onShowDebutPodium={() => setScreen('FINAL_DEBUT')}
           onResetGame={handleResetGame}
-          onGoHome={() => setScreen('TITLE')}
         />
       )}
 
@@ -979,18 +1209,25 @@ export default function App() {
         <FinalDebutScreen
           trainees={trainees}
           state={state}
+          unlockedBadges={finaleBadges}
           onViewFullRanking={() => setScreen('RANKING')}
           onResetGame={handleResetGame}
         />
       )}
 
-      {/* 96-Character Encyclopedia / Gallery Modal */}
       <RosterGalleryModal
         open={galleryOpen}
         onClose={() => setGalleryOpen(false)}
         trainees={trainees}
         gradesRevealed={state.gradesRevealed}
+        votesRevealed={state.votesRevealed}
         biasId={state.biasId}
+      />
+
+      <HallOfFameModal
+        open={hallOfFameOpen}
+        onClose={() => setHallOfFameOpen(false)}
+        records={records}
       />
     </div>
   );

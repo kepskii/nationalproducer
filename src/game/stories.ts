@@ -1,54 +1,64 @@
 import { EP2_SONGS, GRADES_ORDER } from '../data/episodes';
-import { GameState, StoryLine, Trainee } from '../types/game';
+import { GameState, RegionCode, StoryLine, Trainee } from '../types/game';
 
-export function buildAuditionStory(bias: Trainee): StoryLine[] {
+const REGION_LABEL: Record<RegionCode, string> = {
+  K: 'Korea (K-Group)',
+  J: 'Jepang (J-Group)',
+  G: 'Global (G-Group)',
+};
+
+export function buildAuditionStory(
+  bias: Trainee,
+  auditionMates: Trainee[]
+): StoryLine[] {
+  const matesText = auditionMates.map((m) => m.name).join(', ');
+  const groupLabel = REGION_LABEL[bias.cat];
+
   return [
     {
-      speaker: 'MC Nasional',
-      text: 'Selamat datang di National Producer : XI! 96 kontestan dari Korea, Jepang, dan Global bersaing merebut 11 kursi debut resmi.',
+      speaker: 'MC Kenny',
+      text: `Selamat datang di National Producer : XI! Malam ini kita membuka audisi perdana. Kamu memilih mendukung ${groupLabel} dengan Bias pilihanmu: ${bias.name}!`,
     },
     {
       speaker: 'Narator',
-      text: `Kamu memilih mendukung ${bias.name} (${bias.country}). Di panggung siaran langsung nanti, setiap nada dan ketepatan koreografi menentukan nasibnya.`,
+      text: `Saat ini belum ada peringkat maupun voting penonton. Untuk audisi evaluasi awal, ${bias.name} diacak satu grup bersama ${matesText} (${auditionMates.length + 1} anggota ${groupLabel}).`,
     },
     {
       speaker: bias.name,
-      text: '"Aku gugup sekaligus bersemangat untuk Evaluasi Awal ini. Tolong percaya dan dukung aku, National Producer!"',
+      text: `"Aku gugup sekaligus bersemangat tampil bareng ${matesText}! Tolong percaya dan dukung tim ${groupLabel} kami, National Producer!"`,
     },
     {
       speaker: 'Mentor Utama',
-      text: `Tunjukkan kemampuanmu, ${bias.name}. Mainkan panggung Rhythm sekarang untuk menentukan Grade awalmu.`,
+      text: `Tunjukkan kemampuan grup ${bias.cat} kalian. Mainkan panggung audisi sekarang untuk menentukan penempatan Kelas A, B, C, D, atau F!`,
     },
   ];
 }
 
 export function buildThemeSongStory(
   bias: Trainee,
-  trainees: Trainee[],
-  ep1SupportIds: string[]
+  auditionMates: Trainee[]
 ): StoryLine[] {
-  const sups = trainees
-    .filter((t) => ep1SupportIds.includes(t.id))
-    .map((s) => s.name)
-    .join(', ');
+  const matesText = auditionMates.length
+    ? auditionMates.map((m) => `${m.name} (${m.grade})`).join(', ')
+    : `${bias.name}`;
 
   return [
     {
-      speaker: 'Narator',
-      text: 'Grade A hingga F telah diumumkan. Banyak kontestan berbakat harus berjuang keras memulai langkahnya dari Kelas F.',
+      speaker: 'MC Kenny',
+      text: 'Selamat datang di Episode 2: Evaluasi Theme Song "PICK X1"! Di misi ini seluruh 96 peserta akan dinilai ulang dan kelas A–F akan diatur kembali.',
     },
     {
-      speaker: 'Asrama K-J-G',
-      text: `${bias.name} (Kelas ${bias.grade}) berlatih intensif bersama tim Support Episode 1: ${sups}.`,
+      speaker: 'Mentor Vokal & Dance',
+      text: `Peserta dengan skor evaluasi tertinggi pada Theme Song "PICK X1" akan dinobatkan menjadi CENTER resmi dan menerima benefit +1.000 poin!`,
     },
     {
-      speaker: 'Sutradara Panggung',
-      text: 'Tekanan panggung live bisa membuat Kelas A terpeleset, atau membuat Kelas F tampil luar biasa di luar dugaan.',
+      speaker: 'Asrama Latihan K-J-G',
+      text: `${bias.name} (Kelas ${bias.grade}) berlatih keras bersama rekan segrupnya (${matesText}) demi merebut posisi Center PICK X1.`,
     },
   ];
 }
 
-export function buildEp2Drama(
+export function buildEp3BattleDrama(
   bias: Trainee,
   trainees: Trainee[],
   state: GameState
@@ -77,7 +87,7 @@ export function buildEp2Drama(
   const multi = new Set(team.map((m) => m.cat)).size > 1;
 
   const initPatch: Partial<GameState> = {
-    phase: 'EP2_BATTLE',
+    phase: 'BATTLE',
     ep2Chem: 55 + song.chem,
     ep2StageBonus: song.bonus,
     ep2UnderdogViral: false,
@@ -86,8 +96,8 @@ export function buildEp2Drama(
 
   const lines: StoryLine[] = [
     {
-      speaker: `Ruang Latihan "${state.ep2GroupName}"`,
-      text: `Grup ${state.ep2GroupName} (${team.length} anggota) bersiap membawakan "${song.title}" menghadapi ${state.ep2RivalGroupName}.`,
+      speaker: `MC Kenny · Group Battle`,
+      text: `Episode 3 Group Battle dimulai! Voting penonton studio & online resmi dibuka. Member dengan vote penonton terbanyak akan mendongkrak skor tim "${state.ep2GroupName}"!`,
     },
     {
       speaker: multi ? 'Kendala Bahasa K-J-G' : 'Diskusi Ruang Latihan',
@@ -136,7 +146,7 @@ export function buildEp2Drama(
         },
         {
           label: `Beri kesempatan underdog ${fM.name} (Kelas ${fM.grade})`,
-          effectHint: 'Peluang momen viral Dark Horse meningkat (+8 Chemistry)',
+          effectHint: 'Peluang momen viral Dark Horse (+8 Chemistry)',
           action: (s) => ({
             ep2Roles: { ...s.ep2Roles, mainVocal: fM.name },
             ep2UnderdogViral: true,
@@ -187,7 +197,7 @@ export function buildEp2Drama(
   return { lines, initPatch };
 }
 
-export function buildEp3Drama(
+export function buildEp4PositionDrama(
   bias: Trainee,
   trainees: Trainee[],
   state: GameState
@@ -207,7 +217,7 @@ export function buildEp3Drama(
     ) || rMate;
 
   const initPatch: Partial<GameState> = {
-    phase: 'EP3_POSITION',
+    phase: 'POSITION',
     ep3Chem: 55 + matchCount * 5,
     ep3StageBonus: matchCount * 90,
     ep3BiasSpotlight: false,
@@ -216,12 +226,12 @@ export function buildEp3Drama(
 
   const lines: StoryLine[] = [
     {
-      speaker: `Ruang Latihan ${state.ep3Pos}: "${myT.name}"`,
-      text: `Unit hasil undian acak (1 A, 1 B, 3 C/D/F) berkumpul membawakan "${myT.title}". Sinergi posisi yang cocok: ${matchCount}/6 anggota (+${matchCount * 90} bonus).`,
+      speaker: `MC Kenny · Position Evaluation`,
+      text: `Di Episode 4 ini, Peringkat #1 tiap grup meraih bonus +5.000 poin, dan Peringkat #1 keseluruhan tiap kategori (${state.ep3Pos}/Vocal/Dance/Rap) meraih bonus raksasa +100.000 poin!`,
     },
     {
       speaker: `Drama Killing Part (${state.ep3Pos})`,
-      text: `Pelatih meminta penentuan Killing Part. ${rMate.name} (Kelas ${rMate.grade}) menawarkan ide aransemen baru, sementara ${bias.name} juga mengincar bagian klimaks.`,
+      text: `Pelatih meminta penentuan Killing Part di "${myT.name}". ${rMate.name} menawarkan ide aransemen baru, sementara ${bias.name} juga mengincar bagian klimaks.`,
       choices: [
         {
           label: `Kolaborasi penuh: ${bias.name} & ${rMate.name} berbagi sorotan`,
@@ -281,7 +291,7 @@ export function buildEp3Drama(
   return { lines, initPatch };
 }
 
-export function buildEp4Drama(
+export function buildEp5ConceptDrama(
   bias: Trainee,
   trainees: Trainee[],
   state: GameState
@@ -298,7 +308,7 @@ export function buildEp4Drama(
     mate1;
 
   const initPatch: Partial<GameState> = {
-    phase: 'EP4_CONCEPT',
+    phase: 'CONCEPT',
     ep4Chem: 58 + fitCount * 6,
     ep4StageBonus: fitCount * 130,
     ep4BiasSpotlight: false,
@@ -307,12 +317,12 @@ export function buildEp4Drama(
 
   const lines: StoryLine[] = [
     {
-      speaker: `Produser Musik: "${myT.title}"`,
-      text: `Selamat datang di Concept Evaluation. Lagu orisinal "${myT.title}" (${myT.concept}) mencatat kecocokan konsep tim ${fitCount}/6 anggota (+${fitCount * 130} bonus).`,
+      speaker: `MC Kenny · Concept Evaluation`,
+      text: `Selamat datang di Episode 5! Tim Peringkat #1 di Concept Evaluation ini akan memboyong total 130.000 poin (50.000 untuk #1 & 20.000 untuk tiap anggota lainnya)!`,
     },
     {
       speaker: 'Drama Adaptasi Konsep',
-      text: `${mismatchMate.name} (arketipe ${mismatchMate.arch}) kesulitan menangkap nuansa ${myT.concept} saat evaluasi produser.`,
+      text: `${mismatchMate.name} (arketipe ${mismatchMate.arch}) kesulitan menangkap nuansa ${myT.concept} untuk lagu "${myT.title}".`,
       choices: [
         {
           label: 'Latih ekspresi bersama di depan cermin ruang latihan',
@@ -337,7 +347,7 @@ export function buildEp4Drama(
       text: `Tim konsep lain kekurangan anggota dan meminta ${mate1.name} pindah. Jika bertahan, kalian harus berlatih lebih keras.`,
       choices: [
         {
-          label: 'Pertahankan formasi 6 anggota utuh bersama tim',
+          label: 'Pertahankan formasi utuh bersama tim',
           effectHint: '+18 Chemistry · +240 Skor Konsep',
           action: (s) => ({
             ep4Chem: s.ep4Chem + 18,
@@ -345,7 +355,7 @@ export function buildEp4Drama(
           }),
         },
         {
-          label: 'Latihan intensif mengejar Juara #1 demi Benefit +1.100',
+          label: 'Latihan intensif mengejar Juara #1 demi Benefit 130.000 pts',
           effectHint: '+380 Skor Konsep (-6 Chemistry)',
           action: (s) => ({
             ep4StageBonus: s.ep4StageBonus + 380,
@@ -363,7 +373,7 @@ export function buildEp4Drama(
   return { lines, initPatch };
 }
 
-export function buildEp5Drama(
+export function buildEp7FinalDrama(
   bias: Trainee,
   trainees: Trainee[],
   state: GameState
@@ -380,7 +390,7 @@ export function buildEp5Drama(
     bias;
 
   const initPatch: Partial<GameState> = {
-    phase: 'EP5_FINAL',
+    phase: 'FINAL',
     ep5Chem: 65 + fitCount * 4,
     ep5StageBonus: fitCount * 100,
     ep5BiasCenter: false,
@@ -389,8 +399,8 @@ export function buildEp5Drama(
 
   const lines: StoryLine[] = [
     {
-      speaker: 'MC Nasional (Siaran Langsung Final)',
-      text: `Malam penentuan ${state.ep5DebutName} telah tiba! 24 finalis berdiri untuk terakhir kalinya sebelum 11 anggota debut resmi diumumkan.`,
+      speaker: 'MC Kenny (Siaran Langsung Episode 7)',
+      text: `Malam Final Penentuan ${state.ep5DebutName} telah tiba! 24 finalis (termasuk 2 peserta Special Comeback) siap memperebutkan 11 kursi debut resmi!`,
     },
     {
       speaker: `Perebutan Center "${myT.title}"`,
@@ -416,7 +426,7 @@ export function buildEp5Drama(
     },
     {
       speaker: 'Surat Terakhir untuk National Producer',
-      text: 'Kamera menyorot ruang tunggu 24 finalis yang mengenang perjalanan panjang sejak Episode 1.',
+      text: 'Kamera menyorot ruang tunggu 24 finalis yang mengenang perjalanan panjang sejak Audisi Episode 1.',
       choices: [
         {
           label: `${bias.name} membacakan surat terima kasih untuk fans K-J-G`,
@@ -437,7 +447,7 @@ export function buildEp5Drama(
     },
     {
       speaker: 'Sutradara Final Live',
-      text: `Lampu panggung utama menyala. Pimpin ${bias.name} di penampilan live terakhir musim ini.`,
+      text: `Lampu panggung utama menyala. Pimpin ${bias.name} di penampilan live terakhir musim ini!`,
     },
   ];
 

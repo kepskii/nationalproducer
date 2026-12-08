@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 
-// Wajah trainee menyebar mengelilingi logo, simetris kiri-kanan. [x, y, ukuran] pada bidang 390 x 540.
+// Wajah trainee mengelilingi siluet berlian logo, simetris kiri-kanan & atas-bawah. [x, y, ukuran] pada bidang 390 x 540.
 const LEFT: [number, number, number][] = [
-  [36, 38, 60], [106, 26, 44], [152, 82, 54], [68, 108, 50], [30, 178, 48], [100, 177, 40],
-  [32, 366, 50], [96, 398, 42], [48, 442, 58], [150, 448, 52], [104, 502, 50], [36, 514, 38],
+  [38, 48, 56], [112, 34, 46], [42, 126, 52], [108, 102, 48], [26, 206, 44],
+  [26, 334, 44], [42, 414, 52], [108, 438, 48], [38, 492, 56], [112, 506, 46],
 ];
 const SPOTS: [number, number, number][] = [
-  [195, 30, 50],
+  [195, 42, 54],
   ...LEFT.flatMap(([x, y, d]): [number, number, number][] => [[x, y, d], [390 - x, y, d]]),
-  [195, 510, 46],
+  [195, 498, 54],
 ];
 // selang-seling K, J, G
 const face = (i: number) => `${'KJG'[i % 3]}${String(Math.floor(i / 3) + 1).padStart(2, '0')}`;
@@ -25,15 +25,18 @@ const CSS = `
 .lp-field{position:relative;width:min(100%,460px);aspect-ratio:390/540;flex:none}
 .lp-field .lp-face{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
 .lp-face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #7b3a99;animation:lp-pop .5s both}
-.lp-logo{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 8px 18px #4a154f55)}
+.lp-logo{position:absolute;left:13%;width:74%;top:50%;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 8px 18px #4a154f55)}
 @keyframes lp-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 `;
 
 interface TitleScreenProps {
   hasSavedGame: boolean;
   muted?: boolean;
+  badgeCount?: number;
   onContinue: () => void;
   onStartNewGame: () => void;
+  onOpenFreePlay: () => void;
+  onOpenHallOfFame: () => void;
   onOpenGallery: () => void;
   onToggleMute?: () => void;
   onResetGame?: () => void;
@@ -42,8 +45,11 @@ interface TitleScreenProps {
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasSavedGame,
   muted = false,
+  badgeCount = 0,
   onContinue,
   onStartNewGame,
+  onOpenFreePlay,
+  onOpenHallOfFame,
   onOpenGallery,
   onToggleMute,
   onResetGame,
@@ -67,6 +73,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <style>{CSS}</style>
       <div className="lp-bar">
         <button type="button" onClick={onOpenGallery}>Galeri 96 Peserta</button>
+        <button type="button" onClick={onOpenHallOfFame}>
+          Hall of Fame ({badgeCount}/8)
+        </button>
         <button type="button" onClick={toggleFullscreen}>Layar penuh</button>
         {onToggleMute && (
           <button
@@ -99,6 +108,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
         <button type="button" data-start="true" className={hasSavedGame ? '' : 'lp-main'} onClick={onStartNewGame}>
           ▶ Mulai Baru
+        </button>
+        <button type="button" onClick={onOpenFreePlay}>
+          ♪ Panggung Bebas (Arcade)
         </button>
         {hasSavedGame && onResetGame && (
           <button

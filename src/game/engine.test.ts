@@ -2,21 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialTrainees } from '../data/roster';
 import {
-  calculateEpisode1Results,
-  calculateEpisode2Results,
-  calculateEpisode3Results,
-  calculateEpisode4Results,
-  calculateEpisode5Results,
+  calculateEpisode3BattleResults,
+  calculateEpisode4PositionResults,
+  calculateEpisode5ConceptResults,
+  calculateEpisode7FinalResults,
   createDefaultState,
+  drawEp1AuditionGroup,
   drawEp3RandomSupportAndBracket,
   evaluateAuditionGrade,
+  evaluateThemeSongEp2,
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
   getEp2QuotaStatus,
   performReEvaluation,
-  simulateQuickJump,
 } from './engine';
+import { rescueCandidates, revive, simulateStage } from './secondChance';
 
 function makeSeededRng(seed = 123456) {
   let s = seed >>> 0;
@@ -37,14 +38,22 @@ test('roster contains 96 unique characters with 32 K, 32 J, 32 G and 19 Grade F'
   assert.equal(trainees.filter((t) => t.grade === 'F').length, 19);
 });
 
-test('audition evaluation upgrades grade on high accuracy', () => {
+test('episode 1 draws 3-4 members from same region and assigns audition classes A-F', () => {
   const rng = makeSeededRng(7);
   const trainees = createInitialTrainees(rng);
-  const res = evaluateAuditionGrade(trainees, 'J05', 1800, 0.9, rng);
+  const groupIds = drawEp1AuditionGroup(trainees, 'J05', rng);
+  assert.ok(groupIds.length === 3 || groupIds.length === 4);
+  assert.equal(groupIds[0], 'J05');
+  groupIds.forEach((id) => {
+    const member = trainees.find((t) => t.id === id);
+    assert.equal(member?.cat, 'J');
+  });
+
+  const res = evaluateAuditionGrade(trainees, 'J05', 1800, 0.9, rng, groupIds);
   assert.equal(res.newGrade, 'B'); // Ueno Ritsuki starts C -> B
 });
 
-test('episode 2 quota enforces 2A, 2BCD, 1F and excludes Ep 1 supports & Bias', () => {
+test('episode 3 quota enforces 2A, 2BCD, 1F and excludes Ep 1 supports & Bias', () => {
   const rng = makeSeededRng(10);
   const trainees = createInitialTrainees(rng);
   const biasId = 'K01';
@@ -70,121 +79,150 @@ test('episode 2 quota enforces 2A, 2BCD, 1F and excludes Ep 1 supports & Bias', 
   assert.equal(valid.totalReq, 5);
 });
 
-test('full 5-episode progression cuts down 96 -> 66 -> 33 -> 22 -> 11', () => {
+test('full 7-episode progression covers Ep1 audition, Ep2 PICK X1 +1000, Ep3 >5 drama & 66 cut, Ep4 position bonuses & 33 cut, Ep5 concept 130k & 22 cut, Ep6 comeback to 24, Ep7 debut 11', () => {
   const rng = makeSeededRng(99);
   let trainees = createInitialTrainees(rng);
   let state = createDefaultState(1);
   const biasId = 'G01'; // Carmen
+  state.selectedRegion = 'G';
   state.biasId = biasId;
-  state.ep1SupportIds = ['K02', 'J01', 'G02', 'K26'];
-  state.auditionScore = 1500;
-  state.themeScore = 1900;
-  state.themeAcc = 0.88;
+  state.votesRevealed = false;
 
-  // Ep 1
-  const r1 = calculateEpisode1Results(trainees, state, rng);
-  trainees = r1.trainees;
-  state = r1.state;
+  // Ep 1: Audition Group (3-4 same-region members) + Class Placement
+  state.ep1AuditionIds = drawEp1AuditionGroup(trainees, biasId, rng);
+  assert.ok(state.ep1AuditionIds.length >= 3 && state.ep1AuditionIds.length <= 4);
+  const ep1Eval = evaluateAuditionGrade(trainees, biasId, 1600, 0.85, rng, state.ep1AuditionIds);
+  trainees = ep1Eval.trainees;
+  state.gradesRevealed = true;
+  assert.equal(state.votesRevealed, false);
   assert.equal(trainees.filter((t) => !t.eliminated).length, 96);
 
-  // Ep 2: Pick 5 supports (2A, 2BCD, 1F) + 18 groups across 9 songs
-  state.episode = 2;
-  state.ep2SupportIds = ['K03', 'J02', 'G10', 'G11', 'K28'];
-  state.ep2SongIdx = 0;
-  const br2 = generateEp2Bracket(trainees, biasId, state.ep2SupportIds, 0, 'Aurora XI', rng);
-  assert.equal(br2.bracket.length, 9);
-  const totalAssignedEp2 = br2.bracket.reduce(
-    (sum, m) => sum + m.teamA.members.length + m.teamB.members.length,
-    0
-  );
-  assert.equal(totalAssignedEp2, 96);
+  // Ep 2: Theme Song PICK X1 evaluation -> rearrange classes + Center gets +1,000
+  const ep2Theme = evaluateThemeSongEp2(trainees, state, 2100, 0.92, rng);
+  trainees = ep2Theme.trainees;
+  state = ep2Theme.state;
+  const center = trainees.find((t) => t.id === ep2Theme.centerId);
+  assert.ok(center);
+  assert.equal(center.bonusPoints, 1000);
+  assert.equal(trainees.filter((t) => !t.eliminated).length, 96);
 
-  state.ep2Bracket = br2.bracket;
-  state.ep2RivalGroupName = br2.rivalGroupName;
+  // Ep 3: Group Battle Evaluation -> 18 teams across 9 songs, studio/online votes + >5 drama -> 66 survivors
+  state.episode = 3;
+  state.phase = 'BATTLE';
+  state.ep1SupportIds = [...state.ep1AuditionIds];
+  const ep3Pool = trainees.filter((t) => t.id !== biasId && !state.ep1SupportIds.includes(t.id));
+  const picksA = ep3Pool.filter((t) => t.grade === 'A').slice(0, 2);
+  const picksBCD = ep3Pool.filter((t) => ['B', 'C', 'D'].includes(t.grade)).slice(0, 2);
+  const picksF = ep3Pool.filter((t) => t.grade === 'F').slice(0, 1);
+  state.ep2SupportIds = [...picksA, ...picksBCD, ...picksF].map((t) => t.id);
+  state.ep2SongIdx = 0;
+
+  const br3 = generateEp2Bracket(trainees, biasId, state.ep2SupportIds, 0, 'Aurora XI', rng);
+  assert.equal(br3.bracket.length, 9);
+  assert.equal(
+    br3.bracket.reduce((sum, m) => sum + m.teamA.members.length + m.teamB.members.length, 0),
+    96
+  );
+
+  state.ep2Bracket = br3.bracket;
+  state.ep2RivalGroupName = br3.rivalGroupName;
   state.ep2PuzzleScore = 500;
   state.ep2RhythmScore = 1800;
   state.ep2RhythmAcc = 0.85;
   state.ep2OsuScore = 880;
-  const r2 = calculateEpisode2Results(trainees, state, rng);
-  trainees = r2.trainees;
-  state = r2.state;
+  const r3 = calculateEpisode3BattleResults(trainees, state, rng);
+  trainees = r3.trainees;
+  state = r3.state;
+  assert.equal(state.votesRevealed, true);
+  assert.ok(state.dramaEvents.length > 5);
+  assert.ok(trainees.every((t) => (t.studioVotes ?? 0) > 0 && (t.onlineVotes ?? 0) > 0));
   assert.equal(trainees.filter((t) => !t.eliminated).length, 66);
 
-  // Ep 3: Re-eval + Position Battle (11 units) -> 33 survivors
+  // Ep 4: Mentor Re-eval + Position Battle (11 units) -> +5k group #1 & +100k category #1 -> 33 survivors
   const re = performReEvaluation(trainees, state, rng);
   trainees = re.trainees;
   state = re.state;
-  const draw3 = drawEp3RandomSupportAndBracket(trainees, biasId, 0, 'Starlight Unit', rng);
-  assert.equal(draw3.ep3SupportIds.length, 5);
-  assert.equal(draw3.teams.length, 11);
+  assert.equal(state.episode, 4);
+
+  const draw4 = drawEp3RandomSupportAndBracket(trainees, biasId, 0, 'Starlight Unit', rng);
+  assert.equal(draw4.ep3SupportIds.length, 5);
+  assert.equal(draw4.teams.length, 11);
   assert.equal(
-    draw3.teams.reduce((s, t) => s + t.members.length, 0),
+    draw4.teams.reduce((s, t) => s + t.members.length, 0),
     66
   );
 
-  state.ep3SupportIds = draw3.ep3SupportIds;
-  state.ep3Teams = draw3.teams;
+  state.ep3SupportIds = draw4.ep3SupportIds;
+  state.ep3Teams = draw4.teams;
   state.ep3SeqScore = 800;
   state.ep3RhythmScore = 1900;
   state.ep3OsuScore = 880;
-  const r3 = calculateEpisode3Results(trainees, state, rng);
-  trainees = r3.trainees;
-  state = r3.state;
+  const r4 = calculateEpisode4PositionResults(trainees, state, rng);
+  trainees = r4.trainees;
+  state = r4.state;
   assert.equal(trainees.filter((t) => !t.eliminated).length, 33);
+  assert.equal(trainees.filter((t) => t.eliminatedEp === 4).length, 33);
+  const catWinners = trainees.filter((t) => (t.bonusPoints ?? 0) >= 100000);
+  assert.equal(catWinners.length, 3);
+  catWinners.forEach((w) => {
+    assert.ok(w.points >= 100000, `${w.name} must keep >= 100000 points, got ${w.points}`);
+  });
+  // Top 3 must be strictly the +100,000 category winners sorted descending by points
+  assert.ok(trainees[0].points >= trainees[1].points && trainees[1].points >= trainees[2].points);
+  assert.ok(trainees[0].points >= 100000 && trainees[1].points >= 100000 && trainees[2].points >= 100000);
 
-  // Ep 4: Concept Evaluation (6 teams, 2 manual + 3 random) -> 22 finalists
-  state.episode = 4;
-  const surv4Ids = trainees.filter((t) => !t.eliminated && t.id !== biasId).map((t) => t.id);
-  state.ep4ManualIds = surv4Ids.slice(0, 2);
-  const draw4 = generateEp4TeamsAndBracket(trainees, biasId, state.ep4ManualIds, 1, 'XI Mirage', rng);
-  assert.equal(draw4.randomIds.length, 3);
-  assert.equal(draw4.teams.length, 6);
+  // Ep 5: Concept Evaluation (2 manual + 2 random = 5 members) -> 130,000 bonus split -> 22 finalists
+  state.episode = 5;
+  state.phase = 'CONCEPT';
+  const surv5Ids = trainees.filter((t) => !t.eliminated && t.id !== biasId).map((t) => t.id);
+  state.ep4ManualIds = surv5Ids.slice(0, 2);
+  const draw5 = generateEp4TeamsAndBracket(trainees, biasId, state.ep4ManualIds, 1, 'XI Mirage', rng);
+  assert.equal(draw5.randomIds.length, 2);
+  assert.equal(draw5.ep4SupportIds.length, 4);
+  assert.equal(draw5.teams.length, 6);
   assert.equal(
-    draw4.teams.reduce((s, t) => s + t.members.length, 0),
+    draw5.teams.reduce((s, t) => s + t.members.length, 0),
     33
   );
 
-  state.ep4RandomIds = draw4.randomIds;
-  state.ep4SupportIds = draw4.ep4SupportIds;
-  state.ep4Teams = draw4.teams;
+  state.ep4RandomIds = draw5.randomIds;
+  state.ep4SupportIds = draw5.ep4SupportIds;
+  state.ep4Teams = draw5.teams;
   state.ep4StudioScore = 1100;
   state.ep4RhythmScore = 2000;
   state.ep4OsuScore = 1100;
-  const r4 = calculateEpisode4Results(trainees, state, rng);
-  trainees = r4.trainees;
-  state = r4.state;
-  assert.equal(trainees.filter((t) => !t.eliminated).length, 22);
-
-  // Ep 5: Final Debut Night (11 vs 11) -> 11 Debut
-  state.episode = 5;
-  trainees.filter((t) => t.eliminated).slice(0, 2).forEach((t) => (t.eliminated = false)); // comeback
-  const surv5Ids = trainees.filter((t) => !t.eliminated && t.id !== biasId).map((t) => t.id);
-  state.ep5SupportIds = surv5Ids.slice(0, 3);
-  const draw5 = generateEp5TeamsAndBracket(trainees, biasId, state.ep5SupportIds, 0, 'AURORA XI', rng);
-  assert.equal(draw5.teams.length, 3);
-  draw5.teams.forEach((t) => assert.equal(t.members.length, 8));
-  assert.equal(new Set(draw5.teams.flatMap((t) => t.members)).size, 24);
-
-  state.ep5Teams = draw5.teams;
-  state.ep5RhythmScore = 2200;
-  state.ep5OsuScore = 1100;
-  const r5 = calculateEpisode5Results(trainees, state, rng);
+  const r5 = calculateEpisode5ConceptResults(trainees, state, rng);
   trainees = r5.trainees;
   state = r5.state;
+  assert.equal(trainees.filter((t) => !t.eliminated).length, 22);
+
+  // Ep 6: Special Comeback from Ep 4 eliminations -> 2 revived -> 24 finalists
+  const ep4Pool = rescueCandidates(trainees);
+  assert.equal(ep4Pool.length, 12);
+  assert.ok(ep4Pool.every((t) => t.eliminatedEp === 4));
+  const fiveIds = ep4Pool.slice(0, 5).map((t) => t.id);
+  const cbScores = simulateStage(trainees, fiveIds, rng);
+  assert.equal(cbScores.length, 5);
+  assert.ok(cbScores.every((c) => c.comment.length > 10));
+  trainees = revive(trainees, cbScores.slice(0, 2).map((c) => c.id));
+  assert.equal(trainees.filter((t) => !t.eliminated).length, 24);
+
+  // Ep 7: Final Debut Night (3 teams x 8 = 24) -> Top 11 Debut
+  state.episode = 7;
+  state.phase = 'FINAL';
+  const surv7Ids = trainees.filter((t) => !t.eliminated && t.id !== biasId).map((t) => t.id);
+  state.ep5SupportIds = surv7Ids.slice(0, 3);
+  const draw7 = generateEp5TeamsAndBracket(trainees, biasId, state.ep5SupportIds, 0, 'AURORA XI', rng);
+  assert.equal(draw7.teams.length, 3);
+  draw7.teams.forEach((t) => assert.equal(t.members.length, 8));
+  assert.equal(new Set(draw7.teams.flatMap((t) => t.members)).size, 24);
+
+  state.ep5Teams = draw7.teams;
+  state.ep5RhythmScore = 2200;
+  state.ep5OsuScore = 1100;
+  const r7 = calculateEpisode7FinalResults(trainees, state, rng);
+  trainees = r7.trainees;
+  state = r7.state;
   assert.equal(trainees.filter((t) => !t.eliminated).length, 11);
   assert.equal(state.finalFinished, true);
-});
-
-test('quick jump simulations produce exact survivor counts for Ep 2, 3, 4, and 5', () => {
-  const rng = makeSeededRng(2026);
-  for (const ep of [2, 3, 4, 5] as const) {
-    const trainees = createInitialTrainees(rng);
-    const state = createDefaultState(ep);
-    state.biasId = 'K01';
-    const res = simulateQuickJump(trainees, state, ep, rng);
-    const alive = res.trainees.filter((t) => !t.eliminated).length;
-    const expected = ep === 2 ? 96 : ep === 3 ? 66 : ep === 4 ? 33 : 22;
-    assert.equal(alive, expected);
-    assert.equal(res.trainees.find((t) => t.id === 'K01')?.eliminated, false);
-  }
 });

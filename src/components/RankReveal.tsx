@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Trainee } from '../types/game';
+import { soundEngine } from '../utils/audio';
 import { CharacterPortrait } from './CharacterPortrait';
 import { playMusic, stopMusic } from '../utils/bgm';
 
@@ -32,9 +33,15 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
   // Jeda dramatis: makin dekat #1, makin lama.
   useEffect(() => {
     setOpen(false);
-    const timer = setTimeout(() => setOpen(true), duel ? 3500 : rank <= 5 ? 2000 : 1000);
+    const timer = setTimeout(() => {
+      setOpen(true);
+      const isHighlight = duel || rank <= 5 || shown.some((t) => t?.id === biasId);
+      if (isHighlight) {
+        soundEngine.playCrowdCheer(duel ? 0.8 : 0.45);
+      }
+    }, duel ? 3500 : rank <= 5 ? 2000 : 1000);
     return () => clearTimeout(timer);
-  }, [rank, duel]);
+  }, [rank, duel, biasId]);
 
   const next = () => {
     if (!open) return;

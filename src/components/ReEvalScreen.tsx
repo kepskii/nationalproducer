@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Crown, Sparkles } from 'lucide-react';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -7,40 +7,50 @@ import { BroadcastStudioBackdrop } from './SceneArt';
 interface ReEvalScreenProps {
   trainees: Trainee[];
   state: GameState;
+  mode: 'EP2_THEME' | 'EP4_MENTOR';
   onProceed: () => void;
 }
 
 export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
   trainees,
   state,
+  mode,
   onProceed,
 }) => {
   const [tab, setTab] = useState<'SHIFT' | 'UP' | 'DN' | 'ALL'>('SHIFT');
 
   const bias = trainees.find((t) => t.id === state.biasId)!;
-  const survivors = useMemo(
-    () => trainees.filter((t) => !t.eliminated),
-    [trainees]
+  const centerMember =
+    mode === 'EP2_THEME' && state.ep2CenterId
+      ? trainees.find((t) => t.id === state.ep2CenterId) ?? null
+      : null;
+
+  const pool = useMemo(
+    () =>
+      mode === 'EP2_THEME'
+        ? trainees
+        : trainees.filter((t) => !t.eliminated),
+    [trainees, mode]
   );
 
   const displayed = useMemo(() => {
     if (tab === 'SHIFT') {
-      return survivors
+      return pool
         .filter((t) => t.gradeShift !== 0)
         .sort((a, b) => Math.abs(b.gradeShift) - Math.abs(a.gradeShift));
     }
     if (tab === 'UP') {
-      return survivors
+      return pool
         .filter((t) => t.gradeShift > 0)
         .sort((a, b) => b.gradeShift - a.gradeShift);
     }
     if (tab === 'DN') {
-      return survivors
+      return pool
         .filter((t) => t.gradeShift < 0)
         .sort((a, b) => a.gradeShift - b.gradeShift);
     }
-    return survivors;
-  }, [survivors, tab]);
+    return pool;
+  }, [pool, tab]);
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col px-3 py-4 sm:px-6 sm:py-6">
@@ -49,10 +59,14 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Episode 3 · Re-Evaluasi 66 Besar
+              {mode === 'EP2_THEME'
+                ? 'Episode 2 · Evaluasi Theme Song "PICK X1"'
+                : 'Episode 4 · Pengumuman Perubahan Kelas oleh Mentor (66 Besar)'}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
-              Perubahan Kelas A – F
+              {mode === 'EP2_THEME'
+                ? 'Center PICK X1 & Kelas Baru A – F'
+                : 'Perubahan Kelas A – F'}
             </h1>
           </div>
           <button
@@ -60,9 +74,38 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             onClick={onProceed}
             className="game-btn-pink w-full rounded-2xl px-6 py-3 text-sm font-extrabold sm:w-auto"
           >
-            Lanjut Position Battle
+            {mode === 'EP2_THEME'
+              ? 'Lanjut Episode 3 · Group Battle'
+              : 'Lanjut Position Evaluation'}
           </button>
         </div>
+
+        {/* Center Theme Song PICK X1 Spotlight (Episode 2) */}
+        {centerMember && (
+          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-pink-50 to-purple-50 p-4 shadow-sm sm:flex-row">
+            <div className="flex items-center gap-3">
+              <CharacterPortrait trainee={centerMember} size="md" showCrown />
+              <div>
+                <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-[#24103A]">
+                  <Crown className="h-3 w-3" />
+                  <span>CENTER THEME SONG PICK X1</span>
+                </div>
+                <div className="mt-1 font-display text-xl font-black text-[#24103A]">
+                  {centerMember.name}
+                  {centerMember.id === bias.id ? ' (Biasmu!)' : ''}
+                </div>
+                <div className="text-xs font-bold text-purple-900/80">
+                  {centerMember.country} · Kelas {centerMember.grade}
+                </div>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-xl border-2 border-pink-300 bg-white px-3.5 py-2 text-xs font-extrabold text-pink-700">
+              <Sparkles className="h-4 w-4 text-amber-500" />
+              <span>Benefit Skor Tertinggi: +1.000 Poin</span>
+            </div>
+          </div>
+        )}
 
         {/* Bias Grade Shift Hero */}
         <div className="prism-card-bg flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-pink-200 p-4 sm:flex-row">
@@ -105,7 +148,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
               ['SHIFT', 'Berubah'],
               ['UP', 'Naik'],
               ['DN', 'Turun'],
-              ['ALL', 'Semua (66)'],
+              ['ALL', `Semua (${pool.length})`],
             ] as const
           ).map(([code, label]) => (
             <button
@@ -124,7 +167,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
         </div>
 
         {/* Survivors Grid */}
-        <div className="grid max-h-[44dvh] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid max-h-[40dvh] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
           {displayed.map((t) => (
             <div
               key={t.id}

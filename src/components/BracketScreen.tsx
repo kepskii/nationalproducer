@@ -260,11 +260,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
   };
 
   const ctaText =
-    state.episode === 2
+    state.episode === 3
       ? 'Masuk Diskusi Tim'
-      : state.episode === 3
+      : state.episode === 4
         ? 'Masuk Latihan Position'
-        : state.episode === 4
+        : state.episode === 5
           ? 'Masuk Studio Konsep'
           : 'Masuk Panggung Final Debut Night';
 
@@ -289,7 +289,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Formasi Tim · Episode {state.episode === 5 ? 6 : state.episode}
+              Formasi Tim · Episode {state.episode}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               Susunan Panggung
@@ -305,10 +305,10 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         </div>
 
         <div className="max-h-[62dvh] space-y-3 overflow-y-auto pr-1">
-          {state.episode === 2 && renderEp2()}
-          {state.episode === 3 && renderEp3()}
-          {state.episode === 4 && renderEp4()}
-          {state.episode === 5 && renderEp5()}
+          {state.episode === 3 && renderEp2()}
+          {state.episode === 4 && renderEp3()}
+          {state.episode === 5 && renderEp4()}
+          {state.episode === 7 && renderEp5()}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart3, Crown, RotateCcw } from 'lucide-react';
+import { BarChart3, Crown, RotateCcw, Sparkles } from 'lucide-react';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { Top11PyramidStage } from './ProduceRankingVisuals';
@@ -7,12 +7,15 @@ import { TitleStageBackdrop } from './SceneArt';
 import { DebutReveal } from './DebutReveal';
 import { Farewell } from './Farewell';
 import { BiasEnding } from './BiasEnding';
+import { EndingShowcase } from './EndingShowcase';
+import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
 import { shareResultCard } from '../utils/shareCard';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
   state: GameState;
+  unlockedBadges?: BadgeDef[];
   onViewFullRanking: () => void;
   onResetGame: () => void;
 }
@@ -20,16 +23,21 @@ interface FinalDebutScreenProps {
 export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   trainees,
   state,
+  unlockedBadges = [],
   onViewFullRanking,
   onResetGame,
 }) => {
   const [revealing, setRevealing] = useState(true);
   const [farewell, setFarewell] = useState(true);
   const [ending, setEnding] = useState(true);
+  const [showcase, setShowcase] = useState(true);
   const centerMember = trainees[0];
   const bias = trainees.find((t) => t.id === state.biasId)!;
   const biasRank = trainees.findIndex((t) => t.id === state.biasId) + 1;
   const biasDebuted = biasRank <= 11;
+  const debutMembers = trainees.slice(0, 11);
+  const debutSongTitle =
+    state.ep5Teams.find((t) => t.isPlayer)?.title ?? 'XI: Starlight Symphony';
 
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
@@ -46,19 +54,35 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
         <Farewell members={trainees.slice(11, 24)} biasId={state.biasId} onDone={() => setFarewell(false)} />
       )}
       {!revealing && !farewell && ending && (
-        <BiasEnding bias={bias} rank={biasRank} debutName={state.ep5DebutName} extra={relationEpilogue(trainees, state)} onDone={() => setEnding(false)} />
+        <BiasEnding
+          bias={bias}
+          rank={biasRank}
+          debutName={state.ep5DebutName}
+          extra={relationEpilogue(trainees, state)}
+          onDone={() => setEnding(false)}
+        />
       )}
+      {!revealing && !farewell && !ending && showcase && (
+        <EndingShowcase
+          debutMembers={debutMembers}
+          debutName={state.ep5DebutName}
+          debutSongTitle={debutSongTitle}
+          biasId={state.biasId}
+          onDone={() => setShowcase(false)}
+        />
+      )}
+
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
         {/* Hero */}
         <div className="text-center">
           <div className="game-plaque inline-block rounded-full px-4 py-1 text-xs font-extrabold">
-            Lineup Debut Resmi · The Final XI
+            Episode 7 · Lineup Debut Resmi · The Final XI
           </div>
           <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-[#24103A] sm:text-5xl">
             {state.ep5DebutName}
           </h1>
           <p className="mt-1.5 text-sm font-extrabold text-purple-900">
-            {bias.name}:{' '}
+            Juara #1 W Countdown · {bias.name}:{' '}
             <span className={biasDebuted ? 'text-pink-600' : 'text-rose-600'}>
               {biasDebuted ? `Debut Peringkat #${biasRank}!` : `Peringkat #${biasRank}`}
             </span>
@@ -103,8 +127,31 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           </div>
         )}
 
+        {unlockedBadges.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50/90 px-4 py-3 text-xs font-extrabold text-[#24103A]">
+            <span>Lencana Produser Terbuka:</span>
+            {unlockedBadges.map((b) => (
+              <span
+                key={b.id}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 shadow-sm"
+              >
+                <span>{b.icon}</span>
+                <span>{b.title}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* Actions */}
-        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="flex flex-col flex-wrap justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => setShowcase(true)}
+            className="game-btn-pink inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Putar Epilog W Countdown</span>
+          </button>
           <button
             type="button"
             onClick={() => void shareResultCard(trainees, state.ep5DebutName, state.biasId)}

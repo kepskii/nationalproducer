@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { EpisodePhase, Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
+import { BeatMap } from '../../utils/beatMap';
+import { getLiveStageComment } from '../../game/netizen';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
 
 interface RhythmGameProps {
@@ -10,7 +12,9 @@ interface RhythmGameProps {
   banner?: string;
   performers?: Trainee[];
   biasId?: string | null;
-  onFinish: (score: number, accuracy: number) => void;
+  customTrackUrl?: string;
+  difficulty?: 'NORMAL' | 'HARD';
+  onFinish: (score: number, accuracy: number, maxCombo: number) => void;
 }
 
 interface NoteItem {
@@ -36,27 +40,138 @@ const LANE_COLORS = ['#772394', '#A855F7', '#E5C158', '#38BDF8'];
 const LANE_KEYS = ['D', 'F', 'J', 'K'];
 const LANE_SYMBOLS = ['♪', '♫', '★', 'XI'];
 
+const PHASE_CANDIDATES: Record<EpisodePhase, string[]> = {
+  AUDITION: ['/music/rhythm-audisi.mp3', '/music/rhythm.mp3'],
+  THEME: ['/music/rhythm-themesong.mp3', '/music/rhythm.mp3'],
+  BATTLE: ['/music/rhythm-battle.mp3', '/music/rhythm.mp3'],
+  POSITION: ['/music/rhythm-position.mp3', '/music/rhythm.mp3'],
+  CONCEPT: ['/music/rhythm-concept.mp3', '/music/rhythm.mp3'],
+  FINAL: ['/music/rhythm-final.mp3', '/music/rhythm.mp3'],
+  COMEBACK: ['/music/comeback.mp3', '/music/rhythm.mp3'],
+};
+
+function buildBeatSyncedNotes(
+  phase: EpisodePhase,
+  beatMap: BeatMap | null,
+  startElapsedMs: number,
+  songDurationMs: number,
+  difficulty: 'NORMAL' | 'HARD' = 'NORMAL'
+): { notes: NoteItem[]; beatIntervalMs: number; offsetMs: number } {
+  const minTarget = Math.max(1150, Math.round(startElapsedMs + 950));
+  const maxTarget = songDurationMs - 750;
+
+  let rawTimes: number[] = [];
+  let beatIntervalMs =
+    phase === 'AUDITION'
+      ? 540
+      : phase === 'THEME'
+        ? 450
+        : phase === 'BATTLE'
+          ? 410
+          : phase === 'POSITION'
+            ? 380
+            : phase === 'CONCEPT'
+              ? 360
+              : 335;
+  let offsetMs = 0;
+
+  if (beatMap && beatMap.beats.length > 0) {
+    beatIntervalMs = beatMap.beatMs;
+    offsetMs = beatMap.offsetMs;
+    const includeHalfBeats =
+      difficulty === 'HARD' ||
+      phase === 'BATTLE' ||
+      phase === 'POSITION' ||
+      phase === 'CONCEPT' ||
+      phase === 'FINAL' ||
+      (phase === 'THEME' && beatMap.bpm < 110);
+
+    const combined = includeHalfBeats
+      ? [...beatMap.beats, ...beatMap.halfBeats].sort((a, b) => a - b)
+      : beatMap.beats;
+
+    // If track is shorter than songDuration, repeat beat grid cyclically
+    const loopLen = Math.max(1000, beatMap.durationMs);
+    const expanded: number[] = [];
+    for (let cycle = 0; cycle * loopLen <= maxTarget; cycle++) {
+      for (const t of combined) {
+        expanded.push(cycle * loopLen + t);
+      }
+    }
+
+    const baseSpacing = phase === 'AUDITION' ? 320 : phase === 'THEME' ? 270 : 210;
+    const minSpacing = difficulty === 'HARD' ? Math.min(185, baseSpacing) : baseSpacing;
+    for (const t of expanded) {
+      if (t < minTarget || t > maxTarget) continue;
+      if (rawTimes.length === 0 || t - rawTimes[rawTimes.length - 1] >= minSpacing) {
+        rawTimes.push(t);
+      }
+    }
+  }
+
+  if (rawTimes.length < 8) {
+    rawTimes = [];
+    const count = Math.floor((maxTarget - minTarget) / beatIntervalMs);
+    for (let i = 0; i <= count; i++) {
+      rawTimes.push(minTarget + i * beatIntervalMs);
+    }
+  }
+
+  // Musical 4-lane phrasing rather than chaotic jumps
+  const motifs = [
+    [0, 1, 2, 3],
+    [3, 2, 1, 0],
+    [0, 2, 1, 3],
+    [1, 2, 0, 3],
+  ];
+  let currentMotif = motifs[0];
+  let lastLane = 0;
+
+  const notes: NoteItem[] = rawTimes.map((targetTime, i) => {
+    if (i % 4 === 0) {
+      currentMotif = motifs[Math.floor(Math.random() * motifs.length)];
+    }
+    let lane = currentMotif[i % 4];
+    if (Math.random() < 0.25) {
+      lane = (lastLane + 1 + Math.floor(Math.random() * 3)) % 4;
+    }
+    lastLane = lane;
+    return {
+      lane,
+      targetTime,
+      hit: false,
+      missed: false,
+      freq: MELODY[i % MELODY.length],
+    };
+  });
+
+  return { notes, beatIntervalMs, offsetMs };
+}
+
 export const RhythmGame: React.FC<RhythmGameProps> = ({
   phase,
   title,
   banner,
   performers = [],
   biasId = null,
+  customTrackUrl,
+  difficulty = 'NORMAL',
   onFinish,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
-  const SONG_DURATION = phase === 'EP5_FINAL' ? 32000 : 14000;
+  const baseDuration = phase === 'FINAL' ? 30000 : 18000;
 
   const [hud, setHud] = useState({
     score: 0,
     combo: 0,
     acc: 100,
-    secsLeft: Math.ceil(SONG_DURATION / 1000),
+    secsLeft: Math.ceil(baseDuration / 1000),
     judgeText: '',
     judgeColor: '#E5C158',
     paused: false,
+    bpm: 0,
   });
 
   const simRef = useRef({
@@ -73,12 +188,17 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     laneFlash: [0, 0, 0, 0],
     score: 0,
     combo: 0,
+    maxCombo: 0,
     hits: 0,
     misses: 0,
     total: 0,
     elapsed: 0,
+    songDuration: baseDuration,
+    beatIntervalMs: 440,
+    offsetMs: 0,
+    hasAudioTrack: false,
     nextBeatIdx: 0,
-    lastSec: Math.ceil(SONG_DURATION / 1000),
+    lastSec: Math.ceil(baseDuration / 1000),
     paused: false,
     finished: false,
   });
@@ -120,6 +240,10 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       cand.hit = true;
       s.hits++;
       s.combo++;
+      if (s.combo > s.maxCombo) s.maxCombo = s.combo;
+      if (s.combo > 0 && s.combo % 10 === 0) {
+        soundEngine.playCrowdCheer(0.38);
+      }
       let jTxt = 'GOOD';
       let jCol = '#38BDF8';
       if (err < 115) {
@@ -129,7 +253,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       } else {
         s.score += 75 + s.combo * 2;
       }
-      soundEngine.playTone(cand.freq, 0.14, 'triangle', 0.15);
+      soundEngine.playTone(cand.freq, 0.12, 'triangle', s.hasAudioTrack ? 0.08 : 0.15);
 
       const canvas = canvasRef.current;
       if (canvas) {
@@ -155,202 +279,246 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     const s = simRef.current;
     if (s.finished) return;
     s.paused = !s.paused;
+    soundEngine.setMinigamePaused(s.paused);
     document.body.dataset.state = s.paused ? 'paused' : 'playing';
     setHud((prev) => ({ ...prev, paused: s.paused }));
   }, []);
 
   useEffect(() => {
-    const s = simRef.current;
-    const iv =
-      phase === 'AUDITION'
-        ? 540
-        : phase === 'THEME'
-          ? 450
-          : phase === 'EP2_BATTLE'
-            ? 410
-            : phase === 'EP3_POSITION'
-              ? 380
-              : phase === 'EP4_CONCEPT'
-                ? 360
-                : 335;
-
-    const generated: NoteItem[] = [];
-    const count = Math.floor((SONG_DURATION - 2000) / iv);
-    for (let i = 0; i < count; i++) {
-      generated.push({
-        lane: Math.floor(Math.random() * 4),
-        targetTime: 1400 + i * iv,
-        hit: false,
-        missed: false,
-        freq: MELODY[i % MELODY.length],
-      });
-    }
-    s.notes = generated;
-    s.total = generated.length;
-    s.score = 0;
-    s.combo = 0;
-    s.hits = 0;
-    s.misses = 0;
-    s.elapsed = 0;
-    s.nextBeatIdx = 0;
-    s.paused = false;
-    s.finished = false;
-    document.body.dataset.state = 'playing';
-
+    let cancelled = false;
     let rafId = 0;
-    let lastTime = performance.now();
+    const s = simRef.current;
 
-    const spd =
+    const baseSpd =
       phase === 'AUDITION'
-        ? 0.25
-        : phase === 'EP5_FINAL'
+        ? 0.26
+        : phase === 'FINAL'
           ? 0.35
-          : phase === 'EP4_CONCEPT'
+          : phase === 'CONCEPT'
             ? 0.33
-            : phase === 'EP3_POSITION'
+            : phase === 'POSITION'
               ? 0.31
               : 0.29;
+    const spd = difficulty === 'HARD' ? baseSpd + 0.06 : baseSpd;
 
-    const loop = (now: number) => {
-      const rawDt = (now - lastTime) / 1000;
-      lastTime = now;
-      const dt = Math.min(rawDt, 0.05);
+    const startStage = async () => {
+      const candidates = customTrackUrl
+        ? [customTrackUrl, '/music/rhythm.mp3']
+        : PHASE_CANDIDATES[phase] ?? ['/music/rhythm.mp3'];
+      const timeout = new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), 800)
+      );
+      const beatMap = await Promise.race([
+        soundEngine.getMinigameBeatMap(candidates),
+        timeout,
+      ]);
+      if (cancelled) return;
 
-      if (!s.paused && !s.finished) {
-        s.elapsed += dt * 1000;
+      const pbInit = soundEngine.getMinigamePlaybackState();
+      const startElapsed = pbInit.active ? pbInit.currentMs : 0;
+      const dur = beatMap
+        ? phase === 'FINAL'
+          ? Math.min(32000, Math.max(22000, beatMap.durationMs))
+          : Math.min(20000, Math.max(15000, beatMap.durationMs))
+        : phase === 'FINAL'
+          ? 30000
+          : 14000;
 
-        if (
-          s.elapsed > s.nextBeatIdx * 440 &&
-          s.elapsed < SONG_DURATION - 900
-        ) {
-          soundEngine.playTone(
-            s.nextBeatIdx % 2 === 0 ? 130.8 : 196.0,
-            0.09,
-            'sine',
-            0.06
-          );
-          s.nextBeatIdx++;
-        }
+      const chart = buildBeatSyncedNotes(phase, beatMap, startElapsed, dur, difficulty);
+      s.notes = chart.notes;
+      s.total = chart.notes.length;
+      s.songDuration = dur;
+      s.beatIntervalMs = chart.beatIntervalMs;
+      s.offsetMs = chart.offsetMs;
+      s.hasAudioTrack = Boolean(beatMap);
+      s.score = 0;
+      s.combo = 0;
+      s.maxCombo = 0;
+      s.hits = 0;
+      s.misses = 0;
+      s.elapsed = startElapsed;
+      s.nextBeatIdx = 0;
+      s.lastSec = Math.ceil((dur - startElapsed) / 1000);
+      s.paused = false;
+      s.finished = false;
+      document.body.dataset.state = 'playing';
 
-        const secs = Math.max(0, Math.ceil((SONG_DURATION - s.elapsed) / 1000));
-        if (secs !== s.lastSec) {
-          s.lastSec = secs;
-          setHud((prev) => ({ ...prev, secsLeft: secs }));
-        }
-      }
+      setHud((prev) => ({
+        ...prev,
+        secsLeft: s.lastSec,
+        bpm: beatMap ? Math.round(beatMap.bpm) : 0,
+      }));
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          const W = canvas.width;
-          const H = canvas.height;
-          const lW = W / 4;
-          const hitY = H - 36;
+      let lastTime = performance.now();
+      let prevAudioMs = pbInit.active ? pbInit.currentMs : 0;
+      let audioLoopOffset = 0;
 
-          ctx.clearRect(0, 0, W, H);
+      const loop = (now: number) => {
+        if (cancelled) return;
+        const rawDt = (now - lastTime) / 1000;
+        lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
 
-          // Stage lanes
-          for (let i = 0; i < 4; i++) {
-            ctx.fillStyle =
-              i % 2 === 0
-                ? 'rgba(255,255,255,0.02)'
-                : 'rgba(255,255,255,0.04)';
-            ctx.fillRect(i * lW, 0, lW, H);
-
-            if (s.laneFlash[i] > 0) {
-              ctx.fillStyle = LANE_COLORS[i];
-              ctx.globalAlpha = s.laneFlash[i] * 0.22;
-              ctx.fillRect(i * lW, 0, lW, H);
-              ctx.globalAlpha = 1;
-              s.laneFlash[i] = Math.max(0, s.laneFlash[i] - dt * 5);
+        if (!s.paused && !s.finished) {
+          const pb = soundEngine.getMinigamePlaybackState();
+          if (s.hasAudioTrack && pb.active) {
+            if (pb.durationMs > 0 && pb.currentMs < prevAudioMs - 1000) {
+              audioLoopOffset += pb.durationMs;
             }
-
-            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(i * lW, 0);
-            ctx.lineTo(i * lW, H);
-            ctx.stroke();
+            prevAudioMs = pb.currentMs;
+            const targetElapsed = audioLoopOffset + pb.currentMs;
+            // Smooth forward sync with real MP3 audio clock
+            s.elapsed =
+              Math.abs(targetElapsed - s.elapsed) > 40
+                ? targetElapsed
+                : Math.max(s.elapsed, targetElapsed);
+          } else {
+            s.elapsed += dt * 1000;
           }
 
-          // Hit receptor zone
-          ctx.fillStyle = 'rgba(229, 193, 88, 0.14)';
-          ctx.fillRect(0, hitY - 14, W, 28);
-          ctx.strokeStyle = '#E5C158';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, hitY);
-          ctx.lineTo(W, hitY);
-          ctx.stroke();
+          if (
+            !s.hasAudioTrack &&
+            s.elapsed > s.nextBeatIdx * s.beatIntervalMs &&
+            s.elapsed < s.songDuration - 900
+          ) {
+            soundEngine.playTone(
+              s.nextBeatIdx % 2 === 0 ? 130.8 : 196.0,
+              0.09,
+              'sine',
+              0.06
+            );
+            s.nextBeatIdx++;
+          }
 
-          // Notes
-          let missTriggered = false;
-          for (let i = 0; i < s.notes.length; i++) {
-            const n = s.notes[i];
-            if (n.hit || n.missed) continue;
-            const y = hitY - (n.targetTime - s.elapsed) * spd;
-            if (y > H + 24) {
-              n.missed = true;
-              s.misses++;
-              s.combo = 0;
-              missTriggered = true;
-              continue;
-            }
-            if (y > -30) {
-              ctx.fillStyle = LANE_COLORS[n.lane];
+          const secs = Math.max(0, Math.ceil((s.songDuration - s.elapsed) / 1000));
+          if (secs !== s.lastSec) {
+            s.lastSec = secs;
+            setHud((prev) => ({ ...prev, secsLeft: secs }));
+          }
+        }
+
+        const canvas = canvasRef.current;
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const W = canvas.width;
+            const H = canvas.height;
+            const lW = W / 4;
+            const hitY = H - 36;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // Beat phase pulse on receptor line
+            const beatPhase =
+              ((Math.max(0, s.elapsed - s.offsetMs) % s.beatIntervalMs) /
+                s.beatIntervalMs);
+            const pulseAlpha = Math.max(0, 1 - beatPhase * 2.2);
+
+            // Stage lanes
+            for (let i = 0; i < 4; i++) {
+              ctx.fillStyle =
+                i % 2 === 0
+                  ? 'rgba(255,255,255,0.02)'
+                  : 'rgba(255,255,255,0.04)';
+              ctx.fillRect(i * lW, 0, lW, H);
+
+              if (s.laneFlash[i] > 0) {
+                ctx.fillStyle = LANE_COLORS[i];
+                ctx.globalAlpha = s.laneFlash[i] * 0.22;
+                ctx.fillRect(i * lW, 0, lW, H);
+                ctx.globalAlpha = 1;
+                s.laneFlash[i] = Math.max(0, s.laneFlash[i] - dt * 5);
+              }
+
+              ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+              ctx.lineWidth = 1;
               ctx.beginPath();
-              ctx.roundRect(n.lane * lW + 14, y - 12, lW - 28, 24, 7);
-              ctx.fill();
-              ctx.strokeStyle = '#FFF8DC';
-              ctx.lineWidth = 1.5;
+              ctx.moveTo(i * lW, 0);
+              ctx.lineTo(i * lW, H);
               ctx.stroke();
             }
-          }
 
-          if (missTriggered) {
-            const judged = s.hits + s.misses;
-            setHud((prev) => ({
-              ...prev,
-              combo: 0,
-              acc: judged ? Math.round((s.hits / judged) * 100) : 100,
-              judgeText: 'MISS',
-              judgeColor: '#FB7185',
-            }));
-          }
-
-          // Pooled particles
-          for (let i = 0; i < s.particles.length; i++) {
-            const p = s.particles[i];
-            if (!p.active) continue;
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.life -= dt;
-            if (p.life <= 0) {
-              p.active = false;
-              continue;
-            }
-            ctx.globalAlpha = Math.max(0, p.life / 0.36);
-            ctx.fillStyle = p.color;
+            // Hit receptor zone with subtle beat pulse
+            ctx.fillStyle = `rgba(229, 193, 88, ${(0.12 + pulseAlpha * 0.18).toFixed(2)})`;
+            ctx.fillRect(0, hitY - 14, W, 28);
+            ctx.strokeStyle = '#E5C158';
+            ctx.lineWidth = 2 + pulseAlpha * 1.5;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalAlpha = 1;
+            ctx.moveTo(0, hitY);
+            ctx.lineTo(W, hitY);
+            ctx.stroke();
+
+            // Notes
+            let missTriggered = false;
+            for (let i = 0; i < s.notes.length; i++) {
+              const n = s.notes[i];
+              if (n.hit || n.missed) continue;
+              const y = hitY - (n.targetTime - s.elapsed) * spd;
+              if (y > H + 24) {
+                n.missed = true;
+                s.misses++;
+                s.combo = 0;
+                missTriggered = true;
+                continue;
+              }
+              if (y > -30) {
+                ctx.fillStyle = LANE_COLORS[n.lane];
+                ctx.beginPath();
+                ctx.roundRect(n.lane * lW + 14, y - 12, lW - 28, 24, 7);
+                ctx.fill();
+                ctx.strokeStyle = '#FFF8DC';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+              }
+            }
+
+            if (missTriggered) {
+              const judged = s.hits + s.misses;
+              setHud((prev) => ({
+                ...prev,
+                combo: 0,
+                acc: judged ? Math.round((s.hits / judged) * 100) : 100,
+                judgeText: 'MISS',
+                judgeColor: '#FB7185',
+              }));
+            }
+
+            // Pooled particles
+            for (let i = 0; i < s.particles.length; i++) {
+              const p = s.particles[i];
+              if (!p.active) continue;
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.life -= dt;
+              if (p.life <= 0) {
+                p.active = false;
+                continue;
+              }
+              ctx.globalAlpha = Math.max(0, p.life / 0.36);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
           }
         }
-      }
 
-      if (s.elapsed >= SONG_DURATION && !s.finished) {
-        s.finished = true;
-        const finalAcc = s.total ? s.hits / s.total : 0;
-        onFinishRef.current(s.score, finalAcc);
-        return;
-      }
+        if (s.elapsed >= s.songDuration && !s.finished) {
+          s.finished = true;
+          const finalAcc = s.total ? s.hits / s.total : 0;
+          soundEngine.playCrowdCheer(0.65);
+          onFinishRef.current(s.score, finalAcc, s.maxCombo);
+          return;
+        }
+
+        rafId = requestAnimationFrame(loop);
+      };
 
       rafId = requestAnimationFrame(loop);
     };
 
-    rafId = requestAnimationFrame(loop);
+    void startStage();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -364,12 +532,16 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [phase, hitLane, togglePause]);
+  }, [phase, customTrackUrl, difficulty, hitLane, togglePause]);
 
   const pointerStampRef = useRef<number[]>([0, 0, 0, 0]);
+  const featuredName =
+    performers.find((p) => p.id === biasId)?.name ?? performers[0]?.name ?? 'Biasmu';
+  const liveReaction = getLiveStageComment(featuredName, hud.combo, hud.acc, hud.judgeText);
 
   return (
     <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
@@ -378,7 +550,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/15 pb-2.5 sm:pb-3">
         <div className="min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-pink-300 sm:text-xs">
-            Panggung Evaluasi Live
+            Panggung Evaluasi Live {hud.bpm > 0 ? `· ${hud.bpm} BPM Sync` : ''}
           </div>
           <h1 className="truncate font-display text-xl font-bold text-[#F6F2EB] sm:text-2xl">
             {title}
@@ -425,21 +597,27 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
         </div>
       )}
 
-      {/* Live HUD Metrics */}
-      <div className="relative z-10 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3 py-2 text-center font-mono-num sm:px-4 sm:py-2.5">
-        <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">SKOR</div>
-          <div className="text-base font-bold text-[#E5C158] sm:text-lg" data-testid="rhythm-score">
-            {hud.score}
+      {/* Live HUD Metrics + Crowd Reaction Strip */}
+      <div className="relative z-10 flex flex-col gap-1.5">
+        <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3 py-2 text-center font-mono-num sm:px-4 sm:py-2.5">
+          <div>
+            <div className="text-[10px] uppercase text-[#9E94B8]">SKOR</div>
+            <div className="text-base font-bold text-[#E5C158] sm:text-lg" data-testid="rhythm-score">
+              {hud.score}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
+            <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
+            <div className="text-base font-bold text-[#F6F2EB] sm:text-lg">{hud.acc}%</div>
           </div>
         </div>
-        <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
-          <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
-        </div>
-        <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
-          <div className="text-base font-bold text-[#F6F2EB] sm:text-lg">{hud.acc}%</div>
+        <div className="flex items-center gap-2 truncate rounded-lg border border-white/10 bg-[#120C20]/85 px-3 py-1.5 text-[11px] text-[#E6DCF8]">
+          <span className="shrink-0 font-bold text-pink-300">{liveReaction.handle}</span>
+          <span className="truncate">{liveReaction.text}</span>
         </div>
       </div>
 

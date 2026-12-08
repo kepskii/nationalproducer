@@ -10,22 +10,24 @@ const CSS = `
 .sc button{border:0;border-radius:12px;font-weight:900;cursor:pointer}
 .sc-cta{background:#fff;color:#471c62;padding:12px 26px;font-size:15px}
 .sc-cta:disabled{opacity:.45}
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-width:520px;margin:14px auto}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-width:560px;margin:14px auto}
 .sc .sc-pick{background:#ffffff14;color:#fff;padding:8px 4px;border:2px solid transparent;font-size:11px}
 .sc img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;display:block;margin:0 auto 4px}
-.sc-stage{position:relative;height:260px;max-width:520px;margin:12px auto;border-radius:16px;overflow:hidden;border:3px solid #fff}
+.sc-stage{position:relative;height:260px;max-width:540px;margin:12px auto;border-radius:16px;overflow:hidden;border:3px solid #fff}
 .sc-dancers{position:absolute;inset:auto 0 12px 0;display:flex;justify-content:space-around;align-items:flex-end}
 @keyframes sc-dance{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg)}}
-.sc-bar{display:flex;align-items:center;gap:8px;max-width:420px;margin:7px auto;font-size:12px;text-align:left}
-.sc-bar span{width:110px}
+.sc-card{max-width:540px;margin:8px auto;padding:10px 12px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff28;text-align:left}
+.sc-bar{display:flex;align-items:center;gap:8px;font-size:13px}
+.sc-bar span{width:120px}
 .sc-bar i{display:block;height:14px;border-radius:9px;background:#ffd54a;transition:width .9s ease-out}
-.sc-win{max-width:420px;margin:10px auto;padding:14px;border-radius:16px;border:3px solid #ffd54a;background:#ffffff14}
-.sc .sc-win img{width:96px;height:96px}
+.sc-comment{margin:6px 0 0;font-size:12px;line-height:1.45;color:#f3e8ff;font-style:italic}
+.sc-win{max-width:440px;margin:10px auto;padding:14px;border-radius:16px;border:3px solid #ffd54a;background:#ffffff14}
+.sc .sc-win img{width:92px;height:92px}
 `;
 
 const SPEECH = [
   'Aku sudah sempat berkemas… terima kasih sudah memanggilku kembali. Kali ini nggak akan kulepas!',
-  'Kesempatan kedua ini bukan keberuntungan buatku, tapi janji. Lihat aku di final ya!',
+  'Kesempatan kedua ini bukan keberuntungan buatku, tapi janji. Lihat aku di malam debut Episode 7 ya!',
 ];
 
 interface SecondChanceProps {
@@ -49,7 +51,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
 
   useEffect(() => {
     if (step === 'perform') {
-      const id = setTimeout(() => setStep('score'), 7000);
+      const id = setTimeout(() => setStep('score'), 5000);
       return () => clearTimeout(id);
     }
     if (step === 'score') {
@@ -64,12 +66,16 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
   return (
     <div className="sc">
       <style>{CSS}</style>
-      <div style={{ fontSize: 12, letterSpacing: 3 }}>EPISODE 5</div>
-      <h1 style={{ fontSize: 30, fontWeight: 900, margin: '4px 0' }}>Special Comeback</h1>
+      <div style={{ fontSize: 12, letterSpacing: 3, fontWeight: 800, color: '#f9a8d4' }}>
+        EPISODE 6 · SPECIAL COMEBACK
+      </div>
+      <h1 style={{ fontSize: 28, fontWeight: 900, margin: '4px 0' }}>Kesempatan Kedua (Ex-Episode 4)</h1>
 
       {step === 'pick' && (
         <>
-          <p style={{ fontSize: 14 }}>Pilih 5 nama. Setelah tampil, 2 skor tertinggi kembali ke kompetisi.</p>
+          <p style={{ fontSize: 14, maxWidth: 520, margin: '6px auto 12px' }}>
+            Member yang tereliminasi di Episode 4 berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
+          </p>
           <button
             type="button"
             className="sc-cta"
@@ -79,7 +85,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               setStep('perform');
             }}
           >
-            Mulai Penampilan ({picked.length}/5)
+            Mulai Evaluasi Otomatis ({picked.length}/5)
           </button>
           <div className="sc-grid">
             {pool.map((t) => (
@@ -92,7 +98,8 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
                 onClick={() => toggle(t.id)}
               >
                 <img src={`/portraits/${t.id}.jpg`} alt="" />
-                {t.name}
+                <div style={{ fontWeight: 800 }}>{t.name}</div>
+                <div style={{ fontSize: 10, opacity: 0.75 }}>{t.country} · {t.pos}</div>
               </button>
             ))}
           </div>
@@ -102,7 +109,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
       {step === 'perform' && (
         <>
           <div className="sc-stage">
-            <GrandStage title="SPECIAL COMEBACK" />
+            <GrandStage title="SPECIAL COMEBACK · EP 6" />
             <div className="sc-dancers">
               {picked.map((id, i) => (
                 <div key={id} style={{ animation: `sc-dance .7s ${i * 0.14}s ease-in-out infinite` }}>
@@ -111,24 +118,40 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               ))}
             </div>
           </div>
-          <p aria-live="polite">Sedang tampil… mentor sedang menilai.</p>
+          <p aria-live="polite" style={{ fontWeight: 700 }}>
+            5 peserta sedang tampil live… mentor sedang memberikan penilaian & komentar.
+          </p>
         </>
       )}
 
       {step === 'score' && (
         <>
-          <p>Hasil penilaian mentor</p>
-          {scores.map((s, i) => (
-            <div className="sc-bar" key={s.id}>
-              <span style={{ color: i < 2 ? '#ffd54a' : '#fff', fontWeight: 800 }}>{byId(s.id).name}</span>
-              <div style={{ flex: 1 }}>
-                <i style={{ width: filled ? `${s.score}%` : 0, opacity: i < 2 ? 1 : 0.45 }} />
+          <p style={{ fontWeight: 800, color: '#ffd54a' }}>
+            Hasil Skor & Komentar Mentor untuk 5 Peserta Comeback
+          </p>
+          {scores.map((s, i) => {
+            const member = byId(s.id);
+            return (
+              <div
+                className="sc-card"
+                key={s.id}
+                style={i < 2 ? { borderColor: '#ffd54a', background: '#ffd54a1f' } : undefined}
+              >
+                <div className="sc-bar">
+                  <span style={{ color: i < 2 ? '#ffd54a' : '#fff', fontWeight: 900 }}>
+                    #{i + 1} {member.name}
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <i style={{ width: filled ? `${s.score}%` : 0, opacity: i < 2 ? 1 : 0.45 }} />
+                  </div>
+                  <b style={{ minWidth: 36, textAlign: 'right' }}>{s.score}</b>
+                </div>
+                <p className="sc-comment">Mentor: {s.comment}</p>
               </div>
-              <b>{s.score}</b>
-            </div>
-          ))}
-          <button type="button" className="sc-cta" style={{ marginTop: 12 }} onClick={() => setStep('winner')}>
-            Lihat yang Comeback
+            );
+          })}
+          <button type="button" className="sc-cta" style={{ marginTop: 14 }} onClick={() => setStep('winner')}>
+            Umumkan 2 Peserta Comeback
           </button>
         </>
       )}
@@ -139,13 +162,17 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
             <div className="sc-win" key={s.id}>
               <img src={`/portraits/${s.id}.jpg`} alt="" />
               <b style={{ fontSize: 20 }}>{byId(s.id).name}</b>
-              <div style={{ color: '#ffd54a', fontWeight: 900 }}>COMEBACK · {s.score}</div>
-              <p style={{ fontSize: 14, margin: '8px 0 0' }}>“{SPEECH[i]}”</p>
+              <div style={{ color: '#ffd54a', fontWeight: 900 }}>COMEBACK · SKOR {s.score}</div>
+              <p style={{ fontSize: 13, margin: '8px 0 0' }}>“{SPEECH[i]}”</p>
             </div>
           ))}
-          <p>22 finalis + 2 comeback = <b>24 peserta</b></p>
-          <button type="button" className="sc-cta" onClick={() => onDone(revive(trainees, scores.slice(0, 2).map((s) => s.id)))}>
-            Menuju Final Debut
+          <p style={{ marginTop: 12 }}>22 finalis + 2 comeback = <b>24 peserta siap tampil di Episode 7 Final!</b></p>
+          <button
+            type="button"
+            className="sc-cta"
+            onClick={() => onDone(revive(trainees, scores.slice(0, 2).map((s) => s.id)))}
+          >
+            Menuju Episode 7 · Evaluasi Debut
           </button>
         </>
       )}

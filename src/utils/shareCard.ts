@@ -22,7 +22,11 @@ export async function drawResultCard(trainees: Trainee[], debutName: string, bia
   c.textAlign = 'center';
 
   const logo = await load('/logo-np.png');
-  if (logo) c.drawImage(logo, 340, 30, 400, (400 * logo.height) / logo.width);
+  if (logo) {
+    const lh = 260;
+    const lw = (lh * logo.width) / logo.height;
+    c.drawImage(logo, 540 - lw / 2, 28, lw, lh);
+  }
   c.fillStyle = '#fff';
   c.font = '900 70px sans-serif';
   c.fillText(debutName, 540, 380, 1000);

@@ -8,6 +8,7 @@ import {
   NPC_GROUP_NAMES,
 } from '../data/episodes';
 import {
+  DramaEvent,
   Ep2Match,
   Ep3Team,
   Ep4Team,
@@ -18,11 +19,14 @@ import {
   Trainee,
 } from '../types/game';
 
-export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 = 1): GameState {
+export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
   return {
     episode: 1,
+    selectedRegion: null,
     biasId: null,
+    ep1AuditionIds: [],
     ep1SupportIds: [],
+    ep2CenterId: null,
     ep2SupportIds: [],
     ep3SupportIds: [],
     ep4SupportIds: [],
@@ -31,6 +35,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 = 1): GameState {
     ep5SupportIds: [],
     supportIds: [],
     gradesRevealed: false,
+    votesRevealed: false,
     phase: 'AUDITION',
     testJumpEp: jumpEp,
     auditionScore: 0,
@@ -85,7 +90,9 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 = 1): GameState {
     ep5RhythmAcc: 1,
     ep5OsuScore: 0,
     finalFinished: false,
+    comebackDone: false,
     twists: [],
+    dramaEvents: [],
     eliminatedIds: [],
   };
 }
@@ -115,40 +122,163 @@ export function ensureBiasInsideCutoff(
     const bias = list[idx];
     const tmp = target.points;
     target.points = bias.points;
-    bias.points = tmp + 80;
+    bias.points = tmp + 120;
     list.sort((a, b) => b.points - a.points);
   }
   return list;
 }
 
+/**
+ * Episode 1: Bias mendapat 2-3 anggota acak dari grup yang sama (total 3-4 orang per grup audisi).
+ */
+export function drawEp1AuditionGroup(
+  trainees: Trainee[],
+  biasId: string,
+  rng: () => number = Math.random
+): string[] {
+  const bias = trainees.find((t) => t.id === biasId);
+  if (!bias) return [biasId];
+  const sameGroup = shuffleWithRng(
+    trainees.filter((t) => t.id !== biasId && t.cat === bias.cat),
+    rng
+  );
+  const extraCount = rng() < 0.5 ? 2 : 3; // total 3 or 4 members including bias
+  return [biasId, ...sameGroup.slice(0, extraCount).map((t) => t.id)];
+}
+
+/**
+ * Episode 1: Evaluasi audisi awal menetapkan Kelas A-F untuk Bias & seluruh anggota grup audisinya.
+ */
 export function evaluateAuditionGrade(
   trainees: Trainee[],
   biasId: string,
   rScore: number,
   acc: number,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  auditionIds: string[] = []
 ): { trainees: Trainee[]; newGrade: Grade; message: string } {
   const list = cloneTrainees(trainees);
   const b = list.find((t) => t.id === biasId);
   if (!b) throw new Error('Bias not found');
 
   let idx = GRADES_ORDER.indexOf(b.grade);
-  let msg = `Audisi ${b.name} selesai dengan akurasi ${Math.round(acc * 100)}%!`;
+  let msg = `Audisi grup ${b.name} selesai dengan akurasi ${Math.round(acc * 100)}%!`;
   if (acc >= 0.8 && idx > 0) {
     idx--;
     b.grade = GRADES_ORDER[idx];
-    msg = `Kejutan! Penampilan ${b.name} (${Math.round(acc * 100)}%) menaikkan Grade ke ${b.grade}!`;
+    msg = `Luar biasa! Performa audisi ${b.name} (${Math.round(acc * 100)}%) menaikkan kelasnya ke Kelas ${b.grade}!`;
   } else if (acc < 0.45 && idx < 4) {
     idx++;
     b.grade = GRADES_ORDER[idx];
-    msg = `Kesalahan koreografi (${Math.round(acc * 100)}%), juri menurunkan ke kelas ${b.grade}!`;
+    msg = `Ada kesalahan koreografi (${Math.round(acc * 100)}%), mentor menempatkan ${b.name} di Kelas ${b.grade}.`;
   } else if (idx === 0 && rng() < 0.25) {
     idx = 1;
     b.grade = 'B';
-    msg = `Plot Twist! Juri menilai nada tinggi ${b.name} kurang stabil—masuk kelas B!`;
+    msg = `Mentor menilai vokal live ${b.name} masih bisa dipoles—masuk Kelas B!`;
+  } else {
+    msg = `Evaluasi audisi ${b.name} (${rScore.toLocaleString('id-ID')} pts) menetapkan penempatan awal di Kelas ${b.grade}!`;
   }
   b.oldGrade = b.grade;
+
+  // Evaluasi acak kecil untuk rekan audisi di grup yang sama agar terasa hidup
+  auditionIds
+    .filter((id) => id !== biasId)
+    .forEach((id) => {
+      const m = list.find((t) => t.id === id);
+      if (!m) return;
+      let mIdx = GRADES_ORDER.indexOf(m.grade);
+      const roll = rng();
+      if (acc >= 0.78 && roll < 0.35 && mIdx > 0) mIdx--;
+      else if (acc < 0.5 && roll < 0.35 && mIdx < 4) mIdx++;
+      m.grade = GRADES_ORDER[mIdx];
+      m.oldGrade = m.grade;
+    });
+
   return { trainees: list, newGrade: b.grade, message: msg };
+}
+
+/**
+ * Episode 2: Evaluasi Theme Song "PICK X1"
+ * - Kelas A-F seluruh peserta diatur ulang berdasarkan performa Theme Song.
+ * - Skor tertinggi menjadi Center Theme Song PICK X1 & mendapat benefit +1.000 poin.
+ */
+export function evaluateThemeSongEp2(
+  trainees: Trainee[],
+  state: GameState,
+  rScore: number,
+  acc: number,
+  rng: () => number = Math.random
+): { trainees: Trainee[]; state: GameState; centerId: string } {
+  const list = cloneTrainees(trainees);
+  const b = list.find((t) => t.id === state.biasId);
+  if (!b) throw new Error('Bias not found');
+
+  const gradeBase: Record<Grade, number> = {
+    A: 860,
+    B: 750,
+    C: 640,
+    D: 540,
+    F: 440,
+  };
+
+  const scored = list.map((t) => {
+    t.oldGrade = t.grade;
+    let themeEvalScore = gradeBase[t.grade] + Math.round(rng() * 260);
+    if (t.id === b.id) {
+      themeEvalScore = Math.round(620 + acc * 480 + Math.min(220, rScore / 15) + (state.themeScore ? 40 : 0));
+    } else if (state.ep1AuditionIds.includes(t.id)) {
+      themeEvalScore += Math.round((acc - 0.5) * 140);
+    }
+    return { t, score: themeEvalScore };
+  });
+
+  scored.sort((a, b2) => b2.score - a.score);
+
+  // Atur ulang kelas A/B/C/D/F berdasarkan peringkat Theme Song (A=12, B=24, C=24, D=20, F=16)
+  scored.forEach((item, rankIdx) => {
+    const newG: Grade =
+      rankIdx < 12
+        ? 'A'
+        : rankIdx < 36
+          ? 'B'
+          : rankIdx < 60
+            ? 'C'
+            : rankIdx < 80
+              ? 'D'
+              : 'F';
+    item.t.gradeShift =
+      GRADES_ORDER.indexOf(item.t.oldGrade) - GRADES_ORDER.indexOf(newG);
+    item.t.grade = newG;
+    item.t.lastEvent = '';
+  });
+
+  const center = scored[0].t;
+  center.bonusPoints = (center.bonusPoints ?? 0) + 1000;
+  center.points += 1000;
+  center.lastEvent = 'CENTER PICK X1 (+1.000)';
+
+  const twists = [
+    `CENTER THEME SONG PICK X1: ${center.name} (Kelas ${center.grade}) meraih skor tertinggi dan mendapat +1.000 poin!`,
+  ];
+
+  // Re-order list by points quietly for internal tracking (belum ditampilkan ke player sampai Ep 3)
+  list.forEach((t, i) => {
+    t.prevRank = i + 1;
+  });
+
+  return {
+    trainees: list,
+    centerId: center.id,
+    state: {
+      ...state,
+      episode: 2,
+      themeScore: rScore,
+      themeAcc: acc,
+      ep2CenterId: center.id,
+      gradesRevealed: true,
+      twists,
+    },
+  };
 }
 
 export function getEp2QuotaStatus(
@@ -287,7 +417,6 @@ export function drawEp3RandomSupportAndBracket(
   );
   let ep3SupportIds = [...pickedA, ...pickedB, ...pickedCDF].map((t) => t.id);
 
-  // Guard if extreme RNG edge leaves fewer than 5
   if (ep3SupportIds.length < 5) {
     const used = new Set(ep3SupportIds);
     const fill = shuffleWithRng(
@@ -339,6 +468,10 @@ export function drawEp3RandomSupportAndBracket(
   return { ep3SupportIds, teams, cleanGroupName };
 }
 
+/**
+ * Episode 5: Concept Evaluation -> 2 manual + 2 random = 5 anggota tim pemain
+ * Tim peringkat #1 mendapat total 130.000 poin (50.000 untuk #1 + 20.000 untuk 4 anggota sisanya).
+ */
 export function generateEp4TeamsAndBracket(
   trainees: Trainee[],
   biasId: string,
@@ -356,8 +489,9 @@ export function generateEp4TeamsAndBracket(
   const pool = trainees.filter(
     (t) => !t.eliminated && t.id !== biasId && !manualIds.includes(t.id)
   );
+  // 2 manual + 2 random + 1 bias = 5 anggota agar 50.000 + 4 * 20.000 = 130.000 pas!
   const randomIds = shuffleWithRng(pool, rng)
-    .slice(0, 3)
+    .slice(0, 2)
     .map((t) => t.id);
   const ep4SupportIds = [...manualIds, ...randomIds];
 
@@ -413,7 +547,6 @@ export function generateEp5TeamsAndBracket(
     rng
   );
 
-  // 3 tim berisi 8 orang
   const myExtra = remaining.slice(0, 4).map((t) => t.id);
   const rivals = [remaining.slice(4, 12), remaining.slice(12)].map((g) => g.map((t) => t.id));
   let nextRival = 0;
@@ -439,35 +572,6 @@ export function generateEp5TeamsAndBracket(
   });
 
   return { teams, cleanDebutName };
-}
-
-function applyStageTwist(
-  t: Trainee,
-  isBias: boolean,
-  riskFactor: number,
-  rng: () => number
-): string | null {
-  t.lastEvent = '';
-  const roll = rng();
-  if (['F', 'D'].includes(t.grade) && roll < 0.25) {
-    const b = 850 + Math.floor(rng() * 550);
-    t.points += b;
-    t.lastEvent = 'KEJUTAN VIRAL';
-    return `${t.name} (Grade ${t.grade}) tampil memukau di luar dugaan, fancam-nya viral (+${b} pts)`;
-  }
-  if (['A', 'B'].includes(t.grade) && !isBias && roll < 0.22) {
-    const p = 550 + Math.floor(rng() * 450);
-    t.points = Math.max(200, t.points - p);
-    t.lastEvent = 'VOICE CRACK';
-    return `${t.name} (Grade ${t.grade}) mengalami kendala vokal di klimaks lagu (-${p} pts)`;
-  }
-  if (isBias && roll < riskFactor) {
-    const p = 450 + Math.floor(rng() * 450);
-    t.points = Math.max(200, t.points - p);
-    t.lastEvent = 'INSIDEN LIVE';
-    return `${t.name} (BIAS) sempat goyah karena tekanan kamera live (-${p} pts)`;
-  }
-  return null;
 }
 
 function teamBaseScore(
@@ -525,7 +629,10 @@ function balanceSupportSurvival(
     const targetElim =
       cutoff === 33 ? 2 : cutoff === 11 ? 1 : rng() < 0.45 ? 2 : 1;
     const candidates = survIds
-      .slice()
+      .filter((id) => {
+        const t = pool.find((x) => x.id === id);
+        return (t?.bonusPoints ?? 0) < 5000;
+      })
       .sort((a, b) => {
         const pA = preferKeepIds.includes(a) ? 1 : 0;
         const pB = preferKeepIds.includes(b) ? 1 : 0;
@@ -550,7 +657,7 @@ function balanceSupportSurvival(
         s.lastEvent = rng() < 0.5 ? 'MINIM SCREEN TIME' : 'SALAH PART LIVE';
       }
       twists.push(
-        `${s.name} dari tim supportmu kurang disorot kamera dan kehilangan suara di detik akhir.`
+        `${s.name} kurang disorot kamera siaran dan kehilangan suara di detik akhir.`
       );
     });
   } else if (survIds.length === 0 && elimIds.length >= 2) {
@@ -577,7 +684,7 @@ function balanceSupportSurvival(
       s.playerPoints = (s.playerPoints || 0) + gain;
       s.lastEvent = 'FANCAM VIRAL';
       twists.unshift(
-        `${s.name} dari tim supportmu mendadak viral lewat fancam individu dan selamat!`
+        `${s.name} mendadak viral lewat fancam individu dan selamat!`
       );
     });
   }
@@ -592,83 +699,126 @@ function balanceSupportSurvival(
   }
 }
 
-export function calculateEpisode1Results(
-  trainees: Trainee[],
-  state: GameState,
-  rng: () => number = Math.random
-): { trainees: Trainee[]; state: GameState } {
-  const list = cloneTrainees(trainees);
-  const twists: string[] = [];
-  const totalPts = Math.max(400, state.auditionScore + state.themeScore);
-  let biasPts = Math.round(totalPts * 0.6);
-  const supEachPts = Math.round(
-    (totalPts - biasPts) / Math.max(1, state.ep1SupportIds.length)
-  );
+/**
+ * Menghasilkan 6-8 kejadian drama (>5) yang benar-benar memengaruhi poin peserta.
+ */
+function generateEpisodeDramaEvents(
+  pool: Trainee[],
+  biasId: string,
+  rng: () => number
+): { events: DramaEvent[]; twists: string[] } {
+  const candidates = shuffleWithRng(pool.filter((t) => t.id !== biasId), rng);
+  const templates = [
+    {
+      title: 'Fancam Ending Fairy Viral',
+      delta: 1450,
+      badge: 'ENDING FAIRY VIRAL',
+      makeDetail: (name: string) =>
+        `Tatapan akhir ${name} di kamera live trending #1 semalaman dan melonjakkan voting.`,
+    },
+    {
+      title: 'Voice Crack di Nada Tinggi',
+      delta: -780,
+      badge: 'VOICE CRACK',
+      makeDetail: (name: string) =>
+        `Suara ${name} pecah saat mencapai nada tinggi klimaks lagu.`,
+    },
+    {
+      title: 'In-Ear Monitor Mati Saat Live',
+      delta: 1120,
+      badge: 'PROFESIONAL LIVE',
+      makeDetail: (name: string) =>
+        `Meski monitor telinga bermasalah, ${name} tetap bernyanyi stabil dan dipuji mentor.`,
+    },
+    {
+      title: 'Angel Edit Latihan Tengah Malam',
+      delta: 1250,
+      badge: 'ANGEL EDIT',
+      makeDetail: (name: string) =>
+        `Momen ${name} sabar mengajari rekan Kelas F hingga subuh mengundang simpati pemirsa.`,
+    },
+    {
+      title: 'Konflik Pembagian Part Lagu',
+      delta: -620,
+      badge: 'KONFLIK PART',
+      makeDetail: (name: string) =>
+        `Ketegangan ${name} saat rebutan part utama terekam kamera dan memicu perdebatan fans.`,
+    },
+    {
+      title: 'Salah Blocking Kamera Utama',
+      delta: -540,
+      badge: 'SALAH BLOCKING',
+      makeDetail: (name: string) =>
+        `${name} sempat salah posisi formasi saat transisi kamera crane.`,
+    },
+    {
+      title: 'Freestyle Dance / Rap Kejutan',
+      delta: 980,
+      badge: 'KEJUTAN PANGGUNG',
+      makeDetail: (name: string) =>
+        `Improvisasi mendadak ${name} membuat studio bersorak riuh.`,
+    },
+    {
+      title: 'Terlambat Panggilan Gladi Resik',
+      delta: -450,
+      badge: 'TEGURAN MENTOR',
+      makeDetail: (name: string) =>
+        `${name} mendapat pengurangan poin disiplin karena terlambat hadir ke backstage.`,
+    },
+  ];
 
-  const b = list.find((t) => t.id === state.biasId);
-  if (b) {
-    const btw = applyStageTwist(
-      b,
-      true,
-      state.themeAcc < 0.72 ? 0.55 : 0.22,
-      rng
-    );
-    if (btw) {
-      biasPts = Math.round(biasPts * 0.65);
-      twists.push(btw);
-    }
-    b.playerPoints = biasPts;
-    b.points += biasPts;
+  const events: DramaEvent[] = [];
+  const twists: string[] = [];
+
+  for (let i = 0; i < templates.length && i < candidates.length; i++) {
+    const tpl = templates[i];
+    const target = candidates[i];
+    target.points = Math.max(200, target.points + tpl.delta);
+    target.lastEvent = tpl.badge;
+    const sign = tpl.delta >= 0 ? `+${tpl.delta.toLocaleString('id-ID')}` : `${tpl.delta.toLocaleString('id-ID')}`;
+    const detail = tpl.makeDetail(target.name);
+    events.push({
+      id: `dr-${i}-${target.id}`,
+      title: `${tpl.title} · ${target.name}`,
+      detail,
+      impact: `${sign} pts`,
+      traineeId: target.id,
+      delta: tpl.delta,
+    });
+    twists.push(`${tpl.title}: ${target.name} (${sign} pts)`);
   }
 
-  state.ep1SupportIds.forEach((id) => {
-    const s = list.find((t) => t.id === id);
-    if (s) {
-      s.playerPoints = supEachPts;
-      s.points += supEachPts;
-    }
-  });
-
-  shuffleWithRng(
-    list.filter((t) => t.id !== state.biasId),
-    rng
-  ).forEach((t) => {
-    const tw = applyStageTwist(t, false, 0, rng);
-    if (tw && twists.length < 4) twists.push(tw);
-  });
-
-  list.sort((a, c) => c.points - a.points);
-  list.forEach((t, i) => {
-    t.prevRank = i + 1;
-  });
-
-  return {
-    trainees: list,
-    state: { ...state, twists },
-  };
+  return { events, twists };
 }
 
-export function calculateEpisode2Results(
+/**
+ * Episode 3: Group Battle Evaluation -> Eliminasi 66 Besar
+ * - Setiap anggota mendapat vote penonton studio (`studioVotes`) & vote online (`onlineVotes`).
+ * - Member dengan vote penonton studio terbanyak membantu skor timnya.
+ * - >5 drama events memengaruhi skor peserta.
+ */
+export function calculateEpisode3BattleResults(
   trainees: Trainee[],
   state: GameState,
   rng: () => number = Math.random
 ): { trainees: Trainee[]; state: GameState } {
   const list = cloneTrainees(trainees);
-  const twists: string[] = [];
   const b = list.find((t) => t.id === state.biasId);
   if (!b) throw new Error('Bias not found');
 
   list.forEach((t, idx) => {
     if (!t.prevRank) t.prevRank = idx + 1;
-  });
-  list.forEach((t) => {
+    t.prevBonusPoints = (t.prevBonusPoints ?? 0) + (t.bonusPoints ?? 0);
+    t.bonusPoints = 0;
     t.lastEvent = '';
     t.playerPoints = 0;
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.45 + rng() * 0.55));
-    if (t.id !== state.biasId && !state.ep2SupportIds.includes(t.id)) {
-      const tw = applyStageTwist(t, false, 0, rng);
-      if (tw && twists.length < 3) twists.push(tw);
-    }
+    const gradeFactor: Record<Grade, number> = { A: 220, B: 175, C: 135, D: 100, F: 75 };
+    // Studio Audience Favorite Vote for EVERY trainee
+    const studioV = Math.round(gradeFactor[t.grade] * (0.6 + rng() * 0.9) + (t.id === b.id ? Math.round(state.ep2RhythmAcc * 180) : 0));
+    const onlineV = Math.round(GRADE_BASE_POP[t.grade] * (0.55 + rng() * 0.65));
+    t.studioVotes = studioV;
+    t.onlineVotes = onlineV;
+    t.points += studioV + onlineV;
   });
 
   let raw =
@@ -677,49 +827,29 @@ export function calculateEpisode2Results(
     state.ep2OsuScore +
     state.ep2StageBonus +
     Math.round(state.ep2Chem * 6);
-  const btw = applyStageTwist(
-    b,
-    true,
-    state.ep2Chem < 75 || state.ep2RhythmAcc < 0.72 ? 0.52 : 0.25,
-    rng
-  );
-  let bMult = 1.0;
-  if (btw) {
-    bMult = 0.62;
-    raw = Math.round(raw * 0.85);
-    twists.unshift(btw);
-  }
-
-  const supEx: Record<string, number> = {};
-  state.ep2SupportIds.forEach((id) => {
-    const s = list.find((t) => t.id === id);
-    if (!s) return;
-    supEx[id] = 0;
-    if (
-      ['F', 'D'].includes(s.grade) &&
-      rng() < (state.ep2UnderdogViral ? 0.58 : 0.35)
-    ) {
-      const boom = 750 + Math.floor(rng() * 550);
-      supEx[id] = boom;
-      s.lastEvent = 'DARK HORSE';
-      raw += 240;
-      twists.unshift(
-        `${s.name} (Grade ${s.grade}) tampil spektakuler! (+${boom} pts)`
-      );
-    } else if (rng() < 0.3) {
-      const drop = 380 + Math.floor(rng() * 320);
-      s.points = Math.max(200, s.points - drop);
-      s.lastEvent = 'SALAH NADA';
-      raw = Math.max(500, raw - 180);
-      twists.push(
-        `${s.name} (Grade ${s.grade}) kehilangan fokus di panggung (-${drop} pts)`
-      );
-    }
-  });
 
   let myWon = false;
   let rivalTotal = 0;
   let rivalNote = '';
+
+  const applyStudioStarToTeam = (team: Ep2Match['teamA'], baseScore: number) => {
+    let bestId = team.members[0] ?? '';
+    let bestVote = -1;
+    team.members.forEach((id) => {
+      const m = list.find((x) => x.id === id);
+      const sv = m?.studioVotes ?? 0;
+      if (sv > bestVote) {
+        bestVote = sv;
+        bestId = id;
+      }
+    });
+    const studioBoost = Math.round(Math.max(0, bestVote) * 1.35);
+    return {
+      score: baseScore + studioBoost,
+      topVoteMemberId: bestId,
+      topVoteCount: bestVote,
+    };
+  };
 
   const nextBracket = state.ep2Bracket.map((m) => {
     const copy: Ep2Match = {
@@ -728,79 +858,120 @@ export function calculateEpisode2Results(
       teamB: { ...m.teamB },
     };
     if (copy.isMyMatch) {
-      copy.teamA.score = raw;
+      const resA = applyStudioStarToTeam(copy.teamA, raw);
+      copy.teamA.score = resA.score;
+      copy.teamA.topVoteMemberId = resA.topVoteMemberId;
+      copy.teamA.topVoteCount = resA.topVoteCount;
+      raw = resA.score;
+
       const rRes = teamBaseScore(list, copy.teamB.members, rng);
-      copy.teamB.score = rRes.score;
+      const resB = applyStudioStarToTeam(copy.teamB, rRes.score);
+      copy.teamB.score = resB.score;
+      copy.teamB.topVoteMemberId = resB.topVoteMemberId;
+      copy.teamB.topVoteCount = resB.topVoteCount;
       copy.teamB.note = rRes.note;
-      rivalTotal = rRes.score;
+      rivalTotal = resB.score;
       rivalNote = rRes.note;
+
       copy.teamA.won = copy.teamA.score >= copy.teamB.score;
       copy.teamB.won = !copy.teamA.won;
       myWon = copy.teamA.won;
+
       if (copy.teamB.won) {
         copy.teamB.members.forEach((id) => {
           const mObj = list.find((t) => t.id === id);
-          if (mObj) mObj.points += 750;
+          if (mObj) {
+            mObj.points += 1200;
+            mObj.bonusPoints = (mObj.bonusPoints ?? 0) + 1200;
+          }
         });
       }
     } else {
       const rA = teamBaseScore(list, copy.teamA.members, rng);
       const rB = teamBaseScore(list, copy.teamB.members, rng);
-      copy.teamA.score = rA.score;
+      const resA = applyStudioStarToTeam(copy.teamA, rA.score);
+      const resB = applyStudioStarToTeam(copy.teamB, rB.score);
+
+      copy.teamA.score = resA.score;
+      copy.teamA.topVoteMemberId = resA.topVoteMemberId;
+      copy.teamA.topVoteCount = resA.topVoteCount;
       copy.teamA.note = rA.note;
-      copy.teamB.score = rB.score;
+
+      copy.teamB.score = resB.score;
+      copy.teamB.topVoteMemberId = resB.topVoteMemberId;
+      copy.teamB.topVoteCount = resB.topVoteCount;
       copy.teamB.note = rB.note;
+
       copy.teamA.won = copy.teamA.score >= copy.teamB.score;
       copy.teamB.won = !copy.teamA.won;
       const winners = copy.teamA.won ? copy.teamA.members : copy.teamB.members;
       winners.forEach((id) => {
         const mObj = list.find((t) => t.id === id);
-        if (mObj) mObj.points += 750;
+        if (mObj) {
+          mObj.points += 1200;
+          mObj.bonusPoints = (mObj.bonusPoints ?? 0) + 1200;
+        }
       });
     }
     return copy;
   });
 
-  const ben = myWon ? 750 : 0;
+  const ben = myWon ? 1200 : 0;
   const biasPts =
-    Math.round(raw * 0.6 * bMult) +
-    (state.ep2BiasSpotlight && !btw ? 300 : 0) +
+    Math.round(raw * 0.55) +
+    (state.ep2BiasSpotlight ? 320 : 0) +
     ben;
   const supEachPts =
     Math.round((raw * 0.4) / Math.max(1, state.ep2SupportIds.length)) + ben;
 
   b.playerPoints = biasPts;
+  b.bonusPoints = (b.bonusPoints ?? 0) + ben;
   b.points += biasPts;
   state.ep2SupportIds.forEach((id) => {
     const s = list.find((t) => t.id === id);
     if (!s) return;
-    const shareMult = 0.55 + rng() * 0.9;
-    s.playerPoints = Math.round(supEachPts * shareMult) + (supEx[id] || 0);
+    const shareMult = 0.65 + rng() * 0.7;
+    s.playerPoints = Math.round(supEachPts * shareMult);
+    s.bonusPoints = (s.bonusPoints ?? 0) + ben;
     s.points += s.playerPoints;
   });
+
+  // >5 drama events impacting scores
+  const drama = generateEpisodeDramaEvents(list, b.id, rng);
 
   balanceSupportSurvival(
     list,
     b.id,
     state.ep2SupportIds,
     66,
-    twists,
+    drama.twists,
     [],
     rng
   );
 
+  list.sort((a, c) => c.points - a.points);
+  const slotIdx = 0;
   const eliminatedIds: string[] = [];
   list.forEach((t, idx) => {
     t.eliminated = idx >= 66;
-    if (t.eliminated) eliminatedIds.push(t.id);
+    if (t.eliminated) {
+      t.eliminatedEp = 3;
+      eliminatedIds.push(t.id);
+    } else {
+      const h = [...(t.history ?? [])];
+      h[slotIdx] = idx + 1;
+      t.history = h;
+    }
   });
 
   return {
     trainees: list,
     state: {
       ...state,
+      votesRevealed: true,
       ep2Bracket: nextBracket,
-      twists,
+      twists: drama.twists,
+      dramaEvents: drama.events,
       eliminatedIds,
       ep2Summary: {
         playerTotal: raw,
@@ -814,6 +985,9 @@ export function calculateEpisode2Results(
   };
 }
 
+/**
+ * Episode 4 Start: Pengumuman Perubahan Kelas berdasarkan evaluasi mentor (66 Besar).
+ */
 export function performReEvaluation(
   trainees: Trainee[],
   state: GameState,
@@ -828,13 +1002,15 @@ export function performReEvaluation(
     const r66 = list[65];
     if (r66) {
       r66.eliminated = true;
+      r66.eliminatedEp = 3;
       b.eliminated = false;
-      b.points = r66.points + 10;
+      b.eliminatedEp = undefined;
+      b.points = r66.points + 25;
     }
     list.sort((a, c) => c.points - a.points);
     eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
     b = list.find((t) => t.id === state.biasId)!;
-    b.lastEvent = 'WILDCARD SAVE';
+    b.lastEvent = 'PLANET PASS SAVE';
   }
 
   const survivors = list.filter((t) => !t.eliminated);
@@ -842,17 +1018,17 @@ export function performReEvaluation(
     .map((t, idx) => {
       t.oldGrade = t.grade;
       let sc = (66 - idx) * 2.0;
-      if (t.lastEvent.includes('VIRAL') || t.lastEvent.includes('DARK HORSE'))
-        sc += 52;
+      if (t.lastEvent.includes('VIRAL') || t.lastEvent.includes('PROFESIONAL') || t.lastEvent.includes('ANGEL'))
+        sc += 48;
       if (
         t.lastEvent.includes('CRACK') ||
         t.lastEvent.includes('SALAH') ||
-        t.lastEvent.includes('INSIDEN')
+        t.lastEvent.includes('KONFLIK')
       )
-        sc -= 48;
+        sc -= 42;
       if (state.ep2SupportIds.includes(t.id) && state.ep2Summary?.myWon)
         sc += 25;
-      sc += rng() * 48 - 24;
+      sc += rng() * 46 - 23;
       return { t, sc };
     })
     .sort((a, c) => c.sc - a.sc);
@@ -877,31 +1053,36 @@ export function performReEvaluation(
     trainees: list,
     state: {
       ...state,
-      episode: 3,
+      episode: 4,
+      phase: 'POSITION',
       eliminatedIds,
     },
   };
 }
 
-export function calculateEpisode3Results(
+/**
+ * Episode 4: Position Evaluation -> Eliminasi 33 Besar
+ * - Peringkat 1 di tiap grup mendapat bonus +5.000 poin
+ * - Peringkat 1 keseluruhan di tiap kategori (Vocal/Dance/Rap) mendapat bonus +100.000 poin
+ */
+export function calculateEpisode4PositionResults(
   trainees: Trainee[],
   state: GameState,
   rng: () => number = Math.random
 ): { trainees: Trainee[]; state: GameState } {
   const list = cloneTrainees(trainees);
-  const twists: string[] = [];
   const surv = list.filter((t) => !t.eliminated);
   surv.forEach((t, idx) => {
     t.prevRank = idx + 1;
+    t.prevBonusPoints = (t.prevBonusPoints ?? 0) + (t.bonusPoints ?? 0);
+    t.bonusPoints = 0;
     t.lastEvent = '';
     t.playerPoints = 0;
-  });
-  surv.forEach((t) => {
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.45 + rng() * 0.55));
-    if (t.id !== state.biasId && !state.ep3SupportIds.includes(t.id)) {
-      const tw = applyStageTwist(t, false, 0, rng);
-      if (tw && twists.length < 3) twists.push(tw);
-    }
+    const onlineV = Math.round(GRADE_BASE_POP[t.grade] * (0.6 + rng() * 0.6));
+    const studioV = Math.round((t.grade === 'A' ? 280 : t.grade === 'B' ? 220 : 165) * (0.7 + rng() * 0.6));
+    t.onlineVotes = onlineV;
+    t.studioVotes = studioV;
+    t.points += onlineV + studioV;
   });
 
   const b = surv.find((t) => t.id === state.biasId)!;
@@ -911,23 +1092,9 @@ export function calculateEpisode3Results(
     state.ep3OsuScore +
     state.ep3StageBonus +
     Math.round(state.ep3Chem * 6);
-  const btw = applyStageTwist(
-    b,
-    true,
-    state.ep3Chem < 75 || state.ep3RhythmAcc < 0.72 ? 0.5 : 0.22,
-    rng
-  );
-  let bMult = 1.0;
-  if (btw) {
-    bMult = 0.65;
-    raw = Math.round(raw * 0.85);
-    twists.unshift(btw);
-  }
+
   if (state.ep3AngelEdit) {
     raw += 350;
-    twists.unshift(
-      `ANGEL EDIT! Kebaikan ${b.name} di ruang latihan viral dan banjir pujian penonton.`
-    );
   }
 
   const nextTeams = state.ep3Teams.map((tm) => {
@@ -936,60 +1103,95 @@ export function calculateEpisode3Results(
       copy.score = raw;
     } else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 400;
+      copy.score = r.score + 420;
       copy.note = r.note;
     }
     copy.wonPos = false;
     return copy;
   });
 
+  // Skor individu tiap member dalam Position Evaluation untuk menentukan #1 Grup (+5.000) & #1 Kategori (+100.000)
+  const indScores = new Map<string, number>();
+  nextTeams.forEach((tm) => {
+    tm.members.forEach((id) => {
+      const m = surv.find((t) => t.id === id);
+      if (!m) return;
+      const posFit = m.pos.includes(tm.pos) || m.pos.includes('All-Rounder') ? 180 : 40;
+      const gradePts: Record<Grade, number> = { A: 420, B: 340, C: 260, D: 200, F: 150 };
+      let sc = gradePts[m.grade] + posFit + Math.round(rng() * 320);
+      if (id === b.id) {
+        sc = Math.round(320 + state.ep3RhythmAcc * 520 + (state.ep3BiasSpotlight ? 180 : 0));
+      }
+      indScores.set(id, sc);
+    });
+  });
+
+  // Peringkat 1 di tiap grup dapat +5.000 poin
   let myWonPos = false;
+  const catBest: Record<PositionCategory, { id: string; name: string; score: number }> = {
+    Vocal: { id: '', name: '', score: -1 },
+    Dance: { id: '', name: '', score: -1 },
+    Rap: { id: '', name: '', score: -1 },
+  };
+
+  nextTeams.forEach((tm) => {
+    let groupTopId = tm.members[0] ?? '';
+    let groupTopScore = -1;
+    tm.members.forEach((id) => {
+      const sc = indScores.get(id) ?? 0;
+      if (sc > groupTopScore) {
+        groupTopScore = sc;
+        groupTopId = id;
+      }
+      if (sc > catBest[tm.pos].score) {
+        const obj = surv.find((t) => t.id === id);
+        if (obj) catBest[tm.pos] = { id, name: obj.name, score: sc };
+      }
+    });
+
+    const groupWinner = surv.find((t) => t.id === groupTopId);
+    if (groupWinner) {
+      tm.mvpName = groupWinner.name;
+      tm.mvpId = groupWinner.id;
+      groupWinner.points += 5000;
+      groupWinner.bonusPoints = (groupWinner.bonusPoints ?? 0) + 5000;
+      groupWinner.lastEvent = `#1 GRUP ${tm.pos.toUpperCase()} (+5.000)`;
+    }
+  });
+
+  // Juara grup per kategori + Peringkat #1 keseluruhan tiap kategori (+100.000 poin)
   (['Vocal', 'Dance', 'Rap'] as PositionCategory[]).forEach((pos) => {
     const g = nextTeams
       .filter((t) => t.pos === pos)
       .sort((a, c) => c.score - a.score);
     if (g.length) {
-      const w = g[0];
-      w.wonPos = true;
-      const mvpId = w.isPlayer
-        ? rng() < 0.65
-          ? state.biasId!
-          : w.members[Math.floor(rng() * w.members.length)]
-        : w.members[Math.floor(rng() * w.members.length)];
-      const mvp = list.find((t) => t.id === mvpId);
-      if (mvp) {
-        w.mvpName = mvp.name;
-        mvp.points += 1600;
-        mvp.lastEvent = `MVP ${pos.toUpperCase()}`;
-      }
-      if (w.isPlayer) myWonPos = true;
-      else
-        w.members.forEach((id) => {
-          const m = list.find((t) => t.id === id);
-          if (m) m.points += 800;
-        });
+      g[0].wonPos = true;
+      if (g[0].isPlayer) myWonPos = true;
+    }
+
+    const catKing = surv.find((t) => t.id === catBest[pos].id);
+    if (catKing) {
+      catKing.points += 100000;
+      catKing.bonusPoints = (catKing.bonusPoints ?? 0) + 100000;
+      catKing.lastEvent = `JUARA #1 ${pos.toUpperCase()} (+100.000)`;
     }
   });
 
-  const ben = myWonPos ? 800 : 0;
-  const biasPts =
-    Math.round(raw * 0.6 * bMult) +
-    (state.ep3BiasSpotlight && !btw ? 350 : 0) +
-    (state.ep3AngelEdit ? 550 : 0) +
-    ben;
-  const supEachPts = Math.round((raw * 0.4) / 5) + ben;
-
+  const biasPts = Math.round(raw * 0.55) + (state.ep3AngelEdit ? 550 : 0);
+  const supEachPts = Math.round((raw * 0.4) / 5);
   b.playerPoints = biasPts;
   b.points += biasPts;
   state.ep3SupportIds.forEach((id) => {
     const s = surv.find((t) => t.id === id);
     if (!s) return;
-    const shareMult = 0.5 + rng() * 0.95;
-    const ex = ['F', 'D'].includes(s.grade) && rng() < 0.35 ? 700 : 0;
-    if (ex) s.lastEvent = 'BREAKOUT';
-    s.playerPoints = Math.round(supEachPts * shareMult) + ex;
+    s.playerPoints = Math.round(supEachPts * (0.65 + rng() * 0.7));
     s.points += s.playerPoints;
   });
+
+  const drama = generateEpisodeDramaEvents(surv, b.id, rng);
+  drama.twists.unshift(
+    `JUARA #1 KATEGORI (+100.000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`
+  );
 
   const sortedSurv = surv.sort((a, c) => c.points - a.points);
   const oldElim = list.filter((t) => t.eliminated);
@@ -998,12 +1200,20 @@ export function calculateEpisode3Results(
     b.id,
     state.ep3SupportIds,
     33,
-    twists,
+    drama.twists,
     [],
     rng
   );
+  sortedSurv.sort((a, c) => c.points - a.points);
   sortedSurv.forEach((t, idx) => {
     t.eliminated = idx >= 33;
+    if (t.eliminated) {
+      t.eliminatedEp = 4;
+    } else {
+      const h = [...(t.history ?? [])];
+      h[1] = idx + 1;
+      t.history = h;
+    }
   });
   const combined = [...sortedSurv, ...oldElim];
   const eliminatedIds = combined.filter((t) => t.eliminated).map((t) => t.id);
@@ -1013,37 +1223,42 @@ export function calculateEpisode3Results(
     state: {
       ...state,
       ep3Teams: nextTeams,
-      twists,
+      twists: drama.twists,
+      dramaEvents: drama.events,
       eliminatedIds,
       ep3Summary: {
         playerTotal: raw,
         myWonPos,
         biasPts,
         supEachPts,
+        categoryWinners: catBest,
       },
     },
   };
 }
 
-export function calculateEpisode4Results(
+/**
+ * Episode 5: Concept Evaluation -> Eliminasi 22 Besar
+ * - Tim Peringkat 1 mendapat total 130.000 poin (50.000 untuk member #1 + 20.000 member sisanya).
+ */
+export function calculateEpisode5ConceptResults(
   trainees: Trainee[],
   state: GameState,
   rng: () => number = Math.random
 ): { trainees: Trainee[]; state: GameState } {
   const list = cloneTrainees(trainees);
-  const twists: string[] = [];
   const surv = list.filter((t) => !t.eliminated);
   surv.forEach((t, idx) => {
     t.prevRank = idx + 1;
+    t.prevBonusPoints = (t.prevBonusPoints ?? 0) + (t.bonusPoints ?? 0);
+    t.bonusPoints = 0;
     t.lastEvent = '';
     t.playerPoints = 0;
-  });
-  surv.forEach((t) => {
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.45 + rng() * 0.65));
-    if (t.id !== state.biasId && !state.ep4SupportIds.includes(t.id)) {
-      const tw = applyStageTwist(t, false, 0, rng);
-      if (tw && twists.length < 3) twists.push(tw);
-    }
+    const onlineV = Math.round(GRADE_BASE_POP[t.grade] * (0.7 + rng() * 0.7));
+    const studioV = Math.round((t.grade === 'A' ? 360 : t.grade === 'B' ? 290 : 220) * (0.75 + rng() * 0.6));
+    t.onlineVotes = onlineV;
+    t.studioVotes = studioV;
+    t.points += onlineV + studioV;
   });
 
   const b = surv.find((t) => t.id === state.biasId)!;
@@ -1053,24 +1268,7 @@ export function calculateEpisode4Results(
     state.ep4OsuScore +
     state.ep4StageBonus +
     Math.round(state.ep4Chem * 6);
-  const btw = applyStageTwist(
-    b,
-    true,
-    state.ep4Chem < 75 || state.ep4RhythmAcc < 0.74 ? 0.48 : 0.22,
-    rng
-  );
-  let bMult = 1.0;
-  if (btw) {
-    bMult = 0.65;
-    raw = Math.round(raw * 0.86);
-    twists.unshift(btw);
-  }
-  if (state.ep4ViralClip) {
-    raw += 300;
-    twists.unshift(
-      `VIRAL! Klip latihan ${state.ep4GroupName} trending #1 sebelum panggung.`
-    );
-  }
+  if (state.ep4ViralClip) raw += 350;
 
   const nextTeams = state.ep4Teams.map((tm) => {
     const copy = { ...tm };
@@ -1087,44 +1285,49 @@ export function calculateEpisode4Results(
   const sortedTeams = nextTeams.slice().sort((a, c) => c.score - a.score);
   const winTeam = sortedTeams[0];
   winTeam.wonConcept = true;
-  const mvpId = winTeam.isPlayer
-    ? rng() < 0.65
-      ? state.biasId!
-      : winTeam.members[Math.floor(rng() * winTeam.members.length)]
-    : winTeam.members[Math.floor(rng() * winTeam.members.length)];
-  const mvpObj = list.find((t) => t.id === mvpId);
-  if (mvpObj) {
-    winTeam.mvpName = mvpObj.name;
-    mvpObj.points += 2500;
-    mvpObj.lastEvent = 'CONCEPT MVP (+2500)';
-  }
-  if (!winTeam.isPlayer) {
-    winTeam.members.forEach((id) => {
-      const m = list.find((t) => t.id === id);
-      if (m) m.points += 1100;
+
+  // Tentukan member peringkat 1 di tim pemenang: 50.000 poin; sisanya: 20.000 poin
+  const winMembers = winTeam.members
+    .map((id) => surv.find((t) => t.id === id))
+    .filter((t): t is Trainee => Boolean(t))
+    .sort((a, c) => {
+      if (winTeam.isPlayer && a.id === b.id && state.ep4RhythmAcc >= 0.78) return -1;
+      if (winTeam.isPlayer && c.id === b.id && state.ep4RhythmAcc >= 0.78) return 1;
+      return (c.studioVotes ?? 0) - (a.studioVotes ?? 0);
     });
-  }
+
+  winMembers.forEach((m, idx) => {
+    const bonus = idx === 0 ? 50000 : 20000;
+    m.points += bonus;
+    m.bonusPoints = (m.bonusPoints ?? 0) + bonus;
+    if (idx === 0) {
+      winTeam.mvpName = m.name;
+      m.lastEvent = 'CONCEPT #1 (+50.000)';
+    } else {
+      m.lastEvent = 'TIM #1 (+20.000)';
+    }
+  });
 
   const myWonConcept = winTeam.isPlayer;
-  const ben = myWonConcept ? 1100 : 0;
   const biasPts =
-    Math.round(raw * 0.6 * bMult) +
-    (state.ep4BiasSpotlight && !btw ? 400 : 0) +
-    (state.ep4ViralClip ? 450 : 0) +
-    ben;
-  const supEachPts = Math.round((raw * 0.4) / 5) + ben;
+    Math.round(raw * 0.55) +
+    (state.ep4BiasSpotlight ? 420 : 0) +
+    (state.ep4ViralClip ? 450 : 0);
+  const supEachPts = Math.round((raw * 0.4) / Math.max(1, state.ep4SupportIds.length));
 
   b.playerPoints = biasPts;
   b.points += biasPts;
   state.ep4SupportIds.forEach((id) => {
     const s = surv.find((t) => t.id === id);
     if (!s) return;
-    const shareMult = 0.45 + rng() * 1.05;
-    const ex = ['C', 'D', 'F'].includes(s.grade) && rng() < 0.35 ? 750 : 0;
-    if (ex) s.lastEvent = 'CONCEPT DARK HORSE';
-    s.playerPoints = Math.round(supEachPts * shareMult) + ex;
+    s.playerPoints = Math.round(supEachPts * (0.6 + rng() * 0.8));
     s.points += s.playerPoints;
   });
+
+  const drama = generateEpisodeDramaEvents(surv, b.id, rng);
+  drama.twists.unshift(
+    `TIM KONSEP #1 (${winTeam.name}): Total 130.000 pts! ${winTeam.mvpName} raih +50.000 & anggota lainnya +20.000!`
+  );
 
   const sortedSurv = surv.sort((a, c) => c.points - a.points);
   const oldElim = list.filter((t) => t.eliminated);
@@ -1133,12 +1336,20 @@ export function calculateEpisode4Results(
     b.id,
     state.ep4SupportIds,
     22,
-    twists,
+    drama.twists,
     state.ep4ManualIds,
     rng
   );
+  sortedSurv.sort((a, c) => c.points - a.points);
   sortedSurv.forEach((t, idx) => {
     t.eliminated = idx >= 22;
+    if (t.eliminated) {
+      t.eliminatedEp = 5;
+    } else {
+      const h = [...(t.history ?? [])];
+      h[2] = idx + 1;
+      t.history = h;
+    }
   });
   const combined = [...sortedSurv, ...oldElim];
   const eliminatedIds = combined.filter((t) => t.eliminated).map((t) => t.id);
@@ -1148,7 +1359,8 @@ export function calculateEpisode4Results(
     state: {
       ...state,
       ep4Teams: nextTeams,
-      twists,
+      twists: drama.twists,
+      dramaEvents: drama.events,
       eliminatedIds,
       ep4Summary: {
         playerTotal: raw,
@@ -1162,25 +1374,27 @@ export function calculateEpisode4Results(
   };
 }
 
-export function calculateEpisode5Results(
+/**
+ * Episode 7: Evaluasi Debut (24 Member) -> Top 11 Debut
+ */
+export function calculateEpisode7FinalResults(
   trainees: Trainee[],
   state: GameState,
   rng: () => number = Math.random
 ): { trainees: Trainee[]; state: GameState } {
   const list = cloneTrainees(trainees);
-  const twists: string[] = [];
   const surv = list.filter((t) => !t.eliminated);
   surv.forEach((t, idx) => {
     t.prevRank = idx + 1;
+    t.prevBonusPoints = (t.prevBonusPoints ?? 0) + (t.bonusPoints ?? 0);
+    t.bonusPoints = 0;
     t.lastEvent = '';
     t.playerPoints = 0;
-  });
-  surv.forEach((t) => {
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.55 + rng() * 0.75));
-    if (t.id !== state.biasId && !state.ep5SupportIds.includes(t.id)) {
-      const tw = applyStageTwist(t, false, 0, rng);
-      if (tw && twists.length < 3) twists.push(tw);
-    }
+    const onlineV = Math.round(GRADE_BASE_POP[t.grade] * (1.2 + rng() * 1.1));
+    const liveV = Math.round((t.grade === 'A' ? 950 : t.grade === 'B' ? 760 : 580) * (0.8 + rng() * 0.7));
+    t.onlineVotes = onlineV;
+    t.studioVotes = liveV;
+    t.points += onlineV + liveV;
   });
 
   const b = surv.find((t) => t.id === state.biasId)!;
@@ -1189,24 +1403,7 @@ export function calculateEpisode5Results(
     state.ep5OsuScore +
     state.ep5StageBonus +
     Math.round(state.ep5Chem * 8);
-  const btw = applyStageTwist(
-    b,
-    true,
-    state.ep5Chem < 75 || state.ep5RhythmAcc < 0.74 ? 0.4 : 0.18,
-    rng
-  );
-  let bMult = 1.0;
-  if (btw) {
-    bMult = 0.7;
-    raw = Math.round(raw * 0.88);
-    twists.unshift(btw);
-  }
-  if (state.ep5HeartfeltSpeech) {
-    raw += 380;
-    twists.unshift(
-      `VIRAL FINAL! Surat ${b.name} membuat jutaan National Producer tersentuh.`
-    );
-  }
+  if (state.ep5HeartfeltSpeech) raw += 480;
 
   let myWonFinal = false;
   let rivalTotal = 0;
@@ -1229,40 +1426,39 @@ export function calculateEpisode5Results(
   myWonFinal = winT.isPlayer;
 
   const mvpId = winT.isPlayer
-    ? rng() < 0.7
-      ? state.biasId!
-      : winT.members[Math.floor(rng() * winT.members.length)]
+    ? state.biasId!
     : winT.members[Math.floor(rng() * winT.members.length)];
   const mvpObj = list.find((t) => t.id === mvpId);
   if (mvpObj) {
     winT.mvpName = mvpObj.name;
-    mvpObj.points += 1800;
+    mvpObj.points += 5000;
+    mvpObj.bonusPoints = (mvpObj.bonusPoints ?? 0) + 5000;
     mvpObj.lastEvent = 'FINAL STAGE MVP';
   }
-  if (!winT.isPlayer) {
-    winT.members.forEach((id) => {
-      const m = list.find((t) => t.id === id);
-      if (m) m.points += 900;
-    });
-  }
+  winT.members.forEach((id) => {
+    const m = list.find((t) => t.id === id);
+    if (m) {
+      m.points += 2500;
+      m.bonusPoints = (m.bonusPoints ?? 0) + 2500;
+    }
+  });
 
-  const ben = myWonFinal ? 900 : 0;
   const biasPts =
-    Math.round(raw * 0.65 * bMult) +
-    (state.ep5BiasCenter && !btw ? 550 : 0) +
-    (state.ep5HeartfeltSpeech ? 550 : 0) +
-    ben;
-  const supEachPts = Math.round((raw * 0.35) / 3) + ben;
+    Math.round(raw * 0.7) +
+    (state.ep5BiasCenter ? 750 : 0) +
+    (state.ep5HeartfeltSpeech ? 650 : 0);
+  const supEachPts = Math.round((raw * 0.3) / Math.max(1, state.ep5SupportIds.length));
 
   b.playerPoints = biasPts;
   b.points += biasPts;
   state.ep5SupportIds.forEach((id) => {
     const s = surv.find((t) => t.id === id);
     if (!s) return;
-    const shareMult = 0.45 + rng() * 1.1;
-    s.playerPoints = Math.round(supEachPts * shareMult);
+    s.playerPoints = Math.round(supEachPts * (0.65 + rng() * 0.8));
     s.points += s.playerPoints;
   });
+
+  const drama = generateEpisodeDramaEvents(surv, b.id, rng);
 
   const sortedSurv = surv.sort((a, c) => c.points - a.points);
   const oldElim = list.filter((t) => t.eliminated);
@@ -1271,12 +1467,20 @@ export function calculateEpisode5Results(
     b.id,
     state.ep5SupportIds,
     11,
-    twists,
+    drama.twists,
     [],
     rng
   );
+  sortedSurv.sort((a, c) => c.points - a.points);
   sortedSurv.forEach((t, idx) => {
     t.eliminated = idx >= 11;
+    if (t.eliminated) {
+      t.eliminatedEp = 7;
+    } else {
+      const h = [...(t.history ?? [])];
+      h[3] = idx + 1;
+      t.history = h;
+    }
   });
   const combined = [...sortedSurv, ...oldElim];
   const eliminatedIds = combined.filter((t) => t.eliminated).map((t) => t.id);
@@ -1286,7 +1490,8 @@ export function calculateEpisode5Results(
     state: {
       ...state,
       ep5Teams: nextTeams,
-      twists,
+      twists: drama.twists,
+      dramaEvents: drama.events,
       eliminatedIds,
       finalFinished: true,
       ep5Summary: {
@@ -1296,131 +1501,6 @@ export function calculateEpisode5Results(
         winTitle: winT.title,
       },
     },
-  };
-}
-
-export function simulateQuickJump(
-  trainees: Trainee[],
-  state: GameState,
-  jumpEp: 2 | 3 | 4 | 5,
-  rng: () => number = Math.random
-): { trainees: Trainee[]; state: GameState; nextEpisode: 2 | 3 | 4 | 5 } {
-  let list = cloneTrainees(trainees);
-  const biasId = state.biasId!;
-  const pool = shuffleWithRng(
-    list.filter((t) => t.id !== biasId),
-    rng
-  );
-  const ep1SupportIds = pool.slice(0, 4).map((t) => t.id);
-
-  list.forEach((t) => {
-    if (['D', 'F'].includes(t.grade) && rng() < 0.28) {
-      t.points += 1050;
-      t.lastEvent = 'KEJUTAN VIRAL';
-    }
-    if (['A', 'B'].includes(t.grade) && rng() < 0.22) {
-      t.points -= 700;
-      t.lastEvent = 'VOICE CRACK';
-    }
-    t.points = Math.max(200, t.points);
-  });
-  const b = list.find((t) => t.id === biasId)!;
-  b.points += 1200;
-  list.sort((a, c) => c.points - a.points);
-  list.forEach((t, i) => {
-    t.prevRank = i + 1;
-  });
-
-  if (jumpEp === 2) {
-    return {
-      trainees: list,
-      state: {
-        ...state,
-        episode: 2,
-        gradesRevealed: true,
-        ep1SupportIds,
-      },
-      nextEpisode: 2,
-    };
-  }
-
-  // Simulate Ep 2 -> Top 66
-  list.forEach((t) => {
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.4 + rng() * 0.6));
-  });
-  list.find((t) => t.id === biasId)!.points += 1500;
-  list = ensureBiasInsideCutoff(list, biasId, 66);
-  list.forEach((t, idx) => {
-    t.eliminated = idx >= 66;
-  });
-  let eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
-
-  if (jumpEp === 3) {
-    const reEval = performReEvaluation(
-      list,
-      { ...state, gradesRevealed: true, ep1SupportIds, eliminatedIds },
-      rng
-    );
-    return {
-      trainees: reEval.trainees,
-      state: reEval.state,
-      nextEpisode: 3,
-    };
-  }
-
-  // Simulate Ep 3 -> Top 33
-  const surv3 = list.filter((t) => !t.eliminated);
-  surv3.forEach((t, i) => {
-    const g: Grade =
-      i < 8 ? 'A' : i < 18 ? 'B' : i < 25 ? 'C' : i < 30 ? 'D' : 'F';
-    t.grade = g;
-    t.points += Math.round(GRADE_BASE_POP[g] * (0.45 + rng() * 0.55));
-  });
-  list.find((t) => t.id === biasId)!.points += 1800;
-  list = ensureBiasInsideCutoff(list, biasId, 33);
-  list.forEach((t, idx) => {
-    t.eliminated = idx >= 33;
-    t.prevRank = idx + 1;
-  });
-  eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
-
-  if (jumpEp === 4) {
-    return {
-      trainees: list,
-      state: {
-        ...state,
-        episode: 4,
-        gradesRevealed: true,
-        ep1SupportIds,
-        eliminatedIds,
-      },
-      nextEpisode: 4,
-    };
-  }
-
-  // Simulate Ep 4 -> Top 22
-  const surv4 = list.filter((t) => !t.eliminated);
-  surv4.forEach((t) => {
-    t.points += Math.round(GRADE_BASE_POP[t.grade] * (0.45 + rng() * 0.6));
-  });
-  list.find((t) => t.id === biasId)!.points += 1900;
-  list = ensureBiasInsideCutoff(list, biasId, 22);
-  list.forEach((t, idx) => {
-    t.eliminated = idx >= 22;
-    t.prevRank = idx + 1;
-  });
-  eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
-
-  return {
-    trainees: list,
-    state: {
-      ...state,
-      episode: 5,
-      gradesRevealed: true,
-      ep1SupportIds,
-      eliminatedIds,
-    },
-    nextEpisode: 5,
   };
 }
 
@@ -1437,7 +1517,8 @@ export function promoteBiasByWildcard(
     if (gatekeeper) {
       gatekeeper.eliminated = true;
       b.eliminated = false;
-      b.points = gatekeeper.points + 20;
+      b.eliminatedEp = undefined;
+      b.points = gatekeeper.points + 25;
     }
     list.sort((a, c) => c.points - a.points);
   }

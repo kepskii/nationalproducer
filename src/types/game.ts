@@ -15,13 +15,18 @@ export type Archetype =
 export type EpisodePhase =
   | 'AUDITION'
   | 'THEME'
-  | 'EP2_BATTLE'
-  | 'EP3_POSITION'
-  | 'EP4_CONCEPT'
-  | 'EP5_FINAL';
+  | 'BATTLE'
+  | 'POSITION'
+  | 'CONCEPT'
+  | 'COMEBACK'
+  | 'FINAL';
 
 export type ScreenId =
+  | 'KEPSDEV'
+  | 'LOADING'
+  | 'INTRO'
   | 'TITLE'
+  | 'FREE_PLAY'
   | 'SECOND_CHANCE'
   | 'CAMPUS'
   | 'BIAS'
@@ -67,11 +72,25 @@ export interface Trainee {
   bio: string;
   points: number;
   playerPoints: number;
+  studioVotes?: number;
+  onlineVotes?: number;
+  bonusPoints?: number;
+  prevBonusPoints?: number;
   prevRank: number | null;
-  history?: number[]; // peringkat per episode
+  history?: number[];
   lastEvent: string;
   eliminated: boolean;
+  eliminatedEp?: number;
   appearance: TraineeAppearance;
+}
+
+export interface DramaEvent {
+  id: string;
+  title: string;
+  detail: string;
+  impact: string;
+  traineeId?: string;
+  delta: number;
 }
 
 export interface Ep2Song {
@@ -112,6 +131,8 @@ export interface Ep2Team {
   score: number;
   won: boolean;
   note: string;
+  topVoteMemberId?: string;
+  topVoteCount?: number;
 }
 
 export interface Ep2Match {
@@ -131,6 +152,8 @@ export interface Ep3Team {
   score: number;
   wonPos: boolean;
   mvpName: string;
+  mvpId?: string;
+  catKingName?: string;
   note: string;
 }
 
@@ -188,6 +211,7 @@ export interface Ep3Summary {
   myWonPos: boolean;
   biasPts: number;
   supEachPts: number;
+  categoryWinners?: Record<PositionCategory, { name: string; id: string; score: number }>;
 }
 
 export interface Ep4Summary {
@@ -207,9 +231,12 @@ export interface Ep5Summary {
 }
 
 export interface GameState {
-  episode: 1 | 2 | 3 | 4 | 5;
+  episode: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  selectedRegion: RegionCode | null;
   biasId: string | null;
+  ep1AuditionIds: string[];
   ep1SupportIds: string[];
+  ep2CenterId: string | null;
   ep2SupportIds: string[];
   ep3SupportIds: string[];
   ep4SupportIds: string[];
@@ -218,8 +245,9 @@ export interface GameState {
   ep5SupportIds: string[];
   supportIds: string[];
   gradesRevealed: boolean;
+  votesRevealed: boolean;
   phase: EpisodePhase;
-  testJumpEp: 1 | 2 | 3 | 4 | 5;
+  testJumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   auditionScore: number;
   auditionAcc: number;
   auditionMsg: string;
@@ -276,8 +304,9 @@ export interface GameState {
   rivalId?: string;
   friendBond?: number;
   rivalBond?: number;
-  comebackDone?: boolean; // Special Comeback sudah dimainkan
+  comebackDone?: boolean;
   twists: string[];
+  dramaEvents: DramaEvent[];
   eliminatedIds: string[];
   ep2Summary?: Ep2Summary;
   ep3Summary?: Ep3Summary;

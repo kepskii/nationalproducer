@@ -27,8 +27,8 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
 
   return (
     <CozyCounterShell
-      title="Pilih Konsep Orisinal Ep 4"
-      subtitle="33 Besar · Pilih konsep lalu rekrut 2 rekan!"
+      title="Episode 5 · Pilih Konsep Orisinal"
+      subtitle="33 Besar · Tim #1 dapat total 130.000 poin (50.000 #1 + 20.000 lainnya)!"
       coachQuote={
         chosen
           ? `"${chosen.title}" kece! Ayo pilih 2 rekan!`

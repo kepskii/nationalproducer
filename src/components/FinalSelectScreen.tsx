@@ -27,7 +27,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
 
   return (
     <CozyCounterShell
-      title="Final Debut · Lagu & Nama Grup"
+      title="Episode 7 · Final Debut & Nama Grup"
       subtitle="24 Finalis bersaing untuk Piramida Top 11 Debut!"
       coachQuote={
         chosen

@@ -5,24 +5,34 @@ import { BroadcastStudioBackdrop } from './SceneArt';
 
 interface GradeRevealScreenProps {
   bias: Trainee;
+  auditionMembers: Trainee[];
   message: string;
   onContinue: () => void;
 }
 
+const GRADE_STYLE: Record<string, string> = {
+  A: 'bg-pink-600 text-white border-pink-300',
+  B: 'bg-purple-600 text-white border-purple-300',
+  C: 'bg-amber-500 text-white border-amber-200',
+  D: 'bg-sky-600 text-white border-sky-300',
+  F: 'bg-slate-600 text-white border-slate-300',
+};
+
 export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
   bias,
+  auditionMembers,
   message,
   onContinue,
 }) => {
   return (
     <div className="relative flex min-h-dvh w-full items-center justify-center px-4 py-6">
       <BroadcastStudioBackdrop />
-      <div className="game-panel relative z-10 w-full max-w-lg rounded-3xl p-6 text-center sm:p-8">
+      <div className="game-panel relative z-10 w-full max-w-2xl rounded-3xl p-5 text-center sm:p-7">
         <div className="game-plaque mx-auto inline-block rounded-full px-4 py-1 text-xs font-extrabold">
-          Hasil Evaluasi Audisi Kelas
+          Episode 1 · Hasil Evaluasi Audisi Awal
         </div>
 
-        <div className="mt-5 flex flex-col items-center">
+        <div className="mt-4 flex flex-col items-center">
           <CharacterPortrait trainee={bias} size="xl" showCrown />
           <h1 className="mt-3 font-display text-3xl font-extrabold text-[#24103A]">
             {bias.name}
@@ -33,14 +43,14 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
         </div>
 
         {/* Iconic Produce Diamond Grade Shield */}
-        <div className="my-5 flex flex-col items-center justify-center gap-3">
-          <div className="relative flex h-28 w-28 items-center justify-center">
-            <div className="produce-diamond-bg absolute inset-0 m-auto h-20 w-20 rotate-45 rounded-2xl border-4 border-white shadow-xl" />
+        <div className="my-4 flex flex-col items-center justify-center gap-2.5">
+          <div className="relative flex h-24 w-24 items-center justify-center">
+            <div className="produce-diamond-bg absolute inset-0 m-auto h-18 w-18 rotate-45 rounded-2xl border-4 border-white shadow-xl" />
             <div className="relative z-10 flex flex-col items-center justify-center leading-none text-white drop-shadow">
               <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-90">
                 Kelas
               </span>
-              <span className="font-display text-4xl font-black">
+              <span className="font-display text-3xl font-black">
                 {bias.grade}
               </span>
             </div>
@@ -55,12 +65,43 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
           {message}
         </p>
 
+        {/* Kelas Seluruh Anggota Grup Audisi (3-4 Member) */}
+        <div className="mt-5 rounded-2xl border-2 border-purple-200 bg-white/90 p-3.5 text-left">
+          <div className="mb-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-purple-900">
+            Kelas Anggota Grup Audisi ({auditionMembers.length} Member)
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {auditionMembers.map((m) => (
+              <div
+                key={m.id}
+                className={`flex flex-col items-center rounded-xl border-2 p-2 text-center ${
+                  m.id === bias.id
+                    ? 'border-pink-400 bg-pink-50'
+                    : 'border-purple-100 bg-purple-50/40'
+                }`}
+              >
+                <CharacterPortrait trainee={m} size="sm" showCrown={m.id === bias.id} />
+                <div className="mt-1.5 w-full truncate text-xs font-extrabold text-[#24103A]">
+                  {m.name}
+                </div>
+                <span
+                  className={`mt-1 inline-block rounded-md border px-2 py-0.5 font-mono-num text-[11px] font-black ${
+                    GRADE_STYLE[m.grade] ?? 'bg-purple-600 text-white'
+                  }`}
+                >
+                  Kelas {m.grade}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <button
           type="button"
           onClick={onContinue}
-          className="game-btn-pink mt-6 w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
+          className="game-btn-pink mt-5 w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
         >
-          Rekrut 4–5 Support Ep 1
+          Lanjut Episode 2 · Evaluasi Theme Song PICK X1
         </button>
       </div>
     </div>

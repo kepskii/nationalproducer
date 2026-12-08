@@ -10,7 +10,7 @@ test('sahabat dan rival muncul di tiap episode dan menambah ikatan', () => {
   const state = { ...createDefaultState(1), biasId: bias.id, ...pickRelations(t, bias.id) };
   assert.notEqual(state.friendId, state.rivalId);
   const base = [{ speaker: 'a', text: 'a' }, { speaker: 'b', text: 'b' }];
-  for (let ep = 1; ep <= 5; ep++) {
+  for (let ep = 1; ep <= 7; ep++) {
     const lines = withRelation(base, ep, bias, t, state);
     assert.equal(lines.length, 3);
     assert.equal(Object.values(lines[1].choices![0].action(state))[0], 1);

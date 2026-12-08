@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, Crown, Trophy } from 'lucide-react';
-import { GameState, Trainee } from '../types/game';
+import { ChevronLeft, Crown, Flame, MessageCircle, Trophy } from 'lucide-react';
+import { GameState, PositionCategory, Trainee } from '../types/game';
+import { buildRankingComments } from '../game/netizen';
 import { CharacterPortrait } from './CharacterPortrait';
 import { ProduceBroadcastCard, Top11PyramidStage } from './ProduceRankingVisuals';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -25,44 +26,55 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   onGoHome,
 }) => {
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
-  const [revealing, setRevealing] = useState(state.episode < 5);
-  const justOut = ({ 2: 30, 3: 33, 4: 11 } as Record<number, number>)[state.episode] ?? 0;
+  const [revealing, setRevealing] = useState(state.episode < 7);
+  const justOut = ({ 3: 30, 4: 33, 5: 11 } as Record<number, number>)[state.episode] ?? 0;
   const [farewell, setFarewell] = useState(justOut > 0);
   const cardsAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   const bias = trainees.find((t) => t.id === state.biasId);
   const biasRank = bias ? trainees.findIndex((t) => t.id === state.biasId) + 1 : 96;
+  const findById = (id: string) => trainees.find((t) => t.id === id);
+
+  const netizenComments = useMemo(
+    () =>
+      buildRankingComments({
+        bias,
+        biasRank,
+        episode: state.episode,
+        dramaEvents: state.dramaEvents,
+        top1Name: trainees[0]?.name,
+      }),
+    [bias, biasRank, state.episode, state.dramaEvents, trainees]
+  );
 
   const currentSupIds =
-    state.episode === 1
-      ? state.ep1SupportIds
-      : state.episode === 2
-        ? state.ep2SupportIds
-        : state.episode === 3
-          ? state.ep3SupportIds
-          : state.episode === 4
-            ? state.ep4SupportIds
-            : state.ep5SupportIds;
+    state.episode === 3
+      ? state.ep2SupportIds
+      : state.episode === 4
+        ? state.ep3SupportIds
+        : state.episode === 5
+          ? state.ep4SupportIds
+          : state.episode === 7
+            ? state.ep5SupportIds
+            : state.ep1AuditionIds;
 
   const headerTitle =
-    state.episode === 1
-      ? 'Ranking Episode 1'
-      : state.episode === 2
-        ? 'Pengumuman 66 Besar'
-        : state.episode === 3
-          ? 'Pengumuman 33 Besar'
-          : state.episode === 4
-            ? 'Pengumuman 22 Finalis'
-            : `Hasil Final · ${state.ep5DebutName}`;
+    state.episode === 3
+      ? 'Pengumuman 66 Besar (Group Battle)'
+      : state.episode === 4
+        ? 'Pengumuman 33 Besar (Position Battle)'
+        : state.episode === 5
+          ? 'Pengumuman 22 Finalis (Concept Battle)'
+          : `Hasil Final · ${state.ep5DebutName}`;
 
   const cutoff =
-    state.episode === 2
+    state.episode === 3
       ? 66
-      : state.episode === 3
+      : state.episode === 4
         ? 33
-        : state.episode === 4
+        : state.episode === 5
           ? 22
-          : state.episode === 5
+          : state.episode === 7
             ? 11
             : 96;
 
@@ -72,9 +84,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
       .filter(({ t, rank }) => {
         const isMine = t.id === state.biasId || currentSupIds.includes(t.id);
         if (tab === 'ALL') {
-          if (state.episode === 3 && rank > 66) return false;
-          if (state.episode === 4 && rank > 33) return false;
-          if (state.episode === 5 && rank > 24) return false;
+          if (state.episode === 4 && rank > 66) return false;
+          if (state.episode === 5 && rank > 33) return false;
+          if (state.episode === 7 && rank > 24) return false;
           return true;
         }
         if (tab === 'TOP11') return rank <= 11;
@@ -88,7 +100,6 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
     cardsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Selama pengumuman, daftar peringkat tidak dirender sama sekali agar tidak bocor.
   if (revealing) {
     return (
       <RankReveal
@@ -106,14 +117,14 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 
       {farewell && (
         <Farewell
-          members={trainees.filter((t) => t.eliminated).slice(0, justOut)}
+          members={trainees.filter((t) => t.eliminated && t.eliminatedEp === state.episode).slice(0, justOut)}
           biasId={state.biasId}
           onDone={() => setFarewell(false)}
         />
       )}
 
-      {onGoHome && (
-        <div className="relative z-10 mx-auto mb-2.5 flex w-full max-w-6xl items-center justify-between gap-2">
+      <div className="relative z-10 mx-auto mb-2.5 flex w-full max-w-6xl items-center justify-between gap-2">
+        {onGoHome ? (
           <button
             type="button"
             onClick={onGoHome}
@@ -122,22 +133,23 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
             <ChevronLeft className="h-4 w-4" />
             <span>Menu Utama</span>
           </button>
-          <button
-            type="button"
-            onClick={scrollToCards}
-            className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold sm:text-sm"
-          >
-            <span>Lihat Daftar Peringkat ↓</span>
-          </button>
-        </div>
-      )}
+        ) : (
+          <div />
+        )}
+        <button
+          type="button"
+          onClick={scrollToCards}
+          className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold sm:text-sm"
+        >
+          <span>Lihat Daftar Peringkat ↓</span>
+        </button>
+      </div>
 
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-4 rounded-3xl p-3.5 sm:p-6">
-        {/* Header & Primary Action */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Siaran Evaluasi · Episode {state.episode === 5 ? 6 : state.episode}
+              Siaran Eliminasi · Episode {state.episode}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {headerTitle}
@@ -145,7 +157,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           </div>
 
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            {state.episode < 5 ? (
+            {state.episode < 7 ? (
               <button
                 type="button"
                 onClick={onNextEpisode}
@@ -153,7 +165,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               >
                 {bias && biasRank > cutoff
                   ? `Planet Pass (${bias.name} → Ep ${state.episode + 1})`
-                  : `Lanjut Episode ${state.episode + 1}`}
+                  : state.episode === 5
+                    ? 'Lanjut Episode 6 · Special Comeback'
+                    : `Lanjut Episode ${state.episode + 1}`}
               </button>
             ) : (
               <>
@@ -187,18 +201,88 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               </span>
             </div>
             {state.twists[0] && (
-              <span className="rounded-full border border-pink-200 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-pink-700">
+              <span className="rounded-lg border border-pink-200 bg-white px-2.5 py-1 text-[11px] font-extrabold text-pink-700">
                 {state.twists[0]}
               </span>
             )}
           </div>
         )}
 
-        {/* Iconic Top 11 Produce Pyramid Always Visible Post-Evaluation */}
+        {/* >5 Drama Events Feed */}
+        {state.dramaEvents.length > 0 && (
+          <div className="rounded-2xl border-2 border-rose-200 bg-rose-50/75 p-3.5">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-700">
+              <Flame className="h-4 w-4" />
+              <span>Drama & Insiden Acara Episode {state.episode} ({state.dramaEvents.length} Kejadian)</span>
+            </div>
+            <div className="grid max-h-44 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+              {state.dramaEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="flex items-start justify-between gap-2 rounded-xl border border-rose-200 bg-white p-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-[#24103A]">{ev.title}</div>
+                    <div className="mt-0.5 text-[11px] font-medium text-purple-900/75">
+                      {ev.detail}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold ${
+                      ev.delta >= 0
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    {ev.impact}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Live Netizen Fan Comments */}
+        <div className="rounded-2xl border-2 border-purple-200 bg-purple-50/65 p-3.5">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-800">
+            <MessageCircle className="h-4 w-4 text-pink-600" />
+            <span>Reaksi Netizen Live · Tren Episode {state.episode}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {netizenComments.map((c, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col gap-1 rounded-xl border border-purple-100 bg-white px-3 py-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-[#24103A]">{c.handle}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                      c.tone === 'hype'
+                        ? 'bg-pink-100 text-pink-700'
+                        : c.tone === 'shock'
+                          ? 'bg-rose-100 text-rose-700'
+                          : 'bg-purple-100 text-purple-800'
+                    }`}
+                  >
+                    {c.badge}
+                  </span>
+                </div>
+                <p className="m-0 font-medium leading-snug text-purple-900/85">{c.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Iconic Top 11 Produce Pyramid */}
         <Top11PyramidStage
           trainees={trainees}
           biasId={state.biasId}
-          title={state.episode === 5 ? `FINAL TOP 11 · ${state.ep5DebutName}` : `TOP 11 SEMENTARA · EPISODE ${state.episode}`}
+          title={
+            state.episode === 7
+              ? `FINAL TOP 11 · ${state.ep5DebutName}`
+              : `TOP 11 SEMENTARA · EPISODE ${state.episode}`
+          }
         />
 
         {/* Filter Tabs */}
@@ -208,11 +292,11 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         >
           {(
             [
-              ['ALL', 'Kartu Siaran'],
+              ['ALL', 'Kartu Vote & Bonus'],
               ['TOP11', 'Top 11 (XI)'],
               ['MINE', 'Pilihanku'],
-              ...(state.episode >= 2 ? [['GROUPS' as const, 'Grup'] as const] : []),
-              ...(state.episode >= 2 ? [['ELIM' as const, 'Gugur'] as const] : []),
+              ['GROUPS', 'Hasil Grup & Vote Studio'],
+              ['ELIM', 'Gugur'],
             ] as const
           ).map(([code, label]) => (
             <button
@@ -233,7 +317,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         {/* Broadcast Cards or Group Results */}
         {tab === 'GROUPS' ? (
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-            {state.episode === 2 &&
+            {state.episode === 3 &&
               state.ep2Bracket.map((m, idx) => (
                 <div
                   key={m.song.id}
@@ -242,46 +326,98 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                   <div className="font-extrabold text-[#24103A]">
                     {idx + 1}. {m.song.title}
                   </div>
-                  <div className="mt-1.5 flex justify-between font-bold text-pink-700">
-                    <span>{m.teamA.name}</span>
-                    <span className="font-mono-num">{m.teamA.score} pts</span>
-                  </div>
-                  <div className="flex justify-between font-semibold text-purple-800/80">
-                    <span>{m.teamB.name}</span>
-                    <span className="font-mono-num">{m.teamB.score} pts</span>
-                  </div>
+                  {[m.teamA, m.teamB].map((tm) => (
+                    <div
+                      key={tm.name}
+                      className={`mt-2 rounded-xl border p-2 ${
+                        tm.won ? 'border-pink-400 bg-pink-50/70' : 'border-purple-100 bg-purple-50/30'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-extrabold text-[#24103A]">
+                        <span>
+                          {tm.name} {tm.won ? '🏆 MENANG' : ''}
+                        </span>
+                        <span className="font-mono-num text-pink-700">{tm.score.toLocaleString('id-ID')} pts</span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {tm.members.map((id) => {
+                          const mb = findById(id);
+                          if (!mb) return null;
+                          const isTop = id === tm.topVoteMemberId;
+                          return (
+                            <span
+                              key={id}
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                isTop ? 'bg-amber-200 text-[#24103A]' : 'bg-white text-purple-900'
+                              }`}
+                            >
+                              {mb.name}: {mb.studioVotes ?? 0} vote{isTop ? ' ★' : ''}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ))}
-            {state.episode === 3 &&
-              state.ep3Teams.map((tm) => (
+
+            {state.episode === 4 && (
+              <>
+                {state.ep3Summary?.categoryWinners && (
+                  <div className="col-span-full grid grid-cols-1 gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50/80 p-3 text-xs sm:grid-cols-3">
+                    {(['Vocal', 'Dance', 'Rap'] as PositionCategory[]).map((cat) => {
+                      const w = state.ep3Summary!.categoryWinners![cat];
+                      return (
+                        <div key={cat} className="rounded-xl bg-white p-2.5 font-extrabold text-[#24103A]">
+                          <div className="text-[10px] uppercase text-pink-600">
+                            #1 Kategori {cat} (+100.000 pts)
+                          </div>
+                          <div className="mt-0.5 text-sm">{w.name}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {state.ep3Teams.map((tm) => (
+                  <div
+                    key={tm.songId}
+                    className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  >
+                    <div className="flex items-center justify-between font-extrabold text-[#24103A]">
+                      <span>{tm.name} · {tm.pos} "{tm.title}"</span>
+                      <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
+                    </div>
+                    {tm.mvpName && (
+                      <div className="mt-1 inline-flex items-center gap-1 font-bold text-pink-700">
+                        <Trophy className="h-3.5 w-3.5 text-amber-500" /> #1 Grup: {tm.mvpName} (+5.000 pts)
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {state.episode === 5 &&
+              state.ep4Teams.map((tm) => (
                 <div
-                  key={tm.songId}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  key={tm.conceptId}
+                  className={`rounded-2xl border-2 p-3.5 text-xs shadow-sm ${
+                    tm.wonConcept ? 'border-amber-400 bg-amber-50/70' : 'border-pink-200 bg-white'
+                  }`}
                 >
                   <div className="flex items-center justify-between font-extrabold text-[#24103A]">
-                    <span>{tm.name}</span>
-                    <span className="font-mono-num">{tm.score} pts</span>
+                    <span>{tm.name} · {tm.title}</span>
+                    <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
                   </div>
-                  {tm.wonPos && (
-                    <div className="mt-1 inline-flex items-center gap-1 font-bold text-pink-600">
-                      <Trophy className="h-3.5 w-3.5" /> Juara {tm.pos}
+                  {tm.wonConcept && (
+                    <div className="mt-1 font-bold text-pink-700">
+                      🏆 Juara #1 Konsep (+130.000 pts: {tm.mvpName} +50.000, lainnya +20.000)
                     </div>
                   )}
                 </div>
               ))}
-            {state.episode === 4 &&
-              state.ep4Teams.map((tm) => (
-                <div
-                  key={tm.conceptId}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
-                >
-                  <div className="flex items-center justify-between font-extrabold text-[#24103A]">
-                    <span>{tm.name} · {tm.title}</span>
-                    <span className="font-mono-num">{tm.score} pts</span>
-                  </div>
-                </div>
-              ))}
-            {state.episode === 5 &&
+
+            {state.episode === 7 &&
               state.ep5Teams.map((tm) => (
                 <div
                   key={tm.songId}
@@ -289,7 +425,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 >
                   <div className="flex items-center justify-between font-extrabold text-[#24103A]">
                     <span>{tm.title}</span>
-                    <span className="font-mono-num">{tm.score} pts</span>
+                    <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
                   </div>
                 </div>
               ))}

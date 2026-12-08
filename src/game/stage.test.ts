@@ -16,15 +16,21 @@ test('getTraineeStatProfile elevates primary skill and keeps stats within 0-99',
   assert.ok(stats.stamina >= 50 && stats.stamina <= 99);
 });
 
-test('getActiveStagePerformers centers bias first and includes up to 5 idols', () => {
+test('getActiveStagePerformers centers bias first and uses ep1AuditionIds in audition', () => {
   const trainees = createInitialTrainees();
   const state = createDefaultState(1);
   state.biasId = 'G01';
-  state.phase = 'THEME';
-  state.ep1SupportIds = ['K01', 'J01', 'K02', 'J02'];
+  state.phase = 'AUDITION';
+  state.ep1AuditionIds = ['G01', 'G02', 'G03', 'G04'];
 
-  const performers = getActiveStagePerformers(trainees, state);
-  assert.equal(performers.length, 5);
-  assert.equal(performers[0].id, 'G01');
-  assert.ok(performers.some((p) => p.id === 'K01'));
+  const audPerformers = getActiveStagePerformers(trainees, state);
+  assert.equal(audPerformers.length, 4);
+  assert.equal(audPerformers[0].id, 'G01');
+
+  state.phase = 'BATTLE';
+  state.ep2SupportIds = ['K01', 'J01', 'K02', 'J02', 'G05'];
+  const battlePerformers = getActiveStagePerformers(trainees, state);
+  assert.equal(battlePerformers.length, 6);
+  assert.equal(battlePerformers[0].id, 'G01');
+  assert.ok(battlePerformers.some((p) => p.id === 'K01'));
 });

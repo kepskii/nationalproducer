@@ -24,8 +24,8 @@ export const SongSelectScreen: React.FC<SongSelectScreenProps> = ({
 
   return (
     <CozyCounterShell
-      title="Pilih Lagu Duel Ep 2"
-      subtitle="9 lagu duel · Pemenang dapat +750 poin Benefit!"
+      title="Episode 3 · Pilih Lagu Duel"
+      subtitle="9 lagu duel · Vote penonton studio + pemenang dapat +1.200 poin!"
       coachQuote={
         chosenSong
           ? `"${chosenSong.title}" cocok banget! Ayo duel!`

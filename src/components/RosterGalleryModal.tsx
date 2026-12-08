@@ -8,6 +8,7 @@ interface RosterGalleryModalProps {
   onClose: () => void;
   trainees: Trainee[];
   gradesRevealed: boolean;
+  votesRevealed?: boolean;
   biasId: string | null;
 }
 
@@ -16,6 +17,7 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
   onClose,
   trainees,
   gradesRevealed,
+  votesRevealed = false,
   biasId,
 }) => {
   const [region, setRegion] = useState<'ALL' | RegionCode>('ALL');
@@ -193,7 +195,9 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
                   <div className="rounded-xl border-2 border-pink-200 bg-white p-2.5 text-center">
                     <div className="text-[11px] font-bold text-purple-800/75">Vote</div>
                     <div className="font-mono-num text-lg font-extrabold text-pink-600">
-                      {activeTrainee.points.toLocaleString('id-ID')}
+                      {votesRevealed
+                        ? activeTrainee.points.toLocaleString('id-ID')
+                        : 'Belum Dibuka'}
                     </div>
                   </div>
                 </div>

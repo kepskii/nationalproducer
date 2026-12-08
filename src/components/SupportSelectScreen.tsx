@@ -30,19 +30,19 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
   const qStat = getEp2QuotaStatus(
     trainees,
     state.biasId,
-    state.ep1SupportIds,
+    state.ep1AuditionIds,
     state.supportIds
   );
 
   const conceptObj =
-    ep === 4 ? EP4_CONCEPTS.find((c) => c.id === state.ep4ConceptId) : undefined;
+    ep === 5 ? EP4_CONCEPTS.find((c) => c.id === state.ep4ConceptId) : undefined;
   const finalObj =
-    ep === 5 ? EP5_SONGS.find((s) => s.id === state.ep5SongId) : undefined;
+    ep === 7 ? EP5_SONGS.find((s) => s.id === state.ep5SongId) : undefined;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = trainees.filter((t) => {
-      if ((ep === 4 || ep === 5) && t.eliminated) return false;
+      if ((ep === 5 || ep === 7) && t.eliminated) return false;
       const mCat = filterCat === 'ALL' || t.cat === filterCat;
       const mGrade =
         filterGrade === 'ALL' ||
@@ -57,13 +57,13 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
       return mCat && mGrade && mQ;
     });
 
-    if (ep === 2) {
+    if (ep === 3) {
       list = list.slice().sort((a, b) => {
-        const lA = a.id === state.biasId || state.ep1SupportIds.includes(a.id) ? 1 : 0;
-        const lB = b.id === state.biasId || state.ep1SupportIds.includes(b.id) ? 1 : 0;
+        const lA = a.id === state.biasId || state.ep1AuditionIds.includes(a.id) ? 1 : 0;
+        const lB = b.id === state.biasId || state.ep1AuditionIds.includes(b.id) ? 1 : 0;
         return lA - lB;
       });
-    } else if (ep === 4 && conceptObj) {
+    } else if (ep === 5 && conceptObj) {
       list = list.slice().sort((a, b) => {
         if (a.id === state.biasId) return 1;
         if (b.id === state.biasId) return -1;
@@ -72,7 +72,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
           (conceptObj.fit.includes(b.arch) ? 0 : 1)
         );
       });
-    } else if (ep === 5) {
+    } else if (ep === 7) {
       list = list.slice().sort((a, b) => {
         if (a.id === state.biasId) return 1;
         if (b.id === state.biasId) return -1;
@@ -80,46 +80,33 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
       });
     }
     return list;
-  }, [trainees, ep, filterCat, filterGrade, query, state.biasId, state.ep1SupportIds, conceptObj]);
+  }, [trainees, ep, filterCat, filterGrade, query, state.biasId, state.ep1AuditionIds, conceptObj]);
 
-  const maxCount =
-    ep === 2 ? qStat.totalReq : ep === 4 ? 2 : ep === 5 ? 3 : 5;
+  const maxCount = ep === 3 ? qStat.totalReq : ep === 5 ? 2 : 3;
   const count = state.supportIds.length;
   const isReady =
-    ep === 1
-      ? count >= 4
-      : ep === 2
-        ? qStat.ok
-        : ep === 4
-          ? count === 2
-          : count === 3;
+    ep === 3 ? qStat.ok : ep === 5 ? count === 2 : count === 3;
 
   const headerTitle =
-    ep === 1
-      ? 'Rekrut Tim Theme Song'
-      : ep === 2
-        ? 'Rekrut 5 Support (Kuota Kelas)'
-        : ep === 4
-          ? 'Pilih 2 Rekan Konsep'
-          : 'Pilih 3 Rekan Final';
+    ep === 3
+      ? 'Episode 3 · Rekrut 5 Support Group Battle'
+      : ep === 5
+        ? 'Episode 5 · Pilih 2 Rekan Konsep'
+        : 'Episode 7 · Pilih 3 Rekan Final';
 
   const subtitle =
-    ep === 1
-      ? 'Pilih 4–5 Support pendamping Bias.'
-      : ep === 2
-        ? `Wajib: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`
-        : ep === 4
-          ? `Konsep "${conceptObj?.title}" · +3 rekan diacak sistem.`
-          : `Lagu "${finalObj?.title}" · 7 finalis lain otomatis bergabung.`;
+    ep === 3
+      ? `Wajib kuota kelas: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`
+      : ep === 5
+        ? `Konsep "${conceptObj?.title}" · +2 rekan diacak sistem (Tim 5 orang).`
+        : `Lagu "${finalObj?.title}" · 4 finalis lain otomatis bergabung.`;
 
   const ctaLabel =
-    ep === 1
-      ? 'Masuk Theme Song'
-      : ep === 2
-        ? 'Pilih Lagu Duel'
-        : ep === 4
-          ? 'Lihat Tim Konsep'
-          : 'Lihat Formasi 3 Tim Final';
+    ep === 3
+      ? 'Pilih Lagu Duel'
+      : ep === 5
+        ? 'Lihat Tim Konsep'
+        : 'Lihat Formasi 3 Tim Final';
 
   return (
     <CozyCounterShell
@@ -182,7 +169,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         </div>
 
         <div className="flex items-center gap-1 rounded-xl border-2 border-purple-200 bg-purple-50/70 p-1 overflow-x-auto no-scrollbar">
-          {[...(ep >= 2 ? [['A', 'A'] as const] : []), ['BCD', 'B/C/D'] as const, ['F', 'F'] as const].map(
+          {([['A', 'A'] as const, ['BCD', 'B/C/D'] as const, ['F', 'F'] as const]).map(
             ([gCode, gLabel]) => (
               <button
                 key={gCode}
@@ -223,12 +210,12 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
       <div className="grid max-h-[50dvh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
         {filtered.map((t) => {
           const isBias = t.id === state.biasId;
-          const lockedEp1 = ep === 2 && state.ep1SupportIds.includes(t.id);
+          const lockedEp1 = ep === 3 && state.ep1AuditionIds.includes(t.id);
           const isSel = state.supportIds.includes(t.id);
           const disabled = isBias || lockedEp1;
           const fitMatch =
-            (ep === 4 && conceptObj?.fit.includes(t.arch)) ||
-            (ep === 5 && finalObj?.fit.includes(t.arch));
+            (ep === 5 && conceptObj?.fit.includes(t.arch)) ||
+            (ep === 7 && finalObj?.fit.includes(t.arch));
 
           return (
             <button

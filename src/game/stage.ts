@@ -63,21 +63,21 @@ export function getActiveStagePerformers(
 ): Trainee[] {
   const bias = trainees.find((t) => t.id === state.biasId);
   if (!bias) {
-    return trainees.slice(0, 5);
+    return trainees.slice(0, 4);
   }
 
   let teammateIds: string[] = [];
-  if (state.phase === 'THEME') {
-    teammateIds = state.ep1SupportIds;
-  } else if (state.phase === 'EP2_BATTLE') {
+  if (state.phase === 'AUDITION' || state.phase === 'THEME') {
+    teammateIds = state.ep1AuditionIds;
+  } else if (state.phase === 'BATTLE') {
     teammateIds = state.ep2SupportIds;
-  } else if (state.phase === 'EP3_POSITION') {
+  } else if (state.phase === 'POSITION') {
     const myTeam = state.ep3Teams.find((t) => t.isPlayer);
     teammateIds = myTeam ? myTeam.members : state.ep3SupportIds;
-  } else if (state.phase === 'EP4_CONCEPT') {
+  } else if (state.phase === 'CONCEPT') {
     const myTeam = state.ep4Teams.find((t) => t.isPlayer);
     teammateIds = myTeam ? myTeam.members : state.ep4SupportIds;
-  } else if (state.phase === 'EP5_FINAL') {
+  } else if (state.phase === 'FINAL') {
     const myTeam = state.ep5Teams.find((t) => t.isPlayer);
     teammateIds = myTeam ? myTeam.members : state.ep5SupportIds;
   } else if (state.supportIds.length > 0) {
@@ -89,11 +89,10 @@ export function getActiveStagePerformers(
     .map((id) => trainees.find((t) => t.id === id))
     .filter((t): t is Trainee => Boolean(t));
 
-  // For Ep 1 Audition before teammates are chosen, fill stage backdrop with top peers
   if (teammates.length === 0) {
-    const peers = trainees.filter((t) => t.id !== bias.id && !t.eliminated).slice(0, 4);
-    return [bias, ...peers].slice(0, 5);
+    const peers = trainees.filter((t) => t.id !== bias.id && t.cat === bias.cat && !t.eliminated).slice(0, 3);
+    return [bias, ...peers];
   }
 
-  return [bias, ...teammates].slice(0, 5);
+  return [bias, ...teammates];
 }
