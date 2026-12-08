@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { ChevronRight, Users } from 'lucide-react';
-import { getActiveStagePerformers, getTraineeStatProfile } from '../game/stage';
+import { ChevronRight } from 'lucide-react';
+import { getActiveStagePerformers } from '../game/stage';
 import { GameState, StoryLine, Trainee } from '../types/game';
-import { CharacterPortrait } from './CharacterPortrait';
+import { RoomScene } from './RoomScene';
 import { TitleStageBackdrop } from './SceneArt';
 
 interface StoryScreenProps {
@@ -19,13 +19,6 @@ interface StoryScreenProps {
   onChoose: (idx: number) => void;
   onNext: () => void;
 }
-
-const STAT_BARS = [
-  { key: 'vocal', label: 'Vocals', color: 'from-sky-400 to-cyan-500' },
-  { key: 'dance', label: 'Dance', color: 'from-violet-400 to-purple-500' },
-  { key: 'rap', label: 'Rap', color: 'from-amber-400 to-orange-500' },
-  { key: 'charm', label: 'Charm', color: 'from-pink-400 to-rose-500' },
-] as const;
 
 export const StoryScreen: React.FC<StoryScreenProps> = ({
   title,
@@ -54,7 +47,6 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
 
   const teamMembers = getActiveStagePerformers(trainees, state);
   const sidePolaroids = teamMembers.filter((m) => m.id !== bias.id).slice(0, 3);
-  const profileStats = getTraineeStatProfile(bias);
   const biasRank = trainees.findIndex((t) => t.id === bias.id) + 1;
   const hasChoices = Boolean(line.choices && line.choices.length > 0);
 
@@ -103,108 +95,13 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
         </div>
       </header>
 
-      {/* Center Stage: Tilted Team Polaroids + Lined Trainee Profile Sheet + Right Cutout Portrait */}
-      <main className="relative z-10 mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-center gap-4 py-3 lg:grid-cols-12">
-        {/* Left/Center: Stacked Polaroids + Central Idol Profile Sheet */}
-        <div className="relative flex items-center justify-center lg:col-span-7">
-          {/* Decorative Stacked Team Polaroids (Desktop) */}
-          <div className="hidden xl:flex xl:flex-col xl:gap-2 xl:-mr-6 xl:z-0">
-            {sidePolaroids.map((mate, idx) => (
-              <div
-                key={mate.id}
-                className={`w-28 rounded-xl border-2 border-pink-200 bg-white p-1.5 shadow-xl transition-transform ${
-                  idx === 0
-                    ? '-rotate-12'
-                    : idx === 1
-                      ? '-rotate-6 translate-x-2'
-                      : '-rotate-3 translate-x-4'
-                }`}
-              >
-                <div className="flex flex-col items-center rounded-lg bg-gradient-to-b from-pink-50 to-purple-100 p-1.5">
-                  <CharacterPortrait trainee={mate} size="sm" />
-                  <span className="mt-1 w-full truncate text-center text-[10px] font-extrabold text-[#24103A]">
-                    {mate.name}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Central Idol Dossier Notebook Card */}
-          <div className="notebook-lined-paper relative z-10 w-full max-w-lg rounded-2xl border-2 border-purple-300 p-4 shadow-[0_14px_35px_rgba(15,5,30,0.45)] sm:p-5">
-            {/* Violet Notepad Header */}
-            <div className="flex items-center justify-between gap-3 border-b-2 border-purple-200 pb-2.5">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl border-2 border-pink-300 bg-pink-50 p-1 shadow-sm">
-                  <CharacterPortrait trainee={bias} size="sm" showCrown />
-                </div>
-                <div>
-                  <h2 className="font-display text-xl font-black text-[#24103A] sm:text-2xl">
-                    {bias.name}
-                  </h2>
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-                    {bias.country} · {bias.pos}
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-right font-mono-num">
-                <div className="text-[10px] font-extrabold uppercase text-purple-700">
-                  {state.gradesRevealed ? 'Kelas' : 'Rank'}
-                </div>
-                <div className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-gradient-to-br from-pink-500 to-purple-600 px-2 font-display text-lg font-black text-white shadow">
-                  {state.gradesRevealed ? bias.grade : `#${biasRank}`}
-                </div>
-              </div>
-            </div>
-
-            {/* Stat Bars */}
-            <div className="mt-3 space-y-2">
-              {STAT_BARS.map(({ key, label, color }) => {
-                const val = profileStats[key];
-                return (
-                  <div key={key} className="grid grid-cols-12 items-center gap-2 text-xs">
-                    <span className="col-span-3 font-extrabold text-purple-950">{label}</span>
-                    <div className="col-span-7 h-3.5 overflow-hidden rounded-full border border-purple-200 bg-purple-100/80 p-0.5">
-                      <div
-                        className={`h-full rounded-full bg-gradient-to-r ${color}`}
-                        style={{ width: `${val}%` }}
-                      />
-                    </div>
-                    <span className="col-span-2 text-right font-mono-num font-extrabold text-[#24103A]">
-                      {val}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Footer Profile Bio & Teammates Row */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-purple-200 pt-2.5 text-xs font-bold text-purple-900">
-              <span>
-                Arketipe: <strong className="text-pink-700">{bias.arch}</strong>
-              </span>
-              {sidePolaroids.length > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-700">
-                  <Users className="h-3.5 w-3.5" />
-                  <span>Tim: {sidePolaroids.map((m) => m.name).join(', ')}</span>
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Stage: Featured Trainee Cutout */}
-        <div className="animate-cozy-float flex flex-col items-center justify-center lg:col-span-5">
-          <div className="relative flex flex-col items-center">
-            <div className="rounded-full border-4 border-pink-400 bg-gradient-to-b from-white via-pink-50 to-purple-100 p-2 shadow-[0_0_40px_rgba(236,72,153,0.45)]">
-              <CharacterPortrait trainee={bias} size="xl" showCrown />
-            </div>
-            <div className="mt-2 rounded-xl border-2 border-pink-300 bg-[#1B0B32]/90 px-4 py-1 text-xs font-extrabold text-white shadow-lg">
-              {bias.name} · {state.gradesRevealed ? `Kelas ${bias.grade}` : bias.arch}
-            </div>
-          </div>
-        </div>
+      {/* Ruang diskusi dengan karakter */}
+      <main className="relative z-10 mx-auto my-auto w-full max-w-5xl py-3">
+        <RoomScene
+          bias={bias}
+          mates={sidePolaroids}
+          caption={`${bias.name} · ${state.gradesRevealed ? `Kelas ${bias.grade}` : `#${biasRank}`}`}
+        />
       </main>
 
       {/* Bottom Visual Novel Checkered Dialogue Box (Gambar 3 Style) */}

@@ -24,7 +24,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   onGoHome,
 }) => {
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
-  const [revealing, setRevealing] = useState(true);
+  const [revealing, setRevealing] = useState(state.episode < 5);
   const cardsAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   const bias = trainees.find((t) => t.id === state.biasId);

@@ -27,6 +27,7 @@ import {
   buildEp5Drama,
   buildThemeSongStory,
 } from './game/stories';
+import { resetTopics, shakeRanking, withTopic } from './game/drama';
 import { GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
@@ -103,6 +104,7 @@ export default function App() {
 
   const startNewGame = useCallback(() => {
     soundEngine.init();
+    resetTopics();
     const freshTrainees = createInitialTrainees();
     const freshState = createDefaultState(1);
     setTrainees(freshTrainees);
@@ -271,7 +273,15 @@ export default function App() {
         ep1SupportIds: [...state.supportIds],
       };
       setState(nextState);
-      setStoryQueue(buildThemeSongStory(bias, trainees, nextState.ep1SupportIds));
+      setStoryQueue(
+        withTopic(
+          buildThemeSongStory(bias, trainees, nextState.ep1SupportIds),
+          bias,
+          trainees,
+          null,
+          nextState.ep1SupportIds
+        )
+      );
       setStoryIdx(0);
       setStoryMeta({
         title: 'Episode 1 · Theme Song',
@@ -366,7 +376,7 @@ export default function App() {
     if (state.episode === 2) {
       const { lines, initPatch } = buildEp2Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(lines);
+      setStoryQueue(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 2 · ${state.ep2GroupName}`,
@@ -377,7 +387,7 @@ export default function App() {
     } else if (state.episode === 3) {
       const { lines, initPatch } = buildEp3Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(lines);
+      setStoryQueue(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 3 · ${state.ep3GroupName}`,
@@ -388,7 +398,7 @@ export default function App() {
     } else if (state.episode === 4) {
       const { lines, initPatch } = buildEp4Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(lines);
+      setStoryQueue(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 4 · ${state.ep4GroupName}`,
@@ -399,7 +409,7 @@ export default function App() {
     } else {
       const { lines, initPatch } = buildEp5Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(lines);
+      setStoryQueue(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds));
       setStoryIdx(0);
       setStoryMeta({
         title: `Final · ${state.ep5DebutName}`,
@@ -449,6 +459,7 @@ export default function App() {
     } else if (state.phase === 'THEME') {
       const nextState = { ...state, themeScore: rScore, themeAcc: acc };
       const res = calculateEpisode1Results(trainees, nextState);
+      res.trainees = shakeRanking(res.trainees, res.state.biasId, 1);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
@@ -488,6 +499,7 @@ export default function App() {
     if (state.phase === 'EP2_BATTLE') {
       const nextState = { ...state, ep2OsuScore: osuScore };
       const res = calculateEpisode2Results(trainees, nextState);
+      res.trainees = shakeRanking(res.trainees, res.state.biasId, 2);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
@@ -495,6 +507,7 @@ export default function App() {
     } else if (state.phase === 'EP3_POSITION') {
       const nextState = { ...state, ep3OsuScore: osuScore };
       const res = calculateEpisode3Results(trainees, nextState);
+      res.trainees = shakeRanking(res.trainees, res.state.biasId, 3);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
@@ -502,6 +515,7 @@ export default function App() {
     } else if (state.phase === 'EP4_CONCEPT') {
       const nextState = { ...state, ep4OsuScore: osuScore };
       const res = calculateEpisode4Results(trainees, nextState);
+      res.trainees = shakeRanking(res.trainees, res.state.biasId, 4);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
@@ -509,6 +523,7 @@ export default function App() {
     } else {
       const nextState = { ...state, ep5OsuScore: osuScore };
       const res = calculateEpisode5Results(trainees, nextState);
+      res.trainees = shakeRanking(res.trainees, res.state.biasId, 5);
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);

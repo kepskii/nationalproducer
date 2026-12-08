@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BarChart3, Crown, RotateCcw } from 'lucide-react';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { Top11PyramidStage } from './ProduceRankingVisuals';
 import { TitleStageBackdrop } from './SceneArt';
+import { DebutReveal } from './DebutReveal';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
@@ -18,6 +19,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   onViewFullRanking,
   onResetGame,
 }) => {
+  const [revealing, setRevealing] = useState(true);
   const centerMember = trainees[0];
   const bias = trainees.find((t) => t.id === state.biasId)!;
   const biasRank = trainees.findIndex((t) => t.id === state.biasId) + 1;
@@ -26,6 +28,14 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
       <TitleStageBackdrop />
+      {revealing && (
+        <DebutReveal
+          trainees={trainees}
+          biasId={state.biasId}
+          debutName={state.ep5DebutName}
+          onDone={() => setRevealing(false)}
+        />
+      )}
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
         {/* Hero */}
         <div className="text-center">
