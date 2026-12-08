@@ -66,8 +66,8 @@ export const RoomScene: React.FC<{ bias: Trainee; mates: Trainee[]; caption: str
     <div className="rs-board">
       {[28, 46, 36, 64].map((h) => <i key={h} style={{ height: h }} />)}
     </div>
-    <div style={{ position: 'absolute', right: '4%', left: '36%', bottom: 86, display: 'flex', justifyContent: 'space-around' }}>
-      {mates.slice(0, 3).map((m) => <Chibi key={m.id} t={m} size={62} />)}
+    <div style={{ position: 'absolute', right: '1%', left: '34%', bottom: 80, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end' }}>
+      {mates.map((m) => <Chibi key={m.id} t={m} size={mates.length > 5 ? 40 : mates.length > 3 ? 46 : 62} />)}
     </div>
     <div className="rs-table" />
     <div className="animate-cozy-float" style={{ position: 'absolute', left: '1%', bottom: 34 }}>

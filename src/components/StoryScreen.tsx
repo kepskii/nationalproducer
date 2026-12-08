@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { getActiveStagePerformers } from '../game/stage';
 import { GameState, StoryLine, Trainee } from '../types/game';
 import { RoomScene } from './RoomScene';
 import { TitleStageBackdrop } from './SceneArt';
@@ -45,8 +44,20 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
             ? state.ep5Chem
             : null;
 
-  const teamMembers = getActiveStagePerformers(trainees, state);
-  const sidePolaroids = teamMembers.filter((m) => m.id !== bias.id).slice(0, 3);
+  // Seluruh anggota tim sesuai episode (final bisa 11 orang)
+  const teamIds =
+    state.phase === 'THEME'
+      ? state.ep1SupportIds
+      : state.phase === 'EP2_BATTLE'
+        ? state.ep2SupportIds
+        : state.phase === 'EP3_POSITION'
+          ? state.ep3Teams.find((t) => t.isPlayer)?.members
+          : state.phase === 'EP4_CONCEPT'
+            ? state.ep4Teams.find((t) => t.isPlayer)?.members
+            : state.phase === 'EP5_FINAL'
+              ? state.ep5Teams.find((t) => t.isPlayer)?.members
+              : [];
+  const mates = trainees.filter((t) => t.id !== bias.id && teamIds?.includes(t.id));
   const biasRank = trainees.findIndex((t) => t.id === bias.id) + 1;
   const hasChoices = Boolean(line.choices && line.choices.length > 0);
 
@@ -99,7 +110,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
       <main className="relative z-10 mx-auto my-auto w-full max-w-5xl py-3">
         <RoomScene
           bias={bias}
-          mates={sidePolaroids}
+          mates={mates}
           caption={`${bias.name} · ${state.gradesRevealed ? `Kelas ${bias.grade}` : `#${biasRank}`}`}
         />
       </main>
