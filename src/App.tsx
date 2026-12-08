@@ -63,6 +63,7 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenId>('TITLE');
   const [storyQueue, setStoryQueue] = useState<StoryLine[]>([]);
   const [storyIdx, setStoryIdx] = useState(0);
+  const [finalMission, setFinalMission] = useState(false);
   const [bonus, setBonus] = useState<{ kind: BonusKind; next: ScreenId } | null>(null);
   const [storyMeta, setStoryMeta] = useState({
     title: '',
@@ -435,7 +436,7 @@ export default function App() {
       : 'RHYTHM';
     // Audisi langsung main; setelah itu tiap episode dapat satu misi bonus.
     if (currentState.phase === 'AUDITION') return setScreen(next);
-    const kinds: BonusKind[] = ['memory', 'lightstick', 'center'];
+    const kinds: BonusKind[] = ['stylist', 'koreo', 'fancam'];
     setBonus({ kind: kinds[(currentState.episode - 1) % 3], next });
   };
 
@@ -545,7 +546,15 @@ export default function App() {
       persistProgress(res.trainees, res.state);
       setScreen('RANKING');
     } else {
-      const nextState = { ...state, ep5OsuScore: osuScore };
+      // Evaluasi debut punya satu misi tambahan sebelum hasil dihitung.
+      setState((prev) => ({ ...prev, ep5OsuScore: osuScore }));
+      setFinalMission(true);
+    }
+  };
+
+  const finishFinal = (extra: number) => {
+      setFinalMission(false);
+      const nextState = { ...state, ep5StageBonus: state.ep5StageBonus + extra };
       const res = calculateEpisode5Results(trainees, nextState);
       res.trainees = shakeRanking(res.trainees, res.state.biasId, 5);
       setTrainees(res.trainees);
@@ -553,7 +562,6 @@ export default function App() {
       persistProgress(res.trainees, res.state);
       soundEngine.playFanfare();
       setScreen('FINAL_DEBUT');
-    }
   };
 
   const handleNextEpisodeFromRanking = () => {
@@ -822,6 +830,12 @@ export default function App() {
         />
       )}
 
+      {finalMission && bias && (
+        <div className="fixed inset-0 z-50 overflow-auto">
+          <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
+        </div>
+      )}
+
       {screen === 'SECOND_CHANCE' && (
         <SecondChance
           trainees={trainees}
@@ -917,6 +931,7 @@ export default function App() {
 
       {screen === 'OSU' && (
         <OsuEndingFairy
+          long={state.phase === 'EP5_FINAL'}
           performers={activePerformers}
           biasId={state.biasId}
           stageLabel={getRhythmMeta().title}
@@ -935,7 +950,7 @@ export default function App() {
         />
       )}
 
-      {bonus && <div className="fixed inset-0 z-50 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} onFinish={handleBonusFinish} /></div>}
+      {bonus && <div className="fixed inset-0 z-50 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} bias={bias!} onFinish={handleBonusFinish} /></div>}
 
 
       {screen === 'RANKING' && (

@@ -1,20 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialTrainees } from '../data/roster';
-import { drawRescued, rescueCandidates, resolveSecondChance } from './secondChance';
+import { rescueCandidates, revive, simulateStage } from './secondChance';
 
-test('second chance: 3 diselamatkan, tetap 22 finalis, bias aman', () => {
+test('special comeback: 2 terbaik dari 5 bergabung menjadi 24 peserta', () => {
   const base = createInitialTrainees().map((t, i) => ({ ...t, points: 20000 - i * 10, eliminated: i >= 22 }));
-  const bias = base[21].id;
-  for (let n = 0; n < 300; n++) {
-    const pool = rescueCandidates(base);
-    assert.equal(pool.length, 11);
-    const saved = drawRescued(pool, pool[0].id);
-    assert.equal(new Set(saved).size, 3);
-    const res = resolveSecondChance(base, saved, bias, 0);
-    assert.equal(res.trainees.length, 96);
-    assert.equal(res.trainees.filter((t) => !t.eliminated).length, 22);
-    assert.equal(res.outIds.length, 3);
-    assert.equal(res.trainees.find((t) => t.id === bias)!.eliminated, false);
-  }
+  const five = rescueCandidates(base).slice(0, 5).map((t) => t.id);
+  const scores = simulateStage(base, five);
+  assert.equal(scores.length, 5);
+  assert.ok(scores[0].score >= scores[1].score && scores[1].score >= scores[4].score);
+  const res = revive(base, scores.slice(0, 2).map((s) => s.id));
+  assert.equal(res.length, 96);
+  assert.equal(res.filter((t) => !t.eliminated).length, 24);
 });

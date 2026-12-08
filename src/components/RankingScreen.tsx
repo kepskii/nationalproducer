@@ -74,7 +74,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         if (tab === 'ALL') {
           if (state.episode === 3 && rank > 66) return false;
           if (state.episode === 4 && rank > 33) return false;
-          if (state.episode === 5 && rank > 22) return false;
+          if (state.episode === 5 && rank > 24) return false;
           return true;
         }
         if (tab === 'TOP11') return rank <= 11;
@@ -88,19 +88,23 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
     cardsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Selama pengumuman, daftar peringkat tidak dirender sama sekali agar tidak bocor.
+  if (revealing) {
+    return (
+      <RankReveal
+        trainees={trainees}
+        biasId={state.biasId}
+        episode={state.episode}
+        onDone={() => setRevealing(false)}
+      />
+    );
+  }
+
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
       <BroadcastStudioBackdrop />
 
-      {revealing && (
-        <RankReveal
-          trainees={trainees}
-          biasId={state.biasId}
-          episode={state.episode}
-          onDone={() => setRevealing(false)}
-        />
-      )}
-      {!revealing && farewell && (
+      {farewell && (
         <Farewell
           members={trainees.filter((t) => t.eliminated).slice(0, justOut)}
           biasId={state.biasId}

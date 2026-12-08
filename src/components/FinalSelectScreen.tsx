@@ -28,7 +28,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
   return (
     <CozyCounterShell
       title="Final Debut · Lagu & Nama Grup"
-      subtitle="22 Finalis bersaing untuk Piramida Top 11 Debut!"
+      subtitle="24 Finalis bersaing untuk Piramida Top 11 Debut!"
       coachQuote={
         chosen
           ? `Nama "${debutName || 'XI'}" bakal legendaris!`
@@ -65,7 +65,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
         </button>
       }
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {EP5_SONGS.map((s) => {
           const isSel = songId === s.id;
           const fits = s.fit.includes(bias.arch);
@@ -95,7 +95,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
                   )}
                 </div>
                 <div className="mt-0.5 text-xs font-bold text-purple-800/75">
-                  {s.concept} · 11 vs 11
+                  {s.concept} · 8 member
                 </div>
                 <div className="mt-1 text-xs text-purple-900/70">{s.desc}</div>
               </div>

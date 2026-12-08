@@ -157,12 +157,13 @@ test('full 5-episode progression cuts down 96 -> 66 -> 33 -> 22 -> 11', () => {
 
   // Ep 5: Final Debut Night (11 vs 11) -> 11 Debut
   state.episode = 5;
+  trainees.filter((t) => t.eliminated).slice(0, 2).forEach((t) => (t.eliminated = false)); // comeback
   const surv5Ids = trainees.filter((t) => !t.eliminated && t.id !== biasId).map((t) => t.id);
   state.ep5SupportIds = surv5Ids.slice(0, 3);
   const draw5 = generateEp5TeamsAndBracket(trainees, biasId, state.ep5SupportIds, 0, 'AURORA XI', rng);
-  assert.equal(draw5.teams.length, 2);
-  assert.equal(draw5.teams[0].members.length, 11);
-  assert.equal(draw5.teams[1].members.length, 11);
+  assert.equal(draw5.teams.length, 3);
+  draw5.teams.forEach((t) => assert.equal(t.members.length, 8));
+  assert.equal(new Set(draw5.teams.flatMap((t) => t.members)).size, 24);
 
   state.ep5Teams = draw5.teams;
   state.ep5RhythmScore = 2200;

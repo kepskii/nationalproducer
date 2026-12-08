@@ -39,7 +39,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
         />
       )}
       {!revealing && farewell && (
-        <Farewell members={trainees.slice(11, 22)} biasId={state.biasId} onDone={() => setFarewell(false)} />
+        <Farewell members={trainees.slice(11, 24)} biasId={state.biasId} onDone={() => setFarewell(false)} />
       )}
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
         {/* Hero */}
