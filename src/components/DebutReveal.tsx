@@ -142,7 +142,14 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             style={{ filter: open ? 'none' : 'brightness(0) opacity(.35)' }}
           />
         </div>
-        {open && <div className="dr-speech">“{buildSpeech(t, rank, t.id === biasId, season)}”</div>}
+        {open && (
+          <div className="dr-speech">
+            <div style={{ fontSize: 11, fontWeight: 900, color: '#6b2882', marginBottom: 2, letterSpacing: 0.5 }}>
+              Total Vote Final: {t.points.toLocaleString('id-ID')} Poin
+            </div>
+            “{buildSpeech(t, rank, t.id === biasId, season)}”
+          </div>
+        )}
         {open && history.length > 0 && (
           <svg viewBox="0 0 300 68" style={{ width: '100%', maxHeight: 74, flex: 'none', background: '#fff' }}>
             <polyline fill="none" stroke={PINK} strokeWidth="2" points={history.map((r, i) => `${x(i)},${y(r)}`).join(' ')} />
@@ -157,7 +164,9 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         )}
         <div className="dr-foot">
           <div>
-            <div style={{ fontSize: 12, fontWeight: 800 }}>Peringkat #{rank}{open && ` · ${t.country}`}</div>
+            <div style={{ fontSize: 12, fontWeight: 800 }}>
+              Peringkat #{rank}{open && ` · ${t.country} · ${t.points.toLocaleString('id-ID')} Poin`}
+            </div>
             <div className="dr-name">{open ? t.name : '? ? ?'}</div>
           </div>
           <button type="button" className="dr-btn" onClick={next}>
