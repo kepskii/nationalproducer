@@ -92,6 +92,13 @@ export const EP5_SONGS: Ep5Song[] = [
     fit: ['Ace', 'Perfectionist', 'Ice Princess', 'Quirky', 'Underdog'],
     desc: 'Beat panggung final penuh ledakan karisma, dance break cepat, dan rap ikonik.',
   },
+  {
+    id: 2,
+    title: 'XI: Moonlit Promise',
+    concept: 'Dreamy / Fairytale',
+    fit: ['Sunshine', 'Shy Genius', 'Underdog', 'Leader', 'Quirky'],
+    desc: 'Melodi lembut berkilau dengan koreografi anggun dan ending yang bikin merinding.',
+  },
 ];
 
 export const NPC_GROUP_NAMES = [

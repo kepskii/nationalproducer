@@ -31,7 +31,6 @@ interface Particle {
   color: string;
 }
 
-const SONG_DURATION = 14000;
 const MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 783.99, 880.0, 783.99];
 const LANE_COLORS = ['#772394', '#A855F7', '#E5C158', '#38BDF8'];
 const LANE_KEYS = ['D', 'F', 'J', 'K'];
@@ -48,6 +47,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
+  const SONG_DURATION = phase === 'EP5_FINAL' ? 32000 : 14000;
 
   const [hud, setHud] = useState({
     score: 0,

@@ -119,7 +119,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         ? 'Pilih Lagu Duel'
         : ep === 4
           ? 'Lihat Tim Konsep'
-          : 'Lihat Formasi 11 vs 11 Final';
+          : 'Lihat Formasi 3 Tim Final';
 
   return (
     <CozyCounterShell

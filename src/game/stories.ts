@@ -390,11 +390,11 @@ export function buildEp5Drama(
   const lines: StoryLine[] = [
     {
       speaker: 'MC Nasional (Siaran Langsung Final)',
-      text: `Malam penentuan ${state.ep5DebutName} telah tiba! 22 finalis berdiri untuk terakhir kalinya sebelum 11 anggota debut resmi diumumkan.`,
+      text: `Malam penentuan ${state.ep5DebutName} telah tiba! 24 finalis berdiri untuk terakhir kalinya sebelum 11 anggota debut resmi diumumkan.`,
     },
     {
       speaker: `Perebutan Center "${myT.title}"`,
-      text: `Untuk lagu final beranggotakan 11 orang ini, ${bias.name} dan ${rivalA.name} bersaing menjadi Center Killing Part.`,
+      text: `Untuk lagu final beranggotakan 8 orang ini, ${bias.name} dan ${rivalA.name} bersaing menjadi Center Killing Part.`,
       choices: [
         {
           label: `Dorong ${bias.name} (Bias) sebagai Center Final mutlak`,
@@ -405,7 +405,7 @@ export function buildEp5Drama(
           }),
         },
         {
-          label: `Dual Center ${bias.name} & ${rivalA.name} demi harmoni 11 orang`,
+          label: `Dual Center ${bias.name} & ${rivalA.name} demi harmoni tim`,
           effectHint: '+20 Chemistry · +350 Skor Tim',
           action: (s) => ({
             ep5Chem: s.ep5Chem + 20,
@@ -416,7 +416,7 @@ export function buildEp5Drama(
     },
     {
       speaker: 'Surat Terakhir untuk National Producer',
-      text: 'Kamera menyorot ruang tunggu 22 finalis yang mengenang perjalanan panjang sejak Episode 1.',
+      text: 'Kamera menyorot ruang tunggu 24 finalis yang mengenang perjalanan panjang sejak Episode 1.',
       choices: [
         {
           label: `${bias.name} membacakan surat terima kasih untuk fans K-J-G`,

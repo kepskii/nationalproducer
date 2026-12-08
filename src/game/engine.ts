@@ -413,8 +413,10 @@ export function generateEp5TeamsAndBracket(
     rng
   );
 
-  const myExtra = remaining.slice(0, 7).map((t) => t.id);
-  const rivalMembers = remaining.slice(7).map((t) => t.id);
+  // 3 tim berisi 8 orang
+  const myExtra = remaining.slice(0, 4).map((t) => t.id);
+  const rivals = [remaining.slice(4, 12), remaining.slice(12)].map((g) => g.map((t) => t.id));
+  let nextRival = 0;
   const myFullTeam = [biasId, ...ep5SupportIds, ...myExtra];
 
   const teams: Ep5Team[] = EP5_SONGS.map((s) => {
@@ -428,7 +430,7 @@ export function generateEp5TeamsAndBracket(
       name: isMe
         ? `Tim ${s.title.replace('XI: ', '')} (KAMU)`
         : `Tim ${s.title.replace('XI: ', '')} (RIVAL)`,
-      members: isMe ? myFullTeam : rivalMembers,
+      members: isMe ? myFullTeam : rivals[nextRival++],
       score: 0,
       wonFinal: false,
       mvpName: '',

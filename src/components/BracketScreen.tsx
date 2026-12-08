@@ -209,21 +209,21 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
 
   const renderEp5 = () => {
     const myT = state.ep5Teams.find((t) => t.isPlayer);
-    const rivT = state.ep5Teams.find((t) => !t.isPlayer);
+    const rivals = state.ep5Teams.filter((t) => !t.isPlayer);
     return (
       <>
-        {myT && rivT && (
+        {myT && (
           <div className="rounded-2xl border-2 border-pink-300 bg-gradient-to-r from-pink-50 via-white to-purple-50 p-3 text-center">
             <div className="text-xs font-extrabold text-pink-700">
-              Duel Final 11 vs 11 · Grup Debut: {state.ep5DebutName}
+              Final 3 Lagu × 8 Member · Grup Debut: {state.ep5DebutName}
             </div>
             <div className="font-display text-xl font-extrabold text-[#24103A] sm:text-2xl">
-              "{myT.title}" vs "{rivT.title}"
+              "{myT.title}" vs {rivals.map((r) => `"${r.title}"`).join(' vs ')}
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {state.ep5Teams.map((tm) => (
             <div
               key={tm.songId}

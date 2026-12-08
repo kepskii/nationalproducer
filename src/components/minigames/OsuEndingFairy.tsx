@@ -5,6 +5,7 @@ import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
 
 interface OsuEndingFairyProps {
+  long?: boolean;
   performers?: Trainee[];
   biasId?: string | null;
   stageLabel?: string;
@@ -22,9 +23,10 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
   performers = [],
   biasId = null,
   stageLabel = 'Ending Fairy Close-Up',
+  long = false,
   onFinish,
 }) => {
-  const [timeLeft, setTimeLeft] = useState(7);
+  const [timeLeft, setTimeLeft] = useState(long ? 18 : 7);
   const [score, setScore] = useState(0);
   const [targets, setTargets] = useState<TargetBubble[]>([]);
 
@@ -39,7 +41,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
     const spawnTimers: ReturnType<typeof setTimeout>[] = [];
 
     const spawnNext = () => {
-      if (!active || countRef.current >= 6) return;
+      if (!active || countRef.current >= (long ? 17 : 6)) return;
       countRef.current += 1;
       const id = countRef.current;
       const bubble: TargetBubble = {

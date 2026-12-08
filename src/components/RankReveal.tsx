@@ -3,6 +3,11 @@ import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { playMusic, stopMusic } from '../utils/bgm';
 
+const SPOT_CSS = `
+@keyframes rr-swing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+.rr-spot{position:absolute;top:-4%;width:130px;height:90%;pointer-events:none;transform-origin:top center;background:linear-gradient(180deg,rgba(230,200,255,.55),rgba(150,80,200,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);animation:rr-swing 5s ease-in-out infinite}
+`;
+
 interface RankRevealProps {
   trainees: Trainee[]; // sudah urut peringkat
   biasId: string | null;
@@ -45,18 +50,23 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
       role="dialog"
       aria-modal="true"
       aria-label="Pengumuman peringkat"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/95 px-4 text-center text-white"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 px-4 text-center text-white"
+      style={{ background: '#12041f' }}
     >
-      <button type="button" onClick={onDone} className="absolute right-4 top-4 text-sm font-bold text-white/60">
+      <style>{SPOT_CSS}</style>
+      <i className="rr-spot" style={{ left: '4%' }} />
+      <i className="rr-spot" style={{ left: '38%', animationDelay: '-1.6s' }} />
+      <i className="rr-spot" style={{ right: '4%', animationDelay: '-3s' }} />
+      <button type="button" onClick={onDone} className="absolute right-4 top-4 z-10 text-sm font-bold text-white/60">
         Lewati
       </button>
 
-      <div>
+      <div className="relative">
         <div className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">Episode {episode}</div>
         <div className="font-display text-4xl font-black">{duel ? 'Siapa peringkat 1?' : `Peringkat ${rank}`}</div>
       </div>
 
-      <div className="flex items-start justify-center gap-6">
+      <div className="relative flex items-start justify-center gap-6">
         {cards.map((t) => (
           <div key={t.id} className="flex w-36 flex-col items-center gap-2">
             <div className={open || duel ? '' : 'brightness-0 invert-[0.15]'}>
@@ -79,7 +89,7 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
         type="button"
         onClick={next}
         disabled={!open}
-        className="game-btn-pink rounded-2xl px-8 py-3 font-extrabold disabled:opacity-30"
+        className="game-btn-pink relative rounded-2xl px-8 py-3 font-extrabold disabled:opacity-30"
       >
         {!open ? 'Tunggu...' : duel ? 'Lihat semua peringkat' : 'Lanjut'}
       </button>
