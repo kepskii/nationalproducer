@@ -41,7 +41,7 @@ const CSS = `
 `;
 
 /** Epilog yang berbeda tergantung peringkat akhir bias. */
-export const BiasEnding: React.FC<{ bias: Trainee; rank: number; debutName: string; onDone: () => void }> = ({ bias, rank, debutName, onDone }) => {
+export const BiasEnding: React.FC<{ bias: Trainee; rank: number; debutName: string; extra?: string[]; onDone: () => void }> = ({ bias, rank, debutName, extra = [], onDone }) => {
   const end = endingFor(rank);
   useEffect(() => {
     playMusic(rank <= 5 ? 'glory' : 'sad');
@@ -55,6 +55,9 @@ export const BiasEnding: React.FC<{ bias: Trainee; rank: number; debutName: stri
       <img src={`/portraits/${bias.id}.jpg`} alt="" style={rank > 11 ? { filter: 'grayscale(.6)' } : undefined} />
       <b>{bias.name} · Peringkat #{rank}</b>
       <p>{end.text(bias.name, debutName)}</p>
+      {extra.map((line) => (
+        <p key={line} style={{ opacity: 0.8, fontSize: 14 }}>{line}</p>
+      ))}
       <button type="button" onClick={onDone}>Lihat Formasi Debut</button>
     </div>
   );

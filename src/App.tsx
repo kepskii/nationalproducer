@@ -28,6 +28,7 @@ import {
   buildThemeSongStory,
 } from './game/stories';
 import { resetTopics, shakeRanking, withTopic } from './game/drama';
+import { pickRelations, withRelation } from './game/relations';
 import { GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
@@ -277,15 +278,22 @@ export default function App() {
         ...state,
         phase: 'THEME',
         ep1SupportIds: [...state.supportIds],
+        ...pickRelations(trainees, bias.id),
       };
       setState(nextState);
       setStoryQueue(
-        withTopic(
-          buildThemeSongStory(bias, trainees, nextState.ep1SupportIds),
+        withRelation(
+          withTopic(
+            buildThemeSongStory(bias, trainees, nextState.ep1SupportIds),
+            bias,
+            trainees,
+            null,
+            nextState.ep1SupportIds
+          ),
+          1,
           bias,
           trainees,
-          null,
-          nextState.ep1SupportIds
+          nextState
         )
       );
       setStoryIdx(0);
@@ -382,7 +390,7 @@ export default function App() {
     if (state.episode === 2) {
       const { lines, initPatch } = buildEp2Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 2, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 2 · ${state.ep2GroupName}`,
@@ -393,7 +401,7 @@ export default function App() {
     } else if (state.episode === 3) {
       const { lines, initPatch } = buildEp3Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 3, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 3 · ${state.ep3GroupName}`,
@@ -404,7 +412,7 @@ export default function App() {
     } else if (state.episode === 4) {
       const { lines, initPatch } = buildEp4Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 4, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 4 · ${state.ep4GroupName}`,
@@ -415,7 +423,7 @@ export default function App() {
     } else {
       const { lines, initPatch } = buildEp5Drama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds));
+      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 5, bias, trainees, state));
       setStoryIdx(0);
       setStoryMeta({
         title: `Final · ${state.ep5DebutName}`,

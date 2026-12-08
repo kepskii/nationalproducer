@@ -272,6 +272,10 @@ export interface GameState {
   ep5RhythmAcc: number;
   ep5OsuScore: number;
   finalFinished: boolean;
+  friendId?: string;
+  rivalId?: string;
+  friendBond?: number;
+  rivalBond?: number;
   comebackDone?: boolean; // Special Comeback sudah dimainkan
   twists: string[];
   eliminatedIds: string[];
