@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 
-// Wajah trainee di poster: selang-seling K, J, G. Baris disusun seperti poster survival show.
+// Wajah trainee menyebar mengelilingi logo, simetris kiri-kanan. [x, y, ukuran] pada bidang 390 x 540.
+const LEFT: [number, number, number][] = [
+  [36, 38, 60], [106, 26, 44], [152, 82, 54], [68, 108, 50], [30, 178, 48], [100, 177, 40],
+  [32, 366, 50], [96, 398, 42], [48, 442, 58], [150, 448, 52], [104, 502, 50], [36, 514, 38],
+];
+const SPOTS: [number, number, number][] = [
+  [195, 30, 50],
+  ...LEFT.flatMap(([x, y, d]): [number, number, number][] => [[x, y, d], [390 - x, y, d]]),
+  [195, 510, 46],
+];
+// selang-seling K, J, G
 const face = (i: number) => `${'KJG'[i % 3]}${String(Math.floor(i / 3) + 1).padStart(2, '0')}`;
-
-function rows(sizes: number[], from: number) {
-  let n = from;
-  return sizes.map((size) => Array.from({ length: size }, () => face(n++ % 96)));
-}
-
-const TOP_ROWS = rows([5, 6, 7], 0);
-const BOTTOM_ROWS = rows([7, 6, 5], 18);
 
 const CSS = `
 .lp{min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 10px 14px;overflow-x:clip;color:#35103f;
@@ -20,23 +22,12 @@ const CSS = `
 .lp button{cursor:pointer;font-weight:800;border-radius:10px;border:2px solid #4a154f;background:#fff;color:#35103f;padding:8px 12px;font-size:13px}
 .lp button.lp-main{background:#4a154f;color:#fff;font-size:18px;padding:13px}
 .lp-tag{background:#4a154f;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 22px;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
-.lp-row{display:flex;justify-content:center;gap:4px}
-.lp-row img{width:clamp(38px,11.5vw,70px);aspect-ratio:1;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #7b3a99;animation:lp-pop .5s both}
-.lp-logo{width:min(92vw,460px);height:auto;filter:drop-shadow(0 8px 18px #4a154f55);background:#fff0;margin:2px 0}
+.lp-field{position:relative;width:min(100%,460px);aspect-ratio:390/540;flex:none}
+.lp-field .lp-face{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
+.lp-face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #7b3a99;animation:lp-pop .5s both}
+.lp-logo{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 8px 18px #4a154f55)}
 @keyframes lp-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 `;
-
-const Faces: React.FC<{ list: string[][]; delay: number }> = ({ list, delay }) => (
-  <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-    {list.map((row, r) => (
-      <div className="lp-row" key={r}>
-        {row.map((id, c) => (
-          <img key={id} src={`/portraits/${id}.jpg`} alt="" style={{ animationDelay: `${delay + (r + c) * 0.06}s` }} />
-        ))}
-      </div>
-    ))}
-  </div>
-);
 
 interface TitleScreenProps {
   hasSavedGame: boolean;
@@ -92,9 +83,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       <div className="lp-tag">PROYEK IDOL K · J · G</div>
-      <Faces list={TOP_ROWS} delay={0} />
-      <img className="lp-logo" src="/logo-np.png" alt="National Produce IX" />
-      <Faces list={BOTTOM_ROWS} delay={0.4} />
+      <div className="lp-field">
+        {SPOTS.map(([x, y, d], i) => (
+          <div key={i} className="lp-face" aria-hidden="true" style={{ left: `${x / 3.9}%`, top: `${y / 5.4}%`, width: `${d / 3.9}%` }}>
+            <img src={`/portraits/${face(i)}.jpg`} alt="" style={{ animationDelay: `${i * 0.05}s` }} />
+          </div>
+        ))}
+        <img className="lp-logo" src="/logo-np.png" alt="National Producer XI" />
+      </div>
       <div className="lp-tag">96 KONTESTAN · 11 KURSI DEBUT</div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 'min(100%,340px)' }}>
