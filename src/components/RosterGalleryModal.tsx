@@ -49,12 +49,12 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
     >
       <div className="game-panel flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl sm:h-[90vh] sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-pink-100 px-4 py-3 sm:px-5 sm:py-4">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-neutral-700 px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
-            <h2 className="truncate font-display text-xl font-extrabold text-[#24103A] sm:text-2xl">
+            <h2 className="truncate font-display text-xl font-extrabold text-neutral-100 sm:text-2xl">
               Galeri 96 Peserta
             </h2>
-            <p className="truncate text-xs font-semibold text-pink-700">
+            <p className="truncate text-xs font-semibold text-pink-400">
               32 K-Group · 32 J-Group · 32 G-Group
             </p>
           </div>
@@ -71,12 +71,12 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
         {/* Body */}
         <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
           <div
-            className={`min-h-0 flex-col border-pink-100 p-3 sm:p-4 lg:col-span-8 lg:flex lg:border-r-2 ${
+            className={`min-h-0 flex-col border-neutral-700 p-3 sm:p-4 lg:col-span-8 lg:flex lg:border-r-2 ${
               mobileDetailOpen ? 'hidden' : 'flex flex-1'
             }`}
           >
             <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="grid grid-cols-2 gap-1 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:flex">
+              <div className="grid grid-cols-2 gap-1 rounded-xl border-2 border-neutral-700 bg-neutral-800 p-1 sm:flex">
                 {(
                   [
                     ['ALL', 'Semua (96)'],
@@ -92,7 +92,7 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
                     className={`rounded-lg px-2.5 py-1.5 text-xs font-extrabold whitespace-nowrap ${
                       region === code
                         ? 'bg-pink-600 text-white shadow-sm'
-                        : 'text-purple-900 hover:bg-pink-100'
+                        : 'text-neutral-300 hover:bg-neutral-800'
                     }`}
                   >
                     {label}
@@ -110,7 +110,7 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Cari nama / negara..."
-                  className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-neutral-700 bg-neutral-900 py-1.5 pl-9 pr-3 text-sm font-semibold text-neutral-100 placeholder-purple-400 focus:border-neutral-700 focus:outline-none"
                 />
               </div>
             </div>
@@ -129,15 +129,15 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
                     }}
                     className={`flex flex-col items-center rounded-2xl border-2 p-2.5 text-center transition-transform active:scale-95 ${
                       isSelected
-                        ? 'border-pink-500 bg-pink-50 ring-2 ring-pink-300'
-                        : 'border-purple-100 bg-white hover:border-pink-300'
+                        ? 'border-neutral-700 bg-neutral-800 ring-2 ring-neutral-700'
+                        : 'border-neutral-700 bg-neutral-900 hover:border-neutral-700'
                     } ${t.eliminated ? 'opacity-55' : ''}`}
                   >
                     <CharacterPortrait trainee={t} size="sm" showCrown={isBias} />
-                    <div className="mt-1.5 w-full truncate text-xs font-extrabold text-[#24103A]">
+                    <div className="mt-1.5 w-full truncate text-xs font-extrabold text-neutral-100">
                       {t.name}
                     </div>
-                    <div className="w-full truncate text-[10px] font-semibold text-purple-800/75">
+                    <div className="w-full truncate text-[10px] font-semibold text-neutral-300">
                       {t.country} · {gradesRevealed ? t.grade : '?'}
                     </div>
                   </button>
@@ -171,28 +171,28 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
                     size="xl"
                     showCrown={activeTrainee.id === biasId}
                   />
-                  <h3 className="mt-3 font-display text-3xl font-extrabold text-[#24103A]">
+                  <h3 className="mt-3 font-display text-3xl font-extrabold text-neutral-100">
                     {activeTrainee.name}
                   </h3>
-                  <div className="text-xs font-bold text-pink-700">
+                  <div className="text-xs font-bold text-pink-400">
                     {activeTrainee.country} · {activeTrainee.age} Thn · {activeTrainee.pos}
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs font-semibold leading-relaxed text-[#24103A]">
+                <div className="mt-4 rounded-2xl border-2 border-neutral-700 bg-neutral-900 p-3.5 text-xs font-semibold leading-relaxed text-neutral-100">
                   {activeTrainee.bio}
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border-2 border-pink-200 bg-white p-2.5 text-center">
-                    <div className="text-[11px] font-bold text-purple-800/75">Kelas</div>
-                    <div className="font-mono-num text-lg font-extrabold text-[#24103A]">
+                  <div className="rounded-xl border-2 border-neutral-700 bg-neutral-900 p-2.5 text-center">
+                    <div className="text-[11px] font-bold text-neutral-300">Kelas</div>
+                    <div className="font-mono-num text-lg font-extrabold text-neutral-100">
                       {gradesRevealed ? activeTrainee.grade : '?'}
                     </div>
                   </div>
-                  <div className="rounded-xl border-2 border-pink-200 bg-white p-2.5 text-center">
-                    <div className="text-[11px] font-bold text-purple-800/75">Vote</div>
-                    <div className="font-mono-num text-lg font-extrabold text-pink-600">
+                  <div className="rounded-xl border-2 border-neutral-700 bg-neutral-900 p-2.5 text-center">
+                    <div className="text-[11px] font-bold text-neutral-300">Vote</div>
+                    <div className="font-mono-num text-lg font-extrabold text-pink-400">
                       {activeTrainee.points.toLocaleString('id-ID')}
                     </div>
                   </div>

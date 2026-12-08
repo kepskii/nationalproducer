@@ -120,12 +120,12 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-4 rounded-3xl p-3.5 sm:p-6">
         {/* Header & Primary Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-neutral-700 pb-3">
           <div className="min-w-0">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-pink-400">
               Siaran Evaluasi · Episode {state.episode}
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
+            <h1 className="font-display text-2xl font-extrabold text-neutral-100 sm:text-3xl">
               {headerTitle}
             </h1>
           </div>
@@ -165,7 +165,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 
         {/* Bias Broadcast Status Banner */}
         {bias && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-pink-200 bg-gradient-to-r from-pink-50 via-white to-purple-50 px-3.5 py-2.5 text-xs font-extrabold text-[#24103A]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-neutral-700 bg-neutral-900    px-3.5 py-2.5 text-xs font-extrabold text-neutral-100">
             <div className="flex items-center gap-2.5">
               <CharacterPortrait trainee={bias} size="xs" showCrown />
               <span>
@@ -173,7 +173,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               </span>
             </div>
             {state.twists[0] && (
-              <span className="rounded-full border border-pink-200 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-pink-700">
+              <span className="rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-[11px] font-extrabold text-pink-400">
                 {state.twists[0]}
               </span>
             )}
@@ -190,7 +190,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         {/* Filter Tabs */}
         <div
           ref={cardsAnchorRef}
-          className="flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border-2 border-purple-200 bg-purple-50/70 p-1 sm:w-auto sm:self-start"
+          className="flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border-2 border-neutral-700 bg-neutral-800 p-1 sm:w-auto sm:self-start"
         >
           {(
             [
@@ -208,7 +208,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               className={`rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap ${
                 tab === code
                   ? 'bg-pink-600 text-white shadow-sm'
-                  : 'text-purple-900 hover:bg-pink-100'
+                  : 'text-neutral-300 hover:bg-neutral-800'
               }`}
             >
               {label}
@@ -223,16 +223,16 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               state.ep2Bracket.map((m, idx) => (
                 <div
                   key={m.song.id}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  className="rounded-2xl border-2 border-neutral-700 bg-neutral-900 p-3.5 text-xs shadow-sm"
                 >
-                  <div className="font-extrabold text-[#24103A]">
+                  <div className="font-extrabold text-neutral-100">
                     {idx + 1}. {m.song.title}
                   </div>
-                  <div className="mt-1.5 flex justify-between font-bold text-pink-700">
+                  <div className="mt-1.5 flex justify-between font-bold text-pink-400">
                     <span>{m.teamA.name}</span>
                     <span className="font-mono-num">{m.teamA.score} pts</span>
                   </div>
-                  <div className="flex justify-between font-semibold text-purple-800/80">
+                  <div className="flex justify-between font-semibold text-neutral-300">
                     <span>{m.teamB.name}</span>
                     <span className="font-mono-num">{m.teamB.score} pts</span>
                   </div>
@@ -242,14 +242,14 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               state.ep3Teams.map((tm) => (
                 <div
                   key={tm.songId}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  className="rounded-2xl border-2 border-neutral-700 bg-neutral-900 p-3.5 text-xs shadow-sm"
                 >
-                  <div className="flex items-center justify-between font-extrabold text-[#24103A]">
+                  <div className="flex items-center justify-between font-extrabold text-neutral-100">
                     <span>{tm.name}</span>
                     <span className="font-mono-num">{tm.score} pts</span>
                   </div>
                   {tm.wonPos && (
-                    <div className="mt-1 inline-flex items-center gap-1 font-bold text-pink-600">
+                    <div className="mt-1 inline-flex items-center gap-1 font-bold text-pink-400">
                       <Trophy className="h-3.5 w-3.5" /> Juara {tm.pos}
                     </div>
                   )}
@@ -259,9 +259,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               state.ep4Teams.map((tm) => (
                 <div
                   key={tm.conceptId}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  className="rounded-2xl border-2 border-neutral-700 bg-neutral-900 p-3.5 text-xs shadow-sm"
                 >
-                  <div className="flex items-center justify-between font-extrabold text-[#24103A]">
+                  <div className="flex items-center justify-between font-extrabold text-neutral-100">
                     <span>{tm.name} · {tm.title}</span>
                     <span className="font-mono-num">{tm.score} pts</span>
                   </div>
@@ -271,9 +271,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               state.ep5Teams.map((tm) => (
                 <div
                   key={tm.songId}
-                  className="rounded-2xl border-2 border-pink-200 bg-white p-3.5 text-xs shadow-sm"
+                  className="rounded-2xl border-2 border-neutral-700 bg-neutral-900 p-3.5 text-xs shadow-sm"
                 >
-                  <div className="flex items-center justify-between font-extrabold text-[#24103A]">
+                  <div className="flex items-center justify-between font-extrabold text-neutral-100">
                     <span>{tm.title}</span>
                     <span className="font-mono-num">{tm.score} pts</span>
                   </div>

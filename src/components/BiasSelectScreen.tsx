@@ -58,16 +58,16 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           <div className="flex items-center gap-2.5">
             <CharacterPortrait trainee={selectedBias} size="xs" showCrown />
             <div>
-              <div className="text-sm font-extrabold text-[#24103A]">
+              <div className="text-sm font-extrabold text-neutral-100">
                 {selectedBias.name} ({selectedBias.country})
               </div>
-              <div className="text-xs font-semibold text-pink-700">
+              <div className="text-xs font-semibold text-pink-400">
                 {selectedBias.pos} · {selectedBias.arch}
               </div>
             </div>
           </div>
         ) : (
-          <div className="text-xs font-bold text-purple-900/70">
+          <div className="text-xs font-bold text-neutral-300">
             Belum ada Bias dipilih (0/1)
           </div>
         )
@@ -89,7 +89,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
     >
       {/* Filter Row */}
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:flex">
+        <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-neutral-700 bg-neutral-800 p-1 sm:flex">
           {(
             [
               ['ALL', 'Semua'],
@@ -105,7 +105,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
               className={`rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-colors whitespace-nowrap ${
                 region === code
                   ? 'bg-pink-600 text-white shadow-sm'
-                  : 'text-purple-900 hover:bg-pink-100'
+                  : 'text-neutral-300 hover:bg-neutral-800'
               }`}
             >
               {label}
@@ -124,7 +124,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama / negara..."
-            className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
+            className="w-full rounded-xl border-2 border-neutral-700 bg-neutral-900 py-1.5 pl-9 pr-3 text-sm font-semibold text-neutral-100 placeholder-purple-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
       </div>
@@ -140,18 +140,18 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
               onClick={() => onSelectBias(t.id)}
               className={`flex flex-col items-center rounded-2xl border-2 p-3 text-center transition-transform active:scale-95 ${
                 isSel
-                  ? 'border-pink-500 bg-pink-50 shadow-md ring-2 ring-pink-300'
-                  : 'border-purple-100 bg-white hover:border-pink-300 hover:bg-pink-50/40'
+                  ? 'border-neutral-700 bg-neutral-800 shadow-md ring-2 ring-neutral-700'
+                  : 'border-neutral-700 bg-neutral-900 hover:border-neutral-700 hover:bg-neutral-800'
               }`}
             >
               <CharacterPortrait trainee={t} size="md" showCrown={isSel} />
               <div className="mt-2 flex w-full items-center justify-center gap-1">
-                <span className="truncate text-xs font-extrabold text-[#24103A] sm:text-sm">
+                <span className="truncate text-xs font-extrabold text-neutral-100 sm:text-sm">
                   {t.name}
                 </span>
-                {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-600" />}
+                {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-400" />}
               </div>
-              <div className="mt-0.5 w-full truncate text-[11px] font-semibold text-purple-800/75">
+              <div className="mt-0.5 w-full truncate text-[11px] font-semibold text-neutral-300">
                 {t.country} · {t.pos}
               </div>
             </button>

@@ -24,10 +24,10 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
 
         <div className="mt-5 flex flex-col items-center">
           <CharacterPortrait trainee={bias} size="xl" showCrown />
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-[#24103A]">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-neutral-100">
             {bias.name}
           </h1>
-          <div className="mt-0.5 text-xs font-extrabold uppercase tracking-wider text-pink-600">
+          <div className="mt-0.5 text-xs font-extrabold uppercase tracking-wider text-pink-400">
             {bias.country} · {bias.pos}
           </div>
         </div>
@@ -46,12 +46,12 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-pink-400 bg-pink-50 px-4 py-1 text-sm font-extrabold text-pink-700 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-neutral-700 bg-neutral-800 px-4 py-1 text-sm font-extrabold text-pink-400 shadow-sm">
             Penempatan Awal: Kelas {bias.grade}
           </div>
         </div>
 
-        <p className="mx-auto max-w-md text-sm font-bold text-[#3B0764]">
+        <p className="mx-auto max-w-md text-sm font-bold text-neutral-100">
           {message}
         </p>
 

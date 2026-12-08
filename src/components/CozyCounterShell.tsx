@@ -47,12 +47,12 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-1 items-center gap-6">
         <div className="game-panel flex w-full flex-1 flex-col justify-between rounded-2xl p-4 sm:rounded-3xl sm:p-6">
           {/* Header */}
-          <div className="border-b-2 border-pink-100 pb-2.5 sm:pb-3">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#24103A] sm:text-3xl">
+          <div className="border-b-2 border-neutral-700 pb-2.5 sm:pb-3">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-neutral-100 sm:text-3xl">
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-0.5 text-xs font-semibold text-purple-900/75 sm:text-sm">
+              <p className="mt-0.5 text-xs font-semibold text-neutral-300 sm:text-sm">
                 {subtitle}
               </p>
             )}
@@ -63,7 +63,7 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
 
           {/* Footer Action Strip */}
           {(bottomLeft || bottomRight) && (
-            <div className="flex flex-col gap-3 border-t-2 border-pink-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t-2 border-neutral-700 pt-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">{bottomLeft}</div>
               <div className="flex shrink-0 items-center gap-2 sm:justify-end">
                 {bottomRight}
