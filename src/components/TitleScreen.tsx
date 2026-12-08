@@ -148,7 +148,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
         {/* User-Provided National Producer Logo Emblem */}
         <div className="flex items-center justify-center">
-          <div className="animate-cozy-float relative h-44 w-44 overflow-hidden rounded-[2rem] border-2 border-neutral-700 bg-[#0D051A] sm:h-60 sm:w-60 lg:h-72 lg:w-72">
+          <div className="animate-cozy-float relative h-44 w-44 overflow-hidden rounded-[2rem] border-2 border-pink-300/70 bg-[#0D051A] shadow-[0_0_45px_rgba(236,72,153,0.45)] sm:h-60 sm:w-60 lg:h-72 lg:w-72">
             <img
               src={NP_LOGO_IMG}
               alt="Logo National Producer"

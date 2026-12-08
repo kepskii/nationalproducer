@@ -64,7 +64,7 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
   const isHyped = combo >= 4;
 
   return (
-    <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-2xl border-2 border-neutral-700 bg-[#140726] shadow-lg sm:h-36">
+    <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-2xl border-2 border-pink-400/70 bg-[#140726] shadow-lg sm:h-36">
       {/* Arena Stage Camera Feed Backdrop */}
       <img
         src={CONCERT_ARENA_BG}
@@ -97,7 +97,7 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
           <span className="max-w-[190px] truncate sm:max-w-xs">{stageLabel}</span>
         </span>
         {isHyped ? (
-          <span className="inline-flex items-center gap-1 rounded bg-amber-400 px-2 py-0.5 text-neutral-100 shadow">
+          <span className="inline-flex items-center gap-1 rounded bg-amber-400 px-2 py-0.5 text-[#24103A] shadow">
             <Sparkles className="h-3 w-3" />
             FEVER {combo}x
           </span>
@@ -129,8 +129,8 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
               <div
                 className={`rounded-full p-0.5 transition-transform ${
                   isCenter
-                    ? 'bg-neutral-900    shadow-[0_0_16px_rgba(255,77,157,0.85)]'
-                    : 'bg-neutral-900 shadow-md'
+                    ? 'bg-gradient-to-b from-amber-300 via-pink-400 to-purple-500 shadow-[0_0_16px_rgba(255,77,157,0.85)]'
+                    : 'bg-white/80 shadow-md'
                 }`}
               >
                 <CharacterPortrait

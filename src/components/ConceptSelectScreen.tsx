@@ -39,7 +39,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
           <label
             htmlFor="ep4-group-name"
-            className="text-xs font-extrabold text-neutral-300 whitespace-nowrap"
+            className="text-xs font-extrabold text-purple-900 whitespace-nowrap"
           >
             Nama Tim:
           </label>
@@ -50,7 +50,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
             value={groupName}
             onChange={(e) => onChangeGroupName(e.target.value)}
             placeholder="Nama tim konsep..."
-            className="w-full rounded-xl border-2 border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm font-bold text-neutral-100 focus:border-neutral-700 focus:outline-none sm:w-52"
+            className="w-full rounded-xl border-2 border-pink-200 bg-white px-3 py-1.5 text-sm font-bold text-[#24103A] focus:border-pink-500 focus:outline-none sm:w-52"
           />
         </div>
       }
@@ -76,25 +76,25 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
               onClick={() => onSelectConcept(c.id)}
               className={`flex items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition-transform active:scale-95 ${
                 isSel
-                  ? 'border-neutral-700 bg-neutral-800 shadow-md ring-2 ring-neutral-700'
-                  : 'border-neutral-700 bg-neutral-900 hover:border-neutral-700'
+                  ? 'border-pink-500 bg-pink-50 shadow-md ring-2 ring-pink-300'
+                  : 'border-purple-100 bg-white hover:border-pink-300'
               }`}
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-900   text-pink-400">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-pink-200 bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600">
                 <Disc3 className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-extrabold text-neutral-100">
+                  <span className="truncate text-sm font-extrabold text-[#24103A]">
                     {c.title}
                   </span>
                   {biasFits && (
-                    <span className="shrink-0 rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] font-extrabold text-pink-400">
+                    <span className="shrink-0 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-extrabold text-pink-700">
                       Cocok Bias
                     </span>
                   )}
                 </div>
-                <div className="truncate text-xs font-semibold text-neutral-300">
+                <div className="truncate text-xs font-semibold text-purple-800/75">
                   {c.concept}
                 </div>
               </div>

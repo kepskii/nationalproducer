@@ -24,13 +24,13 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
     return (
       <>
         {myMatch && (
-          <div className="rounded-2xl border-2 border-neutral-700 bg-neutral-800 p-4">
-            <div className="mb-3 text-center text-xs font-extrabold uppercase tracking-wider text-pink-400">
+          <div className="rounded-2xl border-2 border-pink-200 bg-pink-50/70 p-4">
+            <div className="mb-3 text-center text-xs font-extrabold uppercase tracking-wider text-pink-700">
               Duel Lagu "{myMatch.song.title}"
             </div>
             <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-11">
-              <div className="rounded-xl border-2 border-neutral-700 bg-neutral-900 p-3 md:col-span-5">
-                <div className="text-xs font-extrabold text-pink-400">
+              <div className="rounded-xl border-2 border-pink-400 bg-white p-3 md:col-span-5">
+                <div className="text-xs font-extrabold text-pink-700">
                   {myMatch.teamA.name} (Kamu · {myMatch.teamA.members.length})
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -40,23 +40,23 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
                     return (
                       <div
                         key={id}
-                        className="flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs font-bold text-neutral-100"
+                        className="flex items-center gap-1 rounded-lg border border-pink-200 bg-pink-50/60 px-2 py-1 text-xs font-bold text-[#24103A]"
                       >
                         <CharacterPortrait trainee={m} size="xs" showCrown={id === state.biasId} />
                         <span>{m.name}</span>
-                        <span className="font-mono-num text-[10px] text-pink-400">{m.grade}</span>
+                        <span className="font-mono-num text-[10px] text-pink-700">{m.grade}</span>
                       </div>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="text-center font-display text-2xl font-black text-pink-400 md:col-span-1">
+              <div className="text-center font-display text-2xl font-black text-pink-600 md:col-span-1">
                 VS
               </div>
 
-              <div className="rounded-xl border-2 border-neutral-700 bg-neutral-900 p-3 md:col-span-5">
-                <div className="text-xs font-extrabold text-neutral-300">
+              <div className="rounded-xl border-2 border-purple-200 bg-white p-3 md:col-span-5">
+                <div className="text-xs font-extrabold text-purple-900">
                   {myMatch.teamB.name} (Rival · {myMatch.teamB.members.length})
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -66,11 +66,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
                     return (
                       <div
                         key={id}
-                        className="flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs font-bold text-neutral-100"
+                        className="flex items-center gap-1 rounded-lg border border-purple-100 bg-purple-50/40 px-2 py-1 text-xs font-bold text-[#24103A]"
                       >
                         <CharacterPortrait trainee={m} size="xs" />
                         <span>{m.name}</span>
-                        <span className="font-mono-num text-[10px] text-neutral-300">{m.grade}</span>
+                        <span className="font-mono-num text-[10px] text-purple-700">{m.grade}</span>
                       </div>
                     );
                   })}
@@ -86,14 +86,14 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
               key={m.song.id}
               className={`rounded-xl border-2 p-3 text-xs ${
                 m.isMyMatch
-                  ? 'border-neutral-700 bg-neutral-800'
-                  : 'border-neutral-700 bg-neutral-900'
+                  ? 'border-pink-400 bg-pink-50'
+                  : 'border-purple-100 bg-white'
               }`}
             >
-              <div className="font-extrabold text-neutral-100">
+              <div className="font-extrabold text-[#24103A]">
                 {idx + 1}. {m.song.title}
               </div>
-              <div className="mt-1 font-semibold text-neutral-300">
+              <div className="mt-1 font-semibold text-purple-800/80">
                 {m.teamA.name} ({m.teamA.members.length}) vs {m.teamB.name} ({m.teamB.members.length})
               </div>
             </div>
@@ -108,11 +108,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
     return (
       <>
         {myT && (
-          <div className="rounded-2xl border-2 border-neutral-700 bg-neutral-800 p-4 text-center">
-            <div className="text-xs font-extrabold text-pink-400">
+          <div className="rounded-2xl border-2 border-pink-400 bg-pink-50/70 p-4 text-center">
+            <div className="text-xs font-extrabold text-pink-700">
               Unit {myT.pos} · "{myT.title}"
             </div>
-            <div className="mt-0.5 font-display text-2xl font-extrabold text-neutral-100">
+            <div className="mt-0.5 font-display text-2xl font-extrabold text-[#24103A]">
               {myT.name}
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -122,11 +122,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
                 return (
                   <div
                     key={id}
-                    className="flex items-center gap-1.5 rounded-xl border-2 border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-bold text-neutral-100"
+                    className="flex items-center gap-1.5 rounded-xl border-2 border-pink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#24103A]"
                   >
                     <CharacterPortrait trainee={m} size="xs" showCrown={id === state.biasId} />
                     <span>{m.name}</span>
-                    <span className="font-mono-num text-[10px] text-pink-400">{m.grade}</span>
+                    <span className="font-mono-num text-[10px] text-pink-700">{m.grade}</span>
                   </div>
                 );
               })}
@@ -139,13 +139,13 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
             <div
               key={tm.songId}
               className={`rounded-xl border-2 p-3 text-xs ${
-                tm.isPlayer ? 'border-neutral-700 bg-neutral-800' : 'border-neutral-700 bg-neutral-900'
+                tm.isPlayer ? 'border-pink-400 bg-pink-50' : 'border-purple-100 bg-white'
               }`}
             >
-              <div className="font-extrabold text-neutral-100">
+              <div className="font-extrabold text-[#24103A]">
                 {tm.name} {tm.isPlayer ? '(Kamu)' : ''}
               </div>
-              <div className="font-semibold text-neutral-300">
+              <div className="font-semibold text-purple-800/75">
                 {tm.pos} · "{tm.title}" · {tm.members.length} Org
               </div>
             </div>
@@ -160,11 +160,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
     return (
       <>
         {myT && (
-          <div className="rounded-2xl border-2 border-neutral-700 bg-neutral-800 p-4 text-center">
-            <div className="text-xs font-extrabold text-pink-400">
+          <div className="rounded-2xl border-2 border-pink-400 bg-pink-50/70 p-4 text-center">
+            <div className="text-xs font-extrabold text-pink-700">
               {myT.concept} · "{myT.title}"
             </div>
-            <div className="mt-0.5 font-display text-2xl font-extrabold text-neutral-100">
+            <div className="mt-0.5 font-display text-2xl font-extrabold text-[#24103A]">
               {myT.name}
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -174,11 +174,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
                 return (
                   <div
                     key={id}
-                    className="flex items-center gap-1.5 rounded-xl border-2 border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-bold text-neutral-100"
+                    className="flex items-center gap-1.5 rounded-xl border-2 border-pink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#24103A]"
                   >
                     <CharacterPortrait trainee={m} size="xs" showCrown={id === state.biasId} />
                     <span>{m.name}</span>
-                    <span className="font-mono-num text-[10px] text-pink-400">{m.grade}</span>
+                    <span className="font-mono-num text-[10px] text-pink-700">{m.grade}</span>
                   </div>
                 );
               })}
@@ -191,13 +191,13 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
             <div
               key={tm.conceptId}
               className={`rounded-xl border-2 p-3 text-xs ${
-                tm.isPlayer ? 'border-neutral-700 bg-neutral-800' : 'border-neutral-700 bg-neutral-900'
+                tm.isPlayer ? 'border-pink-400 bg-pink-50' : 'border-purple-100 bg-white'
               }`}
             >
-              <div className="font-extrabold text-neutral-100">
+              <div className="font-extrabold text-[#24103A]">
                 {tm.name} {tm.isPlayer ? '(Kamu)' : ''}
               </div>
-              <div className="font-semibold text-neutral-300">
+              <div className="font-semibold text-purple-800/75">
                 "{tm.title}" · {tm.members.length} Org
               </div>
             </div>
@@ -213,11 +213,11 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
     return (
       <>
         {myT && rivT && (
-          <div className="rounded-2xl border-2 border-neutral-700 bg-neutral-900    p-3 text-center">
-            <div className="text-xs font-extrabold text-pink-400">
+          <div className="rounded-2xl border-2 border-pink-300 bg-gradient-to-r from-pink-50 via-white to-purple-50 p-3 text-center">
+            <div className="text-xs font-extrabold text-pink-700">
               Duel Final 11 vs 11 · Grup Debut: {state.ep5DebutName}
             </div>
-            <div className="font-display text-xl font-extrabold text-neutral-100 sm:text-2xl">
+            <div className="font-display text-xl font-extrabold text-[#24103A] sm:text-2xl">
               "{myT.title}" vs "{rivT.title}"
             </div>
           </div>
@@ -228,14 +228,14 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
             <div
               key={tm.songId}
               className={`rounded-2xl border-2 p-3.5 ${
-                tm.isPlayer ? 'border-neutral-700 bg-neutral-800' : 'border-neutral-700 bg-neutral-900'
+                tm.isPlayer ? 'border-pink-400 bg-pink-50/70' : 'border-purple-200 bg-white'
               }`}
             >
-              <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-neutral-100">
+              <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-[#24103A]">
                 <span>
                   {tm.name} ({tm.members.length} Finalis)
                 </span>
-                <span className="text-pink-400">{tm.concept}</span>
+                <span className="text-pink-700">{tm.concept}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {tm.members.map((id) => {
@@ -244,7 +244,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
                   return (
                     <div
                       key={id}
-                      className="flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-900 px-2 py-1 text-xs font-bold text-neutral-100"
+                      className="flex items-center gap-1 rounded-lg border border-purple-100 bg-white px-2 py-1 text-xs font-bold text-[#24103A]"
                     >
                       <CharacterPortrait trainee={m} size="xs" showCrown={id === state.biasId} />
                       <span>{m.name}</span>
@@ -286,12 +286,12 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
       </div>
 
       <div className="game-panel relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col gap-4 rounded-3xl p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-neutral-700 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-pink-400">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
               Formasi Tim · Episode {state.episode}
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-neutral-100 sm:text-3xl">
+            <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               Susunan Panggung
             </h1>
           </div>

@@ -67,6 +67,7 @@ export interface Trainee {
   points: number;
   playerPoints: number;
   prevRank: number | null;
+  history?: number[]; // peringkat per episode
   lastEvent: string;
   eliminated: boolean;
   appearance: TraineeAppearance;
