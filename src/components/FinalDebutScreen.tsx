@@ -6,6 +6,9 @@ import { Top11PyramidStage } from './ProduceRankingVisuals';
 import { TitleStageBackdrop } from './SceneArt';
 import { DebutReveal } from './DebutReveal';
 import { Farewell } from './Farewell';
+import { BiasEnding } from './BiasEnding';
+import { relationEpilogue } from '../game/relations';
+import { shareResultCard } from '../utils/shareCard';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
@@ -22,6 +25,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
 }) => {
   const [revealing, setRevealing] = useState(true);
   const [farewell, setFarewell] = useState(true);
+  const [ending, setEnding] = useState(true);
   const centerMember = trainees[0];
   const bias = trainees.find((t) => t.id === state.biasId)!;
   const biasRank = trainees.findIndex((t) => t.id === state.biasId) + 1;
@@ -40,6 +44,9 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
       )}
       {!revealing && farewell && (
         <Farewell members={trainees.slice(11, 24)} biasId={state.biasId} onDone={() => setFarewell(false)} />
+      )}
+      {!revealing && !farewell && ending && (
+        <BiasEnding bias={bias} rank={biasRank} debutName={state.ep5DebutName} extra={relationEpilogue(trainees, state)} onDone={() => setEnding(false)} />
       )}
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
         {/* Hero */}
@@ -98,6 +105,13 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
 
         {/* Actions */}
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => void shareResultCard(trainees, state.ep5DebutName, state.biasId)}
+            className="game-btn-pink rounded-2xl px-6 py-3 text-sm font-extrabold"
+          >
+            Bagikan Hasil
+          </button>
           <button
             type="button"
             onClick={onViewFullRanking}
