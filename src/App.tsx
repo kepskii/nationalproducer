@@ -167,6 +167,8 @@ export default function App() {
           mergedState.eliminatedIds.length === 63
         ) {
           setScreen('CONCEPT');
+        } else if (mergedState.episode === 5 && mergedState.comebackDone === false) {
+          setScreen('SECOND_CHANCE');
         } else if (mergedState.episode === 5 && !mergedState.finalFinished) {
           setScreen('FINAL');
         } else if (mergedState.episode === 5 && mergedState.finalFinished) {
@@ -593,6 +595,7 @@ export default function App() {
         episode: 5,
         ep5SongId: null,
         finalFinished: false,
+        comebackDone: false,
         supportIds: [],
       };
       setTrainees(wc.trainees);
@@ -722,7 +725,7 @@ export default function App() {
           onConfirmSupport={handleConfirmSupport}
           onBack={() => {
             if (state.episode === 1) setScreen('REVEAL');
-            else if (state.episode === 2) setScreen('RANKING');
+            else if (state.episode === 2) setScreen('TITLE');
             else if (state.episode === 4) setScreen('CONCEPT');
             else if (state.episode === 5) setScreen('FINAL');
             else setScreen('TITLE');
@@ -807,7 +810,7 @@ export default function App() {
             setState((prev) => ({ ...prev, episode: 4, supportIds: [] }));
             setScreen('SUPPORT');
           }}
-          onBack={() => setScreen('RANKING')}
+          onBack={() => setScreen('TITLE')}
         />
       )}
 
@@ -826,7 +829,7 @@ export default function App() {
             setState((prev) => ({ ...prev, episode: 5, supportIds: [] }));
             setScreen('SUPPORT');
           }}
-          onBack={() => setScreen('RANKING')}
+          onBack={() => setScreen('TITLE')}
         />
       )}
 
@@ -841,7 +844,7 @@ export default function App() {
           trainees={trainees}
           biasId={state.biasId}
           onDone={(next) => {
-            const nextState = { ...state, eliminatedIds: next.filter((t) => t.eliminated).map((t) => t.id) };
+            const nextState = { ...state, comebackDone: true, eliminatedIds: next.filter((t) => t.eliminated).map((t) => t.id) };
             setTrainees(next);
             setState(nextState);
             persistProgress(next, nextState);
