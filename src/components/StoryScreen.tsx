@@ -125,7 +125,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           <Host speaker={line.speaker} talking={talking} />
         </div>
         {/* Angled Speaker Tag */}
-        <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#FF3B9A] to-[#DB2777] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
+        <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#9c17cb] to-[#762892] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
           {line.speaker}
         </div>
 

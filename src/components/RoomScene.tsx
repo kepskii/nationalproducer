@@ -54,7 +54,7 @@ const CSS = `
 .rs-wall{position:absolute;inset:0 0 48% 0;background:#585377}
 .rs-floor{position:absolute;inset:52% 0 0 0;background:repeating-linear-gradient(90deg,#b98e6d 0 38px,#a87f60 38px 40px)}
 .rs-board{position:absolute;left:34%;top:20px;width:34%;height:90px;background:#fff;border:4px solid #d9d4e8;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-bottom:8px}
-.rs-board i{width:12px;background:#f0609e}
+.rs-board i{width:12px;background:#9f29c9}
 .rs-table{position:absolute;left:36%;right:6%;bottom:62px;height:46px;border-radius:12px;background:#6d4a38;box-shadow:0 10px 0 #4d3226}
 .rs-ribbon{position:absolute;left:0;right:12%;bottom:10px;padding:8px 14px;background:#3a2440;color:#fff;font-weight:900;font-size:15px;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%)}
 `;

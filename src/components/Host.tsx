@@ -17,7 +17,7 @@ function lookFor(speaker: string): Look {
   if (/MC|National Producer/i.test(speaker)) return { hair: '#2b1d16', suit: '#26345e', prop: 'mic' };
   if (/Narator/i.test(speaker)) return { hair: '#5a3550', suit: '#7a4fb5', prop: 'book' };
   if (/Sutradara|Produser/i.test(speaker)) return { hair: '#1c1c24', suit: '#33333d', prop: 'clap' };
-  return { hair: '#6b3f22', suit: '#c4386f', prop: 'note' }; // mentor, pelatih, dan kejadian asrama
+  return { hair: '#6b3f22', suit: '#6e3283', prop: 'note' }; // mentor, pelatih, dan kejadian asrama
 }
 
 /** Pembawa acara beranimasi: berkedip, bicara, dan menggerakkan tangan. */
@@ -32,7 +32,7 @@ export const Host: React.FC<{ speaker: string; talking: boolean; size?: number }
       <path d="M20 52C14 22 34 12 52 14c20 0 34 14 28 40-6-8-10-14-12-22-12 12-30 18-48 20z" fill={l.hair} />
       <ellipse className="eye" cx="39" cy="52" rx="3.5" ry="5" fill="#241824" />
       <ellipse className="eye" cx="61" cy="52" rx="3.5" ry="5" fill="#241824" />
-      <ellipse className={talking ? 'talk' : ''} cx="50" cy="66" rx="6" ry={talking ? 4.5 : 1.6} fill="#a83b55" />
+      <ellipse className={talking ? 'talk' : ''} cx="50" cy="66" rx="6" ry={talking ? 4.5 : 1.6} fill="#613271" />
       <g className="arm">
         <path d="M70 90l14 4-4 14-14-6z" fill={l.suit} />
         {l.prop === 'mic' && <g><rect x="76" y="72" width="6" height="24" fill="#333" /><circle cx="79" cy="70" r="8" fill="#b8bcc8" /></g>}

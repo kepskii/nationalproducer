@@ -9,11 +9,11 @@ const INFO: Record<BonusKind, [string, string]> = {
 };
 
 const CSS = `
-.bg{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(180deg,#2a0b3f,#8d2169);color:#fff;text-align:center}
+.bg{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(180deg,#2a0b3f,#4e205e);color:#fff;text-align:center}
 .bg button{border:0;border-radius:12px;font-weight:900;cursor:pointer;touch-action:manipulation}
-.bg-cta{background:#ec4899;color:#fff;padding:12px 28px;font-size:16px}
+.bg-cta{background:#9127b7;color:#fff;padding:12px 28px;font-size:16px}
 .bg-grid{display:grid;gap:8px;width:100%;max-width:340px}
-.bg-card{aspect-ratio:1;font-size:30px;background:#ffd6ea;color:#a5155f}
+.bg-card{aspect-ratio:1;font-size:30px;background:#f2dafb;color:#57196c}
 .bg-bar{position:relative;width:100%;max-width:340px;height:36px;border-radius:99px;background:#fff;overflow:hidden}
 `;
 
@@ -79,7 +79,7 @@ const Lightstick: React.FC<{ onEnd: (r: number) => void }> = ({ onEnd }) => {
               type="button"
               className="bg-card"
               aria-label={`Kotak ${i + 1}`}
-              style={{ background: on ? (spot.good ? '#ec4899' : '#8b8794') : 'rgba(255,255,255,.12)' }}
+              style={{ background: on ? (spot.good ? '#9127b7' : '#8b8794') : 'rgba(255,255,255,.12)' }}
               onClick={() => {
                 if (!on) return;
                 setScore((s) => Math.max(0, s + (spot.good ? 1 : -2)));
@@ -119,7 +119,7 @@ const Center: React.FC<{ onEnd: (r: number) => void }> = ({ onEnd }) => {
       <b>Percobaan {Math.min(5, results.length + 1)}/5</b>
       <div className="bg-bar">
         <div style={{ position: 'absolute', left: '38%', width: '24%', height: '100%', background: '#ffd54a' }} />
-        <div ref={marker} style={{ position: 'absolute', width: '4%', height: '100%', background: '#a5155f' }} />
+        <div ref={marker} style={{ position: 'absolute', width: '4%', height: '100%', background: '#57196c' }} />
       </div>
       <button type="button" className="bg-cta" onClick={stop}>STOP</button>
     </>

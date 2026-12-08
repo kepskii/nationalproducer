@@ -39,7 +39,7 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
             : tier === 2
               ? 'w-full border-pink-300/90 from-white to-pink-50/95'
               : 'w-full border-purple-200 from-white to-purple-50/90'
-        } ${isBias ? 'ring-2 ring-[#FF2E8B] shadow-pink-500/25' : ''}`}
+        } ${isBias ? 'ring-2 ring-[#9616c3] shadow-pink-500/25' : ''}`}
       >
         {/* Rank Diamond / Number Tag */}
         <div
@@ -96,8 +96,8 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
       >
         <defs>
           <linearGradient id="pyrTriangleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FF479D" stopOpacity="0.92" />
-            <stop offset="55%" stopColor="#EC4899" stopOpacity="0.82" />
+            <stop offset="0%" stopColor="#a217d3" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#9127b7" stopOpacity="0.82" />
             <stop offset="100%" stopColor="#A855F7" stopOpacity="0.84" />
           </linearGradient>
           <pattern id="tinyPrisms" width="32" height="28" patternUnits="userSpaceOnUse">
@@ -174,7 +174,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
     <div
       className={`prism-card-bg relative overflow-hidden rounded-2xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 ${
         isBias
-          ? 'border-[#FF2E8B] ring-2 ring-pink-300'
+          ? 'border-[#9616c3] ring-2 ring-pink-300'
           : isSupport
             ? 'border-purple-400'
             : trainee.eliminated
@@ -191,7 +191,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
           className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
           aria-hidden="true"
         >
-          <polygon points="0,0 130,0 75,90 0,90" fill="#F9A8D4" opacity="0.35" />
+          <polygon points="0,0 130,0 75,90 0,90" fill="#e0b0f1" opacity="0.35" />
           <polygon points="210,0 320,0 320,90 250,90" fill="#DDD6FE" opacity="0.4" />
           <polygon points="155,14 162,22 155,30 148,22" fill="#FFFFFF" opacity="0.85" />
           <polygon points="245,26 250,32 245,38 240,32" fill="#FFFFFF" opacity="0.75" />
@@ -251,7 +251,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
           >
             <polyline
               fill="none"
-              stroke={trainee.eliminated ? '#94A3B8' : '#EC4899'}
+              stroke={trainee.eliminated ? '#94A3B8' : '#9127b7'}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

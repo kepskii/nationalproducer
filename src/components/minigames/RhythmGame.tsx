@@ -33,7 +33,7 @@ interface Particle {
 
 const SONG_DURATION = 14000;
 const MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 783.99, 880.0, 783.99];
-const LANE_COLORS = ['#E11D74', '#A855F7', '#E5C158', '#38BDF8'];
+const LANE_COLORS = ['#772394', '#A855F7', '#E5C158', '#38BDF8'];
 const LANE_KEYS = ['D', 'F', 'J', 'K'];
 const LANE_SYMBOLS = ['♪', '♫', '★', 'XI'];
 
@@ -435,7 +435,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
         </div>
         <div>
           <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
-          <div className="text-base font-bold text-[#F472B6] sm:text-lg">{hud.combo}x</div>
+          <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
         </div>
         <div>
           <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
@@ -473,7 +473,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             <button
               type="button"
               onClick={togglePause}
-              className="mt-4 rounded-xl bg-[#E11D74] px-6 py-2.5 text-sm font-bold text-white"
+              className="mt-4 rounded-xl bg-[#772394] px-6 py-2.5 text-sm font-bold text-white"
             >
               Lanjutkan
             </button>
@@ -494,7 +494,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
                 hitLane(laneIdx);
               }}
               aria-label={`Jalur ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`}
-              className="flex h-16 select-none flex-col items-center justify-center rounded-xl border border-white/15 bg-[#22173A] text-white transition-transform active:scale-95 active:bg-[#E11D74]"
+              className="flex h-16 select-none flex-col items-center justify-center rounded-xl border border-white/15 bg-[#22173A] text-white transition-transform active:scale-95 active:bg-[#772394]"
             >
               <span className="text-lg font-bold">{sym}</span>
               <span className="font-mono-num text-[10px] text-[#B5ACCD]">

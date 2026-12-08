@@ -14,12 +14,12 @@ export const TitleStageBackdrop: React.FC = () => (
         <stop offset="100%" stopColor="#3B1053" />
       </linearGradient>
       <radialGradient id="stageSpotlight" cx="68%" cy="46%" r="55%">
-        <stop offset="0%" stopColor="#FF479D" stopOpacity="0.42" />
+        <stop offset="0%" stopColor="#a217d3" stopOpacity="0.42" />
         <stop offset="50%" stopColor="#9333EA" stopOpacity="0.22" />
         <stop offset="100%" stopColor="#140826" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="pyramidBeam" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#FF6BAE" stopOpacity="0.85" />
+        <stop offset="0%" stopColor="#b21fe6" stopOpacity="0.85" />
         <stop offset="100%" stopColor="#A855F7" stopOpacity="0.18" />
       </linearGradient>
       <linearGradient id="stageFloor" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -33,7 +33,7 @@ export const TitleStageBackdrop: React.FC = () => (
     <rect width="1440" height="810" fill="url(#stageSpotlight)" />
 
     {/* Diagonal Produce Spotlights */}
-    <polygon points="360,0 520,0 1050,600 760,600" fill="#F472B6" opacity="0.08" />
+    <polygon points="360,0 520,0 1050,600 760,600" fill="#aa2bd7" opacity="0.08" />
     <polygon points="940,0 1100,0 740,600 460,600" fill="#38BDF8" opacity="0.08" />
     <polygon points="1180,0 1320,0 1120,620 920,620" fill="#C084FC" opacity="0.09" />
 
@@ -41,7 +41,7 @@ export const TitleStageBackdrop: React.FC = () => (
     <polygon
       points="980,95 1320,585 640,585"
       fill="url(#pyramidBeam)"
-      stroke="#F9A8D4"
+      stroke="#e0b0f1"
       strokeWidth="3"
       opacity="0.7"
     />
@@ -52,8 +52,8 @@ export const TitleStageBackdrop: React.FC = () => (
       strokeWidth="1.5"
       opacity="0.45"
     />
-    <line x1="795" y1="360" x2="1165" y2="360" stroke="#F9A8D4" strokeWidth="1.5" opacity="0.4" />
-    <line x1="720" y1="470" x2="1240" y2="470" stroke="#F9A8D4" strokeWidth="1.5" opacity="0.4" />
+    <line x1="795" y1="360" x2="1165" y2="360" stroke="#e0b0f1" strokeWidth="1.5" opacity="0.4" />
+    <line x1="720" y1="470" x2="1240" y2="470" stroke="#e0b0f1" strokeWidth="1.5" opacity="0.4" />
 
     {/* Cosmic Orbit Rings (Girls Planet 999 Signature) */}
     <ellipse
@@ -63,7 +63,7 @@ export const TitleStageBackdrop: React.FC = () => (
       ry="96"
       transform="rotate(-14 980 340)"
       fill="none"
-      stroke="#F472B6"
+      stroke="#aa2bd7"
       strokeWidth="2"
       opacity="0.35"
     />
@@ -90,13 +90,13 @@ export const TitleStageBackdrop: React.FC = () => (
       [420, 410, 2],
       [760, 140, 3],
     ].map(([cx, cy, r], i) => (
-      <circle key={i} cx={cx} cy={cy} r={r} fill="#FFF5FA" opacity="0.7" />
+      <circle key={i} cx={cx} cy={cy} r={r} fill="#fcf6fe" opacity="0.7" />
     ))}
 
     {/* Glossy Broadcast Stage Floor */}
     <rect y="585" width="1440" height="225" fill="url(#stageFloor)" />
-    <line x1="0" y1="585" x2="1440" y2="585" stroke="#F472B6" strokeWidth="3" opacity="0.85" />
-    <ellipse cx="980" cy="595" rx="340" ry="26" fill="#FF4D9D" opacity="0.18" />
+    <line x1="0" y1="585" x2="1440" y2="585" stroke="#aa2bd7" strokeWidth="3" opacity="0.85" />
+    <ellipse cx="980" cy="595" rx="340" ry="26" fill="#a518d7" opacity="0.18" />
   </svg>
 );
 
@@ -109,21 +109,21 @@ export const BroadcastStudioBackdrop: React.FC = () => (
   >
     <defs>
       <linearGradient id="prismStudio" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FFF5FA" />
-        <stop offset="50%" stopColor="#FCE7F3" />
+        <stop offset="0%" stopColor="#fcf6fe" />
+        <stop offset="50%" stopColor="#f6e9fa" />
         <stop offset="100%" stopColor="#EDE9FE" />
       </linearGradient>
     </defs>
     <rect width="1440" height="810" fill="url(#prismStudio)" />
     {/* Faceted Prism Glass Ribbons */}
-    <polygon points="0,0 540,0 260,810 0,810" fill="#FBCFE8" opacity="0.32" />
+    <polygon points="0,0 540,0 260,810 0,810" fill="#edd3f7" opacity="0.32" />
     <polygon points="1040,0 1440,0 1440,810 820,810" fill="#DDD6FE" opacity="0.36" />
     <polygon points="620,0 920,0 710,410" fill="#FFFFFF" opacity="0.55" />
     {/* Subtle Geometric Produce Triangles */}
     <polygon
       points="1260,120 1380,320 1140,320"
       fill="none"
-      stroke="#EC4899"
+      stroke="#9127b7"
       strokeWidth="3"
       opacity="0.22"
     />
@@ -147,8 +147,8 @@ export const PlanetPyramidCrest: React.FC<{ className?: string }> = ({
   >
     <defs>
       <linearGradient id="crestPyr" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FF6BAE" />
-        <stop offset="55%" stopColor="#EC4899" />
+        <stop offset="0%" stopColor="#b21fe6" />
+        <stop offset="55%" stopColor="#9127b7" />
         <stop offset="100%" stopColor="#7C3AED" />
       </linearGradient>
     </defs>
@@ -160,7 +160,7 @@ export const PlanetPyramidCrest: React.FC<{ className?: string }> = ({
       ry="32"
       transform="rotate(-18 110 118)"
       fill="none"
-      stroke="#F9A8D4"
+      stroke="#e0b0f1"
       strokeWidth="3"
     />
     <ellipse
@@ -204,7 +204,7 @@ export const PlanetPyramidCrest: React.FC<{ className?: string }> = ({
     </text>
     {/* K-J-G Starlight Orbs */}
     <circle cx="32" cy="140" r="8" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="2" />
-    <circle cx="188" cy="96" r="8" fill="#FF4D9D" stroke="#FFFFFF" strokeWidth="2" />
+    <circle cx="188" cy="96" r="8" fill="#a518d7" stroke="#FFFFFF" strokeWidth="2" />
     <circle cx="110" cy="176" r="7" fill="#FDE047" stroke="#FFFFFF" strokeWidth="2" />
   </svg>
 );

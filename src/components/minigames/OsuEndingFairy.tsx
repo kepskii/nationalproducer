@@ -139,7 +139,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
         className="relative z-10 min-h-[260px] flex-1 select-none overflow-hidden rounded-2xl border border-pink-400/45 bg-[#0D0816]/85 sm:min-h-[300px]"
         style={{
           background:
-            'radial-gradient(circle at center, rgba(225,29,116,0.22), rgba(11,8,18,0.88) 75%)',
+            'radial-gradient(circle at center, rgba(119, 35, 148,0.22), rgba(11,8,18,0.88) 75%)',
         }}
       >
         {targets.map((t) => (
@@ -152,7 +152,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
             aria-label={`Target Kamera #${t.id}`}
             style={{ left: `${t.x}%`, top: `${t.y}%` }}
             className={`absolute flex h-18 w-18 -translate-x-1/2 -translate-y-1/2 select-none items-center justify-center rounded-full border-2 border-white font-mono-num text-sm font-bold text-white shadow-lg transition-transform ${
-              t.hit ? 'scale-110 bg-emerald-500' : 'bg-[#E11D74] hover:scale-105'
+              t.hit ? 'scale-110 bg-emerald-500' : 'bg-[#772394] hover:scale-105'
             }`}
           >
             {t.hit ? 'SNAP!' : `#${t.id}`}
