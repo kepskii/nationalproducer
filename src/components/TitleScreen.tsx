@@ -25,8 +25,11 @@ const CSS = `
 .lp-field{position:relative;width:min(100%,460px);aspect-ratio:390/540;flex:none}
 .lp-field .lp-face{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
 .lp-face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #7b3a99;animation:lp-pop .5s both}
-.lp-logo{position:absolute;left:13%;width:74%;top:50%;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 8px 18px #4a154f55)}
+.lp-logo{position:absolute;left:13%;width:74%;top:50%;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 8px 18px #4a154f55);animation:lp-logo-enter .85s cubic-bezier(.22,1,.36,1) both,lp-logo-idle 4.4s ease-in-out .85s infinite}
 @keyframes lp-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes lp-logo-enter{from{opacity:0;transform:translateY(-50%) scale(.9)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+@keyframes lp-logo-idle{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(calc(-50% - 4px)) scale(1.016)}}
+@media (prefers-reduced-motion:reduce){.lp-logo,.lp-face img{animation:none}}
 `;
 
 interface TitleScreenProps {

@@ -1,4 +1,19 @@
+import QRCode from 'qrcode';
 import { Trainee } from '../types/game';
+
+export const GAME_PUBLIC_URL = 'https://nationalproducer.ai.studio';
+export const GAME_PUBLIC_LABEL = 'nationalproducer.ai.studio';
+export const SHARE_INVITE_TEXT =
+  'Rasakan sensasi menjadi National Producer dan menjadi saksi debutnya grup impianmu!';
+
+export function formatDebutHeadline(date = new Date()): string {
+  const formatted = date.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return `On ${formatted}, debuted from National Producer XI`;
+}
 
 const load = (src: string) =>
   new Promise<HTMLImageElement | null>((resolve) => {
@@ -8,76 +23,236 @@ const load = (src: string) =>
     img.src = src;
   });
 
-/** Gambar kartu 1080x1350 berisi formasi Top 11. */
-export async function drawResultCard(trainees: Trainee[], debutName: string, biasId: string | null): Promise<HTMLCanvasElement> {
+function drawRoundedRect(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+function drawWrappedText(
+  c: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number
+) {
+  const words = text.split(/\s+/);
+  let line = '';
+  let curY = y;
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (c.measureText(test).width > maxWidth && line) {
+      c.fillText(line, x, curY);
+      line = w;
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) c.fillText(line, x, curY);
+}
+
+/** Gambar kartu poster debut 1080x1500 berisi logo terbaru, tanggal debut, formasi Top 11, ajakan & QR code. */
+export async function drawResultCard(
+  trainees: Trainee[],
+  debutName: string,
+  biasId: string | null
+): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.height = 1500;
   const c = canvas.getContext('2d')!;
-  const bg = c.createLinearGradient(0, 0, 0, 1350);
-  bg.addColorStop(0, '#1c0828');
-  bg.addColorStop(1, '#6d2f98');
+
+  // Rich broadcast stage gradient backdrop
+  const bg = c.createLinearGradient(0, 0, 0, 1500);
+  bg.addColorStop(0, '#160522');
+  bg.addColorStop(0.45, '#35104F');
+  bg.addColorStop(1, '#582182');
   c.fillStyle = bg;
-  c.fillRect(0, 0, 1080, 1350);
+  c.fillRect(0, 0, 1080, 1500);
+
+  // Soft stage spotlight glow behind logo & pyramid
+  const glow = c.createRadialGradient(540, 260, 40, 540, 260, 520);
+  glow.addColorStop(0, 'rgba(229, 193, 88, 0.18)');
+  glow.addColorStop(0.55, 'rgba(168, 85, 247, 0.14)');
+  glow.addColorStop(1, 'rgba(22, 5, 34, 0)');
+  c.fillStyle = glow;
+  c.fillRect(0, 0, 1080, 900);
+
+  // Subtle metallic frame border
+  c.save();
+  drawRoundedRect(c, 26, 26, 1028, 1448, 34);
+  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(255, 213, 74, 0.28)';
+  c.stroke();
+  c.restore();
+
   c.textAlign = 'center';
 
+  // Latest National Producer XI Logo
   const logo = await load('/logo-np.png');
   if (logo) {
-    const lh = 260;
+    const lh = 225;
     const lw = (lh * logo.width) / logo.height;
-    c.drawImage(logo, 540 - lw / 2, 28, lw, lh);
+    c.drawImage(logo, 540 - lw / 2, 42, lw, lh);
   }
-  c.fillStyle = '#fff';
-  c.font = '900 70px sans-serif';
-  c.fillText(debutName, 540, 380, 1000);
 
+  // English debut date line + Group Name
+  c.fillStyle = '#F5D67B';
+  c.font = '700 25px "Plus Jakarta Sans", sans-serif';
+  c.fillText(formatDebutHeadline(), 540, 304, 960);
+
+  c.save();
+  c.shadowColor = 'rgba(14, 3, 26, 0.65)';
+  c.shadowBlur = 16;
+  c.fillStyle = '#FFFFFF';
+  c.font = '900 66px "Outfit", sans-serif';
+  c.fillText(debutName.toUpperCase(), 540, 376, 980);
+  c.restore();
+
+  // Top 11 Pyramid (1 - 4 - 6)
   const rows = [
-    { from: 0, count: 1, y: 520, r: 100 },
-    { from: 1, count: 4, y: 790, r: 90 },
-    { from: 5, count: 6, y: 1060, r: 72 },
+    { from: 0, count: 1, y: 515, r: 94 },
+    { from: 1, count: 4, y: 752, r: 78 },
+    { from: 5, count: 6, y: 980, r: 64 },
   ];
+
   for (const row of rows) {
-    const gap = 1040 / Math.max(row.count, 4);
+    const gap = 980 / Math.max(row.count, 4.1);
     for (let i = 0; i < row.count; i++) {
       const t = trainees[row.from + i];
       if (!t) continue;
       const x = 540 + (i - (row.count - 1) / 2) * gap;
       const img = await load(`/portraits/${t.id}.jpg`);
+
       c.save();
       c.beginPath();
       c.arc(x, row.y, row.r, 0, Math.PI * 2);
       c.clip();
       c.fillStyle = '#3a1850';
       c.fill();
-      if (img) c.drawImage(img, x - row.r, row.y - row.r, row.r * 2, row.r * 2);
+      if (img) {
+        c.drawImage(img, x - row.r, row.y - row.r, row.r * 2, row.r * 2);
+      }
       c.restore();
-      c.lineWidth = 8;
-      c.strokeStyle = t.id === biasId ? '#ffd54a' : '#fff';
+
+      const isBias = t.id === biasId;
+      const isCenter = row.from + i === 0;
+      c.lineWidth = isBias || isCenter ? 7 : 5;
+      c.strokeStyle = isBias ? '#FFD54A' : isCenter ? '#F9A8D4' : '#FFFFFF';
       c.beginPath();
       c.arc(x, row.y, row.r, 0, Math.PI * 2);
       c.stroke();
-      c.fillStyle = t.id === biasId ? '#ffd54a' : '#fff';
-      c.font = '800 28px sans-serif';
-      c.fillText(`#${row.from + i + 1}`, x, row.y + row.r + 38);
-      c.font = '700 24px sans-serif';
-      c.fillText(t.name, x, row.y + row.r + 70, gap - 12);
+
+      c.fillStyle = isBias ? '#FFD54A' : '#FFFFFF';
+      c.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      c.fillText(`#${row.from + i + 1}`, x, row.y + row.r + 32);
+      c.font = '700 21px "Plus Jakarta Sans", sans-serif';
+      c.fillText(t.name, x, row.y + row.r + 60, gap - 10);
     }
   }
-  c.fillStyle = '#e0cbf0';
-  c.font = '700 28px sans-serif';
-  c.fillText('Presented by KepsDev ©2027', 540, 1310);
+
+  // Bottom Invitation + QR Code Card
+  const cardX = 64;
+  const cardY = 1146;
+  const cardW = 952;
+  const cardH = 238;
+
+  c.save();
+  drawRoundedRect(c, cardX, cardY, cardW, cardH, 28);
+  c.fillStyle = 'rgba(18, 5, 30, 0.78)';
+  c.fill();
+  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(255, 213, 74, 0.35)';
+  c.stroke();
+  c.restore();
+
+  // Generate Scannable QR Code
+  const qrSize = 192;
+  const qrCanvas = document.createElement('canvas');
+  try {
+    await QRCode.toCanvas(qrCanvas, GAME_PUBLIC_URL, {
+      width: qrSize,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#180624', light: '#FFFFFF' },
+    });
+  } catch {
+    // fallback handled cleanly below
+  }
+
+  const qrBoxX = cardX + cardW - qrSize - 24;
+  const qrBoxY = cardY + (cardH - qrSize) / 2;
+  c.save();
+  drawRoundedRect(c, qrBoxX - 6, qrBoxY - 6, qrSize + 12, qrSize + 12, 16);
+  c.fillStyle = '#FFFFFF';
+  c.fill();
+  c.drawImage(qrCanvas, qrBoxX, qrBoxY, qrSize, qrSize);
+  c.restore();
+
+  // Left-aligned invitation copy + direct link inside CTA box
+  c.save();
+  c.textAlign = 'left';
+  const textX = cardX + 34;
+  const maxTextW = qrBoxX - textX - 32;
+
+  c.fillStyle = '#F5D67B';
+  c.font = '800 18px "Plus Jakarta Sans", sans-serif';
+  c.fillText('AYO IKUT BERMAIN', textX, cardY + 50);
+
+  c.fillStyle = '#FFFFFF';
+  c.font = '700 26px "Plus Jakarta Sans", sans-serif';
+  drawWrappedText(c, SHARE_INVITE_TEXT, textX, cardY + 90, maxTextW, 35);
+
+  c.fillStyle = '#FFD54A';
+  c.font = '800 28px "Outfit", sans-serif';
+  c.fillText(GAME_PUBLIC_LABEL, textX, cardY + 204, maxTextW);
+  c.restore();
+
+  // Footer credit
+  c.textAlign = 'center';
+  c.fillStyle = '#DFC8EE';
+  c.font = '700 23px "Plus Jakarta Sans", sans-serif';
+  c.fillText('Presented by KepsDev ©2027', 540, 1442);
+
   return canvas;
 }
 
 /** Buka menu share HP; kalau tidak didukung, unduh sebagai PNG. */
-export async function shareResultCard(trainees: Trainee[], debutName: string, biasId: string | null) {
+export async function shareResultCard(
+  trainees: Trainee[],
+  debutName: string,
+  biasId: string | null
+) {
   const canvas = await drawResultCard(trainees, debutName, biasId);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) return;
-  const file = new File([blob], 'national-producer.png', { type: 'image/png' });
+  const file = new File([blob], 'national-producer-debut.png', { type: 'image/png' });
+  const shareText = `${SHARE_INVITE_TEXT} ${GAME_PUBLIC_URL}`;
+
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: debutName });
+      await navigator.share({
+        files: [file],
+        title: `${debutName} — National Producer XI`,
+        text: shareText,
+      });
       return;
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;

@@ -1,15 +1,28 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 interface KepsdevSplashScreenProps {
   onComplete: () => void;
 }
 
-const KEPSDEV_VIDEO_SRC = '/assets/aistudio/gemini_generated_video_c9feec97_fe00e7d7.mp4';
+const SPLASH_CSS = `
+@keyframes kepsdev-fade {
+  0% { opacity: 0; transform: scale(0.98); }
+  22% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.kepsdev-anim {
+  animation: kepsdev-fade 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kepsdev-anim {
+    animation: none;
+    opacity: 1;
+  }
+}
+`;
 
 export const KepsdevSplashScreen: React.FC<KepsdevSplashScreenProps> = ({ onComplete }) => {
-  const [muted, setMuted] = useState(true);
-  const [failed, setFailed] = useState(false);
   const completedRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -19,10 +32,9 @@ export const KepsdevSplashScreen: React.FC<KepsdevSplashScreenProps> = ({ onComp
   }, [onComplete]);
 
   useEffect(() => {
-    if (!failed) return;
-    const timer = window.setTimeout(finish, 1800);
+    const timer = window.setTimeout(finish, 3050);
     return () => window.clearTimeout(timer);
-  }, [failed, finish]);
+  }, [finish]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -37,50 +49,22 @@ export const KepsdevSplashScreen: React.FC<KepsdevSplashScreenProps> = ({ onComp
 
   return (
     <div
-      className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-black text-white"
+      onClick={finish}
+      className="relative flex min-h-dvh w-full cursor-pointer items-center justify-center overflow-hidden bg-black px-6 text-white select-none"
       role="region"
-      aria-label="Splashscreen Kepsdev Development"
+      aria-label="Splashscreen KEPSDEV Keps Development"
     >
-      {!failed ? (
-        <video
-          src={KEPSDEV_VIDEO_SRC}
-          autoPlay
-          muted={muted}
-          playsInline
-          onEnded={finish}
-          onError={() => setFailed(true)}
-          className="h-dvh w-full max-w-[460px] object-contain sm:object-cover"
-        />
-      ) : (
-        <div className="px-6 text-center">
-          <p className="font-display text-2xl font-bold tracking-[0.22em] text-white uppercase">
-            KEPSDEV
-          </p>
-          <p className="mt-1 text-xs tracking-[0.35em] text-neutral-400 uppercase">
-            Development
-          </p>
-        </div>
-      )}
+      <style>{SPLASH_CSS}</style>
 
-      {!failed && (
-        <button
-          type="button"
-          onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? 'Nyalakan suara splashscreen' : 'Bisukan suara splashscreen'}
-          className="fixed right-4 top-4 z-20 inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-300 transition-colors hover:text-white whitespace-nowrap shrink-0"
-        >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          <span>{muted ? 'Suara Mati' : 'Suara Aktif'}</span>
-        </button>
-      )}
-
-      <button
-        type="button"
-        onClick={finish}
-        className="fixed bottom-5 right-4 z-20 inline-flex min-h-[44px] items-center px-4 py-2 text-xs font-medium tracking-wider text-neutral-400 transition-colors hover:text-white whitespace-nowrap shrink-0"
-      >
-        Lewati
-      </button>
+      <div className="kepsdev-anim flex flex-col items-center text-center">
+        <h1 className="font-display text-4xl font-black tracking-[0.26em] text-white sm:text-5xl">
+          KEPSDEV
+        </h1>
+        <div className="my-3 h-px w-12 bg-white/35" aria-hidden="true" />
+        <p className="text-xs font-medium tracking-[0.28em] text-white/80 sm:text-sm">
+          Keps Development
+        </p>
+      </div>
     </div>
   );
 };
