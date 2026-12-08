@@ -134,11 +134,11 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
       }
       onBack={onBack}
       bottomLeft={
-        <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#24103A]">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-neutral-100">
           <span className="font-mono-num">
             Terpilih: {count} / {maxCount}
           </span>
-          {warn && <span className="text-rose-600">· {warn}</span>}
+          {warn && <span className="text-pink-400">· {warn}</span>}
         </div>
       }
       bottomRight={
@@ -154,7 +154,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
     >
       {/* Compact Filters */}
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:flex">
+        <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-neutral-700 bg-neutral-800 p-1 sm:flex">
           {(
             [
               ['ALL', 'Semua'],
@@ -173,7 +173,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
               className={`rounded-lg px-2 py-1.5 text-xs font-extrabold whitespace-nowrap ${
                 filterCat === code && filterGrade === 'ALL'
                   ? 'bg-pink-600 text-white shadow-sm'
-                  : 'text-purple-900 hover:bg-pink-100'
+                  : 'text-neutral-300 hover:bg-neutral-800'
               }`}
             >
               {label}
@@ -181,7 +181,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border-2 border-purple-200 bg-purple-50/70 p-1 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1 rounded-xl border-2 border-neutral-700 bg-neutral-800 p-1 overflow-x-auto no-scrollbar">
           {[...(ep >= 2 ? [['A', 'A'] as const] : []), ['BCD', 'B/C/D'] as const, ['F', 'F'] as const].map(
             ([gCode, gLabel]) => (
               <button
@@ -194,7 +194,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-extrabold whitespace-nowrap ${
                   filterGrade === gCode
                     ? 'bg-pink-600 text-white shadow-sm'
-                    : 'text-purple-900 hover:bg-purple-100'
+                    : 'text-neutral-300 hover:bg-neutral-800'
                 }`}
               >
                 Kelas {gLabel}
@@ -214,7 +214,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama..."
-            className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
+            className="w-full rounded-xl border-2 border-neutral-700 bg-neutral-900 py-1.5 pl-9 pr-3 text-sm font-semibold text-neutral-100 placeholder-purple-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
       </div>
@@ -243,28 +243,28 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
                 isBias
                   ? 'cursor-not-allowed border-amber-300 bg-amber-50/80 opacity-85'
                   : lockedEp1
-                    ? 'cursor-not-allowed border-purple-100 bg-purple-50/50 opacity-55'
+                    ? 'cursor-not-allowed border-neutral-700 bg-neutral-800 opacity-55'
                     : isSel
-                      ? 'border-pink-500 bg-pink-50 shadow-md ring-2 ring-pink-300'
-                      : 'border-purple-100 bg-white hover:border-pink-300'
+                      ? 'border-neutral-700 bg-neutral-800 shadow-md ring-2 ring-neutral-700'
+                      : 'border-neutral-700 bg-neutral-900 hover:border-neutral-700'
               }`}
             >
-              <span className="absolute right-2 top-2 rounded-md border border-pink-200 bg-pink-50 px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold text-pink-700">
+              <span className="absolute right-2 top-2 rounded-md border border-neutral-700 bg-neutral-800 px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold text-pink-400">
                 {t.grade}
               </span>
               <CharacterPortrait trainee={t} size="md" showCrown={isBias} />
               <div className="mt-1.5 flex w-full items-center justify-center gap-1">
-                <span className="truncate text-xs font-extrabold text-[#24103A] sm:text-sm">
+                <span className="truncate text-xs font-extrabold text-neutral-100 sm:text-sm">
                   {t.name}
                 </span>
-                {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-600" />}
+                {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-400" />}
                 {lockedEp1 && <Lock className="h-3 w-3 shrink-0 text-purple-400" />}
               </div>
-              <div className="w-full truncate text-[11px] font-semibold text-purple-800/75">
+              <div className="w-full truncate text-[11px] font-semibold text-neutral-300">
                 {t.country} · {t.pos}
               </div>
               {fitMatch && !disabled && (
-                <div className="mt-0.5 text-[10px] font-extrabold text-pink-600">
+                <div className="mt-0.5 text-[10px] font-extrabold text-pink-400">
                   Cocok Konsep
                 </div>
               )}

@@ -32,12 +32,12 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           <div className="game-plaque inline-block rounded-full px-4 py-1 text-xs font-extrabold">
             Lineup Debut Resmi · The Final XI
           </div>
-          <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-[#24103A] sm:text-5xl">
+          <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-neutral-100 sm:text-5xl">
             {state.ep5DebutName}
           </h1>
-          <p className="mt-1.5 text-sm font-extrabold text-purple-900">
+          <p className="mt-1.5 text-sm font-extrabold text-neutral-300">
             {bias.name}:{' '}
-            <span className={biasDebuted ? 'text-pink-600' : 'text-rose-600'}>
+            <span className={biasDebuted ? 'text-pink-400' : 'text-neutral-400'}>
               {biasDebuted ? `Debut Peringkat #${biasRank}!` : `Peringkat #${biasRank}`}
             </span>
           </p>
@@ -52,7 +52,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
 
         {/* #1 Center Produce Diamond Banner */}
         {centerMember && (
-          <div className="prism-card-bg flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-pink-300 p-4 text-center shadow-sm sm:flex-row sm:text-left">
+          <div className="prism-card-bg flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-neutral-700 p-4 text-center shadow-sm sm:flex-row sm:text-left">
             <div className="flex flex-col items-center gap-3 sm:flex-row">
               <CharacterPortrait trainee={centerMember} size="xl" showCrown />
               <div>
@@ -60,21 +60,21 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
                   <Crown className="h-3.5 w-3.5" />
                   <span>#1 Center Nasional</span>
                 </div>
-                <h2 className="mt-1 font-display text-3xl font-black text-[#24103A]">
+                <h2 className="mt-1 font-display text-3xl font-black text-neutral-100">
                   {centerMember.name}
                   {centerMember.id === state.biasId ? ' (Biasmu)' : ''}
                 </h2>
-                <div className="text-xs font-bold text-pink-700">
+                <div className="text-xs font-bold text-pink-400">
                   {centerMember.country} · {centerMember.pos}
                 </div>
               </div>
             </div>
 
             <div className="font-mono-num text-center sm:text-right">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-300">
                 Total Vote Final
               </div>
-              <div className="text-2xl font-extrabold text-pink-600">
+              <div className="text-2xl font-extrabold text-pink-400">
                 {centerMember.points.toLocaleString('id-ID')}
               </div>
             </div>
