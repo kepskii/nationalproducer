@@ -289,7 +289,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Formasi Tim · Episode {state.episode}
+              Formasi Tim · Episode {state.episode === 5 ? 6 : state.episode}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               Susunan Panggung

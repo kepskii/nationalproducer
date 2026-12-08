@@ -5,6 +5,7 @@ import { CharacterPortrait } from './CharacterPortrait';
 import { Top11PyramidStage } from './ProduceRankingVisuals';
 import { TitleStageBackdrop } from './SceneArt';
 import { DebutReveal } from './DebutReveal';
+import { Farewell } from './Farewell';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
@@ -20,6 +21,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   onResetGame,
 }) => {
   const [revealing, setRevealing] = useState(true);
+  const [farewell, setFarewell] = useState(true);
   const centerMember = trainees[0];
   const bias = trainees.find((t) => t.id === state.biasId)!;
   const biasRank = trainees.findIndex((t) => t.id === state.biasId) + 1;
@@ -35,6 +37,9 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           debutName={state.ep5DebutName}
           onDone={() => setRevealing(false)}
         />
+      )}
+      {!revealing && farewell && (
+        <Farewell members={trainees.slice(11, 22)} biasId={state.biasId} onDone={() => setFarewell(false)} />
       )}
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 rounded-3xl p-4 sm:p-7">
         {/* Hero */}

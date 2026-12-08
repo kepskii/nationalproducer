@@ -22,6 +22,7 @@ export type EpisodePhase =
 
 export type ScreenId =
   | 'TITLE'
+  | 'SECOND_CHANCE'
   | 'CAMPUS'
   | 'BIAS'
   | 'SUPPORT'

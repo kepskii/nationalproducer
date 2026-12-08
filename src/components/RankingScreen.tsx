@@ -5,6 +5,7 @@ import { CharacterPortrait } from './CharacterPortrait';
 import { ProduceBroadcastCard, Top11PyramidStage } from './ProduceRankingVisuals';
 import { BroadcastStudioBackdrop } from './SceneArt';
 import { RankReveal } from './RankReveal';
+import { Farewell } from './Farewell';
 
 interface RankingScreenProps {
   trainees: Trainee[];
@@ -25,6 +26,8 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 }) => {
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
   const [revealing, setRevealing] = useState(state.episode < 5);
+  const justOut = ({ 2: 30, 3: 33, 4: 11 } as Record<number, number>)[state.episode] ?? 0;
+  const [farewell, setFarewell] = useState(justOut > 0);
   const cardsAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   const bias = trainees.find((t) => t.id === state.biasId);
@@ -97,6 +100,13 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           onDone={() => setRevealing(false)}
         />
       )}
+      {!revealing && farewell && (
+        <Farewell
+          members={trainees.filter((t) => t.eliminated).slice(0, justOut)}
+          biasId={state.biasId}
+          onDone={() => setFarewell(false)}
+        />
+      )}
 
       {onGoHome && (
         <div className="relative z-10 mx-auto mb-2.5 flex w-full max-w-6xl items-center justify-between gap-2">
@@ -123,7 +133,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Siaran Evaluasi · Episode {state.episode}
+              Siaran Evaluasi · Episode {state.episode === 5 ? 6 : state.episode}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {headerTitle}

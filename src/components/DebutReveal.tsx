@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { buildSpeech } from '../game/drama';
 import { Trainee } from '../types/game';
 import { GrandStage } from './GrandStage';
+import { playMusic, stopMusic } from '../utils/bgm';
 
 interface DebutRevealProps {
   trainees: Trainee[]; // urut peringkat final
@@ -36,6 +37,11 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const history = t.history ?? [rank];
   const x = (i: number) => 20 + i * (history.length > 1 ? 260 / (history.length - 1) : 0);
   const y = (r: number) => 18 + ((r - 1) / Math.max(1, ...history.map((h) => h - 1))) * 38;
+
+  useEffect(() => {
+    playMusic(open ? 'glory' : 'tense');
+    return stopMusic;
+  }, [open]);
 
   const next = () => {
     if (!open) return setOpen(true);
@@ -78,7 +84,7 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
               <g key={i} fontSize="9" fontWeight="700" textAnchor="middle" fill="#5d2770">
                 <circle cx={x(i)} cy={y(r)} r="3" fill={PINK} />
                 <text x={x(i)} y={y(r) - 6}>#{r}</text>
-                <text x={x(i)} y="69">Ep {i + 1}</text>
+                <text x={x(i)} y="69">Ep {i === 4 ? 6 : i + 1}</text>
               </g>
             ))}
           </svg>
