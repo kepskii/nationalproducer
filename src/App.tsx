@@ -598,10 +598,10 @@ export default function App() {
     screen === 'STUDIO';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#160928] text-neutral-100">
+    <div className="flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
       {/* Compact Top Stage Bar only during Minigames */}
       {isMinigameScreen && (
-        <div className="sticky top-0 z-30 border-b-2 border-neutral-700 bg-[#1F0B3B] px-3 py-2 text-white sm:px-6">
+        <div className="sticky top-0 z-30 border-b-2 border-pink-400/50 bg-[#1F0B3B] px-3 py-2 text-white sm:px-6">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="font-display text-base font-extrabold text-pink-300 whitespace-nowrap">

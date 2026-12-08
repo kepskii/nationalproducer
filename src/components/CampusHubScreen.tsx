@@ -133,15 +133,15 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3">
         {/* Left HUD Capsules */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-1.5 rounded-full border-2 border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs font-extrabold text-neutral-100 shadow-md sm:text-sm">
-            <span className="font-mono-num text-pink-400">Ep {state.episode}</span>
+          <div className="flex items-center gap-1.5 rounded-full border-2 border-pink-300 bg-white/95 px-3 py-1.5 text-xs font-extrabold text-[#24103A] shadow-md sm:text-sm">
+            <span className="font-mono-num text-pink-600">Ep {state.episode}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full border-2 border-neutral-700 bg-neutral-900 px-3 py-1.5 font-mono-num text-xs font-extrabold text-neutral-100 shadow-md sm:text-sm">
+          <div className="flex items-center gap-1.5 rounded-full border-2 border-purple-300 bg-white/95 px-3 py-1.5 font-mono-num text-xs font-extrabold text-[#24103A] shadow-md sm:text-sm">
             <span>{totalVotes} pts</span>
           </div>
 
-          <div className="hidden items-center gap-1.5 rounded-full border-2 border-neutral-700 bg-neutral-900 px-3 py-1.5 font-mono-num text-xs font-extrabold text-pink-400 shadow-md sm:flex sm:text-sm">
+          <div className="hidden items-center gap-1.5 rounded-full border-2 border-purple-300 bg-white/95 px-3 py-1.5 font-mono-num text-xs font-extrabold text-pink-700 shadow-md sm:flex sm:text-sm">
             <span>Chem {chemVal}%</span>
           </div>
 
@@ -307,7 +307,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
             >
               {/* Floating Mission Callout */}
               {isTarget && (
-                <div className="animate-cozy-float mb-1 rounded-full border-2 border-white bg-neutral-900   px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-lg whitespace-nowrap">
+                <div className="animate-cozy-float mb-1 rounded-full border-2 border-white bg-gradient-to-r from-[#FF3B8D] to-[#9333EA] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-lg whitespace-nowrap">
                   {mission.badgeText}
                 </div>
               )}
@@ -367,7 +367,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
                 )}
 
                 {locked && (
-                  <div className="absolute -right-2 -top-2 rounded-full border-2 border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[10px] font-extrabold text-neutral-300 shadow-sm">
+                  <div className="absolute -right-2 -top-2 rounded-full border-2 border-purple-200 bg-white px-2 py-0.5 text-[10px] font-extrabold text-purple-900 shadow-sm">
                     Terkunci
                   </div>
                 )}
@@ -393,7 +393,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           className="pointer-events-none absolute z-25 -translate-x-1/2 -translate-y-full"
         >
           <div className={`flex flex-col items-center ${walking ? 'animate-walk-hop' : 'animate-cozy-float'}`}>
-            <div className="mb-0.5 rounded-full border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[10px] font-extrabold text-neutral-100 shadow-sm whitespace-nowrap">
+            <div className="mb-0.5 rounded-full border border-pink-300 bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-[#24103A] shadow-sm whitespace-nowrap">
               {bias ? bias.name : 'Produser'}
             </div>
             <div
@@ -403,7 +403,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
               {bias ? (
                 <CharacterPortrait trainee={bias} size="sm" showCrown />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-neutral-700 bg-neutral-900 text-xs font-black text-pink-400 shadow">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400 bg-white text-xs font-black text-pink-600 shadow">
                   XI
                 </div>
               )}
@@ -415,7 +415,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
       </div>
 
       {/* Subtle Bottom Play Hint */}
-      <div className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1 text-[11px] font-bold text-neutral-100 shadow-sm whitespace-nowrap">
+      <div className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-pink-300/60 bg-white/95 px-3.5 py-1 text-[11px] font-bold text-[#24103A] shadow-sm whitespace-nowrap">
         Tap bangunan atau tekan WASD / Panah untuk jalan
       </div>
     </div>

@@ -33,22 +33,22 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
     return (
       <div
         key={entry.trainee.id}
-        className={`relative flex flex-col items-center rounded-xl border bg-neutral-900 px-1 py-1.5 text-center shadow-md transition-transform hover:-translate-y-0.5 sm:rounded-2xl sm:px-2.5 sm:py-2 ${
+        className={`relative flex flex-col items-center rounded-xl border bg-gradient-to-b px-1 py-1.5 text-center shadow-md transition-transform hover:-translate-y-0.5 sm:rounded-2xl sm:px-2.5 sm:py-2 ${
           isPeak
-            ? 'w-[126px] border-neutral-700 from-white via-pink-50 to-fuchsia-100 ring-2 ring-amber-300/80 sm:w-[156px]'
+            ? 'w-[126px] border-pink-400 from-white via-pink-50 to-fuchsia-100 ring-2 ring-amber-300/80 sm:w-[156px]'
             : tier === 2
-              ? 'w-full border-neutral-700 from-white to-pink-50/95'
-              : 'w-full border-neutral-700 from-white to-purple-50/90'
-        } ${isBias ? 'ring-2 ring-[#FF2E8B] shadow-black/0' : ''}`}
+              ? 'w-full border-pink-300/90 from-white to-pink-50/95'
+              : 'w-full border-purple-200 from-white to-purple-50/90'
+        } ${isBias ? 'ring-2 ring-[#FF2E8B] shadow-pink-500/25' : ''}`}
       >
         {/* Rank Diamond / Number Tag */}
         <div
           className={`flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono-num text-[9px] font-extrabold leading-none text-white shadow-sm sm:px-2 sm:text-[11px] ${
             isPeak
-              ? 'bg-pink-600   '
+              ? 'bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-600'
               : tier === 2
-                ? 'bg-pink-600  '
-                : 'bg-neutral-900  '
+                ? 'bg-gradient-to-r from-pink-500 to-rose-500'
+                : 'bg-gradient-to-r from-purple-500 to-pink-500'
           }`}
         >
           {isPeak && <Crown className="mr-0.5 h-2.5 w-2.5 fill-current sm:h-3 sm:w-3" />}
@@ -68,7 +68,7 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
 
         {/* Name & Group */}
         <div
-          className={`mt-1 w-full line-clamp-2 break-words font-extrabold leading-tight text-neutral-100 ${
+          className={`mt-1 w-full truncate font-extrabold leading-tight text-[#24103A] ${
             isPeak
               ? 'text-xs sm:text-sm'
               : tier === 2
@@ -78,7 +78,7 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
         >
           {entry.trainee.name}
         </div>
-        <div className="hidden w-full truncate text-[9px] font-bold uppercase tracking-wider text-pink-400 sm:block">
+        <div className="hidden w-full truncate text-[9px] font-bold uppercase tracking-wider text-pink-700/80 sm:block">
           {GROUP_LABEL[entry.trainee.cat] ?? entry.trainee.country}
         </div>
       </div>
@@ -86,11 +86,42 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
   };
 
   return (
-    <div className="pyramid-prism-bg relative overflow-hidden rounded-2xl border-2 border-neutral-700 px-2 py-4 shadow-inner sm:rounded-3xl sm:px-6 sm:py-5">
+    <div className="pyramid-prism-bg relative overflow-hidden rounded-2xl border-2 border-pink-200 px-2 py-4 shadow-inner sm:rounded-3xl sm:px-6 sm:py-5">
+      {/* Iconic Produce Triangle Pyramid Silhouette SVG Backdrop */}
+      <svg
+        viewBox="0 0 900 440"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="pyrTriangleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FF479D" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#EC4899" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#A855F7" stopOpacity="0.84" />
+          </linearGradient>
+          <pattern id="tinyPrisms" width="32" height="28" patternUnits="userSpaceOnUse">
+            <polygon points="16,4 21,13 11,13" fill="#FFFFFF" opacity="0.22" />
+          </pattern>
+        </defs>
+        {/* Outer Glowing Triangle */}
+        <polygon points="450,4 894,434 6,434" fill="url(#pyrTriangleGrad)" />
+        <polygon points="450,4 894,434 6,434" fill="url(#tinyPrisms)" />
+        <polygon
+          points="450,4 894,434 6,434"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="5"
+          opacity="0.88"
+        />
+        {/* Inner tier divider lines */}
+        <line x1="255" y1="190" x2="645" y2="190" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.35" />
+        <line x1="128" y1="316" x2="772" y2="316" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.35" />
+      </svg>
 
       {/* Header Label */}
       <div className="relative z-10 mb-2.5 flex items-center justify-center">
-        <span className="rounded-full border border-neutral-700 bg-neutral-900 px-3 py-0.5 font-display text-[11px] font-extrabold tracking-widest text-pink-400 shadow-sm sm:text-xs">
+        <span className="rounded-full border border-pink-300 bg-white/95 px-3 py-0.5 font-display text-[11px] font-extrabold tracking-widest text-pink-700 shadow-sm sm:text-xs">
           {title}
         </span>
       </div>
@@ -101,12 +132,12 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
         {peak && <div className="flex justify-center">{renderPyramidCard(peak, 1)}</div>}
 
         {/* Tier 2: #2 - #5 */}
-        <div className="grid w-full max-w-[490px] grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2.5">
+        <div className="grid w-full max-w-[490px] grid-cols-4 gap-1.5 sm:gap-2.5">
           {row2.map((entry) => renderPyramidCard(entry, 2))}
         </div>
 
         {/* Tier 3: #6 - #11 */}
-        <div className="grid w-full max-w-[740px] grid-cols-3 sm:grid-cols-6 gap-1 sm:gap-2">
+        <div className="grid w-full max-w-[740px] grid-cols-6 gap-1 sm:gap-2">
           {row3.map((entry) => renderPyramidCard(entry, 3))}
         </div>
       </div>
@@ -143,16 +174,28 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
     <div
       className={`prism-card-bg relative overflow-hidden rounded-2xl border-2 shadow-sm transition-transform hover:-translate-y-0.5 ${
         isBias
-          ? 'border-[#FF2E8B] ring-2 ring-neutral-700'
+          ? 'border-[#FF2E8B] ring-2 ring-pink-300'
           : isSupport
-            ? 'border-neutral-700'
+            ? 'border-purple-400'
             : trainee.eliminated
               ? 'border-slate-300 opacity-65 grayscale-[25%]'
-              : 'border-neutral-700'
+              : 'border-pink-200'
       }`}
     >
       {/* Upper Prism Broadcast Frame */}
       <div className="relative flex items-center justify-between gap-2 px-3 pt-2.5 pb-1.5 sm:px-4">
+        {/* Sparkling Prism Geometric SVG Background Accent */}
+        <svg
+          viewBox="0 0 320 90"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          aria-hidden="true"
+        >
+          <polygon points="0,0 130,0 75,90 0,90" fill="#F9A8D4" opacity="0.35" />
+          <polygon points="210,0 320,0 320,90 250,90" fill="#DDD6FE" opacity="0.4" />
+          <polygon points="155,14 162,22 155,30 148,22" fill="#FFFFFF" opacity="0.85" />
+          <polygon points="245,26 250,32 245,38 240,32" fill="#FFFFFF" opacity="0.75" />
+        </svg>
 
         {/* Left: Iconic Pink Diamond Rank Crest + Tabular Votes */}
         <div className="relative z-10 flex shrink-0 flex-col items-center">
@@ -160,7 +203,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
             <div
               className={`absolute inset-0 m-auto h-9 w-9 rotate-45 rounded-[7px] border-2 border-white shadow-md sm:h-10 sm:w-10 ${
                 trainee.eliminated
-                  ? 'bg-neutral-900  '
+                  ? 'bg-gradient-to-br from-slate-400 to-slate-600'
                   : 'produce-diamond-bg'
               }`}
             />
@@ -174,7 +217,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
             </div>
           </div>
 
-          <div className="mt-1 rounded-full bg-neutral-900 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-pink-400 shadow-sm ring-1 ring-neutral-700">
+          <div className="mt-1 rounded-full bg-white/95 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-pink-700 shadow-sm ring-1 ring-pink-200">
             {trainee.points.toLocaleString('id-ID')}
           </div>
         </div>
@@ -186,7 +229,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
               className={`mb-1 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold ${
                 delta > 0
                   ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-neutral-800 text-pink-400'
+                  : 'bg-rose-100 text-rose-700'
               }`}
             >
               {delta > 0 ? <ArrowUp className="h-2.5 w-2.5" /> : <ArrowDown className="h-2.5 w-2.5" />}
@@ -198,12 +241,12 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
       </div>
 
       {/* Bottom: Crisp Broadcast Lower-Third Nameplate + Mini Trend Sparkline */}
-      <div className="relative z-10 flex items-center justify-between gap-2 border-t-2 border-neutral-700 bg-neutral-900 px-3 py-2 sm:px-4">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t-2 border-pink-200 bg-white/95 px-3 py-2 sm:px-4">
         {/* Mini Rank History Chart */}
         <div className="flex shrink-0 items-center gap-2">
           <svg
             viewBox="0 0 58 18"
-            className="h-5 w-14 rounded bg-neutral-800 px-0.5 ring-1 ring-neutral-700"
+            className="h-5 w-14 rounded bg-pink-50/90 px-0.5 ring-1 ring-pink-200/80"
             aria-hidden="true"
           >
             <polyline
@@ -220,10 +263,10 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
               isDebutZone
                 ? 'bg-pink-600 text-white'
                 : trainee.eliminated
-                  ? 'bg-slate-200 text-neutral-300'
+                  ? 'bg-slate-200 text-slate-600'
                   : isSafe
-                    ? 'bg-neutral-800 text-neutral-300'
-                    : 'bg-neutral-800 text-pink-400'
+                    ? 'bg-purple-100 text-purple-800'
+                    : 'bg-rose-100 text-rose-700'
             }`}
           >
             {trainee.eliminated ? 'GUGUR' : isDebutZone ? 'TOP 11' : `KLS ${trainee.grade}`}
@@ -232,7 +275,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
 
         {/* Name & Group Agency Label */}
         <div className="min-w-0 text-right">
-          <div className="truncate text-[10px] font-extrabold uppercase tracking-wider text-pink-400">
+          <div className="truncate text-[10px] font-extrabold uppercase tracking-wider text-pink-600">
             {GROUP_LABEL[trainee.cat] ?? trainee.country} · {trainee.pos}
           </div>
           <div className="flex items-center justify-end gap-1">
@@ -241,7 +284,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
                 BIAS
               </span>
             )}
-            <span className="truncate font-display text-sm font-extrabold text-neutral-100 sm:text-base">
+            <span className="truncate font-display text-sm font-extrabold text-[#24103A] sm:text-base">
               {trainee.name}
             </span>
           </div>
