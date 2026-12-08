@@ -159,6 +159,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
       </main>
 
+      <p className="relative z-10 mb-2 text-center text-[11px] font-semibold tracking-wide text-purple-200/80">
+        Presented by KepsDev ©2027
+      </p>
+
       {/* Bottom Control Hint */}
       <div className="relative z-10 flex items-center justify-between text-xs font-bold text-purple-200/80">
         <span>Enter / Space mulai · D F J K rhythm · Klik lanjut cerita</span>

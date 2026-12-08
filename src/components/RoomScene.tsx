@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trainee } from '../types/game';
+import { GrandStage } from './GrandStage';
 
 /** Karakter chibi bergaya 3D, warnanya mengikuti data peserta. */
 export const Chibi: React.FC<{ t: Trainee; size: number }> = ({ t, size }) => {
@@ -58,18 +59,24 @@ const CSS = `
 .rs-ribbon{position:absolute;left:0;right:12%;bottom:10px;padding:8px 14px;background:#3a2440;color:#fff;font-weight:900;font-size:15px;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%)}
 `;
 
-export const RoomScene: React.FC<{ bias: Trainee; mates: Trainee[]; caption: string }> = ({ bias, mates, caption }) => (
+export const RoomScene: React.FC<{ bias: Trainee; mates: Trainee[]; caption: string; stage?: string }> = ({ bias, mates, caption, stage }) => (
   <div className="rs">
     <style>{CSS}</style>
-    <div className="rs-wall" />
-    <div className="rs-floor" />
-    <div className="rs-board">
-      {[28, 46, 36, 64].map((h) => <i key={h} style={{ height: h }} />)}
-    </div>
-    <div style={{ position: 'absolute', right: '1%', left: '34%', bottom: 80, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end' }}>
+    {stage ? (
+      <GrandStage title={stage} />
+    ) : (
+      <>
+        <div className="rs-wall" />
+        <div className="rs-floor" />
+        <div className="rs-board">
+          {[28, 46, 36, 64].map((h) => <i key={h} style={{ height: h }} />)}
+        </div>
+      </>
+    )}
+    <div style={{ position: 'absolute', right: '1%', left: '34%', bottom: stage ? 52 : 80, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end' }}>
       {mates.map((m) => <Chibi key={m.id} t={m} size={mates.length > 5 ? 40 : mates.length > 3 ? 46 : 62} />)}
     </div>
-    <div className="rs-table" />
+    {!stage && <div className="rs-table" />}
     <div className="animate-cozy-float" style={{ position: 'absolute', left: '1%', bottom: 34 }}>
       <Standee key={bias.id} t={bias} />
     </div>
