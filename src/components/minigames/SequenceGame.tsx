@@ -161,7 +161,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
               onClick={() => handlePadTap(idx)}
               className={`flex h-20 select-none flex-col items-center justify-center rounded-xl border text-xl font-bold transition-transform active:scale-95 sm:h-24 sm:text-2xl ${
                 isLit
-                  ? 'border-white bg-[#E11D74] text-white'
+                  ? 'border-white bg-[#772394] text-white'
                   : isOk
                     ? 'border-emerald-300 bg-emerald-600 text-white'
                     : isErr

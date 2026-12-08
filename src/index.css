@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
+/* Tema ungu tua mengikuti logo */
+@theme {
+  --color-pink-50: #f8f3fc;
+  --color-pink-100: #efe4f8;
+  --color-pink-200: #e0cbf0;
+  --color-pink-300: #c9a5e4;
+  --color-pink-400: #a873d0;
+  --color-pink-500: #8a4bb8;
+  --color-pink-600: #6d2f98;
+  --color-pink-700: #58217b;
+  --color-pink-800: #471c62;
+  --color-pink-900: #3a1850;
+  --color-pink-950: #240a35;
+  --color-rose-50: #f8f3fc;
+  --color-rose-100: #efe4f8;
+  --color-rose-200: #e0cbf0;
+  --color-rose-300: #c9a5e4;
+  --color-rose-400: #a873d0;
+  --color-rose-500: #8a4bb8;
+  --color-rose-600: #6d2f98;
+  --color-rose-700: #58217b;
+  --color-rose-800: #471c62;
+  --color-rose-900: #3a1850;
+  --color-rose-950: #240a35;
+  --color-fuchsia-50: #f8f3fc;
+  --color-fuchsia-100: #efe4f8;
+  --color-fuchsia-200: #e0cbf0;
+  --color-fuchsia-300: #c9a5e4;
+  --color-fuchsia-400: #a873d0;
+  --color-fuchsia-500: #8a4bb8;
+  --color-fuchsia-600: #6d2f98;
+  --color-fuchsia-700: #58217b;
+  --color-fuchsia-800: #471c62;
+  --color-fuchsia-900: #3a1850;
+  --color-fuchsia-950: #240a35;
+}
+
 @layer base {
   :root {
     --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -53,28 +90,28 @@
 
 /* PRODUCE 48 × GIRLS PLANET 999 Luminous Broadcast Surfaces */
 .game-panel {
-  background-color: #fffdfe;
-  border: 2px solid #f4bfd9;
+  background-color: #fefdff;
+  border: 2px solid #e4c4ef;
   box-shadow:
-    0 5px 0 rgba(219, 39, 119, 0.16),
+    0 5px 0 rgba(118, 40, 146, 0.16),
     0 18px 42px rgba(24, 9, 46, 0.28);
 }
 
 .game-plaque {
-  background: linear-gradient(180deg, #ffffff 0%, #fce7f3 100%);
-  border: 2px solid #ec4899;
-  box-shadow: 0 3px 0 #be185d;
-  color: #6b0f42;
+  background: linear-gradient(180deg, #ffffff 0%, #f6e9fa 100%);
+  border: 2px solid #9127b7;
+  box-shadow: 0 3px 0 #641d7d;
+  color: #391146;
 }
 
 /* Primary Produce Pink CTA */
 .game-btn-pink,
 .game-btn-green {
-  background: linear-gradient(180deg, #ff4d9d 0%, #db2777 100%);
-  border: 2px solid #9d174d;
-  box-shadow: 0 4px 0 #831843;
+  background: linear-gradient(180deg, #a518d7 0%, #762892 100%);
+  border: 2px solid #531a67;
+  box-shadow: 0 4px 0 #471957;
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(80, 7, 36, 0.45);
+  text-shadow: 0 1px 2px rgba(41, 10, 52, 0.45);
 }
 .game-btn-pink:hover:not(:disabled),
 .game-btn-green:hover:not(:disabled) {
@@ -83,7 +120,7 @@
 .game-btn-pink:active:not(:disabled),
 .game-btn-green:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #831843;
+  box-shadow: 0 2px 0 #471957;
 }
 
 /* Secondary Pearl-Prism Button */
@@ -106,43 +143,43 @@
 
 /* Crimson / Back Action Button */
 .game-btn-coral {
-  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
-  border: 2px solid #9f1239;
-  box-shadow: 0 3px 0 #881337;
+  background: linear-gradient(180deg, #fb7185 0%, #772394 100%);
+  border: 2px solid #531768;
+  box-shadow: 0 3px 0 #481659;
   color: #ffffff;
-  text-shadow: 0 1px 1px rgba(76, 5, 25, 0.45);
+  text-shadow: 0 1px 1px rgba(39, 9, 50, 0.45);
 }
 .game-btn-coral:hover:not(:disabled) {
   filter: brightness(1.05);
 }
 .game-btn-coral:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #881337;
+  box-shadow: 0 1px 0 #481659;
 }
 
 .game-title-stroke {
   text-shadow:
     0 3px 0 #4a044e,
-    0 6px 24px rgba(236, 72, 153, 0.55);
+    0 6px 24px rgba(145, 39, 183, 0.55);
 }
 
 /* Produce 48 Diamond Crest & Prism Lower-Third Surfaces */
 .produce-diamond-bg {
-  background: linear-gradient(135deg, #ff58a6 0%, #ec4899 48%, #be185d 100%);
+  background: linear-gradient(135deg, #ab19de 0%, #9127b7 48%, #641d7d 100%);
 }
 
 .prism-card-bg {
-  background-color: #fffafd;
+  background-color: #fdfbfe;
   background-image:
     radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
-    linear-gradient(135deg, #fff5fa 0%, #fce7f3 48%, #f3e8ff 100%);
+    linear-gradient(135deg, #fcf6fe 0%, #f6e9fa 48%, #f3e8ff 100%);
 }
 
 .pyramid-prism-bg {
-  background-color: #fdf2f8;
+  background-color: #faf3fc;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(236, 72, 153, 0.22), transparent 62%),
-    linear-gradient(180deg, #fff5fb 0%, #f5e8ff 100%);
+    radial-gradient(circle at 50% 0%, rgba(145, 39, 183, 0.22), transparent 62%),
+    linear-gradient(180deg, #fcf6fe 0%, #f5e8ff 100%);
 }
 
 /* Custom sleek scrollbar */
@@ -156,12 +193,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(219, 39, 119, 0.35);
+  background: rgba(118, 40, 146, 0.35);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(219, 39, 119, 0.55);
+  background: rgba(118, 40, 146, 0.55);
 }
 
 @keyframes shrinkRing {
@@ -257,7 +294,7 @@
 }
 
 .spotlight-beam-pink {
-  background: linear-gradient(90deg, transparent 0%, rgba(244, 114, 182, 0.24) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(170, 43, 215, 0.24) 50%, transparent 100%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
 }
@@ -326,12 +363,12 @@
   background-color: #150922;
   background-image:
     linear-gradient(90deg, rgba(21, 9, 34, 0.96) 0%, rgba(21, 9, 34, 0.88) 65%, rgba(21, 9, 34, 0.72) 100%),
-    conic-gradient(#db2777 90deg, #1b0a2c 90deg 180deg, #db2777 180deg 270deg, #1b0a2c 270deg);
+    conic-gradient(#762892 90deg, #1b0a2c 90deg 180deg, #762892 180deg 270deg, #1b0a2c 270deg);
   background-size: 100% 100%, 24px 24px;
 }
 
 .notebook-lined-paper {
-  background-color: #fffdfe;
+  background-color: #fefdff;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0px,

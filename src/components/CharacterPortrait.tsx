@@ -19,7 +19,7 @@ const SIZE_MAP = {
 
 const BG_GRADIENT: Record<string, [string, string]> = {
   K: ['#1E2A4A', '#0E1528'],
-  J: ['#431935', '#1B0B17'],
+  J: ['#27152d', '#100912'],
   G: ['#133A38', '#091B1B'],
 };
 

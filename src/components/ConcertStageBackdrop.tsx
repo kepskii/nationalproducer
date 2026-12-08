@@ -24,7 +24,7 @@ export const ConcertArenaBackdrop: React.FC = () => (
       className="absolute inset-0"
       style={{
         background:
-          'radial-gradient(circle at 50% 25%, rgba(236,72,153,0.22), rgba(22,9,40,0.88) 72%)',
+          'radial-gradient(circle at 50% 25%, rgba(145, 39, 183,0.22), rgba(22,9,40,0.88) 72%)',
       }}
     />
     {/* Sweeping Live Concert Spotlights (zero-blur feathered beams for 60fps mobile compositing) */}
@@ -129,7 +129,7 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
               <div
                 className={`rounded-full p-0.5 transition-transform ${
                   isCenter
-                    ? 'bg-gradient-to-b from-amber-300 via-pink-400 to-purple-500 shadow-[0_0_16px_rgba(255,77,157,0.85)]'
+                    ? 'bg-gradient-to-b from-amber-300 via-pink-400 to-purple-500 shadow-[0_0_16px_rgba(165, 24, 215,0.85)]'
                     : 'bg-white/80 shadow-md'
                 }`}
               >

@@ -7,7 +7,7 @@ interface GradeBadgeProps {
 }
 
 const GRADE_STYLE: Record<Grade | '?', string> = {
-  A: 'bg-[#3B1732] text-[#F3D77A] border-[#E5C158]/60',
+  A: 'bg-[#221328] text-[#F3D77A] border-[#E5C158]/60',
   B: 'bg-[#2C2115] text-[#F5B041] border-[#F5B041]/45',
   C: 'bg-[#2A2616] text-[#EAD37A] border-[#EAD37A]/35',
   D: 'bg-[#172B24] text-[#6EE7B7] border-[#6EE7B7]/35',

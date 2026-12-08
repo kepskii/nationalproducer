@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { GameState, StoryLine, Trainee } from '../types/game';
 import { RoomScene } from './RoomScene';
+import { Host, useTypewriter } from './Host';
 import { TitleStageBackdrop } from './SceneArt';
 
 interface StoryScreenProps {
@@ -61,6 +62,8 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   const biasRank = trainees.findIndex((t) => t.id === bias.id) + 1;
   const hasChoices = Boolean(line.choices && line.choices.length > 0);
 
+  const [typed, talking] = useTypewriter(line.text);
+
   // Quick Enter/Space advance when there are no branching choices
   useEffect(() => {
     if (hasChoices) return;
@@ -111,20 +114,24 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
         <RoomScene
           bias={bias}
           mates={mates}
+          stage={state.phase === 'EP5_FINAL' ? state.ep5DebutName : undefined}
           caption={`${bias.name} · ${state.gradesRevealed ? `Kelas ${bias.grade}` : `#${biasRank}`}`}
         />
       </main>
 
       {/* Bottom Visual Novel Checkered Dialogue Box (Gambar 3 Style) */}
       <section className="relative z-20 mx-auto w-full max-w-5xl pt-2">
+        <div className="pointer-events-none -mb-2 flex justify-end pr-3">
+          <Host speaker={line.speaker} talking={talking} />
+        </div>
         {/* Angled Speaker Tag */}
-        <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#FF3B9A] to-[#DB2777] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
+        <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#9c17cb] to-[#762892] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
           {line.speaker}
         </div>
 
         <div className="vn-checkered-panel rounded-2xl border-2 border-pink-400 px-4 pb-4 pt-5 text-white shadow-[0_12px_36px_rgba(12,4,24,0.65)] sm:px-6 sm:pb-5 sm:pt-6">
           <p className="text-sm font-semibold leading-relaxed text-pink-50 sm:text-lg">
-            {line.text}
+            {typed}
           </p>
 
           {hasChoices ? (

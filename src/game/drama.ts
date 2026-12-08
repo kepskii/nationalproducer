@@ -100,6 +100,14 @@ const OPEN = [
   'Ibu, Ayah, anak kalian akan debut!',
   'Boleh aku tarik napas dulu? …Terima kasih banyak.',
   'Waktu pertama masuk asrama, aku bahkan takut bicara.',
+  'Aku sudah janji nggak akan nangis… ternyata gagal.',
+  'Tadi aku sampai lupa cara berdiri waktu dengar namaku.',
+  'Bertahun-tahun jadi trainee, baru malam ini rasanya nyata.',
+  'Halo semuanya! Aku masih di sini, dan aku debut!',
+  'Jujur, aku sudah menyiapkan speech perpisahan, bukan yang ini.',
+  'Kalau ini mimpi, tolong jangan bangunkan aku dulu.',
+  'Sebelum apa pun, aku mau membungkuk untuk kalian.',
+  'Lampunya terang sekali, tapi aku cuma mencari kalian.',
 ];
 const CLOSE = [
   'Aku akan membalas setiap suara di panggung.',
@@ -107,15 +115,39 @@ const CLOSE = [
   'Tolong awasi aku terus, aku masih mau berkembang.',
   'Ayo kita jalan bareng sepuluh anggota lainnya.',
   'Mulai besok aku latihan lebih keras lagi.',
+  'Terima kasih untuk mentor yang nggak pernah berhenti percaya.',
+  'Aku mau jadi alasan kalian tersenyum sepulang kerja.',
+  'Teman sekamarku, makasih sudah bangunin aku tiap latihan subuh.',
+  'Nenek, nonton kan? Aku menepati janjiku!',
+  'Sampai jumpa di panggung debut, jangan telat ya!',
+  'Aku nggak akan lupa dari mana aku mulai.',
+  'Nama grup ini akan kubawa dengan bangga.',
+  'Kalian sudah mimpi bareng aku, sekarang kita wujudkan.',
+  'Aku sayang kalian. Itu saja, nanti aku nangis lagi.',
 ];
 
-export function buildSpeech(t: Trainee, rank: number, isBias: boolean): string {
-  const seed = [...t.id].reduce((a, c) => a + c.charCodeAt(0), rank);
-  const before = t.history?.[t.history.length - 2] ?? t.prevRank ?? rank;
+export function buildSpeech(t: Trainee, rank: number, isBias: boolean, season = 0): string {
+  const history = t.history ?? [];
+  const before = history[history.length - 2] ?? t.prevRank ?? rank;
+  const low = history.length ? Math.max(...history) : rank;
   const middle =
     rank === 1 ? 'Posisi Center ini milik kalian juga.'
-    : before - rank >= 5 ? `Dari peringkat ${before} ke ${rank}… kalian yang mengangkatku.`
-    : rank - before >= 4 ? `Peringkatku sempat turun dari ${before}, tapi kalian nggak melepasku.`
-    : `Bertahan sampai peringkat ${rank} rasanya seperti mimpi.`;
-  return `${OPEN[seed % OPEN.length]} ${middle} ${isBias ? 'Dan untuk Producer-ku, aku tahu kamu selalu ada. ' : ''}${CLOSE[(seed >> 1) % CLOSE.length]}`;
+    : before - rank >= 3 ? `Dari peringkat ${before} ke ${rank}… kalian yang mengangkatku.`
+    : rank - before >= 3 ? `Peringkatku sempat turun dari ${before}, tapi kalian nggak melepasku.`
+    : low - rank >= 20 ? `Aku pernah ada di peringkat ${low}, dan lihat kita sekarang.`
+    : [
+        `Peringkat ${rank} ini hadiah paling mahal yang pernah kuterima.`,
+        'Setiap malam aku baca komentar dukungan kalian supaya kuat.',
+        'Aku bukan yang paling jago, tapi kalian lihat usahaku.',
+        'Panggung demi panggung, kalian nggak pernah absen.',
+        'Waktu suaraku pecah, kalian malah menyemangati.',
+        `Angka ${rank} akan jadi angka keberuntunganku.`,
+        'Ada hari aku ingin menyerah, lalu aku ingat kalian.',
+        'Kalian percaya sebelum aku percaya diri sendiri.',
+        'Koreo yang dulu bikin aku nangis sekarang jadi favoritku.',
+        'Terima kasih sudah sabar menunggu aku bersinar.',
+        'Dukungan kalian sampai ke asrama, aku merasakannya.',
+      ][(rank + season) % 11];
+  const at = (rank + season) % 14;
+  return `${OPEN[at]} ${middle} ${isBias ? 'Dan untuk Producer-ku, aku tahu kamu selalu ada. ' : ''}${CLOSE[(at * 3 + season) % 14]}`;
 }

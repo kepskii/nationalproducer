@@ -222,10 +222,10 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           {/* Cosmic Idol Dome Plaza Ground */}
           <rect width="1440" height="810" fill="url(#domeBg)" />
           <ellipse cx="260" cy="480" rx="220" ry="120" fill="#4C1D95" opacity="0.28" />
-          <ellipse cx="1160" cy="240" rx="250" ry="125" fill="#BE185D" opacity="0.22" />
+          <ellipse cx="1160" cy="240" rx="250" ry="125" fill="#641d7d" opacity="0.22" />
 
           {/* Glowing Pink-Violet Prism Walkways Converging at Center Triangle Plaza */}
-          <g stroke="#9D174D" strokeWidth="102" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <g stroke="#531a67" strokeWidth="102" strokeLinecap="round" strokeLinejoin="round" fill="none">
             <path d="M 390,280 L 720,420" />
             <path d="M 440,515 L 720,420" />
             <path d="M 1015,270 L 720,420" />
@@ -233,7 +233,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
             <path d="M 720,420 L 720,810" />
             <path d="M 720,580 L 1030,635" />
           </g>
-          <g stroke="#FBCFE8" strokeWidth="84" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <g stroke="#edd3f7" strokeWidth="84" strokeLinecap="round" strokeLinejoin="round" fill="none">
             <path d="M 390,280 L 720,420" />
             <path d="M 440,515 L 720,420" />
             <path d="M 1015,270 L 720,420" />
@@ -243,23 +243,23 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           </g>
 
           {/* Central Produce Triangle Starlight Plaza */}
-          <circle cx="720" cy="425" r="98" fill="#FDF2F8" stroke="#EC4899" strokeWidth="7" />
+          <circle cx="720" cy="425" r="98" fill="#faf3fc" stroke="#9127b7" strokeWidth="7" />
           <polygon
             points="720,352 786,466 654,466"
-            fill="#FCE7F3"
-            stroke="#DB2777"
+            fill="#f6e9fa"
+            stroke="#762892"
             strokeWidth="4"
           />
 
           {/* Sakura Trees & Stage Light Pillars */}
           {[
-            [115, 190, '#F472B6'],
+            [115, 190, '#aa2bd7'],
             [125, 595, '#C084FC'],
-            [165, 685, '#F472B6'],
-            [635, 195, '#F9A8D4'],
+            [165, 685, '#aa2bd7'],
+            [635, 195, '#e0b0f1'],
             [1215, 175, '#C084FC'],
-            [1325, 340, '#F472B6'],
-            [120, 420, '#F9A8D4'],
+            [1325, 340, '#aa2bd7'],
+            [120, 420, '#e0b0f1'],
           ].map(([cx, cy, col], idx) => (
             <g key={idx}>
               <ellipse cx={Number(cx)} cy={Number(cy) + 34} rx="42" ry="14" fill="rgba(10,4,22,0.42)" />
@@ -284,8 +284,8 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           ))}
 
           {/* Starlight Pyramid Ranking Terrace Bottom-Right */}
-          <rect x="920" y="545" width="380" height="225" rx="22" fill="#2E1065" stroke="#F472B6" strokeWidth="4" />
-          <polygon points="1110,565 1230,745 990,745" fill="#EC4899" opacity="0.22" stroke="#F9A8D4" strokeWidth="2" />
+          <rect x="920" y="545" width="380" height="225" rx="22" fill="#2E1065" stroke="#aa2bd7" strokeWidth="4" />
+          <polygon points="1110,565 1230,745 990,745" fill="#9127b7" opacity="0.22" stroke="#e0b0f1" strokeWidth="2" />
         </svg>
 
         {/* Interactive Broadcast Complex Buildings */}
@@ -307,7 +307,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
             >
               {/* Floating Mission Callout */}
               {isTarget && (
-                <div className="animate-cozy-float mb-1 rounded-full border-2 border-white bg-gradient-to-r from-[#FF3B8D] to-[#9333EA] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-lg whitespace-nowrap">
+                <div className="animate-cozy-float mb-1 rounded-full border-2 border-white bg-gradient-to-r from-[#9c17cb] to-[#9333EA] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-lg whitespace-nowrap">
                   {mission.badgeText}
                 </div>
               )}
@@ -316,12 +316,12 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
               <div className="relative">
                 {b.id === 'AGENCY' && (
                   <svg viewBox="0 0 180 130" className="h-24 w-32 drop-shadow-xl sm:h-32 sm:w-44">
-                    <polygon points="15,52 90,10 165,52" fill="#EC4899" stroke="#FFFFFF" strokeWidth="3.5" />
-                    <rect x="26" y="50" width="128" height="70" rx="8" fill="#FFF5FA" stroke="#BE185D" strokeWidth="3.5" />
+                    <polygon points="15,52 90,10 165,52" fill="#9127b7" stroke="#FFFFFF" strokeWidth="3.5" />
+                    <rect x="26" y="50" width="128" height="70" rx="8" fill="#fcf6fe" stroke="#641d7d" strokeWidth="3.5" />
                     <rect x="44" y="66" width="32" height="28" rx="4" fill="#BAE6FD" stroke="#7C3AED" strokeWidth="2.5" />
                     <rect x="104" y="66" width="32" height="28" rx="4" fill="#BAE6FD" stroke="#7C3AED" strokeWidth="2.5" />
                     <rect x="76" y="76" width="28" height="44" fill="#A855F7" stroke="#581C87" strokeWidth="2.5" />
-                    <polygon points="90,20 94,30 105,31 97,38 99,48 90,42 81,48 83,38 75,31 86,30" fill="#FDE047" stroke="#9D174D" strokeWidth="2" />
+                    <polygon points="90,20 94,30 105,31 97,38 99,48 90,42 81,48 83,38 75,31 86,30" fill="#FDE047" stroke="#531a67" strokeWidth="2" />
                   </svg>
                 )}
 
@@ -330,9 +330,9 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
                     <polygon points="12,56 90,16 168,56" fill="#8B5CF6" stroke="#FFFFFF" strokeWidth="3.5" />
                     <rect x="22" y="54" width="136" height="66" rx="8" fill="#F5F3FF" stroke="#6D28D9" strokeWidth="3.5" />
                     <rect x="34" y="66" width="66" height="42" rx="5" fill="#7DD3FC" stroke="#5B21B6" strokeWidth="2.5" />
-                    <rect x="112" y="70" width="32" height="50" fill="#EC4899" stroke="#831843" strokeWidth="2.5" />
+                    <rect x="112" y="70" width="32" height="50" fill="#9127b7" stroke="#471957" strokeWidth="2.5" />
                     <circle cx="90" cy="36" r="14" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="2.5" />
-                    <text x="90" y="42" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#DB2777">♪</text>
+                    <text x="90" y="42" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#762892">♪</text>
                   </svg>
                 )}
 
@@ -340,29 +340,29 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
                   <svg viewBox="0 0 170 125" className="h-22 w-28 drop-shadow-xl sm:h-28 sm:w-40">
                     <polygon points="14,48 85,12 156,48" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="3.5" />
                     <rect x="24" y="46" width="122" height="68" rx="8" fill="#F0F9FF" stroke="#0284C7" strokeWidth="3.5" />
-                    <rect x="40" y="60" width="24" height="24" rx="4" fill="#FBCFE8" stroke="#6D28D9" strokeWidth="2.5" />
-                    <rect x="106" y="60" width="24" height="24" rx="4" fill="#FBCFE8" stroke="#6D28D9" strokeWidth="2.5" />
+                    <rect x="40" y="60" width="24" height="24" rx="4" fill="#edd3f7" stroke="#6D28D9" strokeWidth="2.5" />
+                    <rect x="106" y="60" width="24" height="24" rx="4" fill="#edd3f7" stroke="#6D28D9" strokeWidth="2.5" />
                     <rect x="73" y="72" width="24" height="42" fill="#8B5CF6" stroke="#4C1D95" strokeWidth="2.5" />
                   </svg>
                 )}
 
                 {b.id === 'STAGE' && (
                   <svg viewBox="0 0 190 135" className="h-24 w-36 drop-shadow-xl sm:h-34 sm:w-48">
-                    <polygon points="95,8 176,62 14,62" fill="#FF3B8D" stroke="#FFFFFF" strokeWidth="3.5" />
-                    <rect x="24" y="60" width="142" height="64" rx="8" fill="#1E0B36" stroke="#F472B6" strokeWidth="3.5" />
-                    <rect x="40" y="72" width="110" height="40" rx="6" fill="#FDF2F8" stroke="#EC4899" strokeWidth="2.5" />
-                    <text x="95" y="99" textAnchor="middle" fontSize="22" fontWeight="900" fill="#DB2777">XI LIVE</text>
+                    <polygon points="95,8 176,62 14,62" fill="#9c17cb" stroke="#FFFFFF" strokeWidth="3.5" />
+                    <rect x="24" y="60" width="142" height="64" rx="8" fill="#1E0B36" stroke="#aa2bd7" strokeWidth="3.5" />
+                    <rect x="40" y="72" width="110" height="40" rx="6" fill="#faf3fc" stroke="#9127b7" strokeWidth="2.5" />
+                    <text x="95" y="99" textAnchor="middle" fontSize="22" fontWeight="900" fill="#762892">XI LIVE</text>
                   </svg>
                 )}
 
                 {b.id === 'PODIUM' && (
                   <svg viewBox="0 0 150 110" className="h-20 w-24 drop-shadow-xl sm:h-24 sm:w-32">
-                    <polygon points="75,10 138,98 12,98" fill="#EC4899" opacity="0.88" stroke="#FFFFFF" strokeWidth="3" />
-                    <rect x="58" y="34" width="34" height="28" rx="5" fill="#FDE047" stroke="#9D174D" strokeWidth="2.5" />
-                    <text x="75" y="54" textAnchor="middle" fontSize="16" fontWeight="900" fill="#831843">1</text>
-                    <rect x="34" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
-                    <rect x="63" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
-                    <rect x="92" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
+                    <polygon points="75,10 138,98 12,98" fill="#9127b7" opacity="0.88" stroke="#FFFFFF" strokeWidth="3" />
+                    <rect x="58" y="34" width="34" height="28" rx="5" fill="#FDE047" stroke="#531a67" strokeWidth="2.5" />
+                    <text x="75" y="54" textAnchor="middle" fontSize="16" fontWeight="900" fill="#471957">1</text>
+                    <rect x="34" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#531a67" strokeWidth="2" />
+                    <rect x="63" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#531a67" strokeWidth="2" />
+                    <rect x="92" y="68" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#531a67" strokeWidth="2" />
                   </svg>
                 )}
 
@@ -407,7 +407,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
                   XI
                 </div>
               )}
-              <div className="-mt-1 h-5 w-6 rounded-b-lg border-2 border-white bg-[#EC4899] shadow-sm" />
+              <div className="-mt-1 h-5 w-6 rounded-b-lg border-2 border-white bg-[#9127b7] shadow-sm" />
             </div>
             <div className="h-2 w-8 rounded-full bg-black/35" />
           </div>

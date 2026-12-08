@@ -215,7 +215,7 @@ export const StudioGame: React.FC<StudioGameProps> = ({
           disabled={!canTap}
           onPointerDown={handleTap}
           onClick={handleTap}
-          className="mt-5 inline-flex w-full select-none items-center justify-center gap-2 rounded-xl bg-[#E11D74] px-6 py-4 text-sm font-bold text-white transition-colors hover:bg-[#C91666] disabled:opacity-50 sm:mt-6"
+          className="mt-5 inline-flex w-full select-none items-center justify-center gap-2 rounded-xl bg-[#772394] px-6 py-4 text-sm font-bold text-white transition-colors hover:bg-[#691d84] disabled:opacity-50 sm:mt-6"
         >
           <Mic2 className="h-5 w-5" />
           <span>Rekam Sekarang (Space / Tap)</span>

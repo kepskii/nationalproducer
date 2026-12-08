@@ -45,6 +45,7 @@ import { SongSelectScreen } from './components/SongSelectScreen';
 import { StoryScreen } from './components/StoryScreen';
 import { SupportSelectScreen } from './components/SupportSelectScreen';
 import { TitleScreen } from './components/TitleScreen';
+import { BonusGame, BonusKind } from './components/minigames/BonusGame';
 import { OsuEndingFairy } from './components/minigames/OsuEndingFairy';
 import { PuzzleGame } from './components/minigames/PuzzleGame';
 import { RhythmGame } from './components/minigames/RhythmGame';
@@ -61,6 +62,7 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenId>('TITLE');
   const [storyQueue, setStoryQueue] = useState<StoryLine[]>([]);
   const [storyIdx, setStoryIdx] = useState(0);
+  const [bonus, setBonus] = useState<{ kind: BonusKind; next: ScreenId } | null>(null);
   const [storyMeta, setStoryMeta] = useState({
     title: '',
     tag: '',
@@ -425,10 +427,31 @@ export default function App() {
       setStoryIdx((i) => i + 1);
       return;
     }
-    if (currentState.phase === 'EP2_BATTLE') setScreen('PUZZLE');
-    else if (currentState.phase === 'EP3_POSITION') setScreen('SEQUENCE');
-    else if (currentState.phase === 'EP4_CONCEPT') setScreen('STUDIO');
-    else setScreen('RHYTHM');
+    const next: ScreenId =
+      currentState.phase === 'EP2_BATTLE' ? 'PUZZLE'
+      : currentState.phase === 'EP3_POSITION' ? 'SEQUENCE'
+      : currentState.phase === 'EP4_CONCEPT' ? 'STUDIO'
+      : 'RHYTHM';
+    // Audisi langsung main; setelah itu tiap episode dapat satu misi bonus.
+    if (currentState.phase === 'AUDITION') return setScreen(next);
+    const kinds: BonusKind[] = ['memory', 'lightstick', 'center'];
+    setBonus({ kind: kinds[(currentState.episode - 1) % 3], next });
+  };
+
+  const handleBonusFinish = (points: number) => {
+    if (!bonus) return;
+    const key = (
+      {
+        THEME: 'auditionScore',
+        EP2_BATTLE: 'ep2StageBonus',
+        EP3_POSITION: 'ep3StageBonus',
+        EP4_CONCEPT: 'ep4StageBonus',
+        EP5_FINAL: 'ep5StageBonus',
+      } as const
+    )[state.phase as 'THEME'];
+    if (key) setState((prev) => ({ ...prev, [key]: prev[key] + points }));
+    setBonus(null);
+    setScreen(bonus.next);
   };
 
   const handleStoryChoose = (choiceIdx: number) => {
@@ -896,6 +919,9 @@ export default function App() {
           }}
         />
       )}
+
+      {bonus && <div className="fixed inset-0 z-50 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} onFinish={handleBonusFinish} /></div>}
+
 
       {screen === 'RANKING' && (
         <RankingScreen
