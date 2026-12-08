@@ -74,7 +74,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
       {step === 'pick' && (
         <>
           <p style={{ fontSize: 14, maxWidth: 520, margin: '6px auto 12px' }}>
-            Member yang tereliminasi di Episode 4 berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
+            Member yang tereliminasi di Episode 3-6 berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
           </p>
           <button
             type="button"
@@ -118,8 +118,11 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               ))}
             </div>
           </div>
+          <div style={{ color: '#ffd54a', fontWeight: 900, fontSize: 14, marginBottom: 4 }}>
+            ♪ Judul Lagu Comeback: "PHOENIX (Special Comeback Anthem)"
+          </div>
           <p aria-live="polite" style={{ fontWeight: 700 }}>
-            5 peserta sedang tampil live… mentor sedang memberikan penilaian & komentar.
+            5 peserta sedang tampil live dengan lagu "PHOENIX"… mentor sedang memberikan penilaian & komentar.
           </p>
         </>
       )}

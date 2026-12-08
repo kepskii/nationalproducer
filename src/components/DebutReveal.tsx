@@ -4,6 +4,7 @@ import { buildSpeech } from '../game/drama';
 import { Trainee } from '../types/game';
 import { GrandStage } from './GrandStage';
 import { playMusic, stopMusic } from '../utils/bgm';
+import { soundEngine } from '../utils/audio';
 
 interface DebutRevealProps {
   trainees: Trainee[]; // urut peringkat final
@@ -46,6 +47,12 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
 
   useEffect(() => {
     playMusic(open ? 'glory' : 'tense');
+    if (open) {
+      soundEngine.playCrowdCheer(0.8);
+      soundEngine.playFanfare();
+    } else {
+      soundEngine.playCrowdCheer(0.3);
+    }
     return stopMusic;
   }, [open]);
 

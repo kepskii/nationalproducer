@@ -361,19 +361,16 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
         if (!s.paused && !s.finished) {
           const pb = soundEngine.getMinigamePlaybackState();
-          if (s.hasAudioTrack && pb.active) {
+          s.elapsed += dt * 1000;
+          if (s.hasAudioTrack && pb.active && pb.currentMs > 0) {
             if (pb.durationMs > 0 && pb.currentMs < prevAudioMs - 1000) {
               audioLoopOffset += pb.durationMs;
             }
             prevAudioMs = pb.currentMs;
             const targetElapsed = audioLoopOffset + pb.currentMs;
-            // Smooth forward sync with real MP3 audio clock
-            s.elapsed =
-              Math.abs(targetElapsed - s.elapsed) > 40
-                ? targetElapsed
-                : Math.max(s.elapsed, targetElapsed);
-          } else {
-            s.elapsed += dt * 1000;
+            if (Math.abs(targetElapsed - s.elapsed) > 600) {
+              s.elapsed = targetElapsed;
+            }
           }
 
           if (

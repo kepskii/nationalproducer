@@ -27,6 +27,7 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
 
   useEffect(() => {
     playMusic('tense');
+    soundEngine.playCrowdCheer(0.3);
     return stopMusic;
   }, []);
 
@@ -35,10 +36,8 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
     setOpen(false);
     const timer = setTimeout(() => {
       setOpen(true);
-      const isHighlight = duel || rank <= 5 || shown.some((t) => t?.id === biasId);
-      if (isHighlight) {
-        soundEngine.playCrowdCheer(duel ? 0.8 : 0.45);
-      }
+      soundEngine.playCrowdCheer(duel ? 0.85 : 0.6);
+      soundEngine.playFanfare();
     }, duel ? 3500 : rank <= 5 ? 2000 : 1000);
     return () => clearTimeout(timer);
   }, [rank, duel, biasId]);

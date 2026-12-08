@@ -70,6 +70,7 @@ const Koreo: React.FC<Play> = ({ bias, long, onEnd }) => {
   const total = long ? 24 : 14;
   const [move, setMove] = useState({ n: 0, dir: 0 });
   const [score, setScore] = useState(0);
+  const [pressedDir, setPressedDir] = useState<number | null>(null);
   const answered = useRef(false);
   useEffect(() => {
     if (!move.n) {
@@ -84,6 +85,8 @@ const Koreo: React.FC<Play> = ({ bias, long, onEnd }) => {
     return () => clearTimeout(id);
   }, [move.n]);
   const tap = (d: number) => {
+    setPressedDir(d);
+    setTimeout(() => setPressedDir(null), 150);
     if (answered.current) return;
     answered.current = true;
     if (d === move.dir) {
@@ -92,11 +95,30 @@ const Koreo: React.FC<Play> = ({ bias, long, onEnd }) => {
     }
   };
   const lean = [[0, -24], [-34, 0], [0, 12], [34, 0]][move.dir];
-  const btn = (d: number) => (
-    <button type="button" className="bg-opt" aria-label={['Atas', 'Kiri', 'Bawah', 'Kanan'][d]} style={{ fontSize: 28, width: 72, height: 58 }} onPointerDown={() => tap(d)}>
-      {DIRS[d]}
-    </button>
-  );
+  const btn = (d: number) => {
+    const isPressed = pressedDir === d;
+    return (
+      <button
+        type="button"
+        className="bg-opt"
+        aria-label={['Atas', 'Kiri', 'Bawah', 'Kanan'][d]}
+        style={{
+          fontSize: 28,
+          width: 72,
+          height: 58,
+          backgroundColor: isPressed ? '#ffd54a' : undefined,
+          color: isPressed ? '#1c0828' : undefined,
+          transform: isPressed ? 'scale(0.88)' : 'scale(1)',
+          boxShadow: isPressed ? '0 0 16px #ffd54a' : undefined,
+          border: isPressed ? '2px solid #fff' : undefined,
+          transition: 'all 0.08s ease',
+        }}
+        onPointerDown={() => tap(d)}
+      >
+        {DIRS[d]}
+      </button>
+    );
+  };
   return (
     <>
       <b>Gerakan {move.n}/{total} · Tepat {score}</b>

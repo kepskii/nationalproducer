@@ -177,26 +177,41 @@ export const EndingShowcase: React.FC<EndingShowcaseProps> = ({
 
         {/* Scene 4: Photoshoot */}
         {scene.id === 'photoshoot' && (
-          <div className="space-y-3 text-center">
-            <p className="text-sm font-semibold text-pink-100">
-              Ke-11 anggota menjalani sesi pemotretan sampul majalah & photobook debut perdana {debutName}.
-            </p>
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
-              {debutMembers.map((m, i) => (
-                <div
-                  key={m.id}
-                  className={`flex flex-col items-center rounded-2xl border-2 p-2 ${
-                    m.id === biasId
-                      ? 'border-amber-300 bg-amber-400/20'
-                      : 'border-pink-300/40 bg-white/10'
-                  }`}
-                >
-                  <CharacterPortrait trainee={m} size="sm" showCrown={m.id === biasId} />
-                  <div className="mt-1.5 text-[10px] font-extrabold text-amber-200">#{i + 1}</div>
-                  <div className="w-full truncate text-xs font-extrabold text-white">{m.name}</div>
+          <div className="space-y-4 text-center">
+            <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border-2 border-amber-300/80 bg-gradient-to-br from-[#2D0C4A] via-[#58217B] to-[#1E0833] p-5 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/20 pb-2 text-xs font-black tracking-widest text-amber-200 uppercase">
+                <span>National Producer Magazine</span>
+                <span>Special Edition • Vol. 11</span>
+              </div>
+              <div className="my-3">
+                <div className="font-display text-2xl font-black tracking-wider text-white sm:text-3xl">
+                  EXECUTIVE PHOTOBOOK & COVER SHOOT
                 </div>
-              ))}
+                <div className="text-xs font-extrabold text-pink-300">
+                  {debutName} — Official Debut Pictorial
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                {debutMembers.map((m, i) => (
+                  <div
+                    key={m.id}
+                    className={`flex flex-col items-center rounded-2xl border-2 p-2 shadow-md ${
+                      m.id === biasId
+                        ? 'border-amber-300 bg-amber-400/25'
+                        : 'border-pink-300/50 bg-white/12'
+                    }`}
+                  >
+                    <CharacterPortrait trainee={m} size="sm" showCrown={m.id === biasId || i === 0} />
+                    <div className="mt-1 text-[11px] font-black text-amber-200">#{i + 1}</div>
+                    <div className="w-full truncate text-xs font-extrabold text-white">{m.name}</div>
+                    <div className="text-[9px] font-bold text-pink-200">{m.points.toLocaleString('id-ID')} pts</div>
+                  </div>
+                ))}
+              </div>
             </div>
+            <p className="mx-auto max-w-2xl text-sm font-semibold text-pink-50">
+              Hasil pemotretan eksklusif ke-11 anggota {debutName} langsung menjadi topik utama trending nasional dan terjual 1 juta kopi dalam hitungan jam!
+            </p>
           </div>
         )}
 

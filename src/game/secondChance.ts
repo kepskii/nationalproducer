@@ -1,10 +1,12 @@
 import { Trainee } from '../types/game';
 
-/** Member yang tereliminasi di Episode 4 (Position Evaluation -> Top 33) berhak ikut Special Comeback Episode 6. */
+/** Member yang tereliminasi di Episode 3-6 berhak ikut Special Comeback Episode 6. */
 export function rescueCandidates(trainees: Trainee[]): Trainee[] {
-  const ep4Out = trainees.filter((t) => t.eliminated && t.eliminatedEp === 4);
-  const pool = ep4Out.length >= 5 ? ep4Out : trainees.filter((t) => t.eliminated);
-  return pool.slice().sort((a, b) => b.points - a.points).slice(0, 12);
+  const eliminatedEp3To6 = trainees.filter(
+    (t) => t.eliminated && t.eliminatedEp && t.eliminatedEp >= 3 && t.eliminatedEp <= 6
+  );
+  const pool = eliminatedEp3To6.length > 0 ? eliminatedEp3To6 : trainees.filter((t) => t.eliminated);
+  return pool.slice().sort((a, b) => b.points - a.points);
 }
 
 export interface StageScore {
