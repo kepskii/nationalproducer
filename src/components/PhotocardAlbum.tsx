@@ -51,6 +51,8 @@ interface InspectItem {
   quote: string;
   meta: string;
   isFullBody: boolean;
+  /** gambar alternatif (mis. Full Body / Close-up) */
+  views?: { label: string; src: string }[];
 }
 
 export const PhotocardAlbum: React.FC<{
@@ -58,9 +60,11 @@ export const PhotocardAlbum: React.FC<{
   trainees: Trainee[];
   onClose: () => void;
 }> = ({ album, trainees, onClose }) => {
-  const [tab, setTab] = useState<'FULLBODY' | 'ROSTER'>('FULLBODY');
+  const [tab, setTab] = useState<'FULLBODY' | 'PICKXI' | 'ROSTER'>('FULLBODY');
   const [inspect, setInspect] = useState<InspectItem | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [viewIdx, setViewIdx] = useState(0);
+  const [pickQ, setPickQ] = useState('');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
 
@@ -87,6 +91,28 @@ export const PhotocardAlbum: React.FC<{
       quote: fb.quote,
       meta: `${fb.uniformName}${unlocked ? ` · Best #${unlocked.bestRank}` : ''}`,
       isFullBody: true,
+    });
+  };
+
+  const openPickXi = (t: Trainee) => {
+    soundEngine.playTone(783.99, 0.09);
+    setFlipped(false);
+    setViewIdx(0);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+    setInspect({
+      title: t.name,
+      subtitle: `${t.country} · ${t.pos}`,
+      edition: 'Theme Song Evaluation "PICK THE XI"',
+      serial: `NPXI-PX-${t.id}`,
+      rarity: 'SR',
+      image: `/cards/pickxi/${t.id}_full.jpg`,
+      quote: 'Satu panggung, sebelas kursi, sembilan puluh enam mimpi.',
+      meta: 'Seragam PICK THE XI · Royal Violet & Gold',
+      isFullBody: true,
+      views: [
+        { label: 'Full Body', src: `/cards/pickxi/${t.id}_full.jpg` },
+        { label: 'Close-up', src: `/cards/pickxi/${t.id}_close.jpg` },
+      ],
     });
   };
 
@@ -146,6 +172,13 @@ export const PhotocardAlbum: React.FC<{
           </button>
           <button
             type="button"
+            onClick={() => setTab('PICKXI')}
+            className={`pa-tab ${tab === 'PICKXI' ? 'active' : ''}`}
+          >
+            Theme Song "PICK THE XI" ({trainees.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('ROSTER')}
             className={`pa-tab ${tab === 'ROSTER' ? 'active' : ''}`}
           >
@@ -153,7 +186,39 @@ export const PhotocardAlbum: React.FC<{
           </button>
         </div>
 
-        {tab === 'FULLBODY' ? (
+        {tab === 'PICKXI' ? (
+          <>
+            <input
+              value={pickQ}
+              onChange={(e) => setPickQ(e.target.value)}
+              placeholder="Cari nama…"
+              className="mx-auto mb-1 block w-full max-w-sm rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/50"
+            />
+            <div className="pa-grid">
+              {trainees
+                .filter((t) => t.name.toLowerCase().includes(pickQ.trim().toLowerCase()))
+                .map((t) => (
+                  <button key={t.id} type="button" onClick={() => openPickXi(t)} className="pa-c pa-SR">
+                    <span className="pa-r">PICK</span>
+                    <img
+                      src={`/cards/pickxi/${t.id}_full.jpg`}
+                      alt={t.name}
+                      loading="lazy"
+                      onError={(e) => {
+                        const el = e.currentTarget;
+                        if (!el.dataset.fb) {
+                          el.dataset.fb = '1';
+                          el.src = `/portraits/${t.id}.jpg`;
+                        }
+                      }}
+                    />
+                    <div className="mt-1 truncate text-white">{t.name}</div>
+                    <div className="truncate text-[10px] text-pink-200/85">{t.country}</div>
+                  </button>
+                ))}
+            </div>
+          </>
+        ) : tab === 'FULLBODY' ? (
           <div className="pa-fb-grid">
             {FULL_BODY_UNIFORM_CARDS.map((fb) => {
               const tr = traineeMap.get(fb.traineeId);
@@ -282,7 +347,15 @@ export const PhotocardAlbum: React.FC<{
                 {/* Front Face */}
                 <div className="holo-face bg-[#140724]">
                   <img
-                    src={inspect.image}
+                    src={inspect.views ? inspect.views[viewIdx].src : inspect.image}
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      const id = inspect.serial.split('-').pop();
+                      if (inspect.views && !el.dataset.fb) {
+                        el.dataset.fb = '1';
+                        el.src = `/portraits/${id}.jpg`;
+                      }
+                    }}
                     alt={`${inspect.title} - ${inspect.edition}`}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-top"
@@ -352,6 +425,15 @@ export const PhotocardAlbum: React.FC<{
             </div>
 
             <div className="flex items-center gap-3">
+              {inspect.views && (
+                <button
+                  type="button"
+                  onClick={() => setViewIdx((v) => (v + 1) % inspect.views!.length)}
+                  className="game-btn-pearl rounded-xl px-4 py-2.5 text-xs font-extrabold"
+                >
+                  {inspect.views[viewIdx].label} ⇄
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
