@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { GameState, Trainee } from '../types/game';
-import { CUTOFF, EvalKind, resolveRisk, RiskOutcome, ticketValue, TICKETS } from '../game/risk';
+import { EvalKind, resolveRisk, RiskOutcome, ticketValue, TICKETS } from '../game/risk';
 import { soundEngine } from '../utils/audio';
 
 const CSS = `
@@ -28,15 +28,22 @@ interface Props {
 
 /** Jam terakhir voting: tiket vote dan hasil taruhan sebelum hasil dihitung. */
 export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, onConfirm }) => {
-  const value = useMemo(() => ticketValue(trainees), [trainees]);
-  const outcome = useMemo(() => resolveRisk(state, value), [state, value]);
+  const value = ticketValue(kind);
+  const outcome = useMemo(() => resolveRisk(state), [state]);
   const total = TICKETS[kind];
-  const cutoff = CUTOFF[kind];
   const [tickets, setTickets] = useState<Record<string, number>>({});
   const [search, setSearch] = useState('');
   const used = Object.values(tickets).reduce((s, n) => s + n, 0);
   const alive = useMemo(
-    () => trainees.filter((t) => !t.eliminated).map((t, i) => ({ t, rank: i + 1 })),
+    () => {
+      // Urutan diacak (stabil selama layar terbuka) supaya posisi asli tidak terbaca
+      const arr = trainees.filter((t) => !t.eliminated).map((t) => ({ t }));
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    },
     [trainees]
   );
   const shown = useMemo(() => {
@@ -57,7 +64,10 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
       <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 3 }}>JAM TERAKHIR VOTING</div>
       <h1>Tiket Vote</h1>
       <p style={{ textAlign: 'center', fontSize: 13, margin: 0 }}>
-        Kamu punya <b>{total - used}</b> tiket. Satu tiket = <b>+{value.toLocaleString('id-ID')}</b> vote. Garis aman: peringkat {cutoff}.
+        Kamu punya <b>{total - used}</b> tiket. Satu tiket = <b>+{value.toLocaleString('id-ID')}</b> vote.
+      </p>
+      <p style={{ textAlign: 'center', fontSize: 11, opacity: 0.75, margin: '4px 0 0' }}>
+        Posisi & vote saat ini disembunyikan. Pilih peserta yang kamu yakini butuh dorongan.
       </p>
 
       {outcome && outcome.picked === 'bold' && (
@@ -94,15 +104,14 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
         </div>
 
         <div style={{ maxHeight: '56vh', overflowY: 'auto', paddingRight: 4 }}>
-          {shown.map(({ t, rank }) => (
+          {shown.map(({ t }) => (
             <div className="tk-row" key={t.id} style={t.id === state.biasId ? { background: '#ffd54a2b' } : undefined}>
               <img src={`/portraits/${t.id}.jpg`} alt="" loading="lazy" />
               <span>
-                #{rank} {t.name}
+                {t.name}
                 {t.id === state.biasId ? ' (bias)' : ''}
-                {Math.abs(rank - cutoff) <= 3 && <span className="tk-danger"> · zona bahaya</span>}
                 <br />
-                {t.points.toLocaleString('id-ID')} vote
+                <small style={{ opacity: 0.7 }}>{t.country}</small>
               </span>
               <button type="button" aria-label={`Kurangi tiket ${t.name}`} disabled={!tickets[t.id]} onClick={() => change(t.id, -1)}>−</button>
               <em>{tickets[t.id] ?? 0}</em>

@@ -8,12 +8,11 @@ export const TICKETS: Record<EvalKind, number> = { BATTLE: 5, POSITION: 5, CONCE
 export const kindOfEpisode = (ep: number): EvalKind =>
   ep <= 3 ? 'BATTLE' : ep === 4 ? 'POSITION' : ep === 5 ? 'CONCEPT' : 'FINAL';
 
-/** Nilai satu tiket vote: ~5% rata-rata poin peserta yang masih hidup. */
-export function ticketValue(trainees: Trainee[]): number {
-  const alive = trainees.filter((t) => !t.eliminated);
-  const avg = alive.reduce((s, t) => s + t.points, 0) / Math.max(1, alive.length);
-  return Math.max(2000, Math.round((avg * 0.05) / 500) * 500);
-}
+/** Nilai satu tiket vote: 300, kecuali malam debut (FINAL) 1.000. */
+export const ticketValue = (kind: EvalKind): number => (kind === 'FINAL' ? 1000 : 300);
+
+/** Skala hadiah/penalti taruhan tetap (tidak ikut nilai tiket). */
+export const RISK_UNIT = 2000;
 
 const RISKS = [
   { q: 'Bagian solo klimaks kosong. Kasih ke trainee kelas F yang berani minta, atau pertahankan formasi aman?', safe: 'Formasi aman', bold: 'Beri solo ke trainee F' },
@@ -37,7 +36,7 @@ export function withRisk(lines: StoryLine[], episode: number): StoryLine[] {
 
 export interface RiskOutcome { picked: 'safe' | 'bold'; success: boolean; delta: number; text: string }
 
-export function resolveRisk(state: GameState, value: number, rng: () => number = Math.random): RiskOutcome | null {
+export function resolveRisk(state: GameState, value: number = RISK_UNIT, rng: () => number = Math.random): RiskOutcome | null {
   if (!state.riskPick) return null;
   if (state.riskPick === 'safe') {
     return { picked: 'safe', success: true, delta: 0, text: 'Kamu memilih jalan aman. Penampilan stabil, tidak ada kejutan.' };

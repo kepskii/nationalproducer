@@ -10,8 +10,9 @@ const base = () => createInitialTrainees().map((t, i) => ({ ...t, points: 40000 
 
 test('tiket vote menambah poin peserta yang dipilih saja', () => {
   const list = base();
-  const v = ticketValue(list);
-  assert.ok(v >= 2000);
+  const v = ticketValue('BATTLE');
+  assert.equal(v, 300);
+  assert.equal(ticketValue('FINAL'), 1000);
   const out = applyPreEval(list, list[0].id, [], null, { [list[5].id]: 2 }, v);
   assert.equal(out[5].points, list[5].points + 2 * v);
   assert.equal(out[6].points, list[6].points);

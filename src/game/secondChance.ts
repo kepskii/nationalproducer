@@ -37,6 +37,9 @@ export function simulateStage(trainees: Trainee[], ids: string[], rng: () => num
     .sort((a, b) => b.score - a.score);
 }
 
+/** Poin dukungan mentor untuk tiap peserta comeback. */
+export const MENTOR_BONUS = 2500;
+
 /** Dua peserta comeback bergabung dengan 22 finalis (total 24). */
 export function revive(trainees: Trainee[], ids: string[]): Trainee[] {
   const alive = trainees.filter((t) => !t.eliminated);
@@ -47,8 +50,9 @@ export function revive(trainees: Trainee[], ids: string[]): Trainee[] {
       ...t,
       eliminated: false,
       eliminatedEp: undefined,
-      lastEvent: 'SPECIAL COMEBACK',
-      points: Math.max(t.points, floor + 150),
+      lastEvent: 'SPECIAL COMEBACK (+2.500 mentor)',
+      bonusPoints: (t.bonusPoints ?? 0) + MENTOR_BONUS,
+      points: Math.max(t.points, floor + 150) + MENTOR_BONUS,
     }));
   const rest = trainees.filter((t) => t.eliminated && !ids.includes(t.id));
   return [...[...alive, ...back].sort((a, b) => b.points - a.points), ...rest];
