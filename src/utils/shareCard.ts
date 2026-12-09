@@ -72,7 +72,8 @@ function drawWrappedText(
 export async function drawResultCard(
   trainees: Trainee[],
   debutName: string,
-  biasId: string | null
+  biasId: string | null,
+  tagline?: string
 ): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -125,6 +126,12 @@ export async function drawResultCard(
   c.font = '900 66px "Outfit", sans-serif';
   c.fillText(debutName.toUpperCase(), 540, 376, 980);
   c.restore();
+
+  if (tagline) {
+    c.fillStyle = '#E9C6FF';
+    c.font = '800 24px "Plus Jakarta Sans", sans-serif';
+    c.fillText(tagline, 540, 410, 960);
+  }
 
   // Top 11 Pyramid (1 - 4 - 6)
   const rows = [
@@ -238,9 +245,10 @@ export async function drawResultCard(
 export async function shareResultCard(
   trainees: Trainee[],
   debutName: string,
-  biasId: string | null
+  biasId: string | null,
+  tagline?: string
 ) {
-  const canvas = await drawResultCard(trainees, debutName, biasId);
+  const canvas = await drawResultCard(trainees, debutName, biasId, tagline);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) return;
   const file = new File([blob], 'national-producer-debut.png', { type: 'image/png' });

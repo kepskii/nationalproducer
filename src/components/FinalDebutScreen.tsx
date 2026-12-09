@@ -11,6 +11,7 @@ import { EndingShowcase } from './EndingShowcase';
 import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
 import { shareResultCard } from '../utils/shareCard';
+import { endingTagline } from '../game/photocards';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
@@ -154,7 +155,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => void shareResultCard(trainees, state.ep5DebutName, state.biasId)}
+            onClick={() => void shareResultCard(trainees, state.ep5DebutName, state.biasId, endingTagline(biasRank, bias.oldGrade))}
             className="game-btn-pink rounded-2xl px-6 py-3 text-sm font-extrabold"
           >
             Bagikan Hasil

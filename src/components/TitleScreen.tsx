@@ -41,6 +41,8 @@ interface TitleScreenProps {
   onOpenFreePlay: () => void;
   onOpenHallOfFame: () => void;
   onOpenGallery: () => void;
+  onOpenAlbum?: () => void;
+  albumCount?: number;
   onToggleMute?: () => void;
   onResetGame?: () => void;
 }
@@ -54,6 +56,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenFreePlay,
   onOpenHallOfFame,
   onOpenGallery,
+  onOpenAlbum,
+  albumCount = 0,
   onToggleMute,
   onResetGame,
 }) => {
@@ -79,6 +83,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <button type="button" onClick={onOpenHallOfFame}>
           Hall of Fame ({badgeCount}/8)
         </button>
+        {onOpenAlbum && (
+          <button type="button" onClick={onOpenAlbum}>
+            Photocard ({albumCount}/96)
+          </button>
+        )}
         <button type="button" onClick={toggleFullscreen}>Layar penuh</button>
         {onToggleMute && (
           <button

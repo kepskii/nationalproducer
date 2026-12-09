@@ -30,6 +30,12 @@ import {
 } from './game/stories';
 import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
+import { applyPreEval, EvalKind, RiskOutcome, withRisk } from './game/risk';
+import { Album, loadAlbum, saveAlbum, unlockTop11 } from './game/photocards';
+import { TicketScreen } from './components/TicketScreen';
+import { PhotocardAlbum } from './components/PhotocardAlbum';
+import { Teaser, TEASERS } from './components/Teaser';
+import { LiveChat } from './components/LiveBroadcast';
 import {
   BadgeDef,
   BadgeId,
@@ -89,6 +95,12 @@ export default function App() {
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [album, setAlbum] = useState<Album>(() => loadAlbum());
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const [newCards, setNewCards] = useState(0);
+  const [teaserEp, setTeaserEp] = useState<number | null>(null);
+  const [pending, setPending] = useState<{ kind: EvalKind; state: GameState } | null>(null);
+  const screenRef = React.useRef<ScreenId>('KEPSDEV');
   const [records, setRecords] = useState<ProducerRecords>(() => loadProducerRecords());
   const [finaleBadges, setFinaleBadges] = useState<BadgeDef[]>([]);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
@@ -503,7 +515,7 @@ export default function App() {
     if (state.episode === 3) {
       const { lines, initPatch } = buildEp3BattleDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state));
+      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state), 3));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 3 · ${state.ep2GroupName}`,
@@ -514,7 +526,7 @@ export default function App() {
     } else if (state.episode === 4) {
       const { lines, initPatch } = buildEp4PositionDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state));
+      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state), 4));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 4 · ${state.ep3GroupName}`,
@@ -525,7 +537,7 @@ export default function App() {
     } else if (state.episode === 5) {
       const { lines, initPatch } = buildEp5ConceptDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state));
+      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state), 5));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 5 · ${state.ep4GroupName}`,
@@ -536,7 +548,7 @@ export default function App() {
     } else {
       const { lines, initPatch } = buildEp7FinalDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state));
+      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state), 7));
       setStoryIdx(0);
       setStoryMeta({
         title: `Episode 7 Final · ${state.ep5DebutName}`,
@@ -661,28 +673,17 @@ export default function App() {
     }
   };
 
+  // Sebelum hasil dihitung, pemain memakai tiket vote dan melihat hasil taruhan.
   const handleOsuFinish = (osuScore: number) => {
     if (state.phase === 'BATTLE') {
-      const nextState = { ...state, ep2OsuScore: osuScore };
-      const res = calculateEpisode3BattleResults(trainees, nextState);
-      setTrainees(res.trainees);
-      setState(res.state);
-      persistProgress(res.trainees, res.state);
-      setScreen('RANKING');
+      setPending({ kind: 'BATTLE', state: { ...state, ep2OsuScore: osuScore } });
+      setScreen('TICKETS');
     } else if (state.phase === 'POSITION') {
-      const nextState = { ...state, ep3OsuScore: osuScore };
-      const res = calculateEpisode4PositionResults(trainees, nextState);
-      setTrainees(res.trainees);
-      setState(res.state);
-      persistProgress(res.trainees, res.state);
-      setScreen('RANKING');
+      setPending({ kind: 'POSITION', state: { ...state, ep3OsuScore: osuScore } });
+      setScreen('TICKETS');
     } else if (state.phase === 'CONCEPT') {
-      const nextState = { ...state, ep4OsuScore: osuScore };
-      const res = calculateEpisode5ConceptResults(trainees, nextState);
-      setTrainees(res.trainees);
-      setState(res.state);
-      persistProgress(res.trainees, res.state);
-      setScreen('RANKING');
+      setPending({ kind: 'CONCEPT', state: { ...state, ep4OsuScore: osuScore } });
+      setScreen('TICKETS');
     } else {
       setState((prev) => ({ ...prev, ep5OsuScore: osuScore }));
       setFinalMission(true);
@@ -691,8 +692,31 @@ export default function App() {
 
   const finishFinal = (extra: number) => {
     setFinalMission(false);
-    const nextState = { ...state, ep5StageBonus: state.ep5StageBonus + extra };
-    const res = calculateEpisode7FinalResults(trainees, nextState);
+    setPending({ kind: 'FINAL', state: { ...state, ep5StageBonus: state.ep5StageBonus + extra } });
+    setScreen('TICKETS');
+  };
+
+  const teamIdsFor = (kind: EvalKind, st: GameState) =>
+    kind === 'BATTLE' ? st.ep2SupportIds : kind === 'POSITION' ? st.ep3SupportIds : kind === 'CONCEPT' ? st.ep4SupportIds : st.ep5SupportIds;
+
+  const runPendingEvaluation = (tickets: Record<string, number>, outcome: RiskOutcome | null, value: number) => {
+    if (!pending || !bias) return;
+    const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value);
+    const base = { ...pending.state, riskPick: undefined };
+    setPending(null);
+    if (pending.kind !== 'FINAL') {
+      const calc =
+        pending.kind === 'BATTLE' ? calculateEpisode3BattleResults
+        : pending.kind === 'POSITION' ? calculateEpisode4PositionResults
+        : calculateEpisode5ConceptResults;
+      const res = calc(boosted, base);
+      setTrainees(res.trainees);
+      setState(res.state);
+      persistProgress(res.trainees, res.state);
+      setScreen('RANKING');
+      return;
+    }
+    const res = calculateEpisode7FinalResults(boosted, base);
     setTrainees(res.trainees);
     setState(res.state);
     persistProgress(res.trainees, res.state);
@@ -742,6 +766,42 @@ export default function App() {
       setScreen('SECOND_CHANCE');
     }
   };
+
+  const goNextFromRanking = () => {
+    if (TEASERS[state.episode]) setTeaserEp(state.episode);
+    else handleNextEpisodeFromRanking();
+  };
+
+  useEffect(() => {
+    screenRef.current = screen;
+  }, [screen]);
+
+  // Klik tombol berbunyi kecil, kecuali saat minigame.
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const btn = (e.target as HTMLElement | null)?.closest?.('button');
+      if (!btn || (btn as HTMLButtonElement).disabled) return;
+      if (['RHYTHM', 'OSU', 'STUDIO', 'PUZZLE', 'SEQUENCE', 'FREE_PLAY'].includes(screenRef.current)) return;
+      soundEngine.playTone(900, 0.05, 'triangle', 0.05);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, []);
+
+  // Buka photocard Top 11 tiap hasil episode keluar.
+  useEffect(() => {
+    if (screen !== 'RANKING' && screen !== 'FINAL_DEBUT') return;
+    const r = unlockTop11(album, trainees, screen === 'FINAL_DEBUT');
+    if (r.fresh.length === 0) return;
+    setAlbum(r.next);
+    saveAlbum(r.next);
+    setNewCards(r.fresh.length);
+    const id = setTimeout(() => setNewCards(0), 4200);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
+
+  const liveNames = useMemo(() => trainees.filter((t) => !t.eliminated).slice(0, 16).map((t) => t.name), [trainees]);
 
   const getRhythmMeta = () => {
     if (state.phase === 'AUDITION') {
@@ -883,6 +943,8 @@ export default function App() {
             setScreen('FREE_PLAY');
           }}
           onOpenHallOfFame={() => setHallOfFameOpen(true)}
+          onOpenAlbum={() => setAlbumOpen(true)}
+          albumCount={Object.keys(album).length}
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
@@ -1199,7 +1261,7 @@ export default function App() {
         <RankingScreen
           trainees={trainees}
           state={state}
-          onNextEpisode={handleNextEpisodeFromRanking}
+          onNextEpisode={goNextFromRanking}
           onShowDebutPodium={() => setScreen('FINAL_DEBUT')}
           onResetGame={handleResetGame}
         />
@@ -1223,6 +1285,36 @@ export default function App() {
         votesRevealed={state.votesRevealed}
         biasId={state.biasId}
       />
+
+      {screen === 'TICKETS' && pending && (
+        <TicketScreen
+          trainees={trainees}
+          state={pending.state}
+          kind={pending.kind}
+          teamIds={teamIdsFor(pending.kind, pending.state)}
+          onConfirm={runPendingEvaluation}
+        />
+      )}
+
+      {teaserEp !== null && (
+        <Teaser
+          episode={teaserEp}
+          onDone={() => {
+            setTeaserEp(null);
+            handleNextEpisodeFromRanking();
+          }}
+        />
+      )}
+
+      {(screen === 'RHYTHM' || screen === 'OSU' || screen === 'STUDIO') && !bonus && <LiveChat names={liveNames} />}
+
+      {albumOpen && <PhotocardAlbum album={album} trainees={trainees} onClose={() => setAlbumOpen(false)} />}
+
+      {newCards > 0 && (
+        <div role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 95, background: '#ffd54a', color: '#3a1452', fontWeight: 900, fontSize: 13, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 18px #0008' }}>
+          🃏 {newCards} photocard baru terbuka!
+        </div>
+      )}
 
       <HallOfFameModal
         open={hallOfFameOpen}
