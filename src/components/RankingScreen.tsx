@@ -208,6 +208,17 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           </div>
         )}
 
+        {/* Iconic Top 11 Produce Pyramid */}
+        <Top11PyramidStage
+          trainees={trainees}
+          biasId={state.biasId}
+          title={
+            state.episode === 7
+              ? `FINAL TOP 11 · ${state.ep5DebutName}`
+              : `TOP 11 SEMENTARA · EPISODE ${state.episode}`
+          }
+        />
+
         {/* >5 Drama Events Feed */}
         {state.dramaEvents.length > 0 && (
           <div className="rounded-2xl border-2 border-rose-200 bg-rose-50/75 p-3.5">
@@ -273,17 +284,6 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
             ))}
           </div>
         </div>
-
-        {/* Iconic Top 11 Produce Pyramid */}
-        <Top11PyramidStage
-          trainees={trainees}
-          biasId={state.biasId}
-          title={
-            state.episode === 7
-              ? `FINAL TOP 11 · ${state.ep5DebutName}`
-              : `TOP 11 SEMENTARA · EPISODE ${state.episode}`
-          }
-        />
 
         {/* Filter Tabs */}
         <div
