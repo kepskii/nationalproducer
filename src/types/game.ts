@@ -28,6 +28,7 @@ export type ScreenId =
   | 'TITLE'
   | 'FREE_PLAY'
   | 'SECOND_CHANCE'
+  | 'TICKETS'
   | 'CAMPUS'
   | 'BIAS'
   | 'SUPPORT'
@@ -231,6 +232,7 @@ export interface Ep5Summary {
 }
 
 export interface GameState {
+  riskPick?: 'safe' | 'bold';
   episode: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   selectedRegion: RegionCode | null;
   biasId: string | null;

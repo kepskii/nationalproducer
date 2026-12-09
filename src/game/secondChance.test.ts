@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInitialTrainees } from '../data/roster';
 import { rescueCandidates, revive, simulateStage } from './secondChance';
 
-test('special comeback: mengambil eliminasi Ep 4, menampilkan komentar mentor, 2 terbaik bergabung menjadi 24 peserta', () => {
+test('special comeback: mengambil semua yang gugur, menampilkan komentar mentor, 2 terbaik bergabung menjadi 24 peserta', () => {
   const base = createInitialTrainees().map((t, i) => ({
     ...t,
     points: 20000 - i * 10,
@@ -12,7 +12,8 @@ test('special comeback: mengambil eliminasi Ep 4, menampilkan komentar mentor, 2
   }));
   const candidates = rescueCandidates(base);
   assert.ok(candidates.length > 0);
-  assert.ok(candidates.every((c) => c.eliminated && c.eliminatedEp === 4));
+  assert.equal(candidates.length, 96 - 22);
+  assert.ok(candidates.every((c) => c.eliminated));
 
   const five = candidates.slice(0, 5).map((t) => t.id);
   const scores = simulateStage(base, five);

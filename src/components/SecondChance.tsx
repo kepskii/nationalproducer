@@ -69,12 +69,12 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
       <div style={{ fontSize: 12, letterSpacing: 3, fontWeight: 800, color: '#f9a8d4' }}>
         EPISODE 6 · SPECIAL COMEBACK
       </div>
-      <h1 style={{ fontSize: 28, fontWeight: 900, margin: '4px 0' }}>Kesempatan Kedua (Ex-Episode 4)</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 900, margin: '4px 0' }}>Special Comeback · Episode 6</h1>
 
       {step === 'pick' && (
         <>
           <p style={{ fontSize: 14, maxWidth: 520, margin: '6px auto 12px' }}>
-            Member yang tereliminasi di Episode 3-6 berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
+            Semua member yang sudah tereliminasi berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
           </p>
           <button
             type="button"

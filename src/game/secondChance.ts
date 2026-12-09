@@ -1,12 +1,9 @@
 import { Trainee } from '../types/game';
 
-/** Member yang tereliminasi di Episode 3-6 berhak ikut Special Comeback Episode 6. */
+/** Semua member yang sudah tereliminasi berhak ikut Special Comeback Episode 6. */
 export function rescueCandidates(trainees: Trainee[]): Trainee[] {
-  const eliminatedEp3To6 = trainees.filter(
-    (t) => t.eliminated && t.eliminatedEp && t.eliminatedEp >= 3 && t.eliminatedEp <= 6
-  );
-  const pool = eliminatedEp3To6.length > 0 ? eliminatedEp3To6 : trainees.filter((t) => t.eliminated);
-  return pool.slice().sort((a, b) => b.points - a.points);
+  return trainees
+    .filter((t) => t.eliminated).sort((a, b) => b.points - a.points);
 }
 
 export interface StageScore {
@@ -20,7 +17,7 @@ function makeMentorComment(t: Trainee, score: number): string {
     return `"Penampilan ${t.name} luar biasa! Kontrol ${t.pos.toLowerCase()} dan tatapan panggungnya layak langsung kembali ke babak final."`;
   }
   if (score >= 82) {
-    return `"${t.name} menunjukkan perkembangan pesat sejak Episode 4. Energinya sangat terasa dan penuh percaya diri!"`;
+    return `"${t.name} menunjukkan perkembangan pesat sejak tereliminasi. Energinya sangat terasa dan penuh percaya diri!"`;
   }
   if (score >= 72) {
     return `"Usaha keras ${t.name} patut diapresiasi. Harmoni tim cukup stabil, hanya perlu sedikit penajaman di klimaks."`;

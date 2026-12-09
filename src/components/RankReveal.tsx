@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Trainee } from '../types/game';
 import { soundEngine } from '../utils/audio';
 import { CharacterPortrait } from './CharacterPortrait';
 import { playMusic, stopMusic } from '../utils/bgm';
+import { Audience, LiveChat, LiveTicker } from './LiveBroadcast';
+import { Bench } from './Bench';
+import { tickerItems } from '../game/live';
 
 const SPOT_CSS = `
 @keyframes rr-swing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
@@ -23,6 +26,15 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
   const duel = rank === 2;
   const shown = duel ? trainees.slice(0, 2) : [trainees[rank - 1]];
   // Urutan duel diacak lewat nama supaya posisi kiri tidak membocorkan pemenang.
+  // Peserta aman yang menunggu di bangku (peringkat 12 ke bawah, belum gugur), supaya tidak membocorkan Top 11.
+  const waiting = useMemo(() => {
+    const alive = trainees.filter((t) => !t.eliminated);
+    const rest = alive.slice(11, 19);
+    const bias = alive.findIndex((t) => t.id === biasId) >= 11 ? alive.find((t) => t.id === biasId) : undefined;
+    return bias && !rest.includes(bias) ? [bias, ...rest.slice(0, 7)] : rest;
+  }, [trainees, biasId]);
+  const news = useMemo(() => tickerItems(trainees, biasId), [trainees, biasId]);
+  const chatNames = useMemo(() => trainees.filter((t) => !t.eliminated).slice(0, 14).map((t) => t.name), [trainees]);
   const cards = duel ? [...shown].sort((a, b) => a.name.localeCompare(b.name)) : shown;
 
   useEffect(() => {
@@ -90,6 +102,13 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
           </div>
         ))}
       </div>
+
+      <div className="relative w-full" style={{ marginBottom: 76 }}>
+        <Bench members={waiting} tick={rank} open={open} biasId={biasId} />
+      </div>
+      <LiveChat names={chatNames} every={open ? 1400 : 2600} lines={2} compact />
+      <Audience excited={open} />
+      <LiveTicker items={news} />
 
       <button
         type="button"

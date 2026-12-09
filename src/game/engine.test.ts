@@ -196,10 +196,10 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK X1 +1000, Ep3 >5 
   state = r5.state;
   assert.equal(trainees.filter((t) => !t.eliminated).length, 22);
 
-  // Ep 6: Special Comeback from Ep 4 eliminations -> 2 revived -> 24 finalists
+  // Ep 6: Special Comeback from all eliminated members -> 2 revived -> 24 finalists
   const ep4Pool = rescueCandidates(trainees);
-  assert.equal(ep4Pool.length, 12);
-  assert.ok(ep4Pool.every((t) => t.eliminatedEp === 4));
+  assert.equal(ep4Pool.length, 96 - 22);
+  assert.ok(ep4Pool.every((t) => t.eliminated));
   const fiveIds = ep4Pool.slice(0, 5).map((t) => t.id);
   const cbScores = simulateStage(trainees, fiveIds, rng);
   assert.equal(cbScores.length, 5);
