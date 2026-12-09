@@ -11,6 +11,7 @@ import {
   drawEp3RandomSupportAndBracket,
   evaluateAuditionGrade,
   evaluateThemeSongEp2,
+  applyThemeCenter,
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
@@ -99,11 +100,17 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK X1 +1000, Ep3 >5 
 
   // Ep 2: Theme Song PICK X1 evaluation -> rearrange classes + Center gets +1,000
   const ep2Theme = evaluateThemeSongEp2(trainees, state, 2100, 0.92, rng);
-  trainees = ep2Theme.trainees;
-  state = ep2Theme.state;
-  const center = trainees.find((t) => t.id === ep2Theme.centerId);
+  assert.equal(ep2Theme.contenderIds.length, 3);
+  assert.deepEqual(new Set(ep2Theme.contenderIds.map((id) => ep2Theme.trainees.find((t) => t.id === id)!.cat)), new Set(['K', 'J', 'G']));
+  const losers = ep2Theme.contenderIds.slice(1);
+  const centered = applyThemeCenter(ep2Theme.trainees, ep2Theme.state, ep2Theme.contenderIds[0], losers);
+  trainees = centered.trainees;
+  state = centered.state;
+  const center = trainees.find((t) => t.id === ep2Theme.contenderIds[0]);
   assert.ok(center);
   assert.equal(center.bonusPoints, 1000);
+  assert.equal(trainees.find((t) => t.id === losers[0])!.bonusPoints, 500);
+  assert.equal(state.ep2CenterId, center.id);
   assert.equal(trainees.filter((t) => !t.eliminated).length, 96);
 
   // Ep 3: Group Battle Evaluation -> 18 teams across 9 songs, studio/online votes + >5 drama -> 66 survivors

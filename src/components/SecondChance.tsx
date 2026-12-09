@@ -166,6 +166,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               <img src={`/portraits/${s.id}.jpg`} alt="" />
               <b style={{ fontSize: 20 }}>{byId(s.id).name}</b>
               <div style={{ color: '#ffd54a', fontWeight: 900 }}>COMEBACK · SKOR {s.score}</div>
+              <div style={{ fontSize: 12, fontWeight: 800 }}>+2.500 poin dari mentor</div>
               <p style={{ fontSize: 13, margin: '8px 0 0' }}>“{SPEECH[i]}”</p>
             </div>
           ))}

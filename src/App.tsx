@@ -12,6 +12,7 @@ import {
   drawEp3RandomSupportAndBracket,
   evaluateAuditionGrade,
   evaluateThemeSongEp2,
+  applyThemeCenter,
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
@@ -62,6 +63,7 @@ import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
 import { PositionSelectScreen } from './components/PositionSelectScreen';
 import { RankingScreen } from './components/RankingScreen';
 import { ReEvalScreen } from './components/ReEvalScreen';
+import { RpsDuel } from './components/RpsDuel';
 import { RosterGalleryModal } from './components/RosterGalleryModal';
 import { SongSelectScreen } from './components/SongSelectScreen';
 import { StoryScreen } from './components/StoryScreen';
@@ -83,6 +85,7 @@ export default function App() {
   );
   const [state, setState] = useState<GameState>(() => createDefaultState(1));
   const [screen, setScreen] = useState<ScreenId>('KEPSDEV');
+  const [rpsIds, setRpsIds] = useState<string[]>([]);
   const [storyQueue, setStoryQueue] = useState<StoryLine[]>([]);
   const [storyIdx, setStoryIdx] = useState(0);
   const [finalMission, setFinalMission] = useState(false);
@@ -195,6 +198,7 @@ export default function App() {
       screen === 'BRACKET' ||
       screen === 'STORY' ||
       screen === 'RE_EVAL' ||
+      screen === 'CENTER_RPS' ||
       screen === 'REVEAL';
 
     if (isThemeBgmScreen) {
@@ -627,12 +631,11 @@ export default function App() {
       setScreen('REVEAL');
     } else if (state.phase === 'THEME') {
       const res = evaluateThemeSongEp2(trainees, state, rScore, acc);
-      if (res.state.ep2CenterId === bias.id) earnedIds.push('pick_center');
       setTrainees(res.trainees);
-      setState(res.state);
-      persistProgress(res.trainees, res.state);
+      setState({ ...res.state, ep2CenterId: null });
+      setRpsIds(res.contenderIds);
       soundEngine.playFanfare();
-      setScreen('RE_EVAL');
+      setScreen('CENTER_RPS');
     } else if (state.phase === 'BATTLE') {
       setState((prev) => ({
         ...prev,
@@ -1038,6 +1041,27 @@ export default function App() {
             if (state.episode === 3) setScreen('SONG');
             else if (state.episode === 4) setScreen('POSITION');
             else setScreen('SUPPORT');
+          }}
+        />
+      )}
+
+      {screen === 'CENTER_RPS' && (
+        <RpsDuel
+          contenders={rpsIds.map((id) => trainees.find((t) => t.id === id)!).filter(Boolean)}
+          biasId={state.biasId}
+          onDone={(winnerId, loserIds) => {
+            const res = applyThemeCenter(trainees, state, winnerId, loserIds);
+            setTrainees(res.trainees);
+            setState(res.state);
+            persistProgress(res.trainees, res.state);
+            if (winnerId === state.biasId) {
+              setRecords((prev) => {
+                const r = unlockBadges(prev, ['pick_center']);
+                saveProducerRecords(r.next);
+                return r.next;
+              });
+            }
+            setScreen('RE_EVAL');
           }}
         />
       )}

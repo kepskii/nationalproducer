@@ -200,7 +200,7 @@ export function evaluateAuditionGrade(
 /**
  * Episode 2: Evaluasi Theme Song "PICK X1"
  * - Kelas A-F seluruh peserta diatur ulang berdasarkan performa Theme Song.
- * - Skor tertinggi menjadi Center Theme Song PICK X1 & mendapat benefit +1.000 poin.
+ * - Skor tertinggi tiap grup J/K/G bertarung gunting-batu-kertas (lihat applyThemeCenter).
  */
 export function evaluateThemeSongEp2(
   trainees: Trainee[],
@@ -208,7 +208,7 @@ export function evaluateThemeSongEp2(
   rScore: number,
   acc: number,
   rng: () => number = Math.random
-): { trainees: Trainee[]; state: GameState; centerId: string } {
+): { trainees: Trainee[]; state: GameState; centerId: string; contenderIds: string[] } {
   const list = cloneTrainees(trainees);
   const b = list.find((t) => t.id === state.biasId);
   if (!b) throw new Error('Bias not found');
@@ -252,13 +252,14 @@ export function evaluateThemeSongEp2(
     item.t.lastEvent = '';
   });
 
-  const center = scored[0].t;
-  center.bonusPoints = (center.bonusPoints ?? 0) + 1000;
-  center.points += 1000;
-  center.lastEvent = 'CENTER PICK X1 (+1.000)';
+  // Skor tertinggi dari tiap grup J/K/G maju ke duel gunting-batu-kertas
+  const contenders = (['K', 'J', 'G'] as const)
+    .map((c) => scored.find((x) => x.t.cat === c)?.t)
+    .filter((t): t is Trainee => !!t);
+  const center = contenders[0] ?? scored[0].t;
 
   const twists = [
-    `CENTER THEME SONG PICK X1: ${center.name} (Kelas ${center.grade}) meraih skor tertinggi dan mendapat +1.000 poin!`,
+    `Skor tertinggi tiap grup: ${contenders.map((t) => t.name).join(', ')}. Mereka bertarung gunting-batu-kertas untuk jadi Center!`,
   ];
 
   // Re-order list by points quietly for internal tracking (belum ditampilkan ke player sampai Ep 3)
@@ -269,6 +270,7 @@ export function evaluateThemeSongEp2(
   return {
     trainees: list,
     centerId: center.id,
+    contenderIds: contenders.map((t) => t.id),
     state: {
       ...state,
       episode: 2,
@@ -277,6 +279,34 @@ export function evaluateThemeSongEp2(
       ep2CenterId: center.id,
       gradesRevealed: true,
       twists,
+    },
+  };
+}
+
+/** Hasil duel gunting-batu-kertas: pemenang jadi Center (+1.000), dua yang kalah +500. */
+export function applyThemeCenter(
+  trainees: Trainee[],
+  state: GameState,
+  winnerId: string,
+  loserIds: string[]
+): { trainees: Trainee[]; state: GameState } {
+  const list = cloneTrainees(trainees);
+  list.forEach((t) => {
+    const bonus = t.id === winnerId ? 1000 : loserIds.includes(t.id) ? 500 : 0;
+    if (!bonus) return;
+    t.bonusPoints = (t.bonusPoints ?? 0) + bonus;
+    t.points += bonus;
+    t.lastEvent = t.id === winnerId ? 'CENTER PICK X1 (+1.000)' : 'FINALIS CENTER (+500)';
+  });
+  const w = list.find((t) => t.id === winnerId);
+  return {
+    trainees: list,
+    state: {
+      ...state,
+      ep2CenterId: winnerId,
+      twists: [
+        `CENTER THEME SONG PICK X1: ${w?.name ?? '-'} menang gunting-batu-kertas dan mendapat +1.000 poin! Dua finalis lain mendapat +500.`,
+      ],
     },
   };
 }

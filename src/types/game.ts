@@ -35,6 +35,7 @@ export type ScreenId =
   | 'SONG'
   | 'BRACKET'
   | 'RE_EVAL'
+  | 'CENTER_RPS'
   | 'POSITION'
   | 'CONCEPT'
   | 'FINAL'
