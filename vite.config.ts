@@ -4,9 +4,24 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const BUILD_ID = String(Date.now());
+
 export default defineConfig(() => {
   return {
+    define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
     plugins: [
+      // Menulis /version.json berisi ID build agar pemain lama tahu ada update
+      {
+        name: 'emit-version-json',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distDir = path.resolve(__dirname, 'dist');
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.resolve(distDir, 'version.json'), JSON.stringify({ build: BUILD_ID }));
+          }
+        },
+      },
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
