@@ -71,7 +71,7 @@ export const BADGE_CATALOG: BadgeDef[] = [
   },
   {
     id: 'pick_center',
-    title: 'Center PICK X1',
+    title: 'Center PICK THE XI',
     desc: 'Rebut posisi Center pada Theme Song Episode 2.',
     icon: '💎',
   },

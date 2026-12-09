@@ -101,7 +101,7 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
           onClick={onContinue}
           className="game-btn-pink mt-5 w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
         >
-          Lanjut Episode 2 · Evaluasi Theme Song PICK X1
+          Lanjut Episode 2 · Evaluasi Theme Song PICK THE XI
         </button>
       </div>
     </div>

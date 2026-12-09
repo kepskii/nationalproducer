@@ -163,13 +163,26 @@ class SoundEngine {
       }
       const audio = new Audio(chosen);
       audio.dataset.src = chosen;
-      audio.loop = true;
+      audio.loop = startSec === 0;
       audio.volume = 0.48;
       audio.preload = 'auto';
+      audio.addEventListener('ended', () => {
+        if (!this.minigameWanted || this.minigameAudio !== audio) return;
+        const sec = this.minigameStartMs / 1000;
+        try {
+          audio.currentTime = sec;
+        } catch {
+          // ignore seek error
+        }
+        if (!this.muted) {
+          audio.play().catch(() => {});
+        }
+      });
       this.minigameAudio = audio;
     }
 
     const activeAudio = this.minigameAudio;
+    activeAudio.loop = startSec === 0;
     activeAudio.muted = this.muted;
 
     const seekAndPlay = () => {
@@ -205,8 +218,11 @@ class SoundEngine {
     }
     const rawMs = a.currentTime * 1000;
     const startMs = this.minigameStartMs;
+    if (rawMs < startMs - 300) {
+      return { active: false, currentMs: 0, durationMs: 0 };
+    }
     const rawDur = Number.isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 0;
-    const currentMs = rawMs >= startMs - 150 ? Math.max(0, rawMs - startMs) : 0;
+    const currentMs = Math.max(0, rawMs - startMs);
     const durationMs = rawDur > startMs ? rawDur - startMs : rawDur;
     return { active: true, currentMs, durationMs };
   }

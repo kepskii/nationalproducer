@@ -4,6 +4,80 @@ export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR';
 export interface Photocard { id: string; rarity: Rarity; bestRank: number; debut?: boolean }
 export type Album = Record<string, Photocard>;
 
+export interface FullBodyPhotocard {
+  id: string;
+  traineeId: string;
+  serial: string;
+  edition: string;
+  uniformName: string;
+  rarity: Rarity;
+  image: string;
+  quote: string;
+}
+
+export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
+  {
+    id: 'FB_K01',
+    traineeId: 'K01',
+    serial: 'NPXI-FB-001',
+    edition: 'Seragam Resmi K-Group',
+    uniformName: 'Royal Navy & Silver Blazer · K-Group',
+    rarity: 'SR',
+    image: '/src/assets/images/np_xi_fullbody_k01_1796822709871.jpg',
+    quote: 'Dari ruang latihan K-Group hingga puncak panggung global, setiap langkah adalah bukti kerja keras.',
+  },
+  {
+    id: 'FB_J01',
+    traineeId: 'J01',
+    serial: 'NPXI-FB-002',
+    edition: 'Seragam Resmi J-Group',
+    uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
+    rarity: 'SR',
+    image: '/src/assets/images/np_xi_fullbody_j01_1796822711255.jpg',
+    quote: 'Pengalaman bukan alasan berhenti bermimpi—mari bersinar bersama di National Producer : XI!',
+  },
+  {
+    id: 'FB_G01',
+    traineeId: 'G01',
+    serial: 'NPXI-FB-003',
+    edition: 'Seragam Resmi G-Group',
+    uniformName: 'Emerald Green & Gold Crest · G-Group',
+    rarity: 'SR',
+    image: '/src/assets/images/np_xi_fullbody_g01_1796822711771.jpg',
+    quote: 'Membawa semangat Nusantara dan seluruh dunia ke panggung debut XI!',
+  },
+  {
+    id: 'FB_PICKXI',
+    traineeId: 'K02',
+    serial: 'NPXI-FB-004',
+    edition: 'Theme Song "PICK THE XI"',
+    uniformName: 'Royal Violet & Champagne Gold Ribbon',
+    rarity: 'SSR',
+    image: '/src/assets/images/np_xi_fullbody_pickxi_1796822712459.jpg',
+    quote: 'Lagu tema PICK THE XI menyatukan 96 mimpi dalam satu irama panggung.',
+  },
+  {
+    id: 'FB_DEBUT',
+    traineeId: 'G03',
+    serial: 'NPXI-FB-005',
+    edition: 'Final Debut Gala XI',
+    uniformName: 'Pearl White & Plum Epaulettes Gala',
+    rarity: 'UR',
+    image: '/src/assets/images/np_xi_fullbody_debut_1796822712594.jpg',
+    quote: 'Sebelas bintang terpilih, satu sejarah baru di malam penobatan The Final XI.',
+  },
+  {
+    id: 'FB_EXEC',
+    traineeId: 'G10',
+    serial: 'NPXI-FB-006',
+    edition: 'Executive Ace Edition',
+    uniformName: 'Deep Plum Velvet & Gold Filigree',
+    rarity: 'UR',
+    image: '/src/assets/images/np_xi_fullbody_exec_1796822715280.jpg',
+    quote: 'Edisi kolektor eksklusif National Producer : XI dengan bordir emas resmi.',
+  },
+];
+
 export const ALBUM_KEY = 'npxi_album_v1';
 const ORDER: Rarity[] = ['N', 'R', 'SR', 'SSR', 'UR'];
 

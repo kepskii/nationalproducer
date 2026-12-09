@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Flame, MessageCircle, Send, ThumbsUp, X, Sparkles } from 'lucide-react';
-import { Trainee } from '../types/game';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Flame, MessageCircle, Send, Sparkles, ThumbsUp, X } from 'lucide-react';
+import { DramaEvent, Trainee } from '../types/game';
 import { soundEngine } from '../utils/audio';
 
 interface NetizenForumModalProps {
@@ -9,6 +9,9 @@ interface NetizenForumModalProps {
   bias?: Trainee | null;
   trainees?: Trainee[];
   episode?: number;
+  dramaEvents?: DramaEvent[];
+  angelEdit?: boolean;
+  evilEdit?: boolean;
 }
 
 interface ForumPost {
@@ -62,36 +65,94 @@ const DEFAULT_POSTS: ForumPost[] = [
 ];
 
 const TRENDING_TAGS = [
-  { rank: '#1', tag: '#NationalProducerXI', count: '1.8M Cuitan' },
-  { rank: '#2', tag: '#DuelCenterPuncak', count: '940K Cuitan' },
-  { rank: '#3', tag: '#SelamatkanBiasKu', count: '720K Cuitan' },
-  { rank: '#4', tag: '#UnderdogKelasF', count: '510K Cuitan' },
-  { rank: '#5', tag: '#LineDistributionAdil', count: '390K Cuitan' },
+  { rank: '#1', tag: '#NationalProducerXI' },
+  { rank: '#2', tag: '#PickTheXI' },
+  { rank: '#3', tag: '#DuelCenterPuncak' },
+  { rank: '#4', tag: '#SelamatkanBiasKu' },
+  { rank: '#5', tag: '#UnderdogKelasF' },
 ];
 
 export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
   open,
   onClose,
   bias,
+  trainees = [],
   episode = 3,
+  dramaEvents = [],
+  angelEdit = false,
+  evilEdit = false,
 }) => {
-  const [posts, setPosts] = useState<ForumPost[]>(() => {
-    const list = [...DEFAULT_POSTS];
+  const initialPosts = useMemo(() => {
+    const list: ForumPost[] = [];
+    const top1 = trainees[0];
+
+    if (evilEdit && bias) {
+      list.push({
+        id: 'p-evil',
+        handle: '@theqoo_hot',
+        tag: '#StopEvilEditing',
+        badge: 'Hot Debate',
+        content: `Netizen terbelah soal cuplikan tegas ${bias.name} di ruang latihan! Banyak fans membela itu bentuk kedisiplinan tim—apalagi panggung live-nya tetap pecah!`,
+        time: '1 mnt lalu',
+        likes: 640,
+      });
+    } else if (angelEdit && bias) {
+      list.push({
+        id: 'p-angel',
+        handle: '@kpop_tears',
+        tag: '#AngelEditViral',
+        badge: 'Trending #1',
+        content: `Nangis banget lihat ${bias.name} sabar ngajarin timnya sampai larut malam! Ini baru definisi idol sekaligus leader sejati!`,
+        time: '1 mnt lalu',
+        likes: 715,
+      });
+    }
+
+    dramaEvents.slice(0, 2).forEach((ev, idx) => {
+      list.push({
+        id: `p-drama-${ev.id}-${idx}`,
+        handle: idx === 0 ? '@pann_nate_live' : '@fancam_alert',
+        tag: '#PlotTwistEp' + episode,
+        badge: ev.delta >= 0 ? 'Klip Viral' : 'Isu Panas',
+        content: `${ev.title}: ${ev.detail} (${ev.impact})`,
+        time: `${idx + 2} mnt lalu`,
+        likes: 310 - idx * 45,
+      });
+    });
+
     if (bias) {
-      list.unshift({
+      list.push({
         id: 'p-bias',
         handle: '@fandom_gariskeras',
-        tag: `#Kawal${bias.name.replace(/\s+/g, '')}`,
+        tag: `#Kawal${bias.name.replace(/[^a-zA-Z0-9]/g, '')}`,
         badge: 'Fandom Utama',
-        content: `ALL IN VOTE BUAT ${bias.name.toUpperCase()}! Penampilannya semalam bener-bener definisi panggung legendaris, wajib masuk lineup Top 11 debut!`,
+        content: `ALL IN VOTE BUAT ${bias.name.toUpperCase()}! Penampilannya di Episode ${episode} wajib mengantar dia ke lineup Top 11 debut!`,
         time: 'Baru saja',
         likes: 580,
       });
     }
-    return list;
-  });
 
+    if (top1 && (!bias || top1.id !== bias.id)) {
+      list.push({
+        id: 'p-top1',
+        handle: '@chart_watcher_xi',
+        tag: `#${top1.name.replace(/[^a-zA-Z0-9]/g, '')}`,
+        badge: 'Peringkat #1',
+        content: `Aura ${top1.name} di kursi puncak #1 (${top1.points.toLocaleString('id-ID')} pts) beneran bikin persaingan Ep ${episode} makin menegangkan!`,
+        time: '4 mnt lalu',
+        likes: 412,
+      });
+    }
+
+    return [...list, ...DEFAULT_POSTS];
+  }, [bias, trainees, episode, dramaEvents, angelEdit, evilEdit]);
+
+  const [posts, setPosts] = useState<ForumPost[]>(initialPosts);
   const [inputMsg, setInputMsg] = useState('');
+
+  useEffect(() => {
+    setPosts(initialPosts);
+  }, [initialPosts]);
 
   if (!open) return null;
 
@@ -117,14 +178,14 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
     const newPost: ForumPost = {
       id: `p-${Date.now()}`,
       handle: '@produser_kamu',
-      tag: bias ? `#Kawal${bias.name.replace(/\s+/g, '')}` : '#NationalProducerXI',
+      tag: bias ? `#Kawal${bias.name.replace(/[^a-zA-Z0-9]/g, '')}` : '#NationalProducerXI',
       badge: 'Produser Nasional',
       content: inputMsg.trim(),
       time: 'Baru saja',
       likes: 1,
       liked: true,
     };
-    setPosts([newPost, ...posts]);
+    setPosts((prev) => [newPost, ...prev]);
     setInputMsg('');
   };
 
@@ -132,12 +193,13 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-4"
+      aria-label="Forum Gosip dan Trending Netizen"
+      className="fixed inset-0 z-70 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-4"
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-pink-300 bg-[#140824] text-white shadow-2xl overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-2 border-pink-300 bg-[#140824] text-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/15 bg-gradient-to-r from-pink-950 via-[#260f38] to-[#170a2a] px-4 py-3 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-600 text-white shadow-md">
               <Flame className="h-5 w-5 fill-amber-300 text-amber-200" />
             </span>
@@ -146,8 +208,8 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
                 Forum Gosip & Trending Netizen
               </h2>
               <div className="flex items-center gap-2 text-[11px] font-bold text-pink-300">
-                <span>Siaran Ep {episode}</span>
-                <span>•</span>
+                <span>Siaran Episode {episode}</span>
+                <span aria-hidden="true">·</span>
                 <span>TheQoo & X Live Trend</span>
               </div>
             </div>
@@ -156,27 +218,28 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup forum"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Trending Hashtags Ticker Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#1b0a30] px-4 py-2 text-xs font-extrabold scrollbar-none">
+        {/* Trending Hashtags */}
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#1b0a30] px-4 py-2 text-xs font-extrabold no-scrollbar">
           <span className="flex shrink-0 items-center gap-1 text-[#E5C158]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>TRENDING:</span>
           </span>
           {TRENDING_TAGS.map((t) => (
-            <span
+            <button
               key={t.tag}
-              className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-white/90 transition-colors hover:bg-pink-600 hover:text-white cursor-pointer"
+              type="button"
               onClick={() => setInputMsg((prev) => `${t.tag} ${prev}`)}
+              className="shrink-0 cursor-pointer rounded-full bg-white/10 px-2.5 py-0.5 text-white/90 transition-colors hover:bg-pink-600 hover:text-white"
             >
-              <strong className="text-pink-300 mr-1">{t.rank}</strong>
+              <strong className="mr-1 text-pink-300">{t.rank}</strong>
               {t.tag}
-            </span>
+            </button>
           ))}
         </div>
 
@@ -185,17 +248,17 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
           {posts.map((post) => (
             <div
               key={post.id}
-              className="rounded-2xl border border-white/12 bg-[#200e36]/85 p-3.5 transition-all hover:border-pink-400/40 sm:p-4"
+              className="rounded-2xl border border-white/15 bg-[#200e36]/85 p-3.5 transition-colors hover:border-pink-400/40 sm:p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-display text-xs font-bold text-pink-300">
                     {post.handle}
                   </span>
-                  <span className="rounded bg-pink-900/60 px-1.5 py-0.5 text-[9px] font-bold text-pink-200">
-                    {post.badge}
+                  <span className="text-[10px] font-bold text-pink-200/80">
+                    · {post.badge}
                   </span>
-                  <span className="text-[10px] text-white/40">• {post.time}</span>
+                  <span className="text-[10px] text-white/45">· {post.time}</span>
                 </div>
                 <span className="text-[11px] font-extrabold text-amber-300">
                   {post.tag}
@@ -217,7 +280,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
                   }`}
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
-                  <span>{post.likes} Dukung</span>
+                  <span className="tabular-nums">{post.likes} Dukung</span>
                 </button>
                 <span className="inline-flex items-center gap-1 text-[11px] text-white/50">
                   <MessageCircle className="h-3 w-3" />
@@ -228,7 +291,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
           ))}
         </div>
 
-        {/* Input box to participate */}
+        {/* Input box */}
         <form
           onSubmit={handleSendPost}
           className="flex items-center gap-2 border-t border-white/15 bg-[#170a2a] p-3 sm:px-5 sm:py-3.5"

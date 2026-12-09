@@ -64,6 +64,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep3StageBonus: 0,
     ep3BiasSpotlight: false,
     ep3AngelEdit: false,
+    ep3EvilEdit: false,
     ep3SeqScore: 0,
     ep3RhythmScore: 0,
     ep3RhythmAcc: 1,
@@ -207,7 +208,7 @@ export function setGrade(t: Trainee, g: Grade): void {
 export type ThemeBoard = Record<string, { perf: number; mentor: number; vote: number; total: number }>;
 
 /**
- * Episode 2: Evaluasi Theme Song "PICK X1"
+ * Episode 2: Evaluasi Theme Song "PICK THE XI"
  * - Kelas A-F seluruh peserta diatur ulang berdasarkan performa Theme Song.
  * - Skor tertinggi tiap grup J/K/G bertarung gunting-batu-kertas (lihat applyThemeCenter).
  */
@@ -310,7 +311,7 @@ export function applyThemeCenter(
     if (!bonus) return;
     t.bonusPoints = (t.bonusPoints ?? 0) + bonus;
     t.points += bonus;
-    t.lastEvent = t.id === winnerId ? 'CENTER PICK X1 (+1.000)' : 'FINALIS CENTER (+500)';
+    t.lastEvent = t.id === winnerId ? 'CENTER PICK THE XI (+1.000)' : 'FINALIS CENTER (+500)';
   });
   const w = list.find((t) => t.id === winnerId);
   return {
@@ -319,7 +320,7 @@ export function applyThemeCenter(
       ...state,
       ep2CenterId: winnerId,
       twists: [
-        `CENTER THEME SONG PICK X1: ${w?.name ?? '-'} menang gunting-batu-kertas dan mendapat +1.000 poin! Dua finalis lain mendapat +500.`,
+        `CENTER THEME SONG PICK THE XI: ${w?.name ?? '-'} menang gunting-batu-kertas dan mendapat +1.000 poin! Dua finalis lain mendapat +500.`,
       ],
     },
   };
@@ -1257,6 +1258,29 @@ export function calculateEpisode4PositionResults(
   });
 
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);
+  if (state.ep3AngelEdit) {
+    drama.events.unshift({
+      id: `angel-edit-${b.id}`,
+      title: 'Angel Edit: Simpati Pemirsa',
+      detail: `Momen ${b.name} membimbing rekan timnya semalaman menyentuh hati penonton (+550 Poin Angel Edit).`,
+      impact: '+550 pts',
+      traineeId: b.id,
+      delta: 550,
+    });
+    if (!b.lastEvent) b.lastEvent = 'ANGEL EDIT (+550)';
+  } else if (state.ep3EvilEdit) {
+    const backlash = -350;
+    b.points = Math.max(100, b.points + backlash);
+    drama.events.unshift({
+      id: `evil-edit-${b.id}`,
+      title: 'Kontroversi Evil Edit Ruang Latihan',
+      detail: `Cuplikan ${b.name} bersikap keras memicu debat panas di forum netizen, namun sorotan panggungnya tetap viral.`,
+      impact: '-350 vote · Viral',
+      traineeId: b.id,
+      delta: backlash,
+    });
+    if (!b.lastEvent) b.lastEvent = 'EVIL EDIT VIRAL';
+  }
   drama.twists.unshift(
     `JUARA #1 KATEGORI (+100.000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`
   );

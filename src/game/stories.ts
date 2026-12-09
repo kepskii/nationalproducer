@@ -45,15 +45,15 @@ export function buildThemeSongStory(
   return [
     {
       speaker: 'MC Kenny',
-      text: 'Selamat datang di Episode 2: Evaluasi Theme Song "PICK X1"! Di misi ini seluruh 96 peserta akan dinilai ulang dan kelas A–F akan diatur kembali.',
+      text: 'Selamat datang di Episode 2: Evaluasi Theme Song "PICK THE XI"! Di misi ini seluruh 96 peserta akan dinilai ulang dan kelas A–F akan diatur kembali.',
     },
     {
       speaker: 'Mentor Vokal & Dance',
-      text: `Peserta dengan skor evaluasi tertinggi pada Theme Song "PICK X1" akan dinobatkan menjadi CENTER resmi dan menerima benefit +1.000 poin!`,
+      text: `Peserta dengan skor evaluasi tertinggi pada Theme Song "PICK THE XI" akan dinobatkan menjadi CENTER resmi dan menerima benefit +1.000 poin!`,
     },
     {
       speaker: 'Asrama Latihan K-J-G',
-      text: `${bias.name} (Kelas ${bias.grade}) berlatih keras bersama rekan segrupnya (${matesText}) demi merebut posisi Center PICK X1.`,
+      text: `${bias.name} (Kelas ${bias.grade}) berlatih keras bersama rekan segrupnya (${matesText}) demi merebut posisi Center PICK THE XI.`,
     },
   ];
 }
@@ -222,6 +222,7 @@ export function buildEp4PositionDrama(
     ep3StageBonus: matchCount * 90,
     ep3BiasSpotlight: false,
     ep3AngelEdit: false,
+    ep3EvilEdit: false,
   };
 
   const lines: StoryLine[] = [
@@ -280,6 +281,7 @@ export function buildEp4PositionDrama(
             ep3StageBonus: s.ep3StageBonus + 380,
             ep3Chem: Math.max(20, s.ep3Chem - 8),
             ep3BiasSpotlight: true,
+            ep3EvilEdit: true,
           }),
         },
         {

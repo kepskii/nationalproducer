@@ -2,7 +2,7 @@ Letakkan file musik format .mp3 ke dalam folder public/music/ ini agar otomatis 
 
 1. Mini Game Rhythm (Panggung Utama):
    - rhythm-audisi.mp3      -> Episode 1 (Audisi Awal - Terpasang)
-   - rhythm-themesong.mp3   -> Episode 2 (Theme Song PICK X1 - Terpasang, chorus mulai detik ke-47)
+   - rhythm-themesong.mp3   -> Episode 2 (Theme Song PICK THE XI - Terpasang, chorus mulai detik ke-47, durasi 1:30)
    - rhythm-battle.mp3      -> Episode 3 (Group Battle - Terpasang, cut 25 dtk)
    - rhythm-position.mp3    -> Episode 4 (Position Evaluation - Terpasang, cut 25 dtk)
    - rhythm-concept.mp3     -> Episode 5 (Concept Evaluation - Terpasang, cut 25 dtk)

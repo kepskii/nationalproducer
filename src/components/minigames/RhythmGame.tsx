@@ -162,7 +162,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
-  const baseDuration = phase === 'FINAL' ? 30000 : 18000;
+  const baseDuration =
+    phase === 'THEME' ? 90000 : phase === 'FINAL' ? 30000 : 18000;
 
   const [hud, setHud] = useState({
     score: 0,
@@ -317,13 +318,16 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
       const pbInit = soundEngine.getMinigamePlaybackState();
       const startElapsed = pbInit.active ? pbInit.currentMs : 0;
-      const dur = beatMap
-        ? phase === 'FINAL'
-          ? Math.min(32000, Math.max(22000, beatMap.durationMs))
-          : Math.min(20000, Math.max(15000, beatMap.durationMs))
-        : phase === 'FINAL'
-          ? 30000
-          : 14000;
+      const dur =
+        phase === 'THEME'
+          ? 90000
+          : beatMap
+            ? phase === 'FINAL'
+              ? Math.min(32000, Math.max(22000, beatMap.durationMs))
+              : Math.min(20000, Math.max(15000, beatMap.durationMs))
+            : phase === 'FINAL'
+              ? 30000
+              : 14000;
 
       const chart = buildBeatSyncedNotes(phase, beatMap, startElapsed, dur, difficulty);
       s.notes = chart.notes;
@@ -582,7 +586,9 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
           <div className="font-mono-num text-right">
             <div className="text-[10px] text-[#BEB5D4] sm:text-[11px]">SISA WAKTU</div>
             <div className="text-lg font-bold text-[#E5C158] sm:text-xl">
-              {hud.secsLeft}s
+              {hud.secsLeft >= 60
+                ? `${Math.floor(hud.secsLeft / 60)}:${String(hud.secsLeft % 60).padStart(2, '0')}`
+                : `${hud.secsLeft}s`}
             </div>
           </div>
           <button

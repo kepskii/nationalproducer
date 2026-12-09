@@ -3,7 +3,7 @@ import { EpisodePhase } from '../types/game';
 
 export const EPISODE_INFO: Record<EpisodePhase, { n: number; title: string; sub: string }> = {
   AUDITION: { n: 1, title: 'Audisi', sub: 'Mimpi 96 peserta dimulai dari sini.' },
-  THEME: { n: 2, title: 'Evaluasi Theme Song', sub: 'Siapa yang berhak jadi Center PICK X1?' },
+  THEME: { n: 2, title: 'Evaluasi Theme Song', sub: 'Siapa yang berhak jadi Center PICK THE XI?' },
   BATTLE: { n: 3, title: 'Group Battle', sub: '96 peserta, hanya 66 yang bertahan.' },
   POSITION: { n: 4, title: 'Position Evaluation', sub: '33 kursi. Tidak ada yang aman.' },
   CONCEPT: { n: 5, title: 'Concept Evaluation', sub: 'Tersisa 22 finalis. Tim terbaik membawa pulang 130.000 poin.' },

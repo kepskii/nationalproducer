@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Home, Volume2, VolumeX } from 'lucide-react';
+import { Home, MessageCircle, Volume2, VolumeX } from 'lucide-react';
 import { EP2_SONGS, EP4_CONCEPTS } from './data/episodes';
 import { createInitialTrainees } from './data/roster';
 import {
@@ -61,6 +61,7 @@ import { GradeRevealScreen } from './components/GradeRevealScreen';
 import { HallOfFameModal } from './components/HallOfFameModal';
 import { IntroVideoScreen } from './components/IntroVideoScreen';
 import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
+import { NetizenForumModal } from './components/NetizenForumModal';
 import { PositionSelectScreen } from './components/PositionSelectScreen';
 import { RankingScreen } from './components/RankingScreen';
 import { ReEvalScreen } from './components/ReEvalScreen';
@@ -102,6 +103,7 @@ export default function App() {
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [forumOpen, setForumOpen] = useState(false);
   const [album, setAlbum] = useState<Album>(() => loadAlbum());
   const [albumOpen, setAlbumOpen] = useState(false);
   const [newCards, setNewCards] = useState(0);
@@ -246,7 +248,9 @@ export default function App() {
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (galleryOpen || hallOfFameOpen) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (galleryOpen || hallOfFameOpen || forumOpen || albumOpen) return;
       if (screen === 'TITLE' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         startNewGame();
@@ -264,7 +268,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, galleryOpen, hallOfFameOpen, freePlayUrl, startNewGame]);
+  }, [screen, galleryOpen, hallOfFameOpen, forumOpen, albumOpen, freePlayUrl, startNewGame]);
 
   const handleContinueSaved = () => {
     try {
@@ -386,7 +390,7 @@ export default function App() {
     );
     setStoryIdx(0);
     setStoryMeta({
-      title: 'Theme Song "PICK X1"',
+      title: 'Theme Song "PICK THE XI"',
       tag: 'Episode 2',
       finalLabel: 'Mulai Evaluasi Theme Song',
     });
@@ -827,8 +831,8 @@ export default function App() {
     }
     if (state.phase === 'THEME') {
       return {
-        title: 'Theme Song: PICK X1',
-        banner: 'Evaluasi Ulang Kelas & Perebutan Center PICK X1 (+1.000 pts)',
+        title: 'Theme Song: PICK THE XI',
+        banner: 'Evaluasi Ulang Kelas & Perebutan Center PICK THE XI (+1.000 pts)',
       };
     }
     if (state.phase === 'BATTLE') {
@@ -900,6 +904,16 @@ export default function App() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Forum Gosip Netizen"
+                onClick={() => setForumOpen(true)}
+                className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-pink-600" />
+                <span className="hidden sm:inline">Forum Netizen</span>
+              </button>
+
               <button
                 type="button"
                 tabIndex={-1}
@@ -1302,6 +1316,7 @@ export default function App() {
           onNextEpisode={goNextFromRanking}
           onShowDebutPodium={() => setScreen('FINAL_DEBUT')}
           onResetGame={handleResetGame}
+          onOpenForum={() => setForumOpen(true)}
         />
       )}
 
@@ -1358,6 +1373,17 @@ export default function App() {
         open={hallOfFameOpen}
         onClose={() => setHallOfFameOpen(false)}
         records={records}
+      />
+
+      <NetizenForumModal
+        open={forumOpen}
+        onClose={() => setForumOpen(false)}
+        bias={bias}
+        trainees={trainees}
+        episode={state.episode}
+        dramaEvents={state.dramaEvents}
+        angelEdit={state.ep3AngelEdit}
+        evilEdit={Boolean(state.ep3EvilEdit)}
       />
     </div>
   );

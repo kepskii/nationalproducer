@@ -15,6 +15,7 @@ interface RankingScreenProps {
   onShowDebutPodium: () => void;
   onResetGame: () => void;
   onGoHome?: () => void;
+  onOpenForum?: () => void;
 }
 
 export const RankingScreen: React.FC<RankingScreenProps> = ({
@@ -24,6 +25,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   onShowDebutPodium,
   onResetGame,
   onGoHome,
+  onOpenForum,
 }) => {
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
   const [revealing, setRevealing] = useState(state.episode < 7);
@@ -270,9 +272,21 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 
         {/* Live Netizen Fan Comments */}
         <div className="rounded-2xl border-2 border-purple-200 bg-purple-50/65 p-3.5">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-800">
-            <MessageCircle className="h-4 w-4 text-pink-600" />
-            <span>Reaksi Netizen Live · Tren Episode {state.episode}</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-800">
+              <MessageCircle className="h-4 w-4 text-pink-600" />
+              <span>Reaksi Netizen Live · Tren Episode {state.episode}</span>
+            </div>
+            {onOpenForum && (
+              <button
+                type="button"
+                onClick={onOpenForum}
+                className="game-btn-pink inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-extrabold whitespace-nowrap"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Buka Forum Gosip & Trending</span>
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {netizenComments.map((c, idx) => (

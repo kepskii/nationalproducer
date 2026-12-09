@@ -279,6 +279,7 @@ export interface GameState {
   ep3StageBonus: number;
   ep3BiasSpotlight: boolean;
   ep3AngelEdit: boolean;
+  ep3EvilEdit?: boolean;
   ep3SeqScore: number;
   ep3RhythmScore: number;
   ep3RhythmAcc: number;

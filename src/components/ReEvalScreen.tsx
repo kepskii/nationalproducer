@@ -60,12 +60,12 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
               {mode === 'EP2_THEME'
-                ? 'Episode 2 · Evaluasi Theme Song "PICK X1"'
+                ? 'Episode 2 · Evaluasi Theme Song "PICK THE XI"'
                 : 'Episode 4 · Pengumuman Perubahan Kelas oleh Mentor (66 Besar)'}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {mode === 'EP2_THEME'
-                ? 'Center PICK X1 & Kelas Baru A – F'
+                ? 'Center PICK THE XI & Kelas Baru A – F'
                 : 'Perubahan Kelas A – F'}
             </h1>
           </div>
@@ -80,7 +80,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
           </button>
         </div>
 
-        {/* Center Theme Song PICK X1 Spotlight (Episode 2) */}
+        {/* Center Theme Song PICK THE XI Spotlight (Episode 2) */}
         {centerMember && (
           <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-pink-50 to-purple-50 p-4 shadow-sm sm:flex-row">
             <div className="flex items-center gap-3">
@@ -88,7 +88,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-[#24103A]">
                   <Crown className="h-3 w-3" />
-                  <span>CENTER THEME SONG PICK X1</span>
+                  <span>CENTER THEME SONG PICK THE XI</span>
                 </div>
                 <div className="mt-1 font-display text-xl font-black text-[#24103A]">
                   {centerMember.name}

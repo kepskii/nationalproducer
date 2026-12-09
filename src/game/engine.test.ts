@@ -80,7 +80,7 @@ test('episode 3 quota enforces 2A, 2BCD, 1F and excludes Ep 1 supports & Bias', 
   assert.equal(valid.totalReq, 5);
 });
 
-test('full 7-episode progression covers Ep1 audition, Ep2 PICK X1 +1000, Ep3 >5 drama & 66 cut, Ep4 position bonuses & 33 cut, Ep5 concept 130k & 22 cut, Ep6 comeback to 24, Ep7 debut 11', () => {
+test('full 7-episode progression covers Ep1 audition, Ep2 PICK THE XI +1000, Ep3 >5 drama & 66 cut, Ep4 position bonuses & 33 cut, Ep5 concept 130k & 22 cut, Ep6 comeback to 24, Ep7 debut 11', () => {
   const rng = makeSeededRng(99);
   let trainees = createInitialTrainees(rng);
   let state = createDefaultState(1);
@@ -98,7 +98,7 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK X1 +1000, Ep3 >5 
   assert.equal(state.votesRevealed, false);
   assert.equal(trainees.filter((t) => !t.eliminated).length, 96);
 
-  // Ep 2: Theme Song PICK X1 evaluation -> rearrange classes + Center gets +1,000
+  // Ep 2: Theme Song PICK THE XI evaluation -> rearrange classes + Center gets +1,000
   const ep2Theme = evaluateThemeSongEp2(trainees, state, 2100, 0.92, rng);
   assert.equal(ep2Theme.contenderIds.length, 3);
   assert.deepEqual(new Set(ep2Theme.contenderIds.map((id) => ep2Theme.trainees.find((t) => t.id === id)!.cat)), new Set(['K', 'J', 'G']));
