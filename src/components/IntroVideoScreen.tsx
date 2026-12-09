@@ -15,6 +15,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [, setSlow] = useState(false);
 
   const canStart = ended || videoFailed || !playing;
 
@@ -69,10 +70,9 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
     }
 
     const safetyTimer = window.setTimeout(() => {
-      if (!playing && !ended) {
-        // If video takes too long to load or play, show interactive start screen smoothly
-        setVideoFailed(true);
-      }
+      // Video lambat (koneksi seluler): jangan dibuang, layar mulai tetap tampil
+      // dan video tetap dicoba diputar saat dimuat / saat pemain menyentuh layar.
+      if (!playing && !ended) setSlow(true);
     }, 2500);
 
     return () => window.clearTimeout(safetyTimer);
@@ -97,7 +97,16 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({ onContinue }
 
   return (
     <div
-      onClick={onContinue}
+      onClick={() => {
+        const el = videoRef.current;
+        // Sentuhan pertama saat video belum jalan = izin autoplay browser, putar dulu
+        if (el && !playing && !videoFailed && !ended) {
+          el.muted = muted;
+          el.play().catch(() => setVideoFailed(true));
+          return;
+        }
+        onContinue();
+      }}
       className="relative flex min-h-dvh w-full cursor-pointer items-center justify-center overflow-hidden bg-[#0E031A] text-white"
       role="region"
       aria-label="Intro Pembuka National Producer XI"
