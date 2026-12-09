@@ -15,7 +15,7 @@ const SEQ_FREQS = [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880
 export const SequenceGame: React.FC<SequenceGameProps> = ({
   performers = [],
   biasId = null,
-  stageLabel = 'Position Battle Ep 3',
+  stageLabel = 'Position Battle Ep 4',
   onFinish,
 }) => {
   const [round, setRound] = useState(1);
