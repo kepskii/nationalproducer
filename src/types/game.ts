@@ -69,6 +69,8 @@ export interface Trainee {
   pos: string;
   grade: Grade;
   oldGrade: Grade;
+  /** jejak kelas selama game, mis. ['D','B','A'] */
+  gradeLog?: Grade[];
   gradeShift: number;
   arch: Archetype;
   bio: string;

@@ -165,15 +165,15 @@ export function evaluateAuditionGrade(
   let msg = `Audisi grup ${b.name} selesai dengan akurasi ${Math.round(acc * 100)}%!`;
   if (acc >= 0.8 && idx > 0) {
     idx--;
-    b.grade = GRADES_ORDER[idx];
+    setGrade(b, GRADES_ORDER[idx]);
     msg = `Luar biasa! Performa audisi ${b.name} (${Math.round(acc * 100)}%) menaikkan kelasnya ke Kelas ${b.grade}!`;
   } else if (acc < 0.45 && idx < 4) {
     idx++;
-    b.grade = GRADES_ORDER[idx];
+    setGrade(b, GRADES_ORDER[idx]);
     msg = `Ada kesalahan koreografi (${Math.round(acc * 100)}%), mentor menempatkan ${b.name} di Kelas ${b.grade}.`;
   } else if (idx === 0 && rng() < 0.25) {
     idx = 1;
-    b.grade = 'B';
+    setGrade(b, 'B');
     msg = `Mentor menilai vokal live ${b.name} masih bisa dipoles—masuk Kelas B!`;
   } else {
     msg = `Evaluasi audisi ${b.name} (${rScore.toLocaleString('id-ID')} pts) menetapkan penempatan awal di Kelas ${b.grade}!`;
@@ -190,11 +190,18 @@ export function evaluateAuditionGrade(
       const roll = rng();
       if (acc >= 0.78 && roll < 0.35 && mIdx > 0) mIdx--;
       else if (acc < 0.5 && roll < 0.35 && mIdx < 4) mIdx++;
-      m.grade = GRADES_ORDER[mIdx];
+      setGrade(m, GRADES_ORDER[mIdx]);
       m.oldGrade = m.grade;
     });
 
   return { trainees: list, newGrade: b.grade, message: msg };
+}
+
+/** Ubah kelas sambil mencatat jejak kelas yang pernah dilalui (mis. D > B > A). */
+export function setGrade(t: Trainee, g: Grade): void {
+  const log = t.gradeLog ?? [t.grade];
+  t.gradeLog = log[log.length - 1] === g ? log : [...log, g];
+  t.grade = g;
 }
 
 export type ThemeBoard = Record<string, { perf: number; mentor: number; vote: number; total: number }>;
@@ -254,7 +261,7 @@ export function evaluateThemeSongEp2(
               : 'F';
     item.t.gradeShift =
       GRADES_ORDER.indexOf(item.t.oldGrade) - GRADES_ORDER.indexOf(newG);
-    item.t.grade = newG;
+    setGrade(item.t, newG);
     item.t.lastEvent = '';
   });
 
@@ -1095,7 +1102,7 @@ export function performReEvaluation(
               : 'F';
     item.t.gradeShift =
       GRADES_ORDER.indexOf(item.t.oldGrade) - GRADES_ORDER.indexOf(newG);
-    item.t.grade = newG;
+    setGrade(item.t, newG);
   });
 
   return {
@@ -1563,7 +1570,7 @@ export function calculateEpisode7FinalResults(
     t.oldGrade = t.grade;
     const finalGrade: Grade = idx < 11 ? 'A' : idx < 18 ? 'B' : 'C';
     t.gradeShift = GRADES_ORDER.indexOf(t.oldGrade) - GRADES_ORDER.indexOf(finalGrade);
-    t.grade = finalGrade;
+    setGrade(t, finalGrade);
     if (t.eliminated) {
       t.eliminatedEp = 7;
     } else {

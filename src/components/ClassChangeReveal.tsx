@@ -8,23 +8,24 @@ const Chip: React.FC<{ g: string }> = ({ g }) => (
 );
 
 const Row: React.FC<{ t: Trainee; bias: boolean }> = ({ t, bias }) => {
-  const up = t.gradeShift > 0;
-  const down = t.gradeShift < 0;
+  const path = t.gradeLog && t.gradeLog.length ? t.gradeLog : [t.grade];
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderTop: '1px solid #ffffff18', background: bias ? '#ffd54a22' : undefined }}>
       <img src={`/portraits/${t.id}.jpg`} alt="" loading="lazy" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', objectPosition: 'top' }} />
       <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700 }}>{t.name}{bias ? ' (bias)' : ''}</span>
-      <Chip g={t.oldGrade} />
-      <span style={{ opacity: 0.7 }}>→</span>
-      <Chip g={t.grade} />
-      <span style={{ width: 44, textAlign: 'right', fontSize: 12, fontWeight: 900, color: up ? '#7dffa0' : down ? '#ff8fa3' : '#ffffff80' }}>
-        {up ? `▲${t.gradeShift}` : down ? `▼${-t.gradeShift}` : '–'}
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        {path.map((g, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span style={{ opacity: 0.7 }}>›</span>}
+            <Chip g={g} />
+          </React.Fragment>
+        ))}
       </span>
     </div>
   );
 };
 
-/** Perubahan kelas peserta di malam debut: dari kelas sebelum final ke kelas akhir. */
+/** Jejak kelas tiap peserta selama game sampai malam debut (mis. D › B › A). */
 export const ClassChangeReveal: React.FC<{ trainees: Trainee[]; biasId: string | null; onDone: () => void }> = ({ trainees, biasId, onDone }) => {
   const debut = trainees.slice(0, 11);
   const others = trainees.slice(11, 24);
@@ -32,7 +33,7 @@ export const ClassChangeReveal: React.FC<{ trainees: Trainee[]; biasId: string |
     <div role="dialog" aria-modal="true" aria-label="Perubahan kelas" style={{ position: 'fixed', inset: 0, zIndex: 60, overflowY: 'auto', background: 'linear-gradient(#12041f,#2a0f47)', color: '#fff', padding: '18px 12px 30px' }}>
       <div style={{ maxWidth: 480, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', letterSpacing: 4, fontSize: 11, color: '#ffd54a' }}>MALAM DEBUT</div>
-        <h2 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, margin: '2px 0 10px' }}>Perubahan Kelas</h2>
+        <h2 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, margin: '2px 0 10px' }}>Perjalanan Kelas</h2>
         <button type="button" className="game-btn-pink" onClick={onDone} style={{ display: 'block', margin: '0 auto 12px', padding: '10px 28px', borderRadius: 14, fontWeight: 900 }}>
           Lanjut
         </button>
