@@ -79,6 +79,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   if (!selectedRegion || !activeRegionMeta) {
     return (
       <CozyCounterShell
+      actionsAt="bottom"
         title="Episode 1 · Pilih Grup Dukungan"
         subtitle="Pilih grup yang ingin kamu dukung: Korea (K), Jepang (J), atau Global (G)."
         coachQuote="Belum ada voting maupun peringkat! Tentukan grup pilihanmu dulu sebelum audisi."

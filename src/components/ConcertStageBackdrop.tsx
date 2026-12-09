@@ -2,24 +2,16 @@ import React from 'react';
 import { Music, Sparkles } from 'lucide-react';
 import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
-
-export const CONCERT_ARENA_BG =
-  '/assets/aistudio/idol-club-kpop-idol-game-arena-fans-light-sticks-800_5b1f64f5.webp';
-
-export const NP_LOGO_IMG =
-  '/assets/aistudio/Gemini_Generated_Image_i8ucypi8ucypi8uc_3ae3b535.jpg';
+import { GrandStage } from './GrandStage';
 
 export const ConcertArenaBackdrop: React.FC = () => (
   <div
     className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     aria-hidden="true"
   >
-    <img
-      src={CONCERT_ARENA_BG}
-      alt=""
-      referrerPolicy="no-referrer"
-      className="animate-stage-pan h-full w-full object-cover object-center opacity-40"
-    />
+    <div className="absolute inset-0 opacity-60">
+      <GrandStage title="NP : XI" confetti={false} />
+    </div>
     <div
       className="absolute inset-0"
       style={{
@@ -66,14 +58,7 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
   return (
     <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-2xl border-2 border-pink-400/70 bg-[#140726] shadow-lg sm:h-36">
       {/* Arena Stage Camera Feed Backdrop */}
-      <img
-        src={CONCERT_ARENA_BG}
-        alt="Panggung Konser Idol Group"
-        referrerPolicy="no-referrer"
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_54%] ${
-          active ? 'animate-stage-pan' : ''
-        }`}
-      />
+      <GrandStage title="NP : XI" confetti={isHyped} />
       <div
         className="pointer-events-none absolute inset-0"
         style={{
