@@ -10,6 +10,11 @@ const CSS = `
 .lb-ticker b{background:#e0245e;border-radius:4px;padding:1px 6px;margin-right:6px;font-size:10px}
 .lb-chat{position:fixed;right:8px;top:54px;width:min(58vw,230px);z-index:26;display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .lb-chat div{background:#10031ccc;color:#fff;border-radius:9px;padding:3px 8px;font-size:11px;line-height:1.3;animation:lb-up .35s both}
+.lb-bottom{top:auto;right:auto;left:8px;bottom:74px;width:min(66vw,270px)}
+.lb-bottom div{font-size:11px}
+@keyframes lb-rise{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-190px) scale(1.25)}}
+.lb-spam{position:fixed;right:6px;bottom:76px;width:46px;height:200px;z-index:61;pointer-events:none}
+.lb-spam span{position:absolute;bottom:0;font-size:22px;animation:lb-rise 2.4s ease-out both}
 .lb-compact{width:min(46vw,190px);top:44px}
 .lb-compact div{font-size:10px;padding:2px 7px}
 .lb-chat b{color:#e9a6ff;margin-right:4px}
@@ -49,7 +54,7 @@ export const Audience: React.FC<{ excited?: boolean; count?: number }> = ({ exci
 );
 
 /** Chat live ala stream; tidak menangkap sentuhan. */
-export const LiveChat: React.FC<{ names: string[]; every?: number; lines?: number; compact?: boolean }> = ({ names, every = 2200, lines: max = 3, compact }) => {
+export const LiveChat: React.FC<{ names: string[]; every?: number; lines?: number; compact?: boolean; bottom?: boolean }> = ({ names, every = 2200, lines: max = 3, compact, bottom }) => {
   const [lines, setLines] = useState<ChatLine[]>([]);
   useEffect(() => {
     const add = () => setLines((l) => [...l.slice(-(max - 1)), chatLine(names)]);
@@ -58,13 +63,37 @@ export const LiveChat: React.FC<{ names: string[]; every?: number; lines?: numbe
     return () => clearInterval(id);
   }, [names, every, max]);
   return (
-    <div className={`lb-chat${compact ? ' lb-compact' : ''}`} aria-hidden="true">
+    <div className={`lb-chat${compact ? ' lb-compact' : ''}${bottom ? ' lb-bottom' : ''}`} aria-hidden="true">
       <style>{CSS}</style>
       {lines.map((l) => (
         <div key={l.id}>
           <b>{l.handle}</b>
           {l.text}
         </div>
+      ))}
+    </div>
+  );
+};
+
+const HEARTS = ['💜', '🔥', '👏', '✨', '😭', '🎉', '💛', '🤩'];
+
+/** Reaksi melayang di sisi kanan seperti live streaming. `rate` = jeda ms antar reaksi. */
+export const ReactionSpam: React.FC<{ rate?: number }> = ({ rate = 520 }) => {
+  const [items, setItems] = useState<{ id: number; e: string; x: number }[]>([]);
+  useEffect(() => {
+    let n = 0;
+    const id = setInterval(() => {
+      n++;
+      const item = { id: n, e: HEARTS[Math.floor(Math.random() * HEARTS.length)], x: Math.floor(Math.random() * 24) };
+      setItems((l) => [...l.slice(-9), item]);
+    }, rate);
+    return () => clearInterval(id);
+  }, [rate]);
+  return (
+    <div className="lb-spam" aria-hidden="true">
+      <style>{CSS}</style>
+      {items.map((i) => (
+        <span key={i.id} style={{ right: i.x }}>{i.e}</span>
       ))}
     </div>
   );

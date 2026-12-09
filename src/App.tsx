@@ -35,7 +35,6 @@ import { Album, loadAlbum, saveAlbum, unlockTop11 } from './game/photocards';
 import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
 import { Teaser, TEASERS } from './components/Teaser';
-import { LiveChat } from './components/LiveBroadcast';
 import {
   BadgeDef,
   BadgeId,
@@ -801,8 +800,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
 
-  const liveNames = useMemo(() => trainees.filter((t) => !t.eliminated).slice(0, 16).map((t) => t.name), [trainees]);
-
   const getRhythmMeta = () => {
     if (state.phase === 'AUDITION') {
       return {
@@ -1306,7 +1303,6 @@ export default function App() {
         />
       )}
 
-      {(screen === 'RHYTHM' || screen === 'OSU' || screen === 'STUDIO') && !bonus && <LiveChat names={liveNames} />}
 
       {albumOpen && <PhotocardAlbum album={album} trainees={trainees} onClose={() => setAlbumOpen(false)} />}
 

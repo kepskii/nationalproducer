@@ -144,9 +144,6 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         </div>
         {open && (
           <div className="dr-speech">
-            <div style={{ fontSize: 11, fontWeight: 900, color: '#6b2882', marginBottom: 2, letterSpacing: 0.5 }}>
-              Total Vote Final: {t.points.toLocaleString('id-ID')} Poin
-            </div>
             “{buildSpeech(t, rank, t.id === biasId, season)}”
           </div>
         )}

@@ -3,7 +3,7 @@ import { Trainee } from '../types/game';
 import { soundEngine } from '../utils/audio';
 import { CharacterPortrait } from './CharacterPortrait';
 import { playMusic, stopMusic } from '../utils/bgm';
-import { Audience, LiveChat, LiveTicker } from './LiveBroadcast';
+import { Audience, LiveChat, LiveTicker, ReactionSpam } from './LiveBroadcast';
 import { Bench } from './Bench';
 import { tickerItems } from '../game/live';
 
@@ -26,15 +26,14 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
   const duel = rank === 2;
   const shown = duel ? trainees.slice(0, 2) : [trainees[rank - 1]];
   // Urutan duel diacak lewat nama supaya posisi kiri tidak membocorkan pemenang.
-  // Peserta aman yang menunggu di bangku (peringkat 12 ke bawah, belum gugur), supaya tidak membocorkan Top 11.
-  const waiting = useMemo(() => {
-    const alive = trainees.filter((t) => !t.eliminated);
-    const rest = alive.slice(11, 19);
-    const bias = alive.findIndex((t) => t.id === biasId) >= 11 ? alive.find((t) => t.id === biasId) : undefined;
-    return bias && !rest.includes(bias) ? [bias, ...rest.slice(0, 7)] : rest;
-  }, [trainees, biasId]);
+  // Semua peserta yang tampil di evaluasi ini (yang lolos + yang gugur di episode ini).
+  const performers = useMemo(() => {
+    const all = trainees.filter((t) => !t.eliminated || t.eliminatedEp === episode);
+    return all.length >= 11 ? all : trainees.filter((t) => !t.eliminated);
+  }, [trainees, episode]);
   const news = useMemo(() => tickerItems(trainees, biasId), [trainees, biasId]);
-  const chatNames = useMemo(() => trainees.filter((t) => !t.eliminated).slice(0, 14).map((t) => t.name), [trainees]);
+  // Nama di chat hanya dari peserta di luar Top 11 supaya tidak membocorkan pengumuman.
+  const chatNames = useMemo(() => performers.slice(11, 25).map((t) => t.name).concat(['dia']), [performers]);
   const cards = duel ? [...shown].sort((a, b) => a.name.localeCompare(b.name)) : shown;
 
   useEffect(() => {
@@ -68,17 +67,18 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
       role="dialog"
       aria-modal="true"
       aria-label="Pengumuman peringkat"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 px-4 text-center text-white"
+      className="fixed inset-0 z-50 flex overflow-y-auto px-4 text-center text-white"
       style={{ background: '#12041f' }}
     >
       <style>{SPOT_CSS}</style>
       <i className="rr-spot" style={{ left: '4%' }} />
       <i className="rr-spot" style={{ left: '38%', animationDelay: '-1.6s' }} />
       <i className="rr-spot" style={{ right: '4%', animationDelay: '-3s' }} />
-      <button type="button" onClick={onDone} className="absolute right-4 top-4 z-10 text-sm font-bold text-white/60">
+      <button type="button" onClick={onDone} className="fixed right-4 top-4 z-[80] text-sm font-bold text-white/60">
         Lewati
       </button>
 
+      <div className="relative z-10 m-auto flex w-full flex-col items-center gap-5 py-6" style={{ paddingBottom: 190 }}>
       <div className="relative">
         <div className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">Episode {episode}</div>
         <div className="font-display text-4xl font-black">{duel ? 'Siapa peringkat 1?' : `Peringkat ${rank}`}</div>
@@ -103,12 +103,9 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
         ))}
       </div>
 
-      <div className="relative w-full" style={{ marginBottom: 76 }}>
-        <Bench members={waiting} tick={rank} open={open} biasId={biasId} />
+      <div className="relative w-full">
+        <Bench members={performers} tick={rank} open={open} biasId={biasId} />
       </div>
-      <LiveChat names={chatNames} every={open ? 1400 : 2600} lines={2} compact />
-      <Audience excited={open} />
-      <LiveTicker items={news} />
 
       <button
         type="button"
@@ -118,6 +115,11 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
       >
         {!open ? 'Tunggu...' : duel ? 'Lihat semua peringkat' : 'Lanjut'}
       </button>
+      </div>
+      <LiveChat names={chatNames} every={open ? 1300 : 2400} lines={3} bottom />
+      <ReactionSpam rate={open ? 260 : 620} />
+      <Audience excited={open} />
+      <LiveTicker items={news} />
     </div>
   );
 };
