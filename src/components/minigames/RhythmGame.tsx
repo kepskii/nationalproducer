@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { EpisodePhase, Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { BeatMap } from '../../utils/beatMap';
 import { getLiveStageComment } from '../../game/netizen';
+import { chatLine } from '../../game/live';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
 
 interface RhythmGameProps {
@@ -540,6 +541,28 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     performers.find((p) => p.id === biasId)?.name ?? performers[0]?.name ?? 'Biasmu';
   const liveReaction = getLiveStageComment(featuredName, hud.combo, hud.acc, hud.judgeText);
 
+  const performerNames = useMemo(
+    () => performers.map((p) => p.name).filter(Boolean),
+    [performers]
+  );
+  const [chatComment, setChatComment] = useState<{ handle: string; text: string } | null>(null);
+
+  useEffect(() => {
+    const pool = performerNames.length > 0 ? performerNames : [featuredName];
+    const update = () => {
+      const line = chatLine(pool);
+      setChatComment({ handle: line.handle, text: line.text });
+    };
+    update();
+    const interval = setInterval(update, 2600);
+    return () => clearInterval(interval);
+  }, [performerNames, featuredName]);
+
+  const activeComment =
+    (hud.judgeText === 'MISS' && hud.combo === 0) || hud.combo >= 10
+      ? liveReaction
+      : chatComment ?? liveReaction;
+
   return (
     <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
       <ConcertArenaBackdrop />
@@ -594,27 +617,21 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
         </div>
       )}
 
-      {/* Live HUD Metrics + Crowd Reaction Strip */}
-      <div className="relative z-10 flex flex-col gap-1.5">
-        <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3 py-2 text-center font-mono-num sm:px-4 sm:py-2.5">
-          <div>
-            <div className="text-[10px] uppercase text-[#9E94B8]">SKOR</div>
-            <div className="text-base font-bold text-[#E5C158] sm:text-lg" data-testid="rhythm-score">
-              {hud.score}
-            </div>
-          </div>
-          <div>
-            <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
-            <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
-          </div>
-          <div>
-            <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
-            <div className="text-base font-bold text-[#F6F2EB] sm:text-lg">{hud.acc}%</div>
+      {/* Live HUD Metrics */}
+      <div className="relative z-10 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3 py-2 text-center font-mono-num sm:px-4 sm:py-2.5">
+        <div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">SKOR</div>
+          <div className="text-base font-bold text-[#E5C158] sm:text-lg" data-testid="rhythm-score">
+            {hud.score}
           </div>
         </div>
-        <div className="flex items-center gap-2 truncate rounded-lg border border-white/10 bg-[#120C20]/85 px-3 py-1.5 text-[11px] text-[#E6DCF8]">
-          <span className="shrink-0 font-bold text-pink-300">{liveReaction.handle}</span>
-          <span className="truncate">{liveReaction.text}</span>
+        <div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
+          <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
+          <div className="text-base font-bold text-[#F6F2EB] sm:text-lg">{hud.acc}%</div>
         </div>
       </div>
 
@@ -678,6 +695,15 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Kolom Chat Komentar Penonton di Bagian Bawah */}
+      <div className="relative z-10 flex items-center gap-2 truncate rounded-xl border border-white/15 bg-[#140E22]/95 px-3 py-2 text-xs text-[#E6DCF8] shadow-sm">
+        <span className="shrink-0 rounded bg-pink-600/80 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
+          LIVE CHAT
+        </span>
+        <span className="shrink-0 font-bold text-pink-300">{activeComment.handle}</span>
+        <span className="truncate text-white/90">{activeComment.text}</span>
       </div>
     </div>
   );

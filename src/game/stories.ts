@@ -261,23 +261,33 @@ export function buildEp4PositionDrama(
       ],
     },
     {
-      speaker: 'Waspada Kamera Reality Show',
-      text: `Saat latihan larut malam, ${uMate.name} kelelahan dan berdebat kecil. Kamera acara menyorot ekspresi ${bias.name}.`,
+      speaker: 'Dilema Siaran Reality Show (Angel Edit vs Evil Edit)',
+      text: `Saat latihan larut malam, ${uMate.name} menangis kelelahan karena koreo sulit. Kamera produksi mendekat dan merekam respon ${bias.name}. Bagaimana strategi siaranmu?`,
       choices: [
         {
-          label: 'Rangkul & bantu latihan privat semalaman (Angel Edit)',
-          effectHint: '+20 Chemistry · Memicu Angel Edit Viral',
+          label: '😇 Tampilkan empati & bimbing privat semalaman (Angel Edit)',
+          effectHint: '+25 Chemistry · Memicu simpati besar netizen (+550 Poin Angel Edit)',
           action: (s) => ({
             ep3AngelEdit: true,
-            ep3Chem: s.ep3Chem + 20,
+            ep3Chem: s.ep3Chem + 25,
+            ep3StageBonus: s.ep3StageBonus + 120,
           }),
         },
         {
-          label: 'Fokus mengejar kesempurnaan teknik demi Juara #1',
-          effectHint: '+320 Skor Unit (-5 Chemistry)',
+          label: '😈 Bersikap tegas & dingin demi hasil panggung sempurna (Evil Edit)',
+          effectHint: 'Viral di medsos! +380 Skor Panggung tapi risiko polemik (-8 Chemistry)',
           action: (s) => ({
-            ep3StageBonus: s.ep3StageBonus + 320,
-            ep3Chem: Math.max(20, s.ep3Chem - 5),
+            ep3StageBonus: s.ep3StageBonus + 380,
+            ep3Chem: Math.max(20, s.ep3Chem - 8),
+            ep3BiasSpotlight: true,
+          }),
+        },
+        {
+          label: '⚖️ Alihkan kamera & diskusikan istirahat bersama (Netral)',
+          effectHint: '+15 Chemistry · Suasana tim tenang',
+          action: (s) => ({
+            ep3Chem: s.ep3Chem + 15,
+            ep3StageBonus: s.ep3StageBonus + 160,
           }),
         },
       ],

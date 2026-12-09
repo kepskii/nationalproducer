@@ -33,11 +33,18 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
   const total = TICKETS[kind];
   const cutoff = CUTOFF[kind];
   const [tickets, setTickets] = useState<Record<string, number>>({});
+  const [search, setSearch] = useState('');
   const used = Object.values(tickets).reduce((s, n) => s + n, 0);
-  const alive = trainees.filter((t) => !t.eliminated).map((t, i) => ({ t, rank: i + 1 }));
-  // Bias, tim, lalu yang dekat garis eliminasi.
-  const near = alive.filter(({ t, rank }) => t.id === state.biasId || teamIds.includes(t.id) || Math.abs(rank - cutoff) <= 6);
-  const shown = (near.length >= 6 ? near : alive.slice(0, 12)).slice(0, 24);
+  const alive = useMemo(
+    () => trainees.filter((t) => !t.eliminated).map((t, i) => ({ t, rank: i + 1 })),
+    [trainees]
+  );
+  const shown = useMemo(() => {
+    if (!search.trim()) return alive;
+    const q = search.toLowerCase();
+    return alive.filter(({ t }) => t.name.toLowerCase().includes(q) || t.country.toLowerCase().includes(q));
+  }, [alive, search]);
+
   const change = (id: string, d: number) => {
     if (d > 0 && used >= total) return;
     soundEngine.playTone(d > 0 ? 700 : 450, 0.06);
@@ -65,21 +72,44 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
       )}
 
       <div className="tk-box">
-        {shown.map(({ t, rank }) => (
-          <div className="tk-row" key={t.id} style={t.id === state.biasId ? { background: '#ffd54a2b' } : undefined}>
-            <img src={`/portraits/${t.id}.jpg`} alt="" loading="lazy" />
-            <span>
-              #{rank} {t.name}
-              {t.id === state.biasId ? ' (bias)' : ''}
-              {Math.abs(rank - cutoff) <= 3 && <span className="tk-danger"> · zona bahaya</span>}
-              <br />
-              {t.points.toLocaleString('id-ID')} vote
-            </span>
-            <button type="button" aria-label={`Kurangi tiket ${t.name}`} disabled={!tickets[t.id]} onClick={() => change(t.id, -1)}>−</button>
-            <em>{tickets[t.id] ?? 0}</em>
-            <button type="button" aria-label={`Tambah tiket ${t.name}`} disabled={used >= total} onClick={() => change(t.id, 1)}>+</button>
-          </div>
-        ))}
+        <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 800, color: '#f9a8d4' }}>
+            Semua Peserta Tampil ({shown.length})
+          </span>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama peserta..."
+            style={{
+              padding: '5px 10px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'rgba(0,0,0,0.3)',
+              color: '#fff',
+              fontSize: 12,
+              width: 160,
+            }}
+          />
+        </div>
+
+        <div style={{ maxHeight: '56vh', overflowY: 'auto', paddingRight: 4 }}>
+          {shown.map(({ t, rank }) => (
+            <div className="tk-row" key={t.id} style={t.id === state.biasId ? { background: '#ffd54a2b' } : undefined}>
+              <img src={`/portraits/${t.id}.jpg`} alt="" loading="lazy" />
+              <span>
+                #{rank} {t.name}
+                {t.id === state.biasId ? ' (bias)' : ''}
+                {Math.abs(rank - cutoff) <= 3 && <span className="tk-danger"> · zona bahaya</span>}
+                <br />
+                {t.points.toLocaleString('id-ID')} vote
+              </span>
+              <button type="button" aria-label={`Kurangi tiket ${t.name}`} disabled={!tickets[t.id]} onClick={() => change(t.id, -1)}>−</button>
+              <em>{tickets[t.id] ?? 0}</em>
+              <button type="button" aria-label={`Tambah tiket ${t.name}`} disabled={used >= total} onClick={() => change(t.id, 1)}>+</button>
+            </div>
+          ))}
+        </div>
       </div>
 
       <button type="button" className="tk-cta" onClick={() => onConfirm(tickets, outcome, value)}>

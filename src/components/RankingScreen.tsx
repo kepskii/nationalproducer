@@ -196,13 +196,28 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-pink-200 bg-gradient-to-r from-pink-50 via-white to-purple-50 px-3.5 py-2.5 text-xs font-extrabold text-[#24103A]">
             <div className="flex items-center gap-2.5">
               <CharacterPortrait trainee={bias} size="xs" showCrown />
-              <span>
-                Biasmu: {bias.name} · Peringkat #{biasRank} ({bias.points.toLocaleString('id-ID')} pts)
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span>
+                  Biasmu: {bias.name} · Peringkat #{biasRank} ({bias.points.toLocaleString('id-ID')} pts)
+                </span>
+                {bias.bonusPoints !== undefined && bias.bonusPoints > 0 && (
+                  <span className="rounded bg-pink-100 px-1.5 py-0.5 font-mono-num text-[11px] font-bold text-pink-700">
+                    +{(bias.bonusPoints).toLocaleString('id-ID')} pts bonus
+                  </span>
+                )}
+              </div>
             </div>
-            {state.twists[0] && (
+            {bias.lastEvent ? (
               <span className="rounded-lg border border-pink-200 bg-white px-2.5 py-1 text-[11px] font-extrabold text-pink-700">
-                {state.twists[0]}
+                {bias.lastEvent}
+              </span>
+            ) : biasRank <= 11 ? (
+              <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800">
+                ✨ Zona Debut Top 11
+              </span>
+            ) : (
+              <span className="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-[11px] font-extrabold text-purple-700">
+                Lolos ke Episode {state.episode + 1}
               </span>
             )}
           </div>

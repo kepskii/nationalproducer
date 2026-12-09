@@ -39,6 +39,7 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const total = Math.min(11, trainees.length);
   const [rank, setRank] = useState(total);
   const [open, setOpen] = useState(false);
+  const [suspense, setSuspense] = useState(false);
   const [season] = useState(() => Math.floor(Math.random() * 154));
   const t = trainees[rank - 1];
   const history = t.history ?? [rank];
@@ -57,7 +58,29 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   }, [open]);
 
   const next = () => {
-    if (!open) return setOpen(true);
+    if (!open) {
+      if (suspense) return;
+      if (rank === 1) {
+        setSuspense(true);
+        soundEngine.playHeartbeat();
+        setTimeout(() => soundEngine.playDrumroll(2.2), 600);
+        setTimeout(() => {
+          setSuspense(false);
+          setOpen(true);
+        }, 2800);
+      } else if (rank <= 3) {
+        setSuspense(true);
+        soundEngine.playDrumroll(1.6);
+        setTimeout(() => {
+          setSuspense(false);
+          setOpen(true);
+        }, 1600);
+      } else {
+        soundEngine.playHeartbeat(0.18);
+        setOpen(true);
+      }
+      return;
+    }
     if (rank === 1) return onDone();
     setRank(rank - 1);
     setOpen(false);
@@ -144,9 +167,6 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         </div>
         {open && (
           <div className="dr-speech">
-            <div style={{ fontSize: 11, fontWeight: 900, color: '#6b2882', marginBottom: 2, letterSpacing: 0.5 }}>
-              Total Vote Final: {t.points.toLocaleString('id-ID')} Poin
-            </div>
             “{buildSpeech(t, rank, t.id === biasId, season)}”
           </div>
         )}
@@ -169,8 +189,8 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             </div>
             <div className="dr-name">{open ? t.name : '? ? ?'}</div>
           </div>
-          <button type="button" className="dr-btn" onClick={next}>
-            {!open ? `Umumkan #${rank}` : rank === 1 ? 'Menuju Panggung Debut' : 'Berikutnya'}
+          <button type="button" className="dr-btn" disabled={suspense} onClick={next}>
+            {suspense ? '🥁 Menghitung Suara...' : !open ? `Umumkan #${rank}` : rank === 1 ? 'Menuju Panggung Debut' : 'Berikutnya'}
           </button>
         </div>
       </div>

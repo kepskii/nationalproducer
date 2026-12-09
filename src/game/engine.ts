@@ -936,6 +936,18 @@ export function calculateEpisode3BattleResults(
     s.points += s.playerPoints;
   });
 
+  // Top rival frontrunners (popular center contenders) have intense fandom voting momentum
+  const ep3TopRivals = list
+    .filter((t) => t.id !== b.id && (t.grade === 'A' || t.points > 2000))
+    .sort((a, c) => c.points - a.points)
+    .slice(0, 4);
+
+  ep3TopRivals.forEach((r, idx) => {
+    const rivalBoost = Math.round((idx === 0 ? 8200 : idx === 1 ? 6400 : 4500) * (0.85 + rng() * 0.3));
+    r.onlineVotes = (r.onlineVotes ?? 0) + rivalBoost;
+    r.points += rivalBoost;
+  });
+
   // >5 drama events impacting scores
   const drama = generateEpisodeDramaEvents(list, b.id, rng);
 
@@ -1188,6 +1200,18 @@ export function calculateEpisode4PositionResults(
     s.points += s.playerPoints;
   });
 
+  // Top rival frontrunners in Position Evaluation receive loyal fandom votes
+  const ep4TopRivals = surv
+    .filter((t) => t.id !== b.id && (t.bonusPoints ?? 0) < 100000)
+    .sort((a, c) => c.points - a.points)
+    .slice(0, 4);
+
+  ep4TopRivals.forEach((r, idx) => {
+    const surge = Math.round((idx === 0 ? 8000 : 5000) * (0.85 + rng() * 0.3));
+    r.onlineVotes = (r.onlineVotes ?? 0) + surge;
+    r.points += surge;
+  });
+
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);
   drama.twists.unshift(
     `JUARA #1 KATEGORI (+100.000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`
@@ -1324,6 +1348,18 @@ export function calculateEpisode5ConceptResults(
     s.points += s.playerPoints;
   });
 
+  // Top rival frontrunners in Concept Evaluation have strong loyal voting
+  const ep5TopRivals = surv
+    .filter((t) => t.id !== b.id)
+    .sort((a, c) => c.points - a.points)
+    .slice(0, 4);
+
+  ep5TopRivals.forEach((r, idx) => {
+    const surge = Math.round((idx === 0 ? 18000 : 11000) * (0.85 + rng() * 0.3));
+    r.onlineVotes = (r.onlineVotes ?? 0) + surge;
+    r.points += surge;
+  });
+
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);
   drama.twists.unshift(
     `TIM KONSEP #1 (${winTeam.name}): Total 130.000 pts! ${winTeam.mvpName} raih +50.000 & anggota lainnya +20.000!`
@@ -1456,6 +1492,18 @@ export function calculateEpisode7FinalResults(
     if (!s) return;
     s.playerPoints = Math.round(supEachPts * (0.65 + rng() * 0.8));
     s.points += s.playerPoints;
+  });
+
+  // Top rival center finalists have strong live broadcast voting momentum
+  const finalTopRivals = surv
+    .filter((t) => t.id !== b.id)
+    .sort((a, c) => c.points - a.points)
+    .slice(0, 3);
+
+  finalTopRivals.forEach((r, idx) => {
+    const surge = Math.round((idx === 0 ? 28000 : 16000) * (0.85 + rng() * 0.3));
+    r.onlineVotes = (r.onlineVotes ?? 0) + surge;
+    r.points += surge;
   });
 
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);

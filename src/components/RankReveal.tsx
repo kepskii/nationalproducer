@@ -43,15 +43,36 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
     return stopMusic;
   }, []);
 
-  // Jeda dramatis: makin dekat #1, makin lama.
+  // Jeda dramatis: makin dekat #1, makin lama dengan drumroll & detak jantung.
   useEffect(() => {
     setOpen(false);
-    const timer = setTimeout(() => {
-      setOpen(true);
-      soundEngine.playCrowdCheer(duel ? 0.85 : 0.6);
-      soundEngine.playFanfare();
-    }, duel ? 3500 : rank <= 5 ? 2000 : 1000);
-    return () => clearTimeout(timer);
+    if (duel) {
+      soundEngine.playHeartbeat();
+      const hbTimer = setTimeout(() => soundEngine.playHeartbeat(), 1200);
+      const drTimer = setTimeout(() => soundEngine.playDrumroll(2.2), 1400);
+      const timer = setTimeout(() => {
+        setOpen(true);
+        soundEngine.playCrowdCheer(0.9);
+        soundEngine.playFanfare();
+      }, 3600);
+      return () => {
+        clearTimeout(hbTimer);
+        clearTimeout(drTimer);
+        clearTimeout(timer);
+      };
+    } else {
+      if (rank <= 5) {
+        soundEngine.playDrumroll(1.6);
+      } else {
+        soundEngine.playHeartbeat(0.18);
+      }
+      const timer = setTimeout(() => {
+        setOpen(true);
+        soundEngine.playCrowdCheer(rank <= 5 ? 0.75 : 0.55);
+        soundEngine.playFanfare();
+      }, rank <= 5 ? 1900 : 1000);
+      return () => clearTimeout(timer);
+    }
   }, [rank, duel, biasId]);
 
   const next = () => {
@@ -107,7 +128,7 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
         <Bench members={waiting} tick={rank} open={open} biasId={biasId} />
       </div>
       <LiveChat names={chatNames} every={open ? 1400 : 2600} lines={2} compact />
-      <Audience excited={open} />
+      <Audience excited={open} count={trainees.filter((t) => !t.eliminated).length} />
       <LiveTicker items={news} />
 
       <button

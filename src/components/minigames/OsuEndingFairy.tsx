@@ -29,6 +29,8 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
   const [timeLeft, setTimeLeft] = useState(long ? 18 : 7);
   const [score, setScore] = useState(0);
   const [targets, setTargets] = useState<TargetBubble[]>([]);
+  const [flash, setFlash] = useState(false);
+  const [viralStamp, setViralStamp] = useState(false);
 
   const scoreRef = useRef(0);
   const countRef = useRef(0);
@@ -92,7 +94,15 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
     );
     scoreRef.current += 220;
     setScore(scoreRef.current);
-    soundEngine.playTone(987.77, 0.14);
+
+    soundEngine.playCameraShutter();
+    setFlash(true);
+    setTimeout(() => setFlash(false), 90);
+
+    if (scoreRef.current >= 440) {
+      setViralStamp(true);
+    }
+
     setTimeout(() => {
       setTargets((prev) => prev.filter((b) => b.id !== id));
     }, 180);
@@ -144,6 +154,19 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
             'radial-gradient(circle at center, rgba(119, 35, 148,0.22), rgba(11,8,18,0.88) 75%)',
         }}
       >
+        {/* Blitz camera flash overlay */}
+        {flash && (
+          <div className="pointer-events-none absolute inset-0 z-30 bg-white/70 transition-opacity duration-75" />
+        )}
+
+        {/* Trending Viral Stamp */}
+        {viralStamp && (
+          <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-pink-300 bg-pink-600/90 px-3 py-1 font-display text-[11px] font-extrabold text-white shadow-lg backdrop-blur-sm sm:text-xs">
+            <span>🔥</span>
+            <span>TRENDING #1 X / TIKTOK</span>
+          </div>
+        )}
+
         {targets.map((t) => (
           <button
             key={t.id}

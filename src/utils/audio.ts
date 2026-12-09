@@ -318,6 +318,96 @@ class SoundEngine {
       // ignore audio failures
     }
   }
+
+  /** Synthesize tense heartbeat thump (lub-dub) for elimination announcements. */
+  public playHeartbeat(vol = 0.22) {
+    if (this.muted || !this.ctx) return;
+    try {
+      this.playTone(62, 0.11, 'sine', vol);
+      setTimeout(() => this.playTone(52, 0.14, 'sine', vol * 0.85), 140);
+    } catch {
+      // ignore audio failures
+    }
+  }
+
+  /** Synthesize dramatic survival snare drumroll that builds tension towards rank reveal. */
+  public playDrumroll(dur = 2.0) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const ctx = this.ctx;
+      const sampleCount = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        const progress = i / sampleCount;
+        // Frequency of snare hits accelerates and volume ramps up
+        const hitFreq = 26 + progress * 16;
+        const hitMod = Math.abs(Math.sin((i / ctx.sampleRate) * Math.PI * hitFreq));
+        const noise = (Math.random() * 2 - 1) * Math.pow(hitMod, 3);
+        data[i] = noise * (0.15 + progress * 0.85);
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1800, ctx.currentTime);
+      filter.Q.setValueAtTime(1.4, ctx.currentTime);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.01, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.16, ctx.currentTime + dur - 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+
+      // Final punch hit at the end of drumroll
+      setTimeout(() => {
+        this.playTone(95, 0.22, 'sine', 0.25);
+        this.playTone(190, 0.18, 'triangle', 0.18);
+      }, (dur - 0.08) * 1000);
+    } catch {
+      // ignore audio failures
+    }
+  }
+
+  /** Synthesize camera shutter click for Ending Fairy snap. */
+  public playCameraShutter() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const ctx = this.ctx;
+      const dur = 0.09;
+      const sampleCount = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(2400, ctx.currentTime);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+
+      // Second mechanical shutter click release
+      setTimeout(() => {
+        if (!this.ctx) return;
+        this.playTone(1800, 0.03, 'sine', 0.08);
+      }, 45);
+    } catch {
+      // ignore audio failures
+    }
+  }
 }
 
 export const soundEngine = new SoundEngine();

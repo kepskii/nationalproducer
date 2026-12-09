@@ -145,10 +145,25 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
                     : 'border-white/12 bg-[#1A132B] hover:border-white/30'
               }`}
             >
-              <span>{isOpen ? c.icon : '?'}</span>
-              <span className="mt-1 text-xs font-semibold text-[#BEB5D4]">
-                {isOpen ? c.label : 'Buka'}
-              </span>
+              {isOpen ? (
+                <>
+                  <span>{c.icon}</span>
+                  <span className="mt-1 text-xs font-semibold text-[#BEB5D4]">
+                    {c.label}
+                  </span>
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-1">
+                  <img
+                    src="/logo-np.png?v=2"
+                    alt="NP:XI"
+                    className="h-9 w-9 object-contain drop-shadow sm:h-11 sm:w-11"
+                  />
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#F9A8D4]">
+                    NP : XI
+                  </span>
+                </div>
+              )}
             </button>
           );
         })}

@@ -3,7 +3,7 @@ import { GameState, StoryLine, Trainee } from '../types/game';
 export type EvalKind = 'BATTLE' | 'POSITION' | 'CONCEPT' | 'FINAL';
 
 export const CUTOFF: Record<EvalKind, number> = { BATTLE: 66, POSITION: 33, CONCEPT: 22, FINAL: 11 };
-export const TICKETS: Record<EvalKind, number> = { BATTLE: 3, POSITION: 3, CONCEPT: 3, FINAL: 4 };
+export const TICKETS: Record<EvalKind, number> = { BATTLE: 5, POSITION: 5, CONCEPT: 5, FINAL: 9 };
 
 export const kindOfEpisode = (ep: number): EvalKind =>
   ep <= 3 ? 'BATTLE' : ep === 4 ? 'POSITION' : ep === 5 ? 'CONCEPT' : 'FINAL';
