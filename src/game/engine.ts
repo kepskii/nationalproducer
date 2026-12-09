@@ -197,6 +197,8 @@ export function evaluateAuditionGrade(
   return { trainees: list, newGrade: b.grade, message: msg };
 }
 
+export type ThemeBoard = Record<string, { perf: number; mentor: number; vote: number; total: number }>;
+
 /**
  * Episode 2: Evaluasi Theme Song "PICK X1"
  * - Kelas A-F seluruh peserta diatur ulang berdasarkan performa Theme Song.
@@ -208,7 +210,7 @@ export function evaluateThemeSongEp2(
   rScore: number,
   acc: number,
   rng: () => number = Math.random
-): { trainees: Trainee[]; state: GameState; centerId: string; contenderIds: string[] } {
+): { trainees: Trainee[]; state: GameState; centerId: string; contenderIds: string[]; board: ThemeBoard } {
   const list = cloneTrainees(trainees);
   const b = list.find((t) => t.id === state.biasId);
   if (!b) throw new Error('Bias not found');
@@ -221,15 +223,19 @@ export function evaluateThemeSongEp2(
     F: 440,
   };
 
+  // Kompetisi INDIVIDU: skor penampilan + penilaian mentor + voting penonton (tidak bergantung teman satu grup)
+  const board: ThemeBoard = {};
   const scored = list.map((t) => {
     t.oldGrade = t.grade;
-    let themeEvalScore = gradeBase[t.grade] + Math.round(rng() * 260);
+    let perf = gradeBase[t.grade] + Math.round(rng() * 260);
     if (t.id === b.id) {
-      themeEvalScore = Math.round(620 + acc * 480 + Math.min(220, rScore / 15) + (state.themeScore ? 40 : 0));
-    } else if (state.ep1AuditionIds.includes(t.id)) {
-      themeEvalScore += Math.round((acc - 0.5) * 140);
+      perf = Math.round(620 + acc * 480 + Math.min(220, rScore / 15) + (state.themeScore ? 40 : 0));
     }
-    return { t, score: themeEvalScore };
+    const mentor = Math.round(gradeBase[t.grade] * 0.25 + rng() * 120);
+    const vote = Math.round(rng() * 160 + (t.id === b.id ? 40 : 0));
+    const total = perf + mentor + vote;
+    board[t.id] = { perf, mentor, vote, total };
+    return { t, score: total };
   });
 
   scored.sort((a, b2) => b2.score - a.score);
@@ -271,6 +277,7 @@ export function evaluateThemeSongEp2(
     trainees: list,
     centerId: center.id,
     contenderIds: contenders.map((t) => t.id),
+    board,
     state: {
       ...state,
       episode: 2,
@@ -1552,6 +1559,11 @@ export function calculateEpisode7FinalResults(
   sortedSurv.sort((a, c) => c.points - a.points);
   sortedSurv.forEach((t, idx) => {
     t.eliminated = idx >= 11;
+    // Kelas akhir malam debut: Top 11 = A, 12-18 = B, sisanya C
+    t.oldGrade = t.grade;
+    const finalGrade: Grade = idx < 11 ? 'A' : idx < 18 ? 'B' : 'C';
+    t.gradeShift = GRADES_ORDER.indexOf(t.oldGrade) - GRADES_ORDER.indexOf(finalGrade);
+    t.grade = finalGrade;
     if (t.eliminated) {
       t.eliminatedEp = 7;
     } else {

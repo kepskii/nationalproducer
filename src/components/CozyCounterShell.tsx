@@ -10,6 +10,8 @@ interface CozyCounterShellProps {
   backLabel?: string;
   bottomLeft?: React.ReactNode;
   bottomRight?: React.ReactNode;
+  /** Posisi strip aksi (nama grup + tombol lanjut). Default atas supaya tidak terlewat. */
+  actionsAt?: 'top' | 'bottom';
   children: React.ReactNode;
 }
 
@@ -21,8 +23,21 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
   backLabel = 'Kembali',
   bottomLeft,
   bottomRight,
+  actionsAt = 'top',
   children,
 }) => {
+  const actions =
+    bottomLeft || bottomRight ? (
+      <div
+        className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+          actionsAt === 'top' ? 'border-b-2 border-pink-100 pb-3 pt-3' : 'border-t-2 border-pink-100 pt-3'
+        }`}
+      >
+        <div className="min-w-0">{bottomLeft}</div>
+        <div className="flex shrink-0 items-center gap-2 sm:justify-end">{bottomRight}</div>
+      </div>
+    ) : null;
+
   return (
     <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden px-3 py-3 sm:px-6 sm:py-5">
       <BroadcastStudioBackdrop />
@@ -58,18 +73,12 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
             )}
           </div>
 
+          {actionsAt === 'top' && actions}
+
           {/* Interactive Cards Body */}
           <div className="my-3 flex-1 sm:my-4">{children}</div>
 
-          {/* Footer Action Strip */}
-          {(bottomLeft || bottomRight) && (
-            <div className="flex flex-col gap-3 border-t-2 border-pink-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">{bottomLeft}</div>
-              <div className="flex shrink-0 items-center gap-2 sm:justify-end">
-                {bottomRight}
-              </div>
-            </div>
-          )}
+          {actionsAt === 'bottom' && actions}
         </div>
 
         {/* Right Planet Guide Crest */}

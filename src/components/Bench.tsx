@@ -3,7 +3,7 @@ import { Trainee } from '../types/game';
 import { Chibi } from './RoomScene';
 
 const CSS = `
-.bn{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1px 2px;width:100%;max-width:420px;margin:0 auto}
+.bn{position:relative;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1px 2px;width:100%;max-width:420px;margin:0 auto}
 .bn>div{position:relative}
 @keyframes bn-pop{0%{opacity:0;transform:translate(-50%,8px) scale(.5)}20%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 .bn-e{position:absolute;left:50%;top:-8px;transform:translateX(-50%);animation:bn-pop 1.8s both;pointer-events:none;line-height:1}

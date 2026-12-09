@@ -13,6 +13,7 @@ import {
   evaluateAuditionGrade,
   evaluateThemeSongEp2,
   applyThemeCenter,
+  type ThemeBoard,
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
@@ -46,7 +47,7 @@ import {
   saveProducerRecords,
   unlockBadges,
 } from './game/achievements';
-import { GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
+import { EpisodePhase, GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
 import { AssetLoaderScreen } from './components/AssetLoaderScreen';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
@@ -64,6 +65,7 @@ import { PositionSelectScreen } from './components/PositionSelectScreen';
 import { RankingScreen } from './components/RankingScreen';
 import { ReEvalScreen } from './components/ReEvalScreen';
 import { RpsDuel } from './components/RpsDuel';
+import { EpisodeCard } from './components/EpisodeCard';
 import { RosterGalleryModal } from './components/RosterGalleryModal';
 import { SongSelectScreen } from './components/SongSelectScreen';
 import { StoryScreen } from './components/StoryScreen';
@@ -85,7 +87,10 @@ export default function App() {
   );
   const [state, setState] = useState<GameState>(() => createDefaultState(1));
   const [screen, setScreen] = useState<ScreenId>('KEPSDEV');
+  const [cardPhase, setCardPhase] = useState<EpisodePhase | null>(null);
+  const shownPhaseRef = React.useRef<EpisodePhase | null>(null);
   const [rpsIds, setRpsIds] = useState<string[]>([]);
+  const [themeBoard, setThemeBoard] = useState<ThemeBoard>({});
   const [storyQueue, setStoryQueue] = useState<StoryLine[]>([]);
   const [storyIdx, setStoryIdx] = useState(0);
   const [finalMission, setFinalMission] = useState(false);
@@ -108,6 +113,15 @@ export default function App() {
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
+
+  // Kartu "Episode N" saat pertama kali masuk fase episode baru
+  useEffect(() => {
+    if (screen === 'TITLE') shownPhaseRef.current = null;
+    if (!['STORY', 'SUPPORT', 'SECOND_CHANCE', 'SONG'].includes(screen)) return;
+    if (shownPhaseRef.current === state.phase) return;
+    shownPhaseRef.current = state.phase;
+    setCardPhase(state.phase);
+  }, [screen, state.phase]);
 
   const persistProgress = useCallback(
     (nextTrainees: Trainee[], nextState: GameState) => {
@@ -634,6 +648,7 @@ export default function App() {
       setTrainees(res.trainees);
       setState({ ...res.state, ep2CenterId: null });
       setRpsIds(res.contenderIds);
+      setThemeBoard(res.board);
       soundEngine.playFanfare();
       setScreen('CENTER_RPS');
     } else if (state.phase === 'BATTLE') {
@@ -1048,6 +1063,8 @@ export default function App() {
       {screen === 'CENTER_RPS' && (
         <RpsDuel
           contenders={rpsIds.map((id) => trainees.find((t) => t.id === id)!).filter(Boolean)}
+          all={trainees}
+          board={themeBoard}
           biasId={state.biasId}
           onDone={(winnerId, loserIds) => {
             const res = applyThemeCenter(trainees, state, winnerId, loserIds);
@@ -1316,6 +1333,8 @@ export default function App() {
           onConfirm={runPendingEvaluation}
         />
       )}
+
+      {cardPhase && <EpisodeCard phase={cardPhase} onDone={() => setCardPhase(null)} />}
 
       {teaserEp !== null && (
         <Teaser

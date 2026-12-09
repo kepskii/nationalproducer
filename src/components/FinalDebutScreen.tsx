@@ -8,6 +8,7 @@ import { DebutReveal } from './DebutReveal';
 import { Farewell } from './Farewell';
 import { BiasEnding } from './BiasEnding';
 import { EndingShowcase } from './EndingShowcase';
+import { ClassChangeReveal } from './ClassChangeReveal';
 import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
 import { shareResultCard } from '../utils/shareCard';
@@ -29,6 +30,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   onResetGame,
 }) => {
   const [revealing, setRevealing] = useState(true);
+  const [classView, setClassView] = useState(true);
   const [farewell, setFarewell] = useState(true);
   const [ending, setEnding] = useState(true);
   const [showcase, setShowcase] = useState(true);
@@ -51,10 +53,13 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           onDone={() => setRevealing(false)}
         />
       )}
-      {!revealing && farewell && (
+      {!revealing && classView && (
+        <ClassChangeReveal trainees={trainees} biasId={state.biasId} onDone={() => setClassView(false)} />
+      )}
+      {!revealing && !classView && farewell && (
         <Farewell members={trainees.slice(11, 24)} biasId={state.biasId} onDone={() => setFarewell(false)} />
       )}
-      {!revealing && !farewell && ending && (
+      {!revealing && !classView && !farewell && ending && (
         <BiasEnding
           bias={bias}
           rank={biasRank}
@@ -63,7 +68,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           onDone={() => setEnding(false)}
         />
       )}
-      {!revealing && !farewell && !ending && showcase && (
+      {!revealing && !classView && !farewell && !ending && showcase && (
         <EndingShowcase
           debutMembers={debutMembers}
           debutName={state.ep5DebutName}
