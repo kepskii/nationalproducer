@@ -27,6 +27,7 @@ export interface AssetDownloadProgress {
 
 export const ASSET_CATALOG: AssetCatalogEntry[] = [
   { url: '/logo-np.png?v=2', label: 'Logo National Producer XI', kind: 'image' },
+  { url: '/assets/landing-bg.webp', label: 'Poster Utama', kind: 'image' },
   {
     url: '/assets/aistudio/gemini_generated_video_b968a9d6_18cb6323.mp4',
     label: 'Video Pembuka Panggung',

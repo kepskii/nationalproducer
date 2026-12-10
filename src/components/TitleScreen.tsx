@@ -1,35 +1,44 @@
 import React, { useState } from 'react';
+import { Maximize, Volume2, VolumeX } from 'lucide-react';
 
-// Wajah trainee mengelilingi siluet berlian logo, simetris kiri-kanan & atas-bawah. [x, y, ukuran] pada bidang 390 x 540.
-const LEFT: [number, number, number][] = [
-  [38, 48, 56], [112, 34, 46], [42, 126, 52], [108, 102, 48], [26, 206, 44],
-  [26, 334, 44], [42, 414, 52], [108, 438, 48], [38, 492, 56], [112, 506, 46],
+// Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]
+const SPARKS: [number, number, number, number][] = [
+  [8, 6, 6, 0], [92, 9, 5, 1.2], [20, 20, 4, 2.1], [80, 24, 6, 0.6], [50, 3, 5, 1.7], [12, 38, 5, 2.8],
+  [90, 40, 4, 0.3], [30, 12, 4, 3.3], [70, 14, 5, 2.4], [6, 56, 4, 1.5], [94, 58, 5, 3.0], [48, 46, 4, 0.9],
 ];
-const SPOTS: [number, number, number][] = [
-  [195, 42, 54],
-  ...LEFT.flatMap(([x, y, d]): [number, number, number][] => [[x, y, d], [390 - x, y, d]]),
-  [195, 498, 54],
-];
-// selang-seling K, J, G
-const face = (i: number) => `${'KJG'[i % 3]}${String(Math.floor(i / 3) + 1).padStart(2, '0')}`;
 
 const CSS = `
-.lp{min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 10px 14px;overflow-x:clip;color:#35103f;
- background-color:#f7f2fb;
- background-image:linear-gradient(135deg,#35103f 0 9%,#6b2a8a 9% 14%,transparent 14% 86%,#6b2a8a 86% 91%,#35103f 91%),radial-gradient(#d9c6e8 2px,transparent 2.5px);
- background-size:100% 100%,22px 22px}
-.lp-bar{align-self:stretch;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
-.lp button{cursor:pointer;font-weight:800;border-radius:10px;border:2px solid #4a154f;background:#fff;color:#35103f;padding:8px 12px;font-size:13px}
-.lp button.lp-main{background:#4a154f;color:#fff;font-size:18px;padding:13px}
-.lp-tag{background:#4a154f;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 22px;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
-.lp-field{position:relative;width:min(100%,460px);aspect-ratio:390/540;flex:none}
-.lp-field .lp-face{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
-.lp-face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #7b3a99;animation:lp-pop .5s both}
-.lp-logo{position:absolute;left:13%;width:74%;top:50%;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 8px 18px #4a154f55);animation:lp-logo-enter .85s cubic-bezier(.22,1,.36,1) both,lp-logo-idle 4.4s ease-in-out .85s infinite}
-@keyframes lp-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
-@keyframes lp-logo-enter{from{opacity:0;transform:translateY(-50%) scale(.9)}to{opacity:1;transform:translateY(-50%) scale(1)}}
-@keyframes lp-logo-idle{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(calc(-50% - 4px)) scale(1.016)}}
-@media (prefers-reduced-motion:reduce){.lp-logo,.lp-face img{animation:none}}
+.lp{--w:max(min(100vw,560px,calc((100dvh - 205px) * .63)),min(100vw,380px));min-height:100dvh;display:flex;flex-direction:column;align-items:center;color:#f6e7bd;
+ background:#12061f;position:relative;overflow-x:clip;font-family:var(--font-sans)}
+.lp-bgblur{position:fixed;inset:-30px;background:url(/assets/landing-bg.webp) center/cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0}
+.lp-stage{position:relative;z-index:1;width:var(--w);aspect-ratio:1449/2576;overflow:hidden;flex:none;box-shadow:0 0 60px #000a}
+.lp-art{position:absolute;inset:0;background:url(/assets/landing-bg.webp) center/100% 100%;transform-origin:50% 35%;animation:lp-drift 18s ease-in-out infinite alternate}
+.lp-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#221c32 100%),radial-gradient(ellipse at center,transparent 55%,#0008 100%)}
+.lp-glint{position:absolute;left:-30%;top:4%;width:160%;height:34%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+ background:linear-gradient(100deg,transparent 40%,#fff6d8aa 50%,transparent 60%);background-size:260% 100%;animation:lp-glint 7s ease-in-out 1.2s infinite}
+.lp-spark{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9a8 40%,transparent 70%);animation:lp-tw 3.4s ease-in-out infinite;pointer-events:none}
+.lp-tools{position:absolute;right:3%;top:1.6%;z-index:3;display:flex;gap:8px}
+.lp-panel{box-sizing:border-box;position:relative;z-index:2;width:var(--w);margin-top:calc(var(--w) * -.19);padding:0 clamp(14px,5vw,30px) 22px;display:flex;flex-direction:column;gap:9px;
+ background:linear-gradient(180deg,transparent,#221c32 22px)}
+.lp-row{display:grid;gap:8px}
+.lp button{font-family:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s,background-position .6s;-webkit-tap-highlight-color:transparent}
+.lp-gold{border:1px solid #fff0b8;border-radius:14px;color:#2b0f45;font-weight:900;letter-spacing:.06em;font-size:16px;padding:14px 12px;text-transform:uppercase;
+ background:linear-gradient(115deg,#f9e7a6 0%,#e2b556 38%,#fff1b8 52%,#d29a38 70%,#b9852b 100%);background-size:240% 100%;background-position:0 0;
+ box-shadow:0 6px 22px #e2b55655,inset 0 1px 0 #fff9,inset 0 -3px 0 #8a5d17}
+.lp-gold:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 10px 28px #e2b55688,inset 0 1px 0 #fff9,inset 0 -3px 0 #8a5d17}
+.lp-glass{border:1px solid #e2b55699;border-radius:12px;color:#f6e7bd;font-weight:700;letter-spacing:.03em;font-size:13px;padding:11px 8px;
+ background:linear-gradient(180deg,#3a1766cc,#1c0a38cc);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px #0006,inset 0 1px 0 #ffffff22}
+.lp-glass:hover{transform:translateY(-2px);border-color:#ffe6a0;box-shadow:0 8px 22px #e2b55633,inset 0 1px 0 #ffffff33}
+.lp button:active{transform:scale(.97)}
+.lp-round{width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.lp-link{background:none;border:0;color:#c9b7e8;font-size:11px;text-decoration:underline;text-underline-offset:3px;opacity:.8;padding:4px}
+.lp-foot{text-align:center;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b79a5a;margin:2px 0 0}
+.lp-in{animation:lp-up .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lp-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lp-drift{from{transform:scale(1)}to{transform:scale(1.035) translateY(-.6%)}}
+@keyframes lp-glint{0%,55%{background-position:140% 0}100%{background-position:-60% 0}}
+@keyframes lp-tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.lp-art,.lp-glint,.lp-spark,.lp-in{animation:none}}
 `;
 
 interface TitleScreenProps {
@@ -75,58 +84,70 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   };
 
+  const d = (n: number): React.CSSProperties => ({ animationDelay: `${0.25 + n * 0.09}s` });
+
   return (
     <div className="lp">
       <style>{CSS}</style>
-      <div className="lp-bar">
-        <button type="button" onClick={onOpenGallery}>Galeri 96 Peserta</button>
-        <button type="button" onClick={onOpenHallOfFame}>
-          Hall of Fame ({badgeCount}/8)
-        </button>
-        {onOpenAlbum && (
-          <button type="button" onClick={onOpenAlbum}>
-            Photocard ({albumCount}/96 · Full Body)
+      <div className="lp-bgblur" aria-hidden="true" />
+
+      <div className="lp-stage">
+        <div className="lp-art" role="img" aria-label="National Producer XI" />
+        <div className="lp-glint" aria-hidden="true" />
+        {SPARKS.map(([x, y, sz, dl], i) => (
+          <span key={i} className="lp-spark" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: sz, height: sz, animationDelay: `${dl}s` }} />
+        ))}
+        <div className="lp-tools">
+          {onToggleMute && (
+            <button
+              type="button"
+              tabIndex={-1}
+              className="lp-glass lp-round"
+              aria-label={muted ? 'Aktifkan suara' : 'Bisukan suara'}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onToggleMute();
+              }}
+            >
+              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          )}
+          <button type="button" className="lp-glass lp-round" aria-label="Layar penuh" onClick={toggleFullscreen}>
+            <Maximize size={17} />
           </button>
-        )}
-        <button type="button" onClick={toggleFullscreen}>Layar penuh</button>
-        {onToggleMute && (
+        </div>
+      </div>
+
+      <div className="lp-panel">
+        <div className="lp-row lp-in" style={{ ...d(0), gridTemplateColumns: hasSavedGame ? '1fr 1fr' : '1fr' }}>
+          {hasSavedGame && (
+            <button type="button" className="lp-gold" onClick={onContinue}>Lanjutkan</button>
+          )}
           <button
             type="button"
-            tabIndex={-1}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              onToggleMute();
-            }}
+            data-start="true"
+            className={hasSavedGame ? 'lp-glass' : 'lp-gold'}
+            style={hasSavedGame ? { fontSize: 13.5, fontWeight: 900, letterSpacing: '.04em', textTransform: 'uppercase', whiteSpace: 'nowrap' } : undefined}
+            onClick={onStartNewGame}
           >
-            {muted ? 'Bisu' : 'Suara'}
+            ▶ Mulai Baru
           </button>
-        )}
-      </div>
-
-      <div className="lp-tag">PROYEK IDOL K · J · G</div>
-      <div className="lp-field">
-        {SPOTS.map(([x, y, d], i) => (
-          <div key={i} className="lp-face" aria-hidden="true" style={{ left: `${x / 3.9}%`, top: `${y / 5.4}%`, width: `${d / 3.9}%` }}>
-            <img src={`/portraits/${face(i)}.jpg`} alt="" style={{ animationDelay: `${i * 0.05}s` }} />
-          </div>
-        ))}
-        <img className="lp-logo" src="/logo-np.png?v=2" alt="National Producer XI" />
-      </div>
-      <div className="lp-tag">96 KONTESTAN · 11 KURSI DEBUT</div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 'min(100%,340px)' }}>
-        {hasSavedGame && (
-          <button type="button" className="lp-main" onClick={onContinue}>Lanjutkan</button>
-        )}
-        <button type="button" data-start="true" className={hasSavedGame ? '' : 'lp-main'} onClick={onStartNewGame}>
-          ▶ Mulai Baru
-        </button>
-        <button type="button" onClick={onOpenFreePlay}>
+        </div>
+        <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 14 }} onClick={onOpenFreePlay}>
           ♪ Panggung Bebas (Arcade)
         </button>
+        <div className="lp-row lp-in" style={{ ...d(2), gridTemplateColumns: onOpenAlbum ? '1fr 1fr 1fr' : '1fr 1fr' }}>
+          <button type="button" className="lp-glass" onClick={onOpenGallery}>Galeri</button>
+          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>Hall of Fame {badgeCount}/8</button>
+          {onOpenAlbum && (
+            <button type="button" className="lp-glass" onClick={onOpenAlbum}>Photocard {albumCount}</button>
+          )}
+        </div>
         {hasSavedGame && onResetGame && (
           <button
             type="button"
+            className="lp-link lp-in"
+            style={d(3)}
             onClick={() => {
               if (!confirmReset) {
                 setConfirmReset(true);
@@ -136,14 +157,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onResetGame();
             }}
           >
-            {confirmReset ? 'Tap Lagi untuk Reset' : 'Reset Akun Game'}
+            {confirmReset ? 'Tap lagi untuk menghapus semua progres' : 'Reset akun game'}
           </button>
         )}
+        <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>
       </div>
-
-      <p style={{ fontSize: 11, fontWeight: 700, margin: 0, background: '#fff', padding: '2px 10px', borderRadius: 99 }}>
-        Presented by KepsDev ©2027
-      </p>
     </div>
   );
 };

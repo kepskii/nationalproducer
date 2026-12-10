@@ -887,9 +887,9 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
+    <div className="np-root flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
       {showGlobalTopBar && (
-        <div className="sticky top-0 z-40 border-b-2 border-pink-400/50 bg-[#1F0B3B] px-3 py-2 text-white shadow-md sm:px-6">
+        <div className="sticky top-0 z-40 border-b border-[#e2b556]/60 bg-gradient-to-b from-[#2a0f4d] to-[#1a0a33] px-3 py-2 text-white shadow-md sm:px-6">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="font-display text-sm font-extrabold text-pink-300 whitespace-nowrap sm:text-base">
