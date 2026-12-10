@@ -6,7 +6,9 @@ Letakkan file musik format .mp3 ke dalam folder public/music/ ini agar otomatis 
    - rhythm-battle.mp3      -> Episode 3 (Group Battle - Terpasang, cut 25 dtk)
    - rhythm-position.mp3    -> Episode 4 (Position Evaluation - Terpasang, cut 25 dtk)
    - rhythm-concept.mp3     -> Episode 5 (Concept Evaluation - Terpasang, cut 25 dtk)
-   - rhythm-final.mp3       -> Episode 7 (Final Debut Night - Terpasang, cut 35 dtk)
+   - rhythm-final.mp3       -> Episode 7, lagu XI: Crown Ignition (Terpasang, cut 35 dtk)
+   - rhythm-final-starlight.mp3 -> Episode 7, lagu XI: Starlight Symphony (Belum diisi, sementara pakai Crown Ignition)
+   - rhythm-final-moonlit.mp3   -> Episode 7, lagu XI: Moonlit Promise (Belum diisi, sementara pakai Crown Ignition)
    - rhythm.mp3             -> Lagu umum/cadangan (Terpasang, cut 25 dtk)
 
 2. Mini Game Lainnya:
