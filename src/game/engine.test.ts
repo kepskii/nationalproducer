@@ -232,4 +232,10 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK THE XI +1000, Ep3
   state = r7.state;
   assert.equal(trainees.filter((t) => !t.eliminated).length, 11);
   assert.equal(state.finalFinished, true);
+  const boards = state.ep5Teams.map((tm) => tm.liveBoard!);
+  assert.ok(boards.every((b) => b && b.total === b.audience + b.streaming + b.online));
+  assert.deepEqual(boards.map((b) => b.rank).sort(), [1, 2, 3]);
+  assert.equal(state.ep5Teams.filter((tm) => tm.wonFinal).length, 1);
+  const winner = state.ep5Teams.find((tm) => tm.wonFinal)!;
+  assert.equal(winner.liveBoard!.rank, 1);
 });

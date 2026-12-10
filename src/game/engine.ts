@@ -1524,29 +1524,6 @@ export function calculateEpisode7FinalResults(
     return copy;
   });
 
-  const sortedF = nextTeams.slice().sort((a, c) => c.score - a.score);
-  const winT = sortedF[0];
-  winT.wonFinal = true;
-  myWonFinal = winT.isPlayer;
-
-  const mvpId = winT.isPlayer
-    ? state.biasId!
-    : winT.members[Math.floor(rng() * winT.members.length)];
-  const mvpObj = list.find((t) => t.id === mvpId);
-  if (mvpObj) {
-    winT.mvpName = mvpObj.name;
-    mvpObj.points += 5000;
-    mvpObj.bonusPoints = (mvpObj.bonusPoints ?? 0) + 5000;
-    mvpObj.lastEvent = 'FINAL STAGE MVP';
-  }
-  winT.members.forEach((id) => {
-    const m = list.find((t) => t.id === id);
-    if (m) {
-      m.points += 2500;
-      m.bonusPoints = (m.bonusPoints ?? 0) + 2500;
-    }
-  });
-
   const biasPts =
     Math.round(raw * 0.7) +
     (state.ep5BiasCenter ? 750 : 0) +
@@ -1572,6 +1549,59 @@ export function calculateEpisode7FinalResults(
     const surge = Math.round((idx === 0 ? 28000 : 16000) * (0.85 + rng() * 0.3));
     r.onlineVotes = (r.onlineVotes ?? 0) + surge;
     r.points += surge;
+  });
+
+  // ===== LIVE VOTING MALAM DEBUT =====
+  // Tiap lagu: vote penonton studio + streaming + vote online. Peringkat 1 lagu: +20.000 untuk tiap penampil.
+  // Member dengan vote tertinggi di tiap lagu: +5.000.
+  nextTeams.forEach((tm) => {
+    const k = Math.max(800, tm.score);
+    const audience = Math.round(k * (13 + rng() * 5));
+    const streaming = Math.round(k * (21 + rng() * 9));
+    const online = Math.round(k * (29 + rng() * 12));
+    let topId = tm.members[0];
+    let topV = -1;
+    tm.members.forEach((id) => {
+      const m = surv.find((t) => t.id === id);
+      if (!m) return;
+      const v = (m.onlineVotes ?? 0) + (m.studioVotes ?? 0);
+      if (v > topV) {
+        topV = v;
+        topId = id;
+      }
+    });
+    tm.liveBoard = {
+      audience,
+      streaming,
+      online,
+      total: audience + streaming + online,
+      rank: 0,
+      topMemberId: topId,
+      topMemberVotes: Math.max(0, topV),
+    };
+  });
+  const sortedF = nextTeams.slice().sort((a, c) => c.liveBoard!.total - a.liveBoard!.total);
+  sortedF.forEach((tm, i) => {
+    tm.liveBoard!.rank = i + 1;
+  });
+  const winT = sortedF[0];
+  winT.wonFinal = true;
+  myWonFinal = winT.isPlayer;
+  rivalTotal = Math.max(rivalTotal, ...nextTeams.filter((tm) => !tm.isPlayer).map((tm) => tm.score));
+  winT.members.forEach((id) => {
+    const m = surv.find((t) => t.id === id);
+    if (!m) return;
+    m.points += 20000;
+    m.bonusPoints = (m.bonusPoints ?? 0) + 20000;
+    m.lastEvent = 'LAGU PERINGKAT 1 (+20.000)';
+  });
+  nextTeams.forEach((tm) => {
+    const m = surv.find((t) => t.id === tm.liveBoard!.topMemberId);
+    if (!m) return;
+    m.points += 5000;
+    m.bonusPoints = (m.bonusPoints ?? 0) + 5000;
+    m.lastEvent = (m.lastEvent ? m.lastEvent + ' · ' : '') + 'VOTE TERTINGGI LAGU (+5.000)';
+    if (tm === winT) tm.mvpName = m.name;
   });
 
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);

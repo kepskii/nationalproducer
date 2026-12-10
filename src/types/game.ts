@@ -174,6 +174,16 @@ export interface Ep4Team {
   wonConcept: boolean;
   mvpName: string;
   note: string;
+  /** Hasil live voting malam debut (diisi saat final selesai) */
+  liveBoard?: {
+    audience: number;
+    streaming: number;
+    online: number;
+    total: number;
+    rank: number;
+    topMemberId: string;
+    topMemberVotes: number;
+  };
 }
 
 export interface Ep5Team {
