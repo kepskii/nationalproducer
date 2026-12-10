@@ -47,7 +47,8 @@ export type ScreenId =
   | 'OSU'
   | 'REVEAL'
   | 'RANKING'
-  | 'FINAL_DEBUT';
+  | 'FINAL_DEBUT'
+  | 'INTRO_THEME_VIDEO';
 
 export interface TraineeAppearance {
   skinTone: string;

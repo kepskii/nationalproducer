@@ -161,9 +161,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
-  onFinishRef.current = onFinish;
-  const baseDuration =
-    phase === 'THEME' ? 90000 : phase === 'FINAL' ? 30000 : 18000;
+  // Durasi rhythm game disamakan 1 menit (60 detik) untuk seluruh episode
+  const baseDuration = 60000;
 
   const [hud, setHud] = useState({
     score: 0,
@@ -318,16 +317,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
       const pbInit = soundEngine.getMinigamePlaybackState();
       const startElapsed = pbInit.active ? pbInit.currentMs : 0;
-      const dur =
-        phase === 'THEME'
-          ? 90000
-          : beatMap
-            ? phase === 'FINAL'
-              ? Math.min(32000, Math.max(22000, beatMap.durationMs))
-              : Math.min(20000, Math.max(15000, beatMap.durationMs))
-            : phase === 'FINAL'
-              ? 30000
-              : 14000;
+      // Durasi game disamakan 60 detik (1 menit) untuk semua episode
+      const dur = 60000;
 
       const chart = buildBeatSyncedNotes(phase, beatMap, startElapsed, dur, difficulty);
       s.notes = chart.notes;

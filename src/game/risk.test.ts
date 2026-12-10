@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialTrainees } from '../data/roster';
 import { applyPreEval, resolveRisk, ticketValue, withRisk } from './risk';
-import { rarityFor, unlockTop11 } from './photocards';
+import { FULL_BODY_UNIFORM_CARDS, rarityFor, unlockTop11 } from './photocards';
 import { chatLine, tickerItems } from './live';
 import { createDefaultState } from './engine';
 
@@ -55,6 +55,20 @@ test('photocard: kartu terbuka untuk Top 11 dan tidak turun rarity', () => {
   const r3 = unlockTop11(r2.next, list, false);
   assert.equal(r3.next[list[0].id].rarity, 'UR');
   assert.equal(r3.fresh.length, 0);
+});
+
+test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dengan serial NPXI-FB-001 hingga 006', () => {
+  assert.equal(FULL_BODY_UNIFORM_CARDS.length, 6);
+  assert.equal(FULL_BODY_UNIFORM_CARDS[0].serial, 'NPXI-FB-001');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[0].name, 'Karina');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[1].serial, 'NPXI-FB-002');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[1].name, 'Miyawaki Sakura');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[2].serial, 'NPXI-FB-003');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[2].name, 'Carmen');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[3].serial, 'NPXI-FB-004');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[3].name, 'Kim Min Ji');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[4].serial, 'NPXI-FB-005');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[5].serial, 'NPXI-FB-006');
 });
 
 test('chat dan ticker menghasilkan teks berisi nama', () => {

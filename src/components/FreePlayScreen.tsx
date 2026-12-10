@@ -25,7 +25,7 @@ export const FREE_PLAY_TRACKS: FreePlayTrack[] = [
   {
     id: 'themesong',
     title: 'Theme Song: PICK THE XI',
-    subtitle: 'Episode 2 · Chorus Detik ke-47 (1:30)',
+    subtitle: 'Episode 2 · Durasi 1 Menit',
     url: '/music/rhythm-themesong.mp3',
     phase: 'THEME',
   },

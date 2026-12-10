@@ -959,6 +959,18 @@ export default function App() {
         />
       )}
 
+      {screen === 'INTRO_THEME_VIDEO' && (
+        <IntroVideoScreen
+          videoSrc="/assets/aistudio/IMG_4011_2c299be3.MP4"
+          title="Penampilan Panggung: PICK THE XI"
+          subtitle="Simulasi Panggung Evaluasi Center · Episode 2"
+          isStagePerformance={true}
+          onContinue={() => {
+            setScreen('RE_EVAL');
+          }}
+        />
+      )}
+
       {screen === 'TITLE' && (
         <TitleScreen
           hasSavedGame={hasSavedGame}
@@ -1092,7 +1104,7 @@ export default function App() {
                 return r.next;
               });
             }
-            setScreen('RE_EVAL');
+            setScreen('INTRO_THEME_VIDEO');
           }}
         />
       )}

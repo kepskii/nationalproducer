@@ -2,111 +2,67 @@ import React, { useMemo, useState } from 'react';
 import { RotateCw, Sparkles, X } from 'lucide-react';
 import {
   Album,
+  defaultRarityFor,
   FULL_BODY_UNIFORM_CARDS,
-  FullBodyPhotocard,
+  FullBodyUniformCard,
+  photocardImageUrl,
   Rarity,
+  UNIFORM_BY_REGION,
 } from '../game/photocards';
-import { Trainee } from '../types/game';
+import { RegionCode, Trainee } from '../types/game';
 import { soundEngine } from '../utils/audio';
-
-const CSS = `
-.pa{position:fixed;inset:0;z-index:80;overflow:auto;background:radial-gradient(circle at top,#2a0b48,#10031c 70%);color:#fff;padding:18px 14px 32px}
-.pa h1{font-size:24px;font-weight:900;margin:0;text-align:center}
-.pa-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px auto}
-.pa-tab{border:1.5px solid #ffffff2e;border-radius:10px;background:#ffffff12;color:#f3e8ff;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .16s}
-.pa-tab.active{background:#db2777;border-color:#f9a8d4;color:#fff;box-shadow:0 4px 14px #db277755}
-.pa-fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;max-width:860px;margin:14px auto}
-.pa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px;max-width:860px;margin:14px auto}
-.pa-c{border-radius:12px;padding:6px;text-align:center;font-size:11px;font-weight:800;background:#ffffff12;border:2px solid #ffffff22;position:relative;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s}
-.pa-c:hover{transform:translateY(-2px)}
-.pa-c.pa-lock{cursor:default}
-.pa-c.pa-lock:hover{transform:none}
-.pa-c img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:8px;display:block}
-.pa-lock img{filter:brightness(0) opacity(.3)}
-.pa-r{position:absolute;top:9px;left:9px;z-index:2;background:#090412cc;border:1px solid #ffffff35;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:900}
-.pa-UR{border-color:#ffd54a;background:linear-gradient(135deg,#ffd54a2e,#e9a6ff2e,#7fe3ff2e)}
-.pa-SSR{border-color:#e9a6ff;background:linear-gradient(135deg,#e9a6ff24,#db277722)}
-.pa-SR{border-color:#7fe3ff;background:linear-gradient(135deg,#7fe3ff20,#a855f71a)}
-.pa-R{border-color:#9dffb0}
-.pa-UR::after,.pa-SSR::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);background-size:250% 100%;animation:pa-shine 3s linear infinite}
-@keyframes pa-shine{from{background-position:150% 0}to{background-position:-100% 0}}
-.pa-x{display:block;margin:18px auto 0;border:0;border-radius:12px;background:#fff;color:#471c62;font-weight:900;padding:10px 28px;cursor:pointer}
-.holo-scene{perspective:1100px;width:min(82vw,310px);aspect-ratio:3/4}
-.holo-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.16,1,.3,1)}
-.holo-card.tilting{transition:transform .08s ease-out}
-.holo-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;overflow:hidden;border:3px solid #f5d0fe;box-shadow:0 24px 60px rgba(0,0,0,.65)}
-.holo-back{transform:rotateY(180deg);background:linear-gradient(155deg,#240a3e,#4a1568 52%,#19062b)}
-@media (prefers-reduced-motion:reduce){.pa-UR::after,.pa-SSR::after{animation:none}.holo-card{transition:none}}
-`;
 
 const LABEL: Record<Rarity, string> = { N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR ★' };
 
-interface InspectItem {
-  title: string;
-  subtitle: string;
-  edition: string;
-  serial: string;
-  rarity: Rarity;
-  image: string;
-  quote: string;
-  meta: string;
-  isFullBody: boolean;
-}
+type MainTab = 'UNIFORM' | 'ROSTER';
+type ViewMode = 'fullbody' | 'closeup';
+type FilterMode = 'ALL' | 'UNLOCKED' | RegionCode;
+
+type InspectModalData =
+  | {
+      type: 'uniform';
+      card: FullBodyUniformCard;
+    }
+  | {
+      type: 'trainee';
+      trainee: Trainee;
+    };
 
 export const PhotocardAlbum: React.FC<{
   album: Album;
   trainees: Trainee[];
   onClose: () => void;
 }> = ({ album, trainees, onClose }) => {
-  const [tab, setTab] = useState<'FULLBODY' | 'ROSTER'>('FULLBODY');
-  const [inspect, setInspect] = useState<InspectItem | null>(null);
+  const [mainTab, setMainTab] = useState<MainTab>('UNIFORM');
+  const [viewMode, setViewMode] = useState<ViewMode>('fullbody');
+  const [filter, setFilter] = useState<FilterMode>('ALL');
+  const [inspectItem, setInspectItem] = useState<InspectModalData | null>(null);
+  const [inspectView, setInspectView] = useState<ViewMode>('fullbody');
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
-
-  const traineeMap = useMemo(
-    () => new Map(trainees.map((t) => [t.id, t])),
-    [trainees]
-  );
+  const [fallbackIds, setFallbackIds] = useState<Record<string, boolean>>({});
 
   const count = Object.keys(album).length;
 
-  const openFullBody = (fb: FullBodyPhotocard) => {
-    const tr = traineeMap.get(fb.traineeId);
-    const unlocked = album[fb.traineeId];
+  const filteredTrainees = useMemo(() => {
+    if (filter === 'ALL') return trainees;
+    if (filter === 'UNLOCKED') return trainees.filter((t) => Boolean(album[t.id]));
+    return trainees.filter((t) => t.cat === filter);
+  }, [trainees, filter, album]);
+
+  const openUniformCard = (card: FullBodyUniformCard) => {
     soundEngine.playTone(783.99, 0.09);
     setFlipped(false);
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-    setInspect({
-      title: tr?.name ?? fb.traineeId,
-      subtitle: tr ? `${tr.country} · ${tr.pos}` : 'National Producer : XI',
-      edition: fb.edition,
-      serial: fb.serial,
-      rarity: unlocked?.debut ? 'UR' : fb.rarity,
-      image: fb.image,
-      quote: fb.quote,
-      meta: `${fb.uniformName}${unlocked ? ` · Best #${unlocked.bestRank}` : ''}`,
-      isFullBody: true,
-    });
+    setInspectItem({ type: 'uniform', card });
   };
 
   const openTraineeCard = (t: Trainee) => {
-    const c = album[t.id];
-    if (!c) return;
     soundEngine.playTone(783.99, 0.09);
     setFlipped(false);
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-    setInspect({
-      title: t.name,
-      subtitle: `${t.country} · ${t.pos}`,
-      edition: c.debut ? 'The Final XI Debut Edition' : 'Top 11 Survival Edition',
-      serial: `NPXI-${t.id}`,
-      rarity: c.rarity,
-      image: `/portraits/${t.id}.jpg`,
-      quote: t.bio,
-      meta: `Kelas ${t.grade} · Peringkat Terbaik #${c.bestRank}`,
-      isFullBody: false,
-    });
+    setInspectView(viewMode);
+    setInspectItem({ type: 'trainee', trainee: t });
   };
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -127,141 +83,246 @@ export const PhotocardAlbum: React.FC<{
   ).toFixed(2)}deg)`;
 
   return (
-    <div className="pa" role="dialog" aria-modal="true" aria-label="Koleksi photocard">
-      <style>{CSS}</style>
-
-      <div className="mx-auto max-w-4xl">
-        <h1>Koleksi Photocard</h1>
-        <p className="mt-1 text-center text-xs font-semibold text-pink-200 sm:text-sm">
-          {FULL_BODY_UNIFORM_CARDS.length} Seragam Full Body NP:XI · {count}/{trainees.length} Peserta Top 11 · Ketuk kartu untuk efek Hologram 3D
+    <div
+      className="fixed inset-0 z-80 overflow-y-auto bg-gradient-to-b from-[#1c0633] via-[#0f021c] to-[#07010f] p-4 text-white sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Koleksi Photocard"
+    >
+      <div className="mx-auto max-w-4xl pb-16">
+        {/* Header matching the published application */}
+        <h1 className="text-center font-display text-2xl sm:text-3xl font-black text-white tracking-wide">
+          Koleksi Photocard
+        </h1>
+        <p className="mt-1 text-center text-xs sm:text-sm font-semibold text-purple-200">
+          6 Seragam Full Body NP:XI · {count}/{trainees.length} Peserta Top 11 · Ketuk kartu untuk efek Hologram 3D
         </p>
 
-        <div className="pa-tabs">
+        {/* Primary Navigation Pills */}
+        <div className="mx-auto my-4 flex w-full max-w-xs flex-col items-stretch gap-2.5 sm:max-w-md">
           <button
             type="button"
-            onClick={() => setTab('FULLBODY')}
-            className={`pa-tab ${tab === 'FULLBODY' ? 'active' : ''}`}
+            onClick={() => setMainTab('UNIFORM')}
+            className={`w-full rounded-2xl py-2.5 px-5 text-center text-xs sm:text-sm font-black transition-all ${
+              mainTab === 'UNIFORM'
+                ? 'bg-[#db2777] text-white border-2 border-pink-300 shadow-[0_4px_18px_rgba(219,39,119,0.55)]'
+                : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
+            }`}
           >
-            Seragam Full Body NP:XI ({FULL_BODY_UNIFORM_CARDS.length})
+            Seragam Full Body NP:XI (6)
           </button>
           <button
             type="button"
-            onClick={() => setTab('ROSTER')}
-            className={`pa-tab ${tab === 'ROSTER' ? 'active' : ''}`}
+            onClick={() => setMainTab('ROSTER')}
+            className={`w-full rounded-2xl py-2.5 px-5 text-center text-xs sm:text-sm font-black transition-all ${
+              mainTab === 'ROSTER'
+                ? 'bg-[#db2777] text-white border-2 border-pink-300 shadow-[0_4px_18px_rgba(219,39,119,0.55)]'
+                : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
+            }`}
           >
             Koleksi 96 Peserta ({count}/{trainees.length})
           </button>
         </div>
 
-        {tab === 'FULLBODY' ? (
-          <div className="pa-fb-grid">
-            {FULL_BODY_UNIFORM_CARDS.map((fb) => {
-              const tr = traineeMap.get(fb.traineeId);
-              const unlocked = album[fb.traineeId];
-              const displayRarity = unlocked?.debut ? 'UR' : fb.rarity;
-              const imgBroken = Boolean(brokenIds[fb.id]);
-              return (
-                <button
-                  key={fb.id}
-                  type="button"
-                  onClick={() => openFullBody(fb)}
-                  className={`pa-c pa-${displayRarity} flex flex-col text-left`}
-                >
-                  <span className="pa-r">{LABEL[displayRarity]}</span>
-                  {!imgBroken ? (
-                    <img
-                      src={fb.image}
-                      alt={`${tr?.name ?? fb.traineeId} - ${fb.edition}`}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      onError={() => setBrokenIds((prev) => ({ ...prev, [fb.id]: true }))}
-                    />
-                  ) : (
-                    <div className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-lg bg-gradient-to-b from-purple-900 to-indigo-950 p-3 text-center">
-                      <Sparkles className="h-6 w-6 text-amber-300" />
-                      <span className="mt-2 text-xs font-extrabold">{fb.edition}</span>
+        {/* Tab 1: 6 Seragam Full Body NP:XI */}
+        {mainTab === 'UNIFORM' && (
+          <div className="mx-auto mt-4 max-w-md sm:max-w-xl">
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-4.5">
+              {FULL_BODY_UNIFORM_CARDS.map((card) => {
+                const isUr = card.rarity === 'UR';
+                const borderColor = isUr
+                  ? 'border-[#ffd54a] shadow-[0_0_14px_rgba(255,213,74,0.32)]'
+                  : 'border-[#7fe3ff] shadow-[0_0_14px_rgba(127,227,255,0.32)]';
+
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => openUniformCard(card)}
+                    className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
+                  >
+                    {/* Badge top-left */}
+                    <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
+                      {LABEL[card.rarity]}
+                    </span>
+
+                    {/* Image */}
+                    <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
+                      <img
+                        src={card.image}
+                        alt={`${card.name} - ${card.edition}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                      />
                     </div>
-                  )}
-                  <div className="mt-2 px-1 pb-1">
-                    <div className="truncate text-xs font-black text-white">
-                      {tr?.name ?? fb.traineeId}
+
+                    {/* Captions matching screenshot */}
+                    <div className="mt-2 flex flex-col items-center px-1 pb-1">
+                      <div className="truncate w-full font-display text-xs sm:text-sm font-black text-white">
+                        {card.name}
+                      </div>
+                      <div className="truncate w-full text-[10px] sm:text-xs font-semibold text-purple-200 mt-0.5">
+                        {card.edition}
+                      </div>
+                      <div className="w-full text-center font-mono-num text-[9.5px] sm:text-[11px] font-extrabold text-amber-300 mt-0.5 tracking-tight whitespace-nowrap">
+                        {card.serial} · Full Body
+                      </div>
                     </div>
-                    <div className="truncate text-[10px] font-bold text-pink-200">
-                      {fb.edition}
-                    </div>
-                    <div className="mt-0.5 truncate text-[10px] text-amber-200/90">
-                      {fb.serial} · Full Body
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="pa-grid">
-            {trainees.map((t) => {
-              const c = album[t.id];
-              const imgBroken = Boolean(brokenIds[t.id]);
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  disabled={!c}
-                  onClick={() => openTraineeCard(t)}
-                  className={`pa-c ${c ? `pa-${c.rarity}` : 'pa-lock'}`}
-                >
-                  {c && <span className="pa-r">{LABEL[c.rarity]}</span>}
-                  {!imgBroken ? (
-                    <img
-                      src={`/portraits/${t.id}.jpg`}
-                      alt={c ? t.name : 'Terkunci'}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      onError={() => setBrokenIds((prev) => ({ ...prev, [t.id]: true }))}
-                    />
-                  ) : (
-                    <div className="flex aspect-[3/4] w-full items-center justify-center rounded-md bg-purple-950 text-xs font-bold">
-                      {c ? t.name : '???'}
-                    </div>
-                  )}
-                  <div className="mt-1 truncate text-white">
-                    {c ? t.name : '???'}
-                  </div>
-                  {c && (
-                    <div className="truncate text-[10px] text-pink-200/85">
-                      best #{c.bestRank}
-                      {c.debut ? ' · debut' : ''}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
-        <button type="button" className="pa-x" onClick={onClose}>
-          Tutup
-        </button>
+        {/* Tab 2: Koleksi 96 Peserta */}
+        {mainTab === 'ROSTER' && (
+          <div className="mt-3">
+            {/* View Mode & Filter Sub-bar */}
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setViewMode((v) => (v === 'fullbody' ? 'closeup' : 'fullbody'))}
+                className="rounded-xl border border-pink-400/40 bg-pink-500/20 px-3.5 py-1.5 text-xs font-extrabold text-pink-200 hover:bg-pink-500/30"
+              >
+                Tampilan: {viewMode === 'fullbody' ? 'Full Body' : 'Close-Up'}
+              </button>
+
+              {(
+                [
+                  ['ALL', `Semua (${trainees.length})`],
+                  ['UNLOCKED', `Terbuka (${count})`],
+                  ['K', 'K-Group'],
+                  ['J', 'J-Group'],
+                  ['G', 'G-Group'],
+                ] as [FilterMode, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setFilter(key)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                    filter === key
+                      ? 'border border-purple-300 bg-purple-700 text-white'
+                      : 'border border-white/20 bg-white/10 text-purple-200 hover:bg-white/15'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {filteredTrainees.length === 0 ? (
+              <div className="mx-auto my-8 max-w-md rounded-2xl border border-white/15 bg-white/5 p-6 text-center text-sm text-purple-200">
+                <Sparkles className="mx-auto mb-2 h-6 w-6 text-amber-300" />
+                Belum ada kartu Top 11 terbuka di filter ini. Selesaikan episode untuk membuka photocard peserta, atau pilih filter <strong>Semua ({trainees.length})</strong>!
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+                {filteredTrainees.map((t) => {
+                  const unlocked = album[t.id];
+                  const regionSpec = UNIFORM_BY_REGION[t.cat];
+                  const cardSrc =
+                    viewMode === 'fullbody' && !fallbackIds[t.id]
+                      ? photocardImageUrl(t.id, 'fullbody')
+                      : photocardImageUrl(t.id, 'closeup');
+
+                  const isUr = unlocked?.rarity === 'UR';
+                  const isSsr = unlocked?.rarity === 'SSR';
+                  const isSr = unlocked?.rarity === 'SR';
+                  const borderColor = unlocked
+                    ? isUr
+                      ? 'border-[#ffd54a] shadow-[0_0_12px_rgba(255,213,74,0.3)]'
+                      : isSsr
+                      ? 'border-[#e9a6ff] shadow-[0_0_12px_rgba(233,166,255,0.3)]'
+                      : isSr
+                      ? 'border-[#7fe3ff] shadow-[0_0_12px_rgba(127,227,255,0.3)]'
+                      : 'border-[#9dffb0]'
+                    : 'border-white/15 opacity-80';
+
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => openTraineeCard(t)}
+                      className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
+                    >
+                      <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
+                        {unlocked ? LABEL[unlocked.rarity] : `Kelas ${t.grade}`}
+                      </span>
+                      <span
+                        className="absolute top-2.5 right-2.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black text-white border border-white/40"
+                        style={{ background: regionSpec.accentColor }}
+                      >
+                        {t.id}
+                      </span>
+
+                      <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
+                        <img
+                          src={cardSrc}
+                          alt={`${t.name} - ${regionSpec.uniformName}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() => setFallbackIds((prev) => ({ ...prev, [t.id]: true }))}
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="mt-2 flex flex-col items-center px-1 pb-1">
+                        <div className="truncate w-full font-display text-xs sm:text-sm font-black text-white">
+                          {t.name}
+                        </div>
+                        <div className="truncate w-full text-[10px] font-semibold text-purple-200 mt-0.5">
+                          {t.country} · {t.pos}
+                        </div>
+                        <div className="truncate w-full font-mono-num text-[10px] font-extrabold text-amber-300 mt-0.5 tracking-wider">
+                          {unlocked
+                            ? `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`
+                            : 'Full Body · Koleksi'}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Global Close Button */}
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-white/30 bg-white/10 px-8 py-2.5 text-xs font-black tracking-wider text-white uppercase backdrop-blur hover:bg-white/20 transition-colors"
+          >
+            Tutup
+          </button>
+        </div>
       </div>
 
       {/* Interactive 3D Hologram Photocard Modal */}
-      {inspect && (
+      {inspectItem && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Inspeksi Hologram ${inspect.title}`}
+          aria-label="Inspeksi Hologram Photocard"
           className="fixed inset-0 z-90 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          onClick={() => setInspect(null)}
+          onClick={() => setInspectItem(null)}
         >
           <div
-            className="flex flex-col items-center gap-4"
+            className="flex flex-col items-center gap-3.5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex w-full items-center justify-between gap-4 text-xs font-bold text-pink-200">
-              <span>{inspect.edition}</span>
+              <span>
+                {inspectItem.type === 'uniform'
+                  ? inspectItem.card.edition
+                  : UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName}
+              </span>
               <button
                 type="button"
-                onClick={() => setInspect(null)}
+                onClick={() => setInspectItem(null)}
                 aria-label="Tutup kartu hologram"
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
@@ -270,21 +331,49 @@ export const PhotocardAlbum: React.FC<{
             </div>
 
             <div
-              className="holo-scene cursor-grab active:cursor-grabbing touch-none"
+              className="cursor-grab active:cursor-grabbing touch-none"
+              style={{ perspective: '1100px', width: 'min(82vw, 320px)', aspectRatio: '3/4' }}
               onPointerMove={handleCardPointerMove}
               onPointerLeave={resetTilt}
               onPointerCancel={resetTilt}
             >
               <div
-                className={`holo-card ${tilt.active ? 'tilting' : ''}`}
-                style={{ transform: cardTransform }}
+                className={`relative w-full h-full ${tilt.active ? 'transition-none' : 'transition-transform duration-500'}`}
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: cardTransform,
+                }}
               >
                 {/* Front Face */}
-                <div className="holo-face bg-[#140724]">
+                <div
+                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 bg-[#140724] shadow-2xl"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    borderColor:
+                      inspectItem.type === 'uniform'
+                        ? inspectItem.card.rarity === 'UR'
+                          ? '#ffd54a'
+                          : '#7fe3ff'
+                        : album[inspectItem.trainee.id]?.rarity === 'UR'
+                        ? '#ffd54a'
+                        : '#7fe3ff',
+                  }}
+                >
                   <img
-                    src={inspect.image}
-                    alt={`${inspect.title} - ${inspect.edition}`}
+                    src={
+                      inspectItem.type === 'uniform'
+                        ? inspectItem.card.image
+                        : inspectView === 'fullbody' && !fallbackIds[inspectItem.trainee.id]
+                        ? photocardImageUrl(inspectItem.trainee.id, 'fullbody')
+                        : photocardImageUrl(inspectItem.trainee.id, 'closeup')
+                    }
+                    alt={inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
                     referrerPolicy="no-referrer"
+                    onError={() => {
+                      if (inspectItem.type === 'trainee') {
+                        setFallbackIds((prev) => ({ ...prev, [inspectItem.trainee.id]: true }));
+                      }
+                    }}
                     className="h-full w-full object-cover object-top"
                   />
 
@@ -292,7 +381,7 @@ export const PhotocardAlbum: React.FC<{
                   <div
                     className="pointer-events-none absolute inset-0 mix-blend-color-dodge opacity-65"
                     style={{
-                      background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.65), rgba(244,114,182,0.28) 28%, rgba(56,189,248,0.25) 55%, rgba(250,204,21,0.18) 78%, transparent 100%)`,
+                      background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.7), rgba(244,114,182,0.3) 28%, rgba(56,189,248,0.28) 55%, rgba(250,204,21,0.2) 78%, transparent 100%)`,
                     }}
                   />
                   <div
@@ -302,25 +391,48 @@ export const PhotocardAlbum: React.FC<{
                     }}
                   />
 
+                  {/* Top-left Badge */}
                   <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-white/40 bg-black/65 px-2 py-0.5 text-xs font-black text-amber-300 backdrop-blur-sm">
-                    {LABEL[inspect.rarity]}
+                    {inspectItem.type === 'uniform'
+                      ? LABEL[inspectItem.card.rarity]
+                      : album[inspectItem.trainee.id]
+                      ? LABEL[album[inspectItem.trainee.id].rarity]
+                      : `Kelas ${inspectItem.trainee.grade}`}
                   </div>
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3.5 text-left">
+                  {/* Top-right serial/category tag */}
+                  <div className="pointer-events-none absolute right-3 top-3 rounded-md border border-white/40 bg-purple-900/80 px-2 py-0.5 text-xs font-black text-white">
+                    {inspectItem.type === 'uniform'
+                      ? inspectItem.card.serial
+                      : `${inspectItem.trainee.id} · ${UNIFORM_BY_REGION[inspectItem.trainee.cat].label}`}
+                  </div>
+
+                  {/* Bottom Text Panel */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent p-3.5 text-left">
                     <div className="font-display text-lg font-black text-white">
-                      {inspect.title}
+                      {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
                     </div>
                     <div className="text-[11px] font-bold text-pink-200">
-                      {inspect.meta}
+                      {inspectItem.type === 'uniform'
+                        ? inspectItem.card.uniformName
+                        : UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName}
                     </div>
-                    <div className="mt-0.5 font-mono-num text-[10px] font-bold text-amber-300">
-                      {inspect.serial} · NATIONAL PRODUCER : XI
+                    <div className="mt-0.5 font-mono-num text-[10px] font-bold text-amber-300 tracking-wider">
+                      {inspectItem.type === 'uniform'
+                        ? `${inspectItem.card.serial} · FULL BODY · NATIONAL PRODUCER : XI`
+                        : `NPXI-${inspectItem.trainee.id} · ${inspectView.toUpperCase()} · NATIONAL PRODUCER : XI`}
                     </div>
                   </div>
                 </div>
 
                 {/* Back Face */}
-                <div className="holo-face holo-back flex flex-col items-center justify-between p-5 text-center">
+                <div
+                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-purple-400/40 bg-gradient-to-br from-[#240a3e] via-[#4a1568] to-[#19062b] p-5 text-center flex flex-col items-center justify-between shadow-2xl"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)',
+                  }}
+                >
                   <div className="text-[10px] font-extrabold tracking-[0.2em] text-amber-300 uppercase">
                     Official Collector Card
                   </div>
@@ -330,43 +442,59 @@ export const PhotocardAlbum: React.FC<{
                       src="/logo-np.png?v=2"
                       alt="National Producer XI"
                       referrerPolicy="no-referrer"
-                      className="h-24 w-24 object-contain drop-shadow"
+                      className="h-20 w-20 object-contain drop-shadow"
                     />
                     <div className="font-display text-xl font-black text-white">
-                      {inspect.title}
+                      {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
                     </div>
                     <div className="text-xs font-bold text-pink-200">
-                      {inspect.subtitle}
+                      {inspectItem.type === 'uniform'
+                        ? inspectItem.card.edition
+                        : `${inspectItem.trainee.country} · ${inspectItem.trainee.pos}`}
                     </div>
                   </div>
 
                   <p className="rounded-xl border border-white/15 bg-black/30 p-3 text-xs italic leading-relaxed text-purple-100">
-                    “{inspect.quote}”
+                    “{inspectItem.type === 'uniform' ? inspectItem.card.quote : inspectItem.trainee.bio}”
                   </p>
 
                   <div className="w-full border-t border-white/15 pt-2.5 font-mono-num text-[10px] font-bold text-pink-200">
-                    {inspect.serial} · {inspect.edition}
+                    {inspectItem.type === 'uniform'
+                      ? `${inspectItem.card.serial} · ${inspectItem.card.uniformName}`
+                      : `NPXI-${inspectItem.trainee.id} · Seragam Resmi National Producer : XI`}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            {/* Interaction Buttons below modal */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 mt-2">
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playTone(987.77, 0.08);
                   setFlipped((v) => !v);
                 }}
-                className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold"
+                className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold"
               >
                 <RotateCw className="h-4 w-4" />
-                <span>{flipped ? 'Lihat Sisi Depan' : 'Putar Kartu (Balik)'}</span>
+                <span>{flipped ? 'Lihat Sisi Depan' : 'Putar Kartu'}</span>
               </button>
+              {inspectItem.type === 'trainee' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInspectView((v) => (v === 'fullbody' ? 'closeup' : 'fullbody'))
+                  }
+                  className="game-btn-pearl rounded-xl px-4 py-2 text-xs font-extrabold"
+                >
+                  {inspectView === 'fullbody' ? 'Mode Close-Up' : 'Mode Full Body'}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setInspect(null)}
-                className="game-btn-pearl rounded-xl px-4 py-2.5 text-xs font-extrabold"
+                onClick={() => setInspectItem(null)}
+                className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-extrabold text-white hover:bg-white/20"
               >
                 Tutup
               </button>

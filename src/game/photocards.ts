@@ -1,12 +1,13 @@
-import { Trainee } from '../types/game';
+import { RegionCode, Trainee } from '../types/game';
 
 export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR';
 export interface Photocard { id: string; rarity: Rarity; bestRank: number; debut?: boolean }
 export type Album = Record<string, Photocard>;
 
-export interface FullBodyPhotocard {
+export interface FullBodyUniformCard {
   id: string;
   traineeId: string;
+  name: string;
   serial: string;
   edition: string;
   uniformName: string;
@@ -15,10 +16,11 @@ export interface FullBodyPhotocard {
   quote: string;
 }
 
-export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
+export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_K01',
     traineeId: 'K01',
+    name: 'Karina',
     serial: 'NPXI-FB-001',
     edition: 'Seragam Resmi K-Group',
     uniformName: 'Royal Navy & Silver Blazer · K-Group',
@@ -29,6 +31,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
   {
     id: 'FB_J01',
     traineeId: 'J01',
+    name: 'Miyawaki Sakura',
     serial: 'NPXI-FB-002',
     edition: 'Seragam Resmi J-Group',
     uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
@@ -39,26 +42,29 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
   {
     id: 'FB_G01',
     traineeId: 'G01',
+    name: 'Carmen',
     serial: 'NPXI-FB-003',
     edition: 'Seragam Resmi G-Group',
     uniformName: 'Emerald Green & Gold Crest · G-Group',
-    rarity: 'SR',
+    rarity: 'UR',
     image: '/src/assets/images/np_xi_fullbody_g01_1796822711771.jpg',
     quote: 'Membawa semangat Nusantara dan seluruh dunia ke panggung debut XI!',
   },
   {
     id: 'FB_PICKXI',
     traineeId: 'K02',
+    name: 'Kim Min Ji',
     serial: 'NPXI-FB-004',
     edition: 'Theme Song "PICK THE XI"',
     uniformName: 'Royal Violet & Champagne Gold Ribbon',
-    rarity: 'SSR',
+    rarity: 'UR',
     image: '/src/assets/images/np_xi_fullbody_pickxi_1796822712459.jpg',
     quote: 'Lagu tema PICK THE XI menyatukan 96 mimpi dalam satu irama panggung.',
   },
   {
     id: 'FB_DEBUT',
     traineeId: 'G03',
+    name: 'Sophia Laforteza',
     serial: 'NPXI-FB-005',
     edition: 'Final Debut Gala XI',
     uniformName: 'Pearl White & Plum Epaulettes Gala',
@@ -69,6 +75,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
   {
     id: 'FB_EXEC',
     traineeId: 'G10',
+    name: 'Marsha Lenathea',
     serial: 'NPXI-FB-006',
     edition: 'Executive Ace Edition',
     uniformName: 'Deep Plum Velvet & Gold Filigree',
@@ -77,6 +84,42 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyPhotocard[] = [
     quote: 'Edisi kolektor eksklusif National Producer : XI dengan bordir emas resmi.',
   },
 ];
+
+export interface RegionUniformSpec {
+  region: RegionCode;
+  label: string;
+  uniformName: string;
+  accentColor: string;
+}
+
+export const UNIFORM_BY_REGION: Record<RegionCode, RegionUniformSpec> = {
+  K: {
+    region: 'K',
+    label: 'K-Group',
+    uniformName: 'Seragam K-Group · Biru Keunguan & Silver',
+    accentColor: '#7c6ff6',
+  },
+  J: {
+    region: 'J',
+    label: 'J-Group',
+    uniformName: 'Seragam J-Group · Maroon Merah Gelap & Gold',
+    accentColor: '#be3460',
+  },
+  G: {
+    region: 'G',
+    label: 'G-Group',
+    uniformName: 'Seragam G-Group · Dark Green & Gold',
+    accentColor: '#15805d',
+  },
+};
+
+export function photocardImageUrl(id: string, view: 'fullbody' | 'closeup' = 'fullbody'): string {
+  return view === 'fullbody' ? `/fullbody/${id}.jpg` : `/portraits/${id}.jpg`;
+}
+
+export function defaultRarityFor(t: Trainee): Rarity {
+  return t.grade === 'A' ? 'SR' : t.grade === 'B' || t.grade === 'C' ? 'R' : 'N';
+}
 
 export const ALBUM_KEY = 'npxi_album_v1';
 const ORDER: Rarity[] = ['N', 'R', 'SR', 'SSR', 'UR'];

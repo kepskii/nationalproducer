@@ -32,6 +32,11 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
     label: 'Video Pembuka Panggung',
     kind: 'video',
   },
+  {
+    url: '/assets/aistudio/IMG_4011_2c299be3.MP4',
+    label: 'Video Penampilan Panggung PICK THE XI',
+    kind: 'video',
+  },
   { url: '/music/rhythm-audisi.mp3', label: 'Audio Audisi Ep 1', kind: 'audio' },
   { url: '/music/rhythm-themesong.mp3', label: 'Audio Theme Song Ep 2', kind: 'audio' },
   { url: '/music/rhythm-battle.mp3', label: 'Audio Group Battle Ep 3', kind: 'audio' },

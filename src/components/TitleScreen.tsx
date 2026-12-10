@@ -85,7 +85,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </button>
         {onOpenAlbum && (
           <button type="button" onClick={onOpenAlbum}>
-            Photocard ({albumCount}/96 · +6 Full Body)
+            Photocard ({albumCount}/96 · Full Body)
           </button>
         )}
         <button type="button" onClick={toggleFullscreen}>Layar penuh</button>
