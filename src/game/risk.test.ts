@@ -60,11 +60,11 @@ test('photocard: kartu terbuka untuk Top 11 dan tidak turun rarity', () => {
 test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dengan serial NPXI-FB-001 hingga 006', () => {
   assert.equal(FULL_BODY_UNIFORM_CARDS.length, 6);
   assert.equal(FULL_BODY_UNIFORM_CARDS[0].serial, 'NPXI-FB-001');
-  assert.equal(FULL_BODY_UNIFORM_CARDS[0].name, 'Karina');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[0].name, 'Kang Ri-an');
   assert.equal(FULL_BODY_UNIFORM_CARDS[1].serial, 'NPXI-FB-002');
-  assert.equal(FULL_BODY_UNIFORM_CARDS[1].name, 'Miyawaki Sakura');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[1].name, 'Aizawa Hinata');
   assert.equal(FULL_BODY_UNIFORM_CARDS[2].serial, 'NPXI-FB-003');
-  assert.equal(FULL_BODY_UNIFORM_CARDS[2].name, 'Carmen');
+  assert.equal(FULL_BODY_UNIFORM_CARDS[2].name, 'Carissa Dewi');
   assert.equal(FULL_BODY_UNIFORM_CARDS[3].serial, 'NPXI-FB-004');
   assert.equal(FULL_BODY_UNIFORM_CARDS[3].name, 'Kim Min Ji');
   assert.equal(FULL_BODY_UNIFORM_CARDS[4].serial, 'NPXI-FB-005');

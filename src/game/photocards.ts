@@ -20,7 +20,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_K01',
     traineeId: 'K01',
-    name: 'Karina',
+    name: 'Kang Ri-an',
     serial: 'NPXI-FB-001',
     edition: 'Seragam Resmi K-Group',
     uniformName: 'Royal Navy & Silver Blazer · K-Group',
@@ -31,7 +31,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_J01',
     traineeId: 'J01',
-    name: 'Miyawaki Sakura',
+    name: 'Aizawa Hinata',
     serial: 'NPXI-FB-002',
     edition: 'Seragam Resmi J-Group',
     uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
@@ -42,7 +42,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_G01',
     traineeId: 'G01',
-    name: 'Carmen',
+    name: 'Carissa Dewi',
     serial: 'NPXI-FB-003',
     edition: 'Seragam Resmi G-Group',
     uniformName: 'Emerald Green & Gold Crest · G-Group',
@@ -64,7 +64,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_DEBUT',
     traineeId: 'G03',
-    name: 'Sophia Laforteza',
+    name: 'Isabel Mercado',
     serial: 'NPXI-FB-005',
     edition: 'Final Debut Gala XI',
     uniformName: 'Pearl White & Plum Epaulettes Gala',
@@ -75,7 +75,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_EXEC',
     traineeId: 'G10',
-    name: 'Marsha Lenathea',
+    name: 'Amara Kinanti',
     serial: 'NPXI-FB-006',
     edition: 'Executive Ace Edition',
     uniformName: 'Deep Plum Velvet & Gold Filigree',
