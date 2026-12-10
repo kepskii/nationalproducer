@@ -200,6 +200,15 @@ export interface Ep5Team {
   wonFinal: boolean;
   mvpName: string;
   note: string;
+  liveBoard?: {
+    audience: number;
+    streaming: number;
+    online: number;
+    total: number;
+    rank: number;
+    topMemberId: string;
+    topMemberVotes: number;
+  };
 }
 
 export interface StoryChoice {

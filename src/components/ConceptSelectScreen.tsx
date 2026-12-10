@@ -1,6 +1,8 @@
 import React from 'react';
 import { Disc3 } from 'lucide-react';
 import { EP4_CONCEPTS } from '../data/episodes';
+import { useLanguage } from '../i18n';
+import { localizeEp4Concept } from '../i18n/gameData';
 import { Trainee } from '../types/game';
 import { CozyCounterShell } from './CozyCounterShell';
 
@@ -23,16 +25,34 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
   onConfirm,
   onBack,
 }) => {
-  const chosen = EP4_CONCEPTS.find((c) => c.id === conceptId) ?? null;
+  const { lang, tr } = useLanguage();
+  const concepts = EP4_CONCEPTS.map((c) => localizeEp4Concept(c, lang));
+  const chosen = concepts.find((c) => c.id === conceptId) ?? null;
 
   return (
     <CozyCounterShell
-      title="Episode 5 · Pilih Konsep Orisinal"
-      subtitle="33 Besar · Tim #1 dapat total 130.000 poin (50.000 #1 + 20.000 lainnya)!"
+      title={tr(
+        'Episode 5 · Pilih Konsep Orisinal',
+        'Episode 5 · Pick Original Concept',
+        '5화 · 오리지널 콘셉트 선택'
+      )}
+      subtitle={tr(
+        '33 Besar · Tim #1 dapat total 130.000 poin (50.000 #1 + 20.000 lainnya)!',
+        'Top 33 · Winning team gets 130,000 pts total (50,000 for #1 + 20,000 each)!',
+        '33강 · 1위 팀 총 130,000점 베네핏 (팀 내 1위 50,000점 + 팀원 각 20,000점)!'
+      )}
       coachQuote={
         chosen
-          ? `"${chosen.title}" kece! Ayo pilih 2 rekan!`
-          : `Cari konsep yang pas dengan ${bias.name}!`
+          ? tr(
+              `"${chosen.title}" kece! Ayo pilih 2 rekan!`,
+              `"${chosen.title}" is awesome! Pick 2 teammates!`,
+              `"${chosen.title}" 정말 멋져요! 팀원 2명을 선택해 봐요!`
+            )
+          : tr(
+              `Cari konsep yang pas dengan ${bias.name}!`,
+              `Find a concept that suits ${bias.name}!`,
+              `${bias.name}에게 딱 맞는 콘셉트를 찾아보세요!`
+            )
       }
       onBack={onBack}
       bottomLeft={
@@ -41,7 +61,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
             htmlFor="ep4-group-name"
             className="text-xs font-extrabold text-purple-900 whitespace-nowrap"
           >
-            Nama Tim:
+            {tr('Nama Tim:', 'Team Name:', '팀 이름:')}
           </label>
           <input
             id="ep4-group-name"
@@ -49,7 +69,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
             maxLength={22}
             value={groupName}
             onChange={(e) => onChangeGroupName(e.target.value)}
-            placeholder="Nama tim konsep..."
+            placeholder={tr('Nama tim konsep...', 'Concept team name...', '콘셉트 팀 이름...')}
             className="w-full rounded-xl border-2 border-pink-200 bg-white px-3 py-1.5 text-sm font-bold text-[#24103A] focus:border-pink-500 focus:outline-none sm:w-52"
           />
         </div>
@@ -61,12 +81,12 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
           onClick={onConfirm}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
-          Pilih 2 Rekan Tim
+          {tr('Pilih 2 Rekan Tim', 'Pick 2 Teammates', '팀원 2명 선택')}
         </button>
       }
     >
       <div className="grid max-h-[54dvh] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
-        {EP4_CONCEPTS.map((c) => {
+        {concepts.map((c) => {
           const isSel = conceptId === c.id;
           const biasFits = c.fit.includes(bias.arch);
           return (
@@ -90,7 +110,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
                   </span>
                   {biasFits && (
                     <span className="shrink-0 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-extrabold text-pink-700">
-                      Cocok Bias
+                      {tr('Cocok Bias', 'Bias Fit', '최애 찰떡')}
                     </span>
                   )}
                 </div>

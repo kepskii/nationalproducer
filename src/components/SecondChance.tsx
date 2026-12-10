@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n';
+import { localizeCountry, localizePos } from '../i18n/gameData';
 import { rescueCandidates, revive, simulateStage, StageScore } from '../game/secondChance';
 import { Trainee } from '../types/game';
 import { playMusic, stopMusic } from '../utils/bgm';
@@ -25,11 +27,6 @@ const CSS = `
 .sc .sc-win img{width:92px;height:92px}
 `;
 
-const SPEECH = [
-  'Aku sudah sempat berkemas… terima kasih sudah memanggilku kembali. Kali ini nggak akan kulepas!',
-  'Kesempatan kedua ini bukan keberuntungan buatku, tapi janji. Lihat aku di malam debut Episode 7 ya!',
-];
-
 interface SecondChanceProps {
   trainees: Trainee[];
   biasId: string | null;
@@ -37,12 +34,26 @@ interface SecondChanceProps {
 }
 
 export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) => {
+  const { lang, tr } = useLanguage();
   const [pool] = useState(() => rescueCandidates(trainees));
   const [picked, setPicked] = useState<string[]>([]);
   const [step, setStep] = useState<'pick' | 'perform' | 'score' | 'winner'>('pick');
   const [scores, setScores] = useState<StageScore[]>([]);
   const [filled, setFilled] = useState(false);
   const byId = (id: string) => trainees.find((t) => t.id === id)!;
+
+  const speeches = [
+    tr(
+      'Aku sudah sempat berkemas… terima kasih sudah memanggilku kembali. Kali ini nggak akan kulepas!',
+      'I had already packed my bags… thank you for calling me back. I won’t let this slip away!',
+      '이미 짐을 다 싸놨었는데… 다시 불러주셔서 감사합니다. 이번 기회는 절대 놓치지 않을게요!'
+    ),
+    tr(
+      'Kesempatan kedua ini bukan keberuntungan buatku, tapi janji. Lihat aku di malam debut Episode 7 ya!',
+      'This second chance isn’t mere luck to me—it’s a promise. Watch me on Episode 7 Debut Night!',
+      '이 두 번째 기회는 운이 아니라 약속이에요. 7화 파이널 데뷔 무대에서 저를 꼭 지켜봐 주세요!'
+    ),
+  ];
 
   useEffect(() => {
     playMusic(step === 'winner' ? 'sad' : step === 'pick' ? 'tense' : 'glory');
@@ -67,14 +78,20 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
     <div className="sc">
       <style>{CSS}</style>
       <div style={{ fontSize: 12, letterSpacing: 3, fontWeight: 800, color: '#f9a8d4' }}>
-        EPISODE 6 · SPECIAL COMEBACK
+        {tr('EPISODE 6 · SPECIAL COMEBACK', 'EPISODE 6 · SPECIAL COMEBACK', '6화 · 스페셜 컴백')}
       </div>
-      <h1 style={{ fontSize: 28, fontWeight: 900, margin: '4px 0' }}>Special Comeback · Episode 6</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 900, margin: '4px 0' }}>
+        {tr('Special Comeback · Episode 6', 'Special Comeback · Episode 6', '스페셜 컴백 · 6화')}
+      </h1>
 
       {step === 'pick' && (
         <>
           <p style={{ fontSize: 14, maxWidth: 520, margin: '6px auto 12px' }}>
-            Semua member yang sudah tereliminasi berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!
+            {tr(
+              'Semua member yang sudah tereliminasi berhak ikut babak ini. Pilih 5 nama untuk dievaluasi mentor!',
+              'All eliminated trainees are eligible for this round. Pick 5 candidates for mentor evaluation!',
+              '탈락한 모든 연습생에게 기회가 주어집니다. 멘토 심사를 받을 5명을 선택하세요!'
+            )}
           </p>
           <button
             type="button"
@@ -85,7 +102,11 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               setStep('perform');
             }}
           >
-            Mulai Evaluasi Otomatis ({picked.length}/5)
+            {tr(
+              `Mulai Evaluasi Otomatis (${picked.length}/5)`,
+              `Start Evaluation (${picked.length}/5)`,
+              `심사 무대 시작 (${picked.length}/5)`
+            )}
           </button>
           <div className="sc-grid">
             {pool.map((t) => (
@@ -99,7 +120,9 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
               >
                 <img src={`/portraits/${t.id}.jpg`} alt="" />
                 <div style={{ fontWeight: 800 }}>{t.name}</div>
-                <div style={{ fontSize: 10, opacity: 0.75 }}>{t.country} · {t.pos}</div>
+                <div style={{ fontSize: 10, opacity: 0.75 }}>
+                  {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
+                </div>
               </button>
             ))}
           </div>
@@ -109,7 +132,7 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
       {step === 'perform' && (
         <>
           <div className="sc-stage">
-            <GrandStage title="SPECIAL COMEBACK · EP 6" />
+            <GrandStage title={tr('SPECIAL COMEBACK · EP 6', 'SPECIAL COMEBACK · EP 6', '스페셜 컴백 · 6화')} />
             <div className="sc-dancers">
               {picked.map((id, i) => (
                 <div key={id} style={{ animation: `sc-dance .7s ${i * 0.14}s ease-in-out infinite` }}>
@@ -119,10 +142,18 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
             </div>
           </div>
           <div style={{ color: '#ffd54a', fontWeight: 900, fontSize: 14, marginBottom: 4 }}>
-            ♪ Judul Lagu Comeback: "PHOENIX (Special Comeback Anthem)"
+            {tr(
+              '♪ Judul Lagu Comeback: "PHOENIX (Special Comeback Anthem)"',
+              '♪ Comeback Track: "PHOENIX (Special Comeback Anthem)"',
+              '♪ 컴백 무대 곡: "PHOENIX (스페셜 컴백 앤섬)"'
+            )}
           </div>
           <p aria-live="polite" style={{ fontWeight: 700 }}>
-            5 peserta sedang tampil live dengan lagu "PHOENIX"… mentor sedang memberikan penilaian & komentar.
+            {tr(
+              '5 peserta sedang tampil live dengan lagu "PHOENIX"… mentor sedang memberikan penilaian & komentar.',
+              '5 trainees are performing "PHOENIX" live… mentors are grading and writing comments.',
+              '5명의 연습생이 "PHOENIX" 라이브 무대를 펼치고 있습니다… 멘토들의 심사가 진행 중입니다.'
+            )}
           </p>
         </>
       )}
@@ -130,7 +161,11 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
       {step === 'score' && (
         <>
           <p style={{ fontWeight: 800, color: '#ffd54a' }}>
-            Hasil Skor & Komentar Mentor untuk 5 Peserta Comeback
+            {tr(
+              'Hasil Skor & Komentar Mentor untuk 5 Peserta Comeback',
+              'Mentor Scores & Feedback for the 5 Comeback Candidates',
+              '컴백 후보 5인 멘토 점수 및 심사평'
+            )}
           </p>
           {scores.map((s, i) => {
             const member = byId(s.id);
@@ -149,12 +184,12 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
                   </div>
                   <b style={{ minWidth: 36, textAlign: 'right' }}>{s.score}</b>
                 </div>
-                <p className="sc-comment">Mentor: {s.comment}</p>
+                <p className="sc-comment">{tr('Mentor:', 'Mentor:', '멘토 심사평:')} {s.comment}</p>
               </div>
             );
           })}
           <button type="button" className="sc-cta" style={{ marginTop: 14 }} onClick={() => setStep('winner')}>
-            Umumkan 2 Peserta Comeback
+            {tr('Umumkan 2 Peserta Comeback', 'Announce 2 Comeback Winners', '부활 합격자 2인 발표')}
           </button>
         </>
       )}
@@ -165,18 +200,35 @@ export const SecondChance: React.FC<SecondChanceProps> = ({ trainees, onDone }) 
             <div className="sc-win" key={s.id}>
               <img src={`/portraits/${s.id}.jpg`} alt="" />
               <b style={{ fontSize: 20 }}>{byId(s.id).name}</b>
-              <div style={{ color: '#ffd54a', fontWeight: 900 }}>COMEBACK · SKOR {s.score}</div>
-              <div style={{ fontSize: 12, fontWeight: 800 }}>+2.500 poin dari mentor</div>
-              <p style={{ fontSize: 13, margin: '8px 0 0' }}>“{SPEECH[i]}”</p>
+              <div style={{ color: '#ffd54a', fontWeight: 900 }}>
+                {tr(`COMEBACK · SKOR ${s.score}`, `COMEBACK · SCORE ${s.score}`, `부활 성공 · 점수 ${s.score}`)}
+              </div>
+              <div style={{ fontSize: 12, fontWeight: 800 }}>
+                {tr('+2.500 poin dari mentor', '+2,500 bonus points from mentors', '멘토 구제 보너스 +2,500점')}
+              </div>
+              <p style={{ fontSize: 13, margin: '8px 0 0' }}>“{speeches[i]}”</p>
             </div>
           ))}
-          <p style={{ marginTop: 12 }}>22 finalis + 2 comeback = <b>24 peserta siap tampil di Episode 7 Final!</b></p>
+          <p style={{ marginTop: 12 }}>
+            {tr(
+              '22 finalis + 2 comeback =',
+              '22 finalists + 2 comeback =',
+              '기존 파이널리스트 22명 + 부활 2명 ='
+            )}{' '}
+            <b>
+              {tr(
+                '24 peserta siap tampil di Episode 7 Final!',
+                '24 finalists ready for Episode 7 Finale!',
+                '총 24명 7화 파이널 진출 확정!'
+              )}
+            </b>
+          </p>
           <button
             type="button"
             className="sc-cta"
             onClick={() => onDone(revive(trainees, scores.slice(0, 2).map((s) => s.id)))}
           >
-            Menuju Episode 7 · Evaluasi Debut
+            {tr('Menuju Episode 7 · Evaluasi Debut', 'Proceed to Episode 7 · Debut Finale', '7화 파이널 데뷔 무대로 이동')}
           </button>
         </>
       )}

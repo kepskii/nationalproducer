@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
+import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
@@ -22,10 +23,14 @@ interface TargetBubble {
 export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
   performers = [],
   biasId = null,
-  stageLabel = 'Ending Fairy Close-Up',
+  stageLabel,
   long = false,
   onFinish,
 }) => {
+  const { tr } = useLanguage();
+  const resolvedStageLabel =
+    stageLabel ?? tr('Ending Fairy Close-Up', 'Ending Fairy Close-Up', '엔딩 요정 클로즈업');
+
   const [timeLeft, setTimeLeft] = useState(long ? 18 : 7);
   const [score, setScore] = useState(0);
   const [targets, setTargets] = useState<TargetBubble[]>([]);
@@ -83,7 +88,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
       clearInterval(cd);
       spawnTimers.forEach(clearTimeout);
     };
-  }, []);
+  }, [long]);
 
   const hitTarget = (id: number) => {
     if (hitIdsRef.current.has(id)) return;
@@ -115,10 +120,10 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-pink-300 sm:text-xs">
-            Kamera Close-Up Panggung
+            {tr('Kamera Close-Up Panggung', 'Stage Close-Up Camera', '무대 클로즈업 카메라')}
           </div>
           <h1 className="font-display text-2xl font-bold text-[#F6F2EB] sm:text-3xl">
-            Ending Fairy Spotlight
+            {tr('Ending Fairy Spotlight', 'Ending Fairy Spotlight', '엔딩 요정 스포트라이트')}
           </h1>
         </div>
         <div className="font-mono-num text-xl font-bold text-[#E5C158]">
@@ -131,7 +136,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
           <PerformingGroupStage
             performers={performers}
             biasId={biasId}
-            stageLabel={stageLabel}
+            stageLabel={resolvedStageLabel}
             combo={Math.floor(score / 220)}
           />
         </div>
@@ -140,10 +145,14 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3.5 py-2.5 text-xs sm:px-4 sm:py-3 sm:text-sm">
         <span className="inline-flex items-center gap-2 text-[#BEB5D4]">
           <Camera className="h-4 w-4 shrink-0 text-[#E5C158]" />
-          Tap target kamera sebelum cincin emasnya menutup!
+          {tr(
+            'Tap target kamera sebelum cincin emasnya menutup!',
+            'Tap the camera target before the golden ring closes!',
+            '황금 링이 닫히기 전에 카메라 타겟을 탭하세요!'
+          )}
         </span>
         <span className="font-mono-num font-bold text-[#F3D77A]">
-          Bonus Viral: +{score}
+          {tr(`Bonus Viral: +${score}`, `Viral Bonus: +${score}`, `화제성 보너스: +${score}`)}
         </span>
       </div>
 
@@ -163,7 +172,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
         {viralStamp && (
           <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-pink-300 bg-pink-600/90 px-3 py-1 font-display text-[11px] font-extrabold text-white shadow-lg backdrop-blur-sm sm:text-xs">
             <span>🔥</span>
-            <span>TRENDING #1 X / TIKTOK</span>
+            <span>{tr('TRENDING #1 X / TIKTOK', 'TRENDING #1 X / TIKTOK', '실시간 트렌딩 1위')}</span>
           </div>
         )}
 
@@ -174,7 +183,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
             disabled={t.hit}
             onPointerDown={() => hitTarget(t.id)}
             onClick={() => hitTarget(t.id)}
-            aria-label={`Target Kamera #${t.id}`}
+            aria-label={tr(`Target Kamera #${t.id}`, `Camera Target #${t.id}`, `카메라 타겟 #${t.id}`)}
             style={{ left: `${t.x}%`, top: `${t.y}%` }}
             className={`absolute flex h-18 w-18 -translate-x-1/2 -translate-y-1/2 select-none items-center justify-center rounded-full border-2 border-white font-mono-num text-sm font-bold text-white shadow-lg transition-transform ${
               t.hit ? 'scale-110 bg-emerald-500' : 'bg-[#772394] hover:scale-105'

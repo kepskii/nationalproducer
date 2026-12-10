@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useLanguage } from '../i18n';
 import { GameState, StoryLine, Trainee } from '../types/game';
 import { RoomScene } from './RoomScene';
 import { Host, useTypewriter } from './Host';
@@ -34,6 +35,8 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   onChoose,
   onNext,
 }) => {
+  const { tr, numLocale } = useLanguage();
+
   const chemVal =
     state.phase === 'BATTLE'
       ? state.ep2Chem
@@ -76,10 +79,22 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   }, [hasChoices, onNext]);
 
   const caption = !state.gradesRevealed
-    ? `${bias.name} · ${bias.cat}-Group (Audisi)`
+    ? tr(
+        `${bias.name} · ${bias.cat}-Group (Audisi)`,
+        `${bias.name} · ${bias.cat}-Group (Audition)`,
+        `${bias.name} · ${bias.cat}-그룹 (오디션)`
+      )
     : !state.votesRevealed
-      ? `${bias.name} · Kelas ${bias.grade}`
-      : `${bias.name} · #${biasRank} · Kelas ${bias.grade}`;
+      ? tr(
+          `${bias.name} · Kelas ${bias.grade}`,
+          `${bias.name} · Class ${bias.grade}`,
+          `${bias.name} · ${bias.grade}클래스`
+        )
+      : tr(
+          `${bias.name} · #${biasRank} · Kelas ${bias.grade}`,
+          `${bias.name} · #${biasRank} · Class ${bias.grade}`,
+          `${bias.name} · #${biasRank} · ${bias.grade}클래스`
+        );
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip px-3 py-3 sm:px-6 sm:py-5">
@@ -89,7 +104,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
       <header className="relative z-20 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 rounded-xl border-2 border-pink-400/70 bg-[#1B0B32]/90 px-3.5 py-1.5 text-white shadow-lg">
           <span className="rounded bg-pink-600 px-2 py-0.5 font-mono-num text-[11px] font-extrabold">
-            EP {state.episode}
+            {tr(`EP ${state.episode}`, `EP ${state.episode}`, `${state.episode}화`)}
           </span>
           <div className="min-w-0">
             <div className="truncate text-xs font-extrabold text-pink-200 sm:text-sm">
@@ -104,12 +119,12 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
         <div className="flex items-center gap-2">
           {chemVal !== null && (
             <div className="rounded-xl border-2 border-purple-400/70 bg-[#1B0B32]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-pink-200 shadow-lg">
-              Chemistry: <span className="text-white">{chemVal}%</span>
+              {tr('Chemistry:', 'Chemistry:', '팀 케미:')} <span className="text-white">{chemVal}%</span>
             </div>
           )}
           {state.votesRevealed && (
             <div className="rounded-xl border-2 border-amber-300/70 bg-[#1B0B32]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-amber-200 shadow-lg">
-              Vote: <span className="text-white">{bias.points.toLocaleString('id-ID')}</span>
+              {tr('Vote:', 'Votes:', '득표:')} <span className="text-white">{bias.points.toLocaleString(numLocale)}</span>
             </div>
           )}
         </div>
@@ -160,14 +175,18 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           ) : (
             <div className="mt-4 flex items-center justify-between gap-3">
               <span className="hidden text-xs font-semibold text-pink-200/75 sm:inline">
-                Tekan Enter / Space atau klik lanjut
+                {tr(
+                  'Tekan Enter / Space atau klik lanjut',
+                  'Press Enter / Space or click Next',
+                  'Enter / Space 키를 누르거나 다음을 클릭하세요'
+                )}
               </span>
               <button
                 type="button"
                 onClick={onNext}
                 className="game-btn-pink ml-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-6 py-2.5 text-sm font-extrabold sm:w-auto"
               >
-                <span>{isLastLine ? finalButtonLabel : 'Lanjut'}</span>
+                <span>{isLastLine ? finalButtonLabel : tr('Lanjut', 'Next', '다음')}</span>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>

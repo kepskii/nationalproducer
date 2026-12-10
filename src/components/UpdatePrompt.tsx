@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n';
 
 const BUILD = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev';
 
@@ -15,6 +16,7 @@ async function hasNewVersion(): Promise<boolean> {
 
 /** Banner "Update tersedia": cek versi saat dibuka, saat kembali ke app, dan tiap 5 menit. */
 export const UpdatePrompt: React.FC = () => {
+  const { tr } = useLanguage();
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -59,8 +61,10 @@ export const UpdatePrompt: React.FC = () => {
       }}
     >
       <div style={{ flex: 1, fontSize: 13 }}>
-        <b>Update baru tersedia!</b>
-        <div style={{ opacity: 0.85, fontSize: 12 }}>Fitur baru siap. Progres game-mu tetap aman.</div>
+        <b>{tr('Update baru tersedia!', 'New update available!', '새로운 업데이트가 있습니다!')}</b>
+        <div style={{ opacity: 0.85, fontSize: 12 }}>
+          {tr('Fitur baru siap. Progres game-mu tetap aman.', 'New features ready. Your game progress stays safe.', '새로운 기능이 준비되었습니다. 저장 데이터는 안전하게 유지됩니다.')}
+        </div>
       </div>
       <button
         type="button"
@@ -68,7 +72,7 @@ export const UpdatePrompt: React.FC = () => {
         onClick={update}
         style={{ border: 0, borderRadius: 999, padding: '9px 16px', fontWeight: 900, background: '#ffd54a', color: '#2a0f47' }}
       >
-        {busy ? 'Memuat…' : 'Update'}
+        {busy ? tr('Memuat…', 'Loading…', '불러오는 중…') : tr('Update', 'Update', '업데이트')}
       </button>
     </div>
   );

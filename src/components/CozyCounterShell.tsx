@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { useLanguage } from '../i18n';
 import { BroadcastGuideWidget, BroadcastStudioBackdrop } from './SceneArt';
 
 interface CozyCounterShellProps {
@@ -20,12 +21,14 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
   subtitle,
   coachQuote,
   onBack,
-  backLabel = 'Kembali',
+  backLabel,
   bottomLeft,
   bottomRight,
   actionsAt = 'top',
   children,
 }) => {
+  const { tr } = useLanguage();
+  const resolvedBackLabel = backLabel ?? tr('Kembali', 'Back', '뒤로');
   const actions =
     bottomLeft || bottomRight ? (
       <div
@@ -51,7 +54,7 @@ export const CozyCounterShell: React.FC<CozyCounterShellProps> = ({
             className="game-btn-coral inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:py-2 sm:text-sm"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>{backLabel}</span>
+            <span>{resolvedBackLabel}</span>
           </button>
         ) : (
           <div />

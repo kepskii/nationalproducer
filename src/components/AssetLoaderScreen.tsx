@@ -4,6 +4,7 @@ import {
   discoverAndPreloadAssets,
   formatMb,
 } from '../utils/assetLoader';
+import { useLanguage } from '../i18n';
 
 interface AssetLoaderScreenProps {
   onComplete: () => void;
@@ -16,11 +17,12 @@ const INITIAL_PROGRESS: AssetDownloadProgress = {
   audioCount: 0,
   totalFiles: 0,
   completedFiles: 0,
-  currentLabel: 'Menyiapkan aset...',
+  currentLabel: '',
   fromCache: false,
 };
 
 export const AssetLoaderScreen: React.FC<AssetLoaderScreenProps> = ({ onComplete }) => {
+  const { tr } = useLanguage();
   const [progress, setProgress] = useState<AssetDownloadProgress>(INITIAL_PROGRESS);
   const [attempt, setAttempt] = useState(0);
   const [allowSkip, setAllowSkip] = useState(false);
@@ -67,12 +69,14 @@ export const AssetLoaderScreen: React.FC<AssetLoaderScreenProps> = ({ onComplete
 
   const headline =
     progress.phase === 'ready'
-      ? 'Data siap.'
+      ? tr('Data siap.', 'Data ready.', '데이터 준비 완료.')
       : progress.phase === 'error'
-        ? 'Unduhan terhenti.'
+        ? tr('Unduhan terhenti.', 'Download paused.', '다운로드 중단됨.')
         : progress.phase === 'checking'
-          ? 'Memeriksa data...'
-          : 'Mengunduh data...';
+          ? tr('Memeriksa data...', 'Checking assets...', '에셋 확인 중...')
+          : tr('Mengunduh data...', 'Downloading data...', '데이터 다운로드 중...');
+
+  const labelText = progress.currentLabel || tr('Menyiapkan aset...', 'Preparing assets...', '에셋 준비 중...');
 
   return (
     <div
@@ -86,13 +90,13 @@ export const AssetLoaderScreen: React.FC<AssetLoaderScreenProps> = ({ onComplete
         <p className="font-mono-num text-sm tabular-nums text-neutral-300">
           {progress.totalBytes > 0
             ? `${formatMb(progress.loadedBytes)} / ${formatMb(progress.totalBytes)} · ${pct}%`
-            : 'Menghitung ukuran file...'}
+            : tr('Menghitung ukuran file...', 'Calculating file size...', '파일 크기 계산 중...')}
         </p>
 
         <p className="text-xs text-neutral-500">
           {progress.totalFiles > 0
-            ? `${progress.currentLabel} (${progress.completedFiles}/${progress.totalFiles})`
-            : progress.currentLabel}
+            ? `${labelText} (${progress.completedFiles}/${progress.totalFiles})`
+            : labelText}
         </p>
 
         {progress.errorMessage && (
@@ -107,7 +111,7 @@ export const AssetLoaderScreen: React.FC<AssetLoaderScreenProps> = ({ onComplete
                 onClick={runLoader}
                 className="min-h-[44px] px-2 text-xs font-medium text-white underline underline-offset-4 hover:text-neutral-300 whitespace-nowrap shrink-0"
               >
-                Coba lagi
+                {tr('Coba lagi', 'Retry', '다시 시도')}
               </button>
             )}
             <button
@@ -115,7 +119,7 @@ export const AssetLoaderScreen: React.FC<AssetLoaderScreenProps> = ({ onComplete
               onClick={onComplete}
               className="min-h-[44px] px-2 text-xs font-medium text-neutral-400 underline underline-offset-4 hover:text-white whitespace-nowrap shrink-0"
             >
-              Lewati
+              {tr('Lewati', 'Skip', '건너뛰기')}
             </button>
           </div>
         )}

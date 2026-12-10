@@ -81,10 +81,12 @@ import { RhythmGame } from './components/minigames/RhythmGame';
 import { finalTrackCandidates } from './data/finalSongs';
 import { SequenceGame } from './components/minigames/SequenceGame';
 import { StudioGame } from './components/minigames/StudioGame';
+import { LanguageSwitcher, useLanguage } from './i18n';
 
 const SAVE_KEY = 'npxi_save_v070';
 
 export default function App() {
+  const { tr } = useLanguage();
   const [trainees, setTrainees] = useState<Trainee[]>(() =>
     createInitialTrainees()
   );
@@ -101,7 +103,7 @@ export default function App() {
   const [storyMeta, setStoryMeta] = useState({
     title: '',
     tag: '',
-    finalLabel: 'Mulai Minigame',
+    finalLabel: '',
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
@@ -364,9 +366,13 @@ export default function App() {
     setStoryQueue(lines);
     setStoryIdx(0);
     setStoryMeta({
-      title: `Evaluasi Awal · ${bias.cat}-Group`,
-      tag: 'Episode 1',
-      finalLabel: 'Mulai Panggung Audisi',
+      title: tr(
+        `Evaluasi Awal · ${bias.cat}-Group`,
+        `Initial Evaluation · ${bias.cat}-Group`,
+        `초기 등급 평가 · ${bias.cat}-그룹`
+      ),
+      tag: tr('Episode 1', 'Episode 1', '1화'),
+      finalLabel: tr('Mulai Panggung Audisi', 'Start Audition Stage', '오디션 무대 시작'),
     });
     setScreen('STORY');
   };
@@ -402,9 +408,9 @@ export default function App() {
     );
     setStoryIdx(0);
     setStoryMeta({
-      title: 'Theme Song "PICK THE XI"',
-      tag: 'Episode 2',
-      finalLabel: 'Mulai Evaluasi Theme Song',
+      title: tr('Theme Song "PICK THE XI"', 'Theme Song "PICK THE XI"', '테마송 "PICK THE XI"'),
+      tag: tr('Episode 2', 'Episode 2', '2화'),
+      finalLabel: tr('Mulai Evaluasi Theme Song', 'Start Theme Song Evaluation', '테마송 평가 시작'),
     });
     setScreen('STORY');
   };
@@ -423,12 +429,16 @@ export default function App() {
     if (ep === 5) {
       if (state.supportIds.length >= 2) {
         return {
-          warn: 'Maksimal 2 member pilihanmu (2 sisanya diacak sistem).',
+          warn: tr(
+            'Maksimal 2 member pilihanmu (2 sisanya diacak sistem).',
+            'Max 2 picked members (the remaining 2 are randomly drawn).',
+            '최대 2명까지 선택할 수 있습니다 (나머지 2명은 랜덤 배정).'
+          ),
         };
       }
     } else if (ep === 7) {
       if (state.supportIds.length >= 3) {
-        return { warn: 'Maksimal 3 Rekan Final.' };
+        return { warn: tr('Maksimal 3 Rekan Final.', 'Max 3 Final Teammates.', '파이널 동료는 최대 3명까지 선택 가능합니다.') };
       }
     } else if (ep === 3) {
       const target = trainees.find((t) => t.id === id);
@@ -440,18 +450,34 @@ export default function App() {
         state.supportIds
       );
       if (target.grade === 'A' && qStat.aCount >= qStat.reqA) {
-        return { warn: `Kuota Kelas A sudah penuh (${qStat.reqA}/${qStat.reqA}).` };
+        return {
+          warn: tr(
+            `Kuota Kelas A sudah penuh (${qStat.reqA}/${qStat.reqA}).`,
+            `Class A quota is full (${qStat.reqA}/${qStat.reqA}).`,
+            `A클래스 정원이 모두 찼습니다 (${qStat.reqA}/${qStat.reqA}).`
+          ),
+        };
       }
       if (
         ['B', 'C', 'D'].includes(target.grade) &&
         qStat.bcdCount >= qStat.reqBCD
       ) {
         return {
-          warn: `Kuota Kelas B/C/D sudah penuh (${qStat.reqBCD}/${qStat.reqBCD}).`,
+          warn: tr(
+            `Kuota Kelas B/C/D sudah penuh (${qStat.reqBCD}/${qStat.reqBCD}).`,
+            `Class B/C/D quota is full (${qStat.reqBCD}/${qStat.reqBCD}).`,
+            `B/C/D클래스 정원이 모두 찼습니다 (${qStat.reqBCD}/${qStat.reqBCD}).`
+          ),
         };
       }
       if (target.grade === 'F' && qStat.fCount >= qStat.reqF) {
-        return { warn: `Kuota Kelas F sudah penuh (${qStat.reqF}/${qStat.reqF}).` };
+        return {
+          warn: tr(
+            `Kuota Kelas F sudah penuh (${qStat.reqF}/${qStat.reqF}).`,
+            `Class F quota is full (${qStat.reqF}/${qStat.reqF}).`,
+            `F클래스 정원이 모두 찼습니다 (${qStat.reqF}/${qStat.reqF}).`
+          ),
+        };
       }
     }
 
@@ -551,9 +577,9 @@ export default function App() {
       setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state), 3));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 3 · ${state.ep2GroupName}`,
-        tag: 'Group Battle',
-        finalLabel: 'Mulai Puzzle Latihan',
+        title: tr(`Episode 3 · ${state.ep2GroupName}`, `Episode 3 · ${state.ep2GroupName}`, `3화 · ${state.ep2GroupName}`),
+        tag: tr('Group Battle', 'Group Battle', '그룹 배틀'),
+        finalLabel: tr('Mulai Puzzle Latihan', 'Start Practice Puzzle', '연습 퍼즐 시작'),
       });
       setScreen('STORY');
     } else if (state.episode === 4) {
@@ -562,9 +588,9 @@ export default function App() {
       setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state), 4));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 4 · ${state.ep3GroupName}`,
-        tag: `${state.ep3Pos} Position Battle`,
-        finalLabel: 'Mulai Beat Sequence 3×3',
+        title: tr(`Episode 4 · ${state.ep3GroupName}`, `Episode 4 · ${state.ep3GroupName}`, `4화 · ${state.ep3GroupName}`),
+        tag: tr(`${state.ep3Pos} Position Battle`, `${state.ep3Pos} Position Battle`, `${state.ep3Pos} 포지션 배틀`),
+        finalLabel: tr('Mulai Beat Sequence 3×3', 'Start 3×3 Beat Sequence', '3×3 비트 시퀀스 시작'),
       });
       setScreen('STORY');
     } else if (state.episode === 5) {
@@ -573,9 +599,9 @@ export default function App() {
       setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state), 5));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 5 · ${state.ep4GroupName}`,
-        tag: 'Concept Evaluation',
-        finalLabel: 'Masuk Studio Recording',
+        title: tr(`Episode 5 · ${state.ep4GroupName}`, `Episode 5 · ${state.ep4GroupName}`, `5화 · ${state.ep4GroupName}`),
+        tag: tr('Concept Evaluation', 'Concept Evaluation', '콘셉트 평가'),
+        finalLabel: tr('Masuk Studio Recording', 'Enter Recording Studio', '녹음 스튜디오 입장'),
       });
       setScreen('STORY');
     } else {
@@ -584,9 +610,9 @@ export default function App() {
       setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state), 7));
       setStoryIdx(0);
       setStoryMeta({
-        title: `Episode 7 Final · ${state.ep5DebutName}`,
-        tag: 'Debut Night Live',
-        finalLabel: 'Naik Panggung Final Live',
+        title: tr(`Episode 7 Final · ${state.ep5DebutName}`, `Episode 7 Finale · ${state.ep5DebutName}`, `7화 파이널 · ${state.ep5DebutName}`),
+        tag: tr('Debut Night Live', 'Debut Night Live', '데뷔 생방송'),
+        finalLabel: tr('Naik Panggung Final Live', 'Step onto Final Live Stage', '파이널 생방송 무대 오르기'),
       });
       setScreen('STORY');
     }
@@ -840,20 +866,28 @@ export default function App() {
   const getRhythmMeta = () => {
     if (state.phase === 'AUDITION') {
       return {
-        title: `Audisi Awal · ${bias?.cat ?? 'K'}-Group`,
-        banner: 'Penentuan Kelas Awal A / B / C / D / F (Belum ada vote)',
+        title: tr(`Audisi Awal · ${bias?.cat ?? 'K'}-Group`, `Initial Audition · ${bias?.cat ?? 'K'}-Group`, `1차 오디션 · ${bias?.cat ?? 'K'}-그룹`),
+        banner: tr(
+          'Penentuan Kelas Awal A / B / C / D / F (Belum ada vote)',
+          'Initial Class Placement A / B / C / D / F (No votes yet)',
+          '초기 등급 A / B / C / D / F 배정 (투표 없음)'
+        ),
       };
     }
     if (state.phase === 'THEME') {
       return {
-        title: 'Theme Song: PICK THE XI',
-        banner: 'Evaluasi Ulang Kelas & Perebutan Center PICK THE XI (+1.000 pts)',
+        title: tr('Theme Song: PICK THE XI', 'Theme Song: PICK THE XI', '테마송: PICK THE XI'),
+        banner: tr(
+          'Evaluasi Ulang Kelas & Perebutan Center PICK THE XI (+1.000 pts)',
+          'Class Re-Evaluation & PICK THE XI Center Race (+1,000 pts)',
+          '등급 재평가 & PICK THE XI 센터 쟁탈전 (+1,000점)'
+        ),
       };
     }
     if (state.phase === 'BATTLE') {
       const songTitle = EP2_SONGS[state.ep2SongIdx ?? 0]?.title ?? '';
       return {
-        title: `Group Battle: ${songTitle}`,
+        title: tr(`Group Battle: ${songTitle}`, `Group Battle: ${songTitle}`, `그룹 배틀: ${songTitle}`),
         banner: `${state.ep2GroupName} vs ${state.ep2RivalGroupName} · "${songTitle}"`,
       };
     }
@@ -861,20 +895,24 @@ export default function App() {
       const myT = state.ep3Teams.find((t) => t.isPlayer);
       return {
         title: `${state.ep3Pos}: ${myT?.title ?? ''}`,
-        banner: `${myT?.name ?? ''} · Position Evaluation`,
+        banner: tr(
+          `${myT?.name ?? ''} · Position Evaluation`,
+          `${myT?.name ?? ''} · Position Evaluation`,
+          `${myT?.name ?? ''} · 포지션 평가`
+        ),
       };
     }
     if (state.phase === 'CONCEPT') {
       const myT = state.ep4Teams.find((t) => t.isPlayer);
       return {
-        title: `Concept: ${myT?.title ?? ''}`,
+        title: tr(`Concept: ${myT?.title ?? ''}`, `Concept: ${myT?.title ?? ''}`, `콘셉트: ${myT?.title ?? ''}`),
         banner: `${myT?.name ?? ''} · ${myT?.concept ?? ''}`,
       };
     }
     const myT = state.ep5Teams.find((t) => t.isPlayer);
     return {
-      title: `Final Ep 7: ${myT?.title ?? ''}`,
-      banner: `Final Debut Night · ${state.ep5DebutName}`,
+      title: tr(`Final Ep 7: ${myT?.title ?? ''}`, `Finale Ep 7: ${myT?.title ?? ''}`, `파이널 7화: ${myT?.title ?? ''}`),
+      banner: tr(`Final Debut Night · ${state.ep5DebutName}`, `Final Debut Night · ${state.ep5DebutName}`, `파이널 데뷔 생방송 · ${state.ep5DebutName}`),
     };
   };
 
@@ -919,20 +957,22 @@ export default function App() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <LanguageSwitcher variant="topbar" />
+
               <button
                 type="button"
-                aria-label="Forum Gosip Netizen"
+                aria-label={tr('Forum Gosip Netizen', 'Netizen Gossip Forum', '네티즌 반응 게시판')}
                 onClick={() => setForumOpen(true)}
                 className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-pink-600" />
-                <span className="hidden sm:inline">Forum Netizen</span>
+                <span className="hidden sm:inline">{tr('Forum Netizen', 'Netizen Forum', '네티즌 반응')}</span>
               </button>
 
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label={muted ? 'Aktifkan Suara' : 'Bisukan Suara'}
+                aria-label={muted ? tr('Aktifkan Suara', 'Unmute Audio', '음소거 해제') : tr('Bisukan Suara', 'Mute Audio', '음소거')}
                 onClick={(e) => {
                   e.currentTarget.blur();
                   setMuted(soundEngine.toggleMute());
@@ -944,7 +984,7 @@ export default function App() {
 
               <button
                 type="button"
-                aria-label="Kembali ke Menu Utama"
+                aria-label={tr('Kembali ke Menu Utama', 'Back to Main Menu', '메인 메뉴로')}
                 onClick={() => {
                   setBonus(null);
                   setFinalMission(false);
@@ -953,7 +993,7 @@ export default function App() {
                 className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
               >
                 <Home className="h-3.5 w-3.5" />
-                <span>Menu Utama</span>
+                <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴')}</span>
               </button>
             </div>
           </div>
@@ -977,8 +1017,8 @@ export default function App() {
       {screen === 'INTRO_THEME_VIDEO' && (
         <IntroVideoScreen
           videoSrc="/assets/aistudio/IMG_4011_2c299be3.MP4"
-          title="Penampilan Panggung: PICK THE XI"
-          subtitle="Simulasi Panggung Evaluasi Center · Episode 2"
+          title={tr('Penampilan Panggung: PICK THE XI', 'Stage Performance: PICK THE XI', '테마송 무대: PICK THE XI')}
+          subtitle={tr('Simulasi Panggung Evaluasi Center · Episode 2', 'Center Evaluation Stage Simulation · Episode 2', '2화 센터 평가 스페셜 무대')}
           isStagePerformance={true}
           onContinue={() => {
             setScreen('RE_EVAL');
@@ -1279,7 +1319,7 @@ export default function App() {
         <PuzzleGame
           performers={activePerformers}
           biasId={state.biasId}
-          stageLabel={`Ep 3 Duel · ${state.ep2GroupName}`}
+          stageLabel={tr(`Ep 3 Duel · ${state.ep2GroupName}`, `Ep 3 Duel · ${state.ep2GroupName}`, `3화 대결 · ${state.ep2GroupName}`)}
           onFinish={(puzScore, chemGain) => {
             setState((prev) => ({
               ...prev,
@@ -1295,7 +1335,7 @@ export default function App() {
         <SequenceGame
           performers={activePerformers}
           biasId={state.biasId}
-          stageLabel={`Ep 4 Position · ${state.ep3GroupName}`}
+          stageLabel={tr(`Ep 4 Position · ${state.ep3GroupName}`, `Ep 4 Position · ${state.ep3GroupName}`, `4화 포지션 · ${state.ep3GroupName}`)}
           onFinish={(seqScore, chemGain) => {
             setState((prev) => ({
               ...prev,
@@ -1407,7 +1447,7 @@ export default function App() {
 
       {newCards > 0 && (
         <div role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 95, background: '#ffd54a', color: '#3a1452', fontWeight: 900, fontSize: 13, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 18px #0008' }}>
-          🃏 {newCards} photocard baru terbuka!
+          {tr(`🃏 ${newCards} photocard baru terbuka!`, `🃏 ${newCards} new photocard(s) unlocked!`, `🃏 새 포토카드 ${newCards}장 잠금 해제!`)}
         </div>
       )}
 

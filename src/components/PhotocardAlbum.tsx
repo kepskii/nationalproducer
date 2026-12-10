@@ -11,6 +11,14 @@ import {
 } from '../game/photocards';
 import { RegionCode, Trainee } from '../types/game';
 import { soundEngine } from '../utils/audio';
+import { useLanguage } from '../i18n';
+import {
+  localizeBio,
+  localizeCountry,
+  localizeFullBodyCard,
+  localizePos,
+  localizeRegionUniformName,
+} from '../i18n/gameData';
 
 const LABEL: Record<Rarity, string> = { N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR ★' };
 
@@ -35,6 +43,7 @@ export const PhotocardAlbum: React.FC<{
   /** album: hanya 6 seragam full body. gallery: 96 peserta (tampilan close-up). */
   mode?: 'album' | 'gallery';
 }> = ({ album, trainees, onClose, mode = 'album' }) => {
+  const { lang, tr } = useLanguage();
   const isGallery = mode === 'gallery';
   const [mainTab, setMainTab] = useState<MainTab>(isGallery ? 'ROSTER' : 'UNIFORM');
   const [viewMode] = useState<ViewMode>('closeup');
@@ -84,33 +93,44 @@ export const PhotocardAlbum: React.FC<{
     tilt.ry + (flipped ? 180 : 0)
   ).toFixed(2)}deg)`;
 
+  const localizedInspectUniform =
+    inspectItem?.type === 'uniform' ? localizeFullBodyCard(inspectItem.card, lang) : null;
+
   return (
     <div
       className="fixed inset-0 z-80 overflow-y-auto bg-gradient-to-b from-[#1c0633] via-[#0f021c] to-[#07010f] p-4 text-white sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={isGallery ? 'Galeri 96 Peserta' : 'Koleksi Photocard'}
+      aria-label={isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션')}
     >
       <div className="mx-auto max-w-4xl pb-16">
         {/* Header matching the published application */}
         <div className="sticky top-0 z-10 -mx-4 mb-1 flex items-center justify-between gap-3 bg-[#1c0633]/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
           <h1 className="min-w-0 truncate font-display text-xl sm:text-3xl font-black text-white tracking-wide">
-            {isGallery ? 'Galeri 96 Peserta' : 'Koleksi Photocard'}
+            {isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션')}
           </h1>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={tr('Tutup', 'Close', '닫기')}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-white hover:bg-white/20"
           >
             <X className="h-4 w-4" />
-            <span>Tutup</span>
+            <span>{tr('Tutup', 'Close', '닫기')}</span>
           </button>
         </div>
         <p className="mt-1 text-center text-xs sm:text-sm font-semibold text-purple-200">
           {isGallery
-            ? `${count}/${trainees.length} photocard terbuka · Ketuk kartu untuk efek Hologram 3D`
-            : '6 Seragam Full Body NP:XI · Ketuk kartu untuk efek Hologram 3D'}
+            ? tr(
+                `${count}/${trainees.length} photocard terbuka · Ketuk kartu untuk efek Hologram 3D`,
+                `${count}/${trainees.length} photocards unlocked · Tap a card for 3D Hologram`,
+                `${count}/${trainees.length} 포토카드 잠금 해제 · 카드를 터치해 3D 홀로그램 보기`
+              )
+            : tr(
+                '6 Seragam Full Body NP:XI · Ketuk kartu untuk efek Hologram 3D',
+                '6 NP:XI Full-Body Uniforms · Tap a card for 3D Hologram',
+                'NP:XI 전신 유니폼 6종 · 카드를 터치해 3D 홀로그램 보기'
+              )}
         </p>
 
         {/* Navigasi tab dihilangkan: album = 6 seragam, galeri = 96 peserta */}
@@ -124,7 +144,7 @@ export const PhotocardAlbum: React.FC<{
                 : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
             }`}
           >
-            Seragam Full Body NP:XI (6)
+            {tr('Seragam Full Body NP:XI (6)', 'NP:XI Full-Body Uniforms (6)', 'NP:XI 전신 유니폼 (6)')}
           </button>
           <button
             type="button"
@@ -135,7 +155,7 @@ export const PhotocardAlbum: React.FC<{
                 : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
             }`}
           >
-            Koleksi 96 Peserta ({count}/{trainees.length})
+            {tr(`Koleksi 96 Peserta (${count}/${trainees.length})`, `96-Trainee Collection (${count}/${trainees.length})`, `96명 컬렉션 (${count}/${trainees.length})`)}
           </button>
         </div>
 
@@ -143,7 +163,8 @@ export const PhotocardAlbum: React.FC<{
         {mainTab === 'UNIFORM' && (
           <div className="mx-auto mt-4 max-w-md sm:max-w-xl">
             <div className="grid grid-cols-2 gap-3.5 sm:gap-4.5">
-              {FULL_BODY_UNIFORM_CARDS.map((card) => {
+              {FULL_BODY_UNIFORM_CARDS.map((rawCard) => {
+                const card = localizeFullBodyCard(rawCard, lang);
                 const isUr = card.rarity === 'UR';
                 const borderColor = isUr
                   ? 'border-[#ffd54a] shadow-[0_0_14px_rgba(255,213,74,0.32)]'
@@ -153,7 +174,7 @@ export const PhotocardAlbum: React.FC<{
                   <button
                     key={card.id}
                     type="button"
-                    onClick={() => openUniformCard(card)}
+                    onClick={() => openUniformCard(rawCard)}
                     className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
                   >
                     {/* Badge top-left */}
@@ -180,7 +201,7 @@ export const PhotocardAlbum: React.FC<{
                         {card.edition}
                       </div>
                       <div className="w-full text-center font-mono-num text-[9.5px] sm:text-[11px] font-extrabold text-amber-300 mt-0.5 tracking-tight whitespace-nowrap">
-                        {card.serial} · Full Body
+                        {card.serial} · {tr('Full Body', 'Full Body', '전신')}
                       </div>
                     </div>
                   </button>
@@ -197,11 +218,11 @@ export const PhotocardAlbum: React.FC<{
             <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
               {(
                 [
-                  ['ALL', `Semua (${trainees.length})`],
-                  ['UNLOCKED', `Terbuka (${count})`],
-                  ['K', 'K-Group'],
-                  ['J', 'J-Group'],
-                  ['G', 'G-Group'],
+                  ['ALL', tr(`Semua (${trainees.length})`, `All (${trainees.length})`, `전체 (${trainees.length})`)],
+                  ['UNLOCKED', tr(`Terbuka (${count})`, `Unlocked (${count})`, `획득 (${count})`)],
+                  ['K', tr('K-Group', 'K-Group', 'K-그룹')],
+                  ['J', tr('J-Group', 'J-Group', 'J-그룹')],
+                  ['G', tr('G-Group', 'G-Group', 'G-그룹')],
                 ] as [FilterMode, string][]
               ).map(([key, label]) => (
                 <button
@@ -222,13 +243,18 @@ export const PhotocardAlbum: React.FC<{
             {filteredTrainees.length === 0 ? (
               <div className="mx-auto my-8 max-w-md rounded-2xl border border-white/15 bg-white/5 p-6 text-center text-sm text-purple-200">
                 <Sparkles className="mx-auto mb-2 h-6 w-6 text-amber-300" />
-                Belum ada kartu Top 11 terbuka di filter ini. Selesaikan episode untuk membuka photocard peserta, atau pilih filter <strong>Semua ({trainees.length})</strong>!
+                {tr(
+                  `Belum ada kartu Top 11 terbuka di filter ini. Selesaikan episode untuk membuka photocard peserta, atau pilih filter Semua (${trainees.length})!`,
+                  `No Top 11 cards unlocked under this filter yet. Finish episodes to unlock photocards, or select All (${trainees.length})!`,
+                  `이 필터에는 아직 잠금 해제된 Top 11 카드가 없습니다. 에피소드를 완료해 포토카드를 획득하거나 전체 (${trainees.length}) 필터를 선택해 보세요!`
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
                 {filteredTrainees.map((t) => {
                   const unlocked = album[t.id];
                   const regionSpec = UNIFORM_BY_REGION[t.cat];
+                  const regionUniformName = localizeRegionUniformName(t.cat, regionSpec.uniformName, lang);
                   const cardSrc = photocardImageUrl(t.id, 'closeup');
 
                   const isUr = unlocked?.rarity === 'UR';
@@ -252,7 +278,7 @@ export const PhotocardAlbum: React.FC<{
                       className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
                     >
                       <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
-                        {unlocked ? LABEL[unlocked.rarity] : `Kelas ${t.grade}`}
+                        {unlocked ? LABEL[unlocked.rarity] : tr(`Kelas ${t.grade}`, `Grade ${t.grade}`, `${t.grade}반`)}
                       </span>
                       <span
                         className="absolute top-2.5 right-2.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black text-white border border-white/40"
@@ -264,7 +290,7 @@ export const PhotocardAlbum: React.FC<{
                       <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
                         <img
                           src={cardSrc}
-                          alt={`${t.name} - ${regionSpec.uniformName}`}
+                          alt={`${t.name} - ${regionUniformName}`}
                           loading="lazy"
                           referrerPolicy="no-referrer"
                           onError={() => setFallbackIds((prev) => ({ ...prev, [t.id]: true }))}
@@ -277,12 +303,16 @@ export const PhotocardAlbum: React.FC<{
                           {t.name}
                         </div>
                         <div className="truncate w-full text-[10px] font-semibold text-purple-200 mt-0.5">
-                          {t.country} · {t.pos}
+                          {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
                         </div>
                         <div className="truncate w-full font-mono-num text-[10px] font-extrabold text-amber-300 mt-0.5 tracking-wider">
                           {unlocked
-                            ? `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`
-                            : 'Full Body · Koleksi'}
+                            ? tr(
+                                `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`,
+                                `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`,
+                                `최고 ${unlocked.bestRank}위${unlocked.debut ? ' · 데뷔' : ''}`
+                              )
+                            : tr('Full Body · Koleksi', 'Full Body · Collection', '전신 · 컬렉션')}
                         </div>
                       </div>
                     </button>
@@ -299,7 +329,7 @@ export const PhotocardAlbum: React.FC<{
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Inspeksi Hologram Photocard"
+          aria-label={tr('Inspeksi Hologram Photocard', '3D Hologram Photocard Inspector', '3D 홀로그램 포토카드 보기')}
           className="fixed inset-0 z-90 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           onClick={() => setInspectItem(null)}
         >
@@ -309,14 +339,20 @@ export const PhotocardAlbum: React.FC<{
           >
             <div className="flex w-full items-center justify-between gap-4 text-xs font-bold text-pink-200">
               <span>
-                {inspectItem.type === 'uniform'
-                  ? inspectItem.card.edition
-                  : UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName}
+                {inspectItem.type === 'uniform' && localizedInspectUniform
+                  ? localizedInspectUniform.edition
+                  : inspectItem.type === 'trainee'
+                  ? localizeRegionUniformName(
+                      inspectItem.trainee.cat,
+                      UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName,
+                      lang
+                    )
+                  : ''}
               </span>
               <button
                 type="button"
                 onClick={() => setInspectItem(null)}
-                aria-label="Tutup kartu hologram"
+                aria-label={tr('Tutup kartu hologram', 'Close hologram card', '홀로그램 카드 닫기')}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-4 w-4" />
@@ -388,7 +424,7 @@ export const PhotocardAlbum: React.FC<{
                       ? LABEL[inspectItem.card.rarity]
                       : album[inspectItem.trainee.id]
                       ? LABEL[album[inspectItem.trainee.id].rarity]
-                      : `Kelas ${inspectItem.trainee.grade}`}
+                      : tr(`Kelas ${inspectItem.trainee.grade}`, `Grade ${inspectItem.trainee.grade}`, `${inspectItem.trainee.grade}반`)}
                   </div>
 
                   {/* Top-right serial/category tag */}
@@ -404,9 +440,15 @@ export const PhotocardAlbum: React.FC<{
                       {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
                     </div>
                     <div className="text-[11px] font-bold text-pink-200">
-                      {inspectItem.type === 'uniform'
-                        ? inspectItem.card.uniformName
-                        : UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName}
+                      {inspectItem.type === 'uniform' && localizedInspectUniform
+                        ? localizedInspectUniform.uniformName
+                        : inspectItem.type === 'trainee'
+                        ? localizeRegionUniformName(
+                            inspectItem.trainee.cat,
+                            UNIFORM_BY_REGION[inspectItem.trainee.cat].uniformName,
+                            lang
+                          )
+                        : ''}
                     </div>
                     <div className="mt-0.5 font-mono-num text-[10px] font-bold text-amber-300 tracking-wider">
                       {inspectItem.type === 'uniform'
@@ -439,20 +481,28 @@ export const PhotocardAlbum: React.FC<{
                       {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
                     </div>
                     <div className="text-xs font-bold text-pink-200">
-                      {inspectItem.type === 'uniform'
-                        ? inspectItem.card.edition
-                        : `${inspectItem.trainee.country} · ${inspectItem.trainee.pos}`}
+                      {inspectItem.type === 'uniform' && localizedInspectUniform
+                        ? localizedInspectUniform.edition
+                        : inspectItem.type === 'trainee'
+                        ? `${localizeCountry(inspectItem.trainee.country, lang)} · ${localizePos(inspectItem.trainee.pos, lang)}`
+                        : ''}
                     </div>
                   </div>
 
                   <p className="rounded-xl border border-white/15 bg-black/30 p-3 text-xs italic leading-relaxed text-purple-100">
-                    “{inspectItem.type === 'uniform' ? inspectItem.card.quote : inspectItem.trainee.bio}”
+                    “{inspectItem.type === 'uniform' && localizedInspectUniform
+                      ? localizedInspectUniform.quote
+                      : inspectItem.type === 'trainee'
+                      ? localizeBio(inspectItem.trainee, lang)
+                      : ''}”
                   </p>
 
                   <div className="w-full border-t border-white/15 pt-2.5 font-mono-num text-[10px] font-bold text-pink-200">
-                    {inspectItem.type === 'uniform'
-                      ? `${inspectItem.card.serial} · ${inspectItem.card.uniformName}`
-                      : `NPXI-${inspectItem.trainee.id} · Seragam Resmi National Producer : XI`}
+                    {inspectItem.type === 'uniform' && localizedInspectUniform
+                      ? `${localizedInspectUniform.serial} · ${localizedInspectUniform.uniformName}`
+                      : inspectItem.type === 'trainee'
+                      ? `NPXI-${inspectItem.trainee.id} · ${tr('Seragam Resmi National Producer : XI', 'Official National Producer : XI Uniform', 'National Producer : XI 공식 유니폼')}`
+                      : ''}
                   </div>
                 </div>
               </div>
@@ -469,11 +519,15 @@ export const PhotocardAlbum: React.FC<{
                 className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold"
               >
                 <RotateCw className="h-4 w-4" />
-                <span>{flipped ? 'Lihat Sisi Depan' : 'Putar Kartu'}</span>
+                <span>{flipped ? tr('Lihat Sisi Depan', 'View Front', '앞면 보기') : tr('Putar Kartu', 'Flip Card', '카드 뒤집기')}</span>
               </button>
             </div>
             <p className="text-[11px] font-medium text-white/65">
-              Gerakkan kursor atau usap kartu untuk melihat pantulan hologram 3D.
+              {tr(
+                'Gerakkan kursor atau usap kartu untuk melihat pantulan hologram 3D.',
+                'Move your cursor or swipe the card to inspect the 3D hologram shine.',
+                '커서를 움직이거나 카드를 문질러 3D 홀로그램 빛반사를 감상하세요.'
+              )}
             </p>
           </div>
         </div>

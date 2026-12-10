@@ -1,18 +1,29 @@
 import QRCode from 'qrcode';
 import { Trainee } from '../types/game';
+import { getLang, localeOf, tr } from '../i18n';
 
 export const GAME_PUBLIC_URL = 'https://nationalproducer.ai.studio';
 export const GAME_PUBLIC_LABEL = 'nationalproducer.ai.studio';
-export const SHARE_INVITE_TEXT =
-  'Rasakan sensasi menjadi National Producer dan menjadi saksi debutnya grup impianmu!';
+export function getShareInviteText(): string {
+  return tr(
+    'Rasakan sensasi menjadi National Producer dan menjadi saksi debutnya grup impianmu!',
+    'Experience being a National Producer and witness the debut of your dream group!',
+    '국민 프로듀서가 되어 나만의 드림 그룹 데뷔의 순간을 함께하세요!'
+  );
+}
 
 export function formatDebutHeadline(date = new Date()): string {
-  const formatted = date.toLocaleDateString('en-US', {
+  const lang = getLang();
+  const formatted = date.toLocaleDateString(localeOf(lang), {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
   });
-  return `On ${formatted}, debuted from National Producer XI`;
+  return tr(
+    `Pada ${formatted}, resmi debut dari National Producer XI`,
+    `On ${formatted}, debuted from National Producer XI`,
+    `${formatted}, National Producer XI 최종 데뷔`
+  );
 }
 
 const load = (src: string) =>
@@ -261,28 +272,40 @@ export async function drawResultCard(
     c.textAlign = 'left';
     const tx = px + 42 + 24;
     c.fillStyle = '#F5D67B';
-    c.font = '800 17px "Plus Jakarta Sans", sans-serif';
-    c.fillText('BIAS PRODUCER', tx, py + 30);
+    c.font = '800 17px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+    c.fillText(tr('BIAS PRODUCER', 'PRODUCER BIAS', '프로듀서 최애'), tx, py + 30);
     c.fillStyle = '#FFFFFF';
-    c.font = '800 34px "Outfit", sans-serif';
+    c.font = '800 34px "Outfit", "Noto Sans KR", sans-serif';
     c.fillText(bias.name, tx, py + 66, 400);
     c.fillStyle = rank <= 11 ? '#FFD54A' : '#FDA4AF';
-    c.font = '800 21px "Plus Jakarta Sans", sans-serif';
-    c.fillText(rank <= 11 ? `DEBUT · PERINGKAT #${rank}` : `PERINGKAT #${rank}`, tx, py + 97, 400);
+    c.font = '800 21px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+    c.fillText(
+      rank <= 11
+        ? tr(`DEBUT · PERINGKAT #${rank}`, `DEBUT · RANK #${rank}`, `데뷔 확정 · ${rank}위`)
+        : tr(`PERINGKAT #${rank}`, `RANK #${rank}`, `최종 ${rank}위`),
+      tx,
+      py + 97,
+      400
+    );
 
     // perjalanan kelas
     const jx = 64 + 952 - 28;
     c.textAlign = 'right';
     c.fillStyle = '#C9B7E8';
-    c.font = '700 16px "Plus Jakarta Sans", sans-serif';
-    c.fillText('PERJALANAN KELAS', jx, py + 30);
+    c.font = '700 16px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+    c.fillText(tr('PERJALANAN KELAS', 'CLASS JOURNEY', '클래스 여정'), jx, py + 30);
     c.fillStyle = '#FFFFFF';
     c.font = '700 38px "Cinzel", "Outfit", serif';
     c.fillText(classJourney(bias), jx, py + 70, 320);
     if (extras.challengeLabel) {
       c.fillStyle = extras.challengeSuccess ? '#86EFAC' : '#FCA5A5';
-      c.font = '800 17px "Plus Jakarta Sans", sans-serif';
-      c.fillText(`${extras.challengeSuccess ? '✔' : '✖'} Tantangan ${extras.challengeLabel}`, jx, py + 98, 330);
+      c.font = '800 17px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+      c.fillText(
+        `${extras.challengeSuccess ? '✔' : '✖'} ${tr('Tantangan', 'Challenge', '챌린지')} ${extras.challengeLabel}`,
+        jx,
+        py + 98,
+        330
+      );
     }
     c.restore();
   }
@@ -332,12 +355,13 @@ export async function drawResultCard(
   const maxTextW = qrBoxX - textX - 32;
 
   c.fillStyle = '#F5D67B';
-  c.font = '800 18px "Plus Jakarta Sans", sans-serif';
-  c.fillText('AYO IKUT BERMAIN', textX, cardY + 46);
+  c.font = '800 18px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+  c.fillText(tr('AYO IKUT BERMAIN', 'JOIN THE STAGE', '지금 바로 플레이'), textX, cardY + 46);
 
   c.fillStyle = '#FFFFFF';
-  c.font = '700 26px "Plus Jakarta Sans", sans-serif';
-  drawWrappedText(c, SHARE_INVITE_TEXT, textX, cardY + 84, maxTextW, 35);
+  c.font = '700 26px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+  const inviteText = getShareInviteText();
+  drawWrappedText(c, inviteText, textX, cardY + 84, maxTextW, 35);
 
   c.fillStyle = '#FFD54A';
   c.font = '800 28px "Outfit", sans-serif';
@@ -365,7 +389,7 @@ export async function shareResultCard(
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) return;
   const file = new File([blob], 'national-producer-debut.png', { type: 'image/png' });
-  const shareText = `${SHARE_INVITE_TEXT} ${GAME_PUBLIC_URL}`;
+  const shareText = `${getShareInviteText()} ${GAME_PUBLIC_URL}`;
 
   if (navigator.canShare?.({ files: [file] })) {
     try {

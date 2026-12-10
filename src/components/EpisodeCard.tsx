@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { EpisodePhase } from '../types/game';
+import { useLanguage } from '../i18n';
 
 export const EPISODE_INFO: Record<EpisodePhase, { n: number; title: string; sub: string }> = {
   AUDITION: { n: 1, title: 'Audisi', sub: 'Mimpi 96 peserta dimulai dari sini.' },
@@ -9,6 +10,37 @@ export const EPISODE_INFO: Record<EpisodePhase, { n: number; title: string; sub:
   CONCEPT: { n: 5, title: 'Concept Evaluation', sub: 'Tersisa 22 finalis. Tim terbaik membawa pulang 130.000 poin.' },
   COMEBACK: { n: 6, title: 'Special Comeback', sub: 'Pintu belum tertutup. Dua orang akan kembali.' },
   FINAL: { n: 7, title: 'Debut Evaluation', sub: '24 finalis. 11 kursi debut.' },
+};
+
+const EP_LOC: Record<EpisodePhase, { title: [string, string]; sub: [string, string] }> = {
+  AUDITION: {
+    title: ['Audition', '오디션'],
+    sub: ['The dreams of 96 trainees begin here.', '96명 연습생의 꿈이 지금 여기서 시작됩니다.'],
+  },
+  THEME: {
+    title: ['Theme Song Evaluation', '테마송 평가'],
+    sub: ['Who deserves to be the PICK THE XI Center?', 'PICK THE XI의 영광스러운 센터는 누가 될까요?'],
+  },
+  BATTLE: {
+    title: ['Group Battle', '그룹 배틀'],
+    sub: ['96 trainees enter—only 66 survive.', '96명 중 단 66명만이 살아남습니다.'],
+  },
+  POSITION: {
+    title: ['Position Evaluation', '포지션 평가'],
+    sub: ['33 seats. No one is safe.', '단 33석. 누구도 안심할 수 없습니다.'],
+  },
+  CONCEPT: {
+    title: ['Concept Evaluation', '콘셉트 평가'],
+    sub: ['22 finalists remain. The top team claims 130,000 pts.', '남은 파이널리스트는 22명. 1위 팀은 130,000점을 획득합니다.'],
+  },
+  COMEBACK: {
+    title: ['Special Comeback', '스페셜 컴백'],
+    sub: ['The door isn’t closed yet. Two will return.', '문은 아직 닫히지 않았습니다. 두 명이 다시 돌아옵니다.'],
+  },
+  FINAL: {
+    title: ['Debut Evaluation', '파이널 데뷔 평가'],
+    sub: ['24 finalists. 11 debut seats.', '24명의 파이널리스트. 단 11개의 데뷔석.'],
+  },
 };
 
 const CSS = `
@@ -25,20 +57,25 @@ const CSS = `
 
 /** Kartu judul tiap masuk episode baru. Otomatis tertutup, bisa disentuh untuk lewati. */
 export const EpisodeCard: React.FC<{ phase: EpisodePhase; onDone: () => void }> = ({ phase, onDone }) => {
+  const { lang, tr } = useLanguage();
   const info = EPISODE_INFO[phase];
   useEffect(() => {
     const id = setTimeout(onDone, 3200);
     return () => clearTimeout(id);
   }, [onDone]);
   if (!info) return null;
+  const loc = EP_LOC[phase];
+  const title = lang === 'id' ? info.title : lang === 'en' ? loc.title[0] : loc.title[1];
+  const sub = lang === 'id' ? info.sub : lang === 'en' ? loc.sub[0] : loc.sub[1];
+
   return (
-    <div className="epc" role="dialog" aria-label={`Episode ${info.n}`} onClick={onDone}>
+    <div className="epc" role="dialog" aria-label={tr(`Episode ${info.n}`, `Episode ${info.n}`, `${info.n}화`)} onClick={onDone}>
       <style>{CSS}</style>
-      <small>EPISODE</small>
+      <small>{tr('EPISODE', 'EPISODE', 'EPISODE')}</small>
       <b>{info.n}</b>
       <i />
-      <h2>{info.title}</h2>
-      <p style={{ animationName: 'epc-pop', opacity: 1 }}>{info.sub}</p>
+      <h2>{title}</h2>
+      <p style={{ animationName: 'epc-pop', opacity: 1 }}>{sub}</p>
     </div>
   );
 };

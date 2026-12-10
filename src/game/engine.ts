@@ -18,6 +18,7 @@ import {
   PositionCategory,
   Trainee,
 } from '../types/game';
+import { getLang, localeOf, tr } from '../i18n';
 
 export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
   return {
@@ -163,21 +164,43 @@ export function evaluateAuditionGrade(
   if (!b) throw new Error('Bias not found');
 
   let idx = GRADES_ORDER.indexOf(b.grade);
-  let msg = `Audisi grup ${b.name} selesai dengan akurasi ${Math.round(acc * 100)}%!`;
+  const pct = Math.round(acc * 100);
+  const numStr = rScore.toLocaleString(localeOf(getLang()));
+  let msg = tr(
+    `Audisi grup ${b.name} selesai dengan akurasi ${pct}%!`,
+    `${b.name}'s group audition finished with ${pct}% accuracy!`,
+    `${b.name}님의 그룹 오디션이 정확도 ${pct}%로 마무리되었습니다!`
+  );
   if (acc >= 0.8 && idx > 0) {
     idx--;
     setGrade(b, GRADES_ORDER[idx]);
-    msg = `Luar biasa! Performa audisi ${b.name} (${Math.round(acc * 100)}%) menaikkan kelasnya ke Kelas ${b.grade}!`;
+    msg = tr(
+      `Luar biasa! Performa audisi ${b.name} (${pct}%) menaikkan kelasnya ke Kelas ${b.grade}!`,
+      `Incredible! ${b.name}'s audition performance (${pct}%) promoted her to Class ${b.grade}!`,
+      `대단해요! ${b.name}님의 오디션 무대(${pct}%)로 ${b.grade}클래스로 승급했습니다!`
+    );
   } else if (acc < 0.45 && idx < 4) {
     idx++;
     setGrade(b, GRADES_ORDER[idx]);
-    msg = `Ada kesalahan koreografi (${Math.round(acc * 100)}%), mentor menempatkan ${b.name} di Kelas ${b.grade}.`;
+    msg = tr(
+      `Ada kesalahan koreografi (${pct}%), mentor menempatkan ${b.name} di Kelas ${b.grade}.`,
+      `A few choreography slips (${pct}%) led mentors to place ${b.name} in Class ${b.grade}.`,
+      `안무 실수(${pct}%)로 인해 멘토진이 ${b.name}님을 ${b.grade}클래스에 배정했습니다.`
+    );
   } else if (idx === 0 && rng() < 0.25) {
     idx = 1;
     setGrade(b, 'B');
-    msg = `Mentor menilai vokal live ${b.name} masih bisa dipoles—masuk Kelas B!`;
+    msg = tr(
+      `Mentor menilai vokal live ${b.name} masih bisa dipoles—masuk Kelas B!`,
+      `Mentors felt ${b.name}'s live vocals still need polish—placed in Class B!`,
+      `멘토진이 ${b.name}님의 라이브 보컬에 보완이 필요하다고 판단해 B클래스로 배정했습니다!`
+    );
   } else {
-    msg = `Evaluasi audisi ${b.name} (${rScore.toLocaleString('id-ID')} pts) menetapkan penempatan awal di Kelas ${b.grade}!`;
+    msg = tr(
+      `Evaluasi audisi ${b.name} (${numStr} pts) menetapkan penempatan awal di Kelas ${b.grade}!`,
+      `${b.name}'s audition (${numStr} pts) earned an initial placement in Class ${b.grade}!`,
+      `${b.name}님의 오디션(${numStr}점) 결과 초기 등급이 ${b.grade}클래스로 결정되었습니다!`
+    );
   }
   b.oldGrade = b.grade;
 
@@ -273,7 +296,11 @@ export function evaluateThemeSongEp2(
   const center = contenders[0] ?? scored[0].t;
 
   const twists = [
-    `Skor tertinggi tiap grup: ${contenders.map((t) => t.name).join(', ')}. Mereka bertarung gunting-batu-kertas untuk jadi Center!`,
+    tr(
+      `Skor tertinggi tiap grup: ${contenders.map((t) => t.name).join(', ')}. Mereka bertarung gunting-batu-kertas untuk jadi Center!`,
+      `Top scorer from each group: ${contenders.map((t) => t.name).join(', ')}. They duel in Rock-Paper-Scissors for Center!`,
+      `각 그룹 최고 득점자: ${contenders.map((t) => t.name).join(', ')}. 센터 자리를 두고 가위바위보 대결을 펼칩니다!`
+    ),
   ];
 
   // Re-order list by points quietly for internal tracking (belum ditampilkan ke player sampai Ep 3)
@@ -311,7 +338,10 @@ export function applyThemeCenter(
     if (!bonus) return;
     t.bonusPoints = (t.bonusPoints ?? 0) + bonus;
     t.points += bonus;
-    t.lastEvent = t.id === winnerId ? 'CENTER PICK THE XI (+1.000)' : 'FINALIS CENTER (+500)';
+    t.lastEvent =
+      t.id === winnerId
+        ? tr('CENTER PICK THE XI (+1.000)', 'PICK THE XI CENTER (+1,000)', 'PICK THE XI 센터 (+1,000)')
+        : tr('FINALIS CENTER (+500)', 'CENTER FINALIST (+500)', '센터 후보 (+500)');
   });
   const w = list.find((t) => t.id === winnerId);
   return {
@@ -320,7 +350,11 @@ export function applyThemeCenter(
       ...state,
       ep2CenterId: winnerId,
       twists: [
-        `CENTER THEME SONG PICK THE XI: ${w?.name ?? '-'} menang gunting-batu-kertas dan mendapat +1.000 poin! Dua finalis lain mendapat +500.`,
+        tr(
+          `CENTER THEME SONG PICK THE XI: ${w?.name ?? '-'} menang gunting-batu-kertas dan mendapat +1.000 poin! Dua finalis lain mendapat +500.`,
+          `PICK THE XI THEME SONG CENTER: ${w?.name ?? '-'} won Rock-Paper-Scissors and earned +1,000 points! The two finalists earned +500.`,
+          `테마송 PICK THE XI 센터: ${w?.name ?? '-'}님이 가위바위보에서 승리해 +1,000점을 획득했습니다! 다른 두 후보는 +500점을 받았습니다.`
+        ),
       ],
     },
   };
@@ -606,8 +640,16 @@ export function generateEp5TeamsAndBracket(
       fit: s.fit,
       isPlayer: isMe,
       name: isMe
-        ? `Tim ${s.title.replace('XI: ', '')} (KAMU)`
-        : `Tim ${s.title.replace('XI: ', '')} (RIVAL)`,
+        ? tr(
+            `Tim ${s.title.replace('XI: ', '')} (KAMU)`,
+            `Team ${s.title.replace('XI: ', '')} (YOU)`,
+            `${s.title.replace('XI: ', '')} 팀 (내 팀)`
+          )
+        : tr(
+            `Tim ${s.title.replace('XI: ', '')} (RIVAL)`,
+            `Team ${s.title.replace('XI: ', '')} (RIVAL)`,
+            `${s.title.replace('XI: ', '')} 팀 (라이벌)`
+          ),
       members: isMe ? myFullTeam : rivals[nextRival++],
       score: 0,
       wonFinal: false,
@@ -699,10 +741,16 @@ function balanceSupportSurvival(
       s.points = newPts;
       s.playerPoints = Math.max(0, (s.playerPoints || 0) - diff);
       if (!s.lastEvent) {
-        s.lastEvent = rng() < 0.5 ? 'MINIM SCREEN TIME' : 'SALAH PART LIVE';
+        s.lastEvent = rng() < 0.5
+          ? tr('MINIM SCREEN TIME', 'LOW SCREEN TIME', '분량 실종')
+          : tr('SALAH PART LIVE', 'LIVE PART MISTAKE', '라이브 파트 실수');
       }
       twists.push(
-        `${s.name} kurang disorot kamera siaran dan kehilangan suara di detik akhir.`
+        tr(
+          `${s.name} kurang disorot kamera siaran dan kehilangan suara di detik akhir.`,
+          `${s.name} received almost no broadcast screen time and lost votes at the final cutoff.`,
+          `${s.name}님이 방송 분량을 거의 받지 못해 막판 득표가 급락했습니다.`
+        )
       );
     });
   } else if (survIds.length === 0 && elimIds.length >= 2) {
@@ -727,9 +775,13 @@ function balanceSupportSurvival(
       const gain = Math.max(0, newPts - s.points);
       s.points = newPts;
       s.playerPoints = (s.playerPoints || 0) + gain;
-      s.lastEvent = 'FANCAM VIRAL';
+      s.lastEvent = tr('FANCAM VIRAL', 'VIRAL FANCAM', '직캠 바이럴');
       twists.unshift(
-        `${s.name} mendadak viral lewat fancam individu dan selamat!`
+        tr(
+          `${s.name} mendadak viral lewat fancam individu dan selamat!`,
+          `${s.name} suddenly went viral with an individual fancam and survived!`,
+          `${s.name}님의 개인 직캠이 갑작스레 역주행하며 극적으로 생존했습니다!`
+        )
       );
     });
   }
@@ -755,72 +807,105 @@ function generateEpisodeDramaEvents(
   const candidates = shuffleWithRng(pool.filter((t) => t.id !== biasId), rng);
   const templates = [
     {
-      title: 'Fancam Ending Fairy Viral',
+      title: tr('Fancam Ending Fairy Viral', 'Viral Ending Fairy Fancam', '엔딩 요정 직캠 바이럴'),
       delta: 1450,
-      badge: 'ENDING FAIRY VIRAL',
+      badge: tr('ENDING FAIRY VIRAL', 'VIRAL ENDING FAIRY', '엔딩 요정 바이럴'),
       makeDetail: (name: string) =>
-        `Tatapan akhir ${name} di kamera live trending #1 semalaman dan melonjakkan voting.`,
+        tr(
+          `Tatapan akhir ${name} di kamera live trending #1 semalaman dan melonjakkan voting.`,
+          `${name}'s final camera gaze trended #1 overnight and sent her votes soaring.`,
+          `생방송 카메라를 향한 ${name}님의 엔딩 눈빛이 밤새 실시간 1위에 오르며 투표수가 급등했습니다.`
+        ),
     },
     {
-      title: 'Voice Crack di Nada Tinggi',
+      title: tr('Voice Crack di Nada Tinggi', 'Voice Crack on High Note', '고음 파트 음 이탈'),
       delta: -780,
-      badge: 'VOICE CRACK',
+      badge: tr('VOICE CRACK', 'VOICE CRACK', '음 이탈'),
       makeDetail: (name: string) =>
-        `Suara ${name} pecah saat mencapai nada tinggi klimaks lagu.`,
+        tr(
+          `Suara ${name} pecah saat mencapai nada tinggi klimaks lagu.`,
+          `${name}'s voice cracked right on the song's climax high note.`,
+          `${name}님이 곡의 클라이맥스 고음 구간에서 아쉽게 음 이탈을 냈습니다.`
+        ),
     },
     {
-      title: 'In-Ear Monitor Mati Saat Live',
+      title: tr('In-Ear Monitor Mati Saat Live', 'In-Ear Monitor Cutout Live', '생방송 인이어 고장 대처'),
       delta: 1120,
-      badge: 'PROFESIONAL LIVE',
+      badge: tr('PROFESIONAL LIVE', 'PRO LIVE SAVE', '프로페셔널 라이브'),
       makeDetail: (name: string) =>
-        `Meski monitor telinga bermasalah, ${name} tetap bernyanyi stabil dan dipuji mentor.`,
+        tr(
+          `Meski monitor telinga bermasalah, ${name} tetap bernyanyi stabil dan dipuji mentor.`,
+          `Even with failing in-ear monitors, ${name} stayed pitch-perfect and earned mentor praise.`,
+          `인이어가 꺼지는 돌발 상황에도 ${name}님이 흔들리지 않고 라이브를 소화해 멘토들의 극찬을 받았습니다.`
+        ),
     },
     {
-      title: 'Angel Edit Latihan Tengah Malam',
+      title: tr('Angel Edit Latihan Tengah Malam', 'Midnight Practice Angel Edit', '새벽 연습 천사 편집'),
       delta: 1250,
-      badge: 'ANGEL EDIT',
+      badge: tr('ANGEL EDIT', 'ANGEL EDIT', '천사 편집'),
       makeDetail: (name: string) =>
-        `Momen ${name} sabar mengajari rekan Kelas F hingga subuh mengundang simpati pemirsa.`,
+        tr(
+          `Momen ${name} sabar mengajari rekan Kelas F hingga subuh mengundang simpati pemirsa.`,
+          `${name} patiently coaching Class F teammates until dawn won massive viewer sympathy.`,
+          `${name}님이 새벽까지 F클래스 동료를 다정히 도와준 장면이 방송되어 시청자들의 큰 호감을 샀습니다.`
+        ),
     },
     {
-      title: 'Konflik Pembagian Part Lagu',
+      title: tr('Konflik Pembagian Part Lagu', 'Part Distribution Tension', '파트 분배 갈등'),
       delta: -620,
-      badge: 'KONFLIK PART',
+      badge: tr('KONFLIK PART', 'PART CONFLICT', '파트 갈등'),
       makeDetail: (name: string) =>
-        `Ketegangan ${name} saat rebutan part utama terekam kamera dan memicu perdebatan fans.`,
+        tr(
+          `Ketegangan ${name} saat rebutan part utama terekam kamera dan memicu perdebatan fans.`,
+          `Tension involving ${name} over the main part was caught on camera and sparked fan debates.`,
+          `메인 파트를 두고 ${name}님이 겪은 신경전이 카메라에 잡혀 팬들 사이에 논쟁이 일었습니다.`
+        ),
     },
     {
-      title: 'Salah Blocking Kamera Utama',
+      title: tr('Salah Blocking Kamera Utama', 'Main Camera Blocking Slip', '메인 카메라 동선 실수'),
       delta: -540,
-      badge: 'SALAH BLOCKING',
+      badge: tr('SALAH BLOCKING', 'BLOCKING SLIP', '동선 실수'),
       makeDetail: (name: string) =>
-        `${name} sempat salah posisi formasi saat transisi kamera crane.`,
+        tr(
+          `${name} sempat salah posisi formasi saat transisi kamera crane.`,
+          `${name} briefly missed her formation mark during a sweeping crane camera transition.`,
+          `${name}님이 크레인 카메라 전환 타이밍에 동선 위치를 잠시 놓쳤습니다.`
+        ),
     },
     {
-      title: 'Freestyle Dance / Rap Kejutan',
+      title: tr('Freestyle Dance / Rap Kejutan', 'Surprise Freestyle Stage', '깜짝 프리스타일 퍼포먼스'),
       delta: 980,
-      badge: 'KEJUTAN PANGGUNG',
+      badge: tr('KEJUTAN PANGGUNG', 'STAGE SURPRISE', '무대 깜짝 애드리브'),
       makeDetail: (name: string) =>
-        `Improvisasi mendadak ${name} membuat studio bersorak riuh.`,
+        tr(
+          `Improvisasi mendadak ${name} membuat studio bersorak riuh.`,
+          `${name}'s spontaneous improvisation brought the entire studio crowd to its feet.`,
+          `${name}님의 즉흥 프리스타일 애드리브에 현장 스튜디오가 환호로 가득 찼습니다.`
+        ),
     },
     {
-      title: 'Terlambat Panggilan Gladi Resik',
+      title: tr('Terlambat Panggilan Gladi Resik', 'Late for Dress Rehearsal', '리허설 지각'),
       delta: -450,
-      badge: 'TEGURAN MENTOR',
+      badge: tr('TEGURAN MENTOR', 'MENTOR WARNING', '멘토 경고'),
       makeDetail: (name: string) =>
-        `${name} mendapat pengurangan poin disiplin karena terlambat hadir ke backstage.`,
+        tr(
+          `${name} mendapat pengurangan poin disiplin karena terlambat hadir ke backstage.`,
+          `${name} received a discipline penalty for arriving late to backstage rehearsal.`,
+          `${name}님이 리허설 콜 타임에 늦어 태도 점수 감점을 받았습니다.`
+        ),
     },
   ];
 
   const events: DramaEvent[] = [];
   const twists: string[] = [];
+  const loc = localeOf(getLang());
 
   for (let i = 0; i < templates.length && i < candidates.length; i++) {
     const tpl = templates[i];
     const target = candidates[i];
     target.points = Math.max(200, target.points + tpl.delta);
     target.lastEvent = tpl.badge;
-    const sign = tpl.delta >= 0 ? `+${tpl.delta.toLocaleString('id-ID')}` : `${tpl.delta.toLocaleString('id-ID')}`;
+    const sign = tpl.delta >= 0 ? `+${tpl.delta.toLocaleString(loc)}` : `${tpl.delta.toLocaleString(loc)}`;
     const detail = tpl.makeDetail(target.name);
     events.push({
       id: `dr-${i}-${target.id}`,
@@ -1212,7 +1297,11 @@ export function calculateEpisode4PositionResults(
       tm.mvpId = groupWinner.id;
       groupWinner.points += 5000;
       groupWinner.bonusPoints = (groupWinner.bonusPoints ?? 0) + 5000;
-      groupWinner.lastEvent = `#1 GRUP ${tm.pos.toUpperCase()} (+5.000)`;
+      groupWinner.lastEvent = tr(
+        `#1 GRUP ${tm.pos.toUpperCase()} (+5.000)`,
+        `#1 ${tm.pos.toUpperCase()} GROUP (+5,000)`,
+        `${tm.pos.toUpperCase()} 그룹 1위 (+5,000)`
+      );
     }
   });
 
@@ -1230,7 +1319,11 @@ export function calculateEpisode4PositionResults(
     if (catKing) {
       catKing.points += 100000;
       catKing.bonusPoints = (catKing.bonusPoints ?? 0) + 100000;
-      catKing.lastEvent = `JUARA #1 ${pos.toUpperCase()} (+100.000)`;
+      catKing.lastEvent = tr(
+        `JUARA #1 ${pos.toUpperCase()} (+100.000)`,
+        `#1 OVERALL ${pos.toUpperCase()} (+100,000)`,
+        `${pos.toUpperCase()} 전체 1위 (+100,000)`
+      );
     }
   });
 
@@ -1261,28 +1354,40 @@ export function calculateEpisode4PositionResults(
   if (state.ep3AngelEdit) {
     drama.events.unshift({
       id: `angel-edit-${b.id}`,
-      title: 'Angel Edit: Simpati Pemirsa',
-      detail: `Momen ${b.name} membimbing rekan timnya semalaman menyentuh hati penonton (+550 Poin Angel Edit).`,
+      title: tr('Angel Edit: Simpati Pemirsa', 'Angel Edit: Viewer Sympathy', '천사 편집: 시청자 감동'),
+      detail: tr(
+        `Momen ${b.name} membimbing rekan timnya semalaman menyentuh hati penonton (+550 Poin Angel Edit).`,
+        `${b.name} coaching her teammates overnight deeply touched viewers (+550 Angel Edit Pts).`,
+        `${b.name}님이 밤새 팀원을 도와준 모습이 시청자들의 마음을 울렸습니다 (+550 천사 편집 점수).`
+      ),
       impact: '+550 pts',
       traineeId: b.id,
       delta: 550,
     });
-    if (!b.lastEvent) b.lastEvent = 'ANGEL EDIT (+550)';
+    if (!b.lastEvent) b.lastEvent = tr('ANGEL EDIT (+550)', 'ANGEL EDIT (+550)', '천사 편집 (+550)');
   } else if (state.ep3EvilEdit) {
     const backlash = -350;
     b.points = Math.max(100, b.points + backlash);
     drama.events.unshift({
       id: `evil-edit-${b.id}`,
-      title: 'Kontroversi Evil Edit Ruang Latihan',
-      detail: `Cuplikan ${b.name} bersikap keras memicu debat panas di forum netizen, namun sorotan panggungnya tetap viral.`,
-      impact: '-350 vote · Viral',
+      title: tr('Kontroversi Evil Edit Ruang Latihan', 'Practice Room Evil Edit Controversy', '연습실 악마의 편집 논란'),
+      detail: tr(
+        `Cuplikan ${b.name} bersikap keras memicu debat panas di forum netizen, namun sorotan panggungnya tetap viral.`,
+        `Clips of ${b.name} being strict sparked heated netizen debate, yet her stage spotlight went viral.`,
+        `${b.name}님의 엄격한 모습이 악마의 편집으로 논란이 되었지만 무대 화제성은 폭발했습니다.`
+      ),
+      impact: tr('-350 vote · Viral', '-350 votes · Viral', '-350표 · 화제성 폭발'),
       traineeId: b.id,
       delta: backlash,
     });
-    if (!b.lastEvent) b.lastEvent = 'EVIL EDIT VIRAL';
+    if (!b.lastEvent) b.lastEvent = tr('EVIL EDIT VIRAL', 'VIRAL EVIL EDIT', '악마의 편집 바이럴');
   }
   drama.twists.unshift(
-    `JUARA #1 KATEGORI (+100.000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`
+    tr(
+      `JUARA #1 KATEGORI (+100.000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`,
+      `#1 CATEGORY CHAMPIONS (+100,000): Vocal ${catBest.Vocal.name}, Dance ${catBest.Dance.name}, Rap ${catBest.Rap.name}!`,
+      `포지션별 전체 1위 (+100,000): 보컬 ${catBest.Vocal.name}, 댄스 ${catBest.Dance.name}, 랩 ${catBest.Rap.name}!`
+    )
   );
 
   const sortedSurv = surv.sort((a, c) => c.points - a.points);
@@ -1394,9 +1499,9 @@ export function calculateEpisode5ConceptResults(
     m.bonusPoints = (m.bonusPoints ?? 0) + bonus;
     if (idx === 0) {
       winTeam.mvpName = m.name;
-      m.lastEvent = 'CONCEPT #1 (+50.000)';
+      m.lastEvent = tr('CONCEPT #1 (+50.000)', 'CONCEPT #1 (+50,000)', '콘셉트 1위 (+50,000)');
     } else {
-      m.lastEvent = 'TIM #1 (+20.000)';
+      m.lastEvent = tr('TIM #1 (+20.000)', 'TEAM #1 (+20,000)', '팀 1위 (+20,000)');
     }
   });
 
@@ -1430,7 +1535,11 @@ export function calculateEpisode5ConceptResults(
 
   const drama = generateEpisodeDramaEvents(surv, b.id, rng);
   drama.twists.unshift(
-    `TIM KONSEP #1 (${winTeam.name}): Total 130.000 pts! ${winTeam.mvpName} raih +50.000 & anggota lainnya +20.000!`
+    tr(
+      `TIM KONSEP #1 (${winTeam.name}): Total 130.000 pts! ${winTeam.mvpName} raih +50.000 & anggota lainnya +20.000!`,
+      `#1 CONCEPT TEAM (${winTeam.name}): Total 130,000 pts! ${winTeam.mvpName} earns +50,000 & teammates +20,000!`,
+      `콘셉트 1위 팀 (${winTeam.name}): 총 130,000점 베네핏! ${winTeam.mvpName} +50,000점, 팀원 각 +20,000점!`
+    )
   );
 
   const sortedSurv = surv.sort((a, c) => c.points - a.points);
@@ -1593,14 +1702,14 @@ export function calculateEpisode7FinalResults(
     if (!m) return;
     m.points += 20000;
     m.bonusPoints = (m.bonusPoints ?? 0) + 20000;
-    m.lastEvent = 'LAGU PERINGKAT 1 (+20.000)';
+    m.lastEvent = tr('LAGU PERINGKAT 1 (+20.000)', '#1 SONG (+20,000)', '1위 곡 보너스 (+20,000)');
   });
   nextTeams.forEach((tm) => {
     const m = surv.find((t) => t.id === tm.liveBoard!.topMemberId);
     if (!m) return;
     m.points += 5000;
     m.bonusPoints = (m.bonusPoints ?? 0) + 5000;
-    m.lastEvent = (m.lastEvent ? m.lastEvent + ' · ' : '') + 'VOTE TERTINGGI LAGU (+5.000)';
+    m.lastEvent = (m.lastEvent ? m.lastEvent + ' · ' : '') + tr('VOTE TERTINGGI LAGU (+5.000)', 'SONG TOP VOTE (+5,000)', '곡 최다 득표 (+5,000)');
     if (tm === winT) tm.mvpName = m.name;
   });
 

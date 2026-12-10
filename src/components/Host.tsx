@@ -14,9 +14,9 @@ const CSS = `
 type Look = { hair: string; suit: string; prop: 'mic' | 'book' | 'clap' | 'note' };
 
 function lookFor(speaker: string): Look {
-  if (/MC|National Producer/i.test(speaker)) return { hair: '#2b1d16', suit: '#26345e', prop: 'mic' };
-  if (/Narator/i.test(speaker)) return { hair: '#5a3550', suit: '#7a4fb5', prop: 'book' };
-  if (/Sutradara|Produser/i.test(speaker)) return { hair: '#1c1c24', suit: '#33333d', prop: 'clap' };
+  if (/MC|National Producer|케니/i.test(speaker)) return { hair: '#2b1d16', suit: '#26345e', prop: 'mic' };
+  if (/Narator|Narrator|내레이터/i.test(speaker)) return { hair: '#5a3550', suit: '#7a4fb5', prop: 'book' };
+  if (/Sutradara|Produser|Director|Producer|감독|프로듀서/i.test(speaker)) return { hair: '#1c1c24', suit: '#33333d', prop: 'clap' };
   return { hair: '#6b3f22', suit: '#6e3283', prop: 'note' }; // mentor, pelatih, dan kejadian asrama
 }
 

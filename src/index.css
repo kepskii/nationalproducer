@@ -39,8 +39,8 @@
 
 @layer base {
   :root {
-    --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Outfit", "Plus Jakarta Sans", "Noto Sans KR", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
   }
 

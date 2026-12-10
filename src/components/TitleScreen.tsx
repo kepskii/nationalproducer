@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { BADGE_CATALOG } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
 import { Maximize, Volume2, VolumeX } from 'lucide-react';
+import { LanguageSwitcher, useLanguage } from '../i18n';
+import { localizeChallenge } from '../i18n/gameData';
 
 // Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]
 const SPARKS: [number, number, number, number][] = [
@@ -19,6 +21,7 @@ const CSS = `
 .lp-glint{position:absolute;left:-30%;top:4%;width:160%;height:34%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
  background:linear-gradient(100deg,transparent 40%,#fff6d8aa 50%,transparent 60%);background-size:260% 100%;animation:lp-glint 7s ease-in-out 1.2s infinite}
 .lp-spark{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9a8 40%,transparent 70%);animation:lp-tw 3.4s ease-in-out infinite;pointer-events:none}
+.lp-lang{position:absolute;left:3%;top:1.6%;z-index:3}
 .lp-tools{position:absolute;right:3%;top:1.6%;z-index:3;display:flex;gap:8px}
 .lp-panel{box-sizing:border-box;position:relative;z-index:2;width:var(--w);margin-top:calc(var(--w) * -.19);padding:0 clamp(14px,5vw,30px) 22px;display:flex;flex-direction:column;gap:9px;
  background:linear-gradient(180deg,transparent,#221c32 22px)}
@@ -78,6 +81,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onToggleMute,
   onResetGame,
 }) => {
+  const { tr } = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
 
   const toggleFullscreen = () => {
@@ -93,6 +97,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   const d = (n: number): React.CSSProperties => ({ animationDelay: `${0.25 + n * 0.09}s` });
+  const locChallenge = activeChallenge ? localizeChallenge(activeChallenge) : undefined;
 
   return (
     <div className="lp">
@@ -105,13 +110,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {SPARKS.map(([x, y, sz, dl], i) => (
           <span key={i} className="lp-spark" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: sz, height: sz, animationDelay: `${dl}s` }} />
         ))}
+        <div className="lp-lang">
+          <LanguageSwitcher variant="title" />
+        </div>
         <div className="lp-tools">
           {onToggleMute && (
             <button
               type="button"
               tabIndex={-1}
               className="lp-glass lp-round"
-              aria-label={muted ? 'Aktifkan suara' : 'Bisukan suara'}
+              aria-label={muted ? tr('Aktifkan suara', 'Unmute audio', '음소거 해제') : tr('Bisukan suara', 'Mute audio', '음소거')}
               onClick={(e) => {
                 e.currentTarget.blur();
                 onToggleMute();
@@ -120,7 +128,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
           )}
-          <button type="button" className="lp-glass lp-round" aria-label="Layar penuh" onClick={toggleFullscreen}>
+          <button type="button" className="lp-glass lp-round" aria-label={tr('Layar penuh', 'Fullscreen', '전체 화면')} onClick={toggleFullscreen}>
             <Maximize size={17} />
           </button>
         </div>
@@ -129,7 +137,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="lp-panel">
         <div className="lp-row lp-in" style={{ ...d(0), gridTemplateColumns: hasSavedGame ? '1fr 1fr' : '1fr' }}>
           {hasSavedGame && (
-            <button type="button" className="lp-gold" onClick={onContinue}>Lanjutkan</button>
+            <button type="button" className="lp-gold" onClick={onContinue}>
+              {tr('Lanjutkan', 'Continue', '이어하기')}
+            </button>
           )}
           <button
             type="button"
@@ -138,22 +148,30 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             style={hasSavedGame ? { fontSize: 13.5, fontWeight: 900, letterSpacing: '.04em', textTransform: 'uppercase', whiteSpace: 'nowrap' } : undefined}
             onClick={onStartNewGame}
           >
-            ▶ Mulai Baru
+            {tr('▶ Mulai Baru', '▶ New Season', '▶ 새 시즌 시작')}
           </button>
         </div>
         <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 14 }} onClick={onOpenFreePlay}>
-          ♪ Panggung Bebas (Arcade)
+          {tr('♪ Panggung Bebas (Arcade)', '♪ Free Stage (Arcade)', '♪ 프리 스테이지 (아케이드)')}
         </button>
         {challengeUnlocked && onOpenChallenge && (
           <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 13.5 }} onClick={onOpenChallenge}>
-            {activeChallenge ? `${activeChallenge.icon} Tantangan aktif: ${activeChallenge.title}` : '🏅 Mode Tantangan (New Game+)'}
+            {locChallenge
+              ? `${locChallenge.icon} ${tr('Tantangan aktif', 'Active challenge', '진행 중인 챌린지')}: ${locChallenge.title}`
+              : tr('🏅 Mode Tantangan (New Game+)', '🏅 Challenge Mode (New Game+)', '🏅 챌린지 모드 (뉴 게임+)')}
           </button>
         )}
         <div className="lp-row lp-in" style={{ ...d(2), gridTemplateColumns: onOpenAlbum ? '1fr 1fr 1fr' : '1fr 1fr' }}>
-          <button type="button" className="lp-glass" onClick={onOpenGallery}>Galeri</button>
-          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>Hall of Fame {badgeCount}/{BADGE_CATALOG.length}</button>
+          <button type="button" className="lp-glass" onClick={onOpenGallery}>
+            {tr('Galeri', 'Gallery', '갤러리')}
+          </button>
+          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>
+            {tr('Hall of Fame', 'Hall of Fame', '명예의 전당')} {badgeCount}/{BADGE_CATALOG.length}
+          </button>
           {onOpenAlbum && (
-            <button type="button" className="lp-glass" onClick={onOpenAlbum}>Photocard {albumCount}</button>
+            <button type="button" className="lp-glass" onClick={onOpenAlbum}>
+              {tr('Photocard', 'Photocards', '포토카드')} {albumCount}
+            </button>
           )}
         </div>
         {hasSavedGame && onResetGame && (
@@ -170,7 +188,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onResetGame();
             }}
           >
-            {confirmReset ? 'Tap lagi untuk menghapus semua progres' : 'Reset akun game'}
+            {confirmReset
+              ? tr('Tap lagi untuk menghapus semua progres', 'Tap again to erase all progress', '다시 탭하면 모든 진행 데이터가 초기화됩니다')
+              : tr('Reset akun game', 'Reset save data', '저장 데이터 초기화')}
           </button>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n';
 import { Ep5Team, Trainee } from '../types/game';
 
 const IMG: Record<number, string> = {
@@ -25,7 +26,6 @@ const PerfImage: React.FC<{ songId: number }> = ({ songId }) => {
     />
   );
 };
-const fmt = (n: number) => n.toLocaleString('id-ID');
 
 const CSS = `
 .flv{position:fixed;inset:0;z-index:70;overflow-y:auto;background:radial-gradient(circle at 50% 0,#3a1766,#0b0214 70%);color:#fff;padding:14px 12px 36px;font-family:var(--font-sans)}
@@ -58,7 +58,7 @@ const CSS = `
 `;
 
 /** Hitung naik 0 -> value */
-const Count: React.FC<{ to: number; run: boolean; ms?: number }> = ({ to, run, ms = 1300 }) => {
+const Count: React.FC<{ to: number; run: boolean; ms?: number; locale: string }> = ({ to, run, ms = 1300, locale }) => {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!run) { setV(0); return; }
@@ -72,7 +72,7 @@ const Count: React.FC<{ to: number; run: boolean; ms?: number }> = ({ to, run, m
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to, run, ms]);
-  return <>{fmt(v)}</>;
+  return <>{v.toLocaleString(locale)}</>;
 };
 
 interface Props {
@@ -84,6 +84,7 @@ interface Props {
 
 /** Pengumuman live voting & skor lagu malam debut (sebelum piramida Top 11). */
 export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone }) => {
+  const { tr, numLocale } = useLanguage();
   // urutan tampil: peringkat 3 -> 2 -> 1
   const ordered = [...teams].sort((a, b) => (b.liveBoard?.rank ?? 9) - (a.liveBoard?.rank ?? 9));
   const [step, setStep] = useState(0); // jumlah kartu yang sudah tampil
@@ -104,18 +105,22 @@ export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone
   const nameOf = (id: string) => trainees.find((t) => t.id === id)?.name ?? '-';
 
   return (
-    <div className="flv" role="dialog" aria-modal="true" aria-label="Live voting malam debut">
+    <div className="flv" role="dialog" aria-modal="true" aria-label={tr('Live voting malam debut', 'Debut night live voting', '데뷔 밤 실시간 투표')}>
       <style>{CSS}</style>
       <div className="flv-in">
         <div className="flv-top">
           {done ? (
-            <button type="button" className="flv-btn" onClick={onDone}>Lanjut ke Piramida Debut</button>
+            <button type="button" className="flv-btn" onClick={onDone}>
+              {tr('Lanjut ke Piramida Debut', 'Continue to Debut Pyramid', '데뷔 피라미드로 이동')}
+            </button>
           ) : (
-            <button type="button" className="flv-btn ghost" onClick={() => setStep(ordered.length)}>Lewati ›</button>
+            <button type="button" className="flv-btn ghost" onClick={() => setStep(ordered.length)}>
+              {tr('Lewati ›', 'Skip ›', '건너뛰기 ›')}
+            </button>
           )}
         </div>
-        <small className="k">MALAM DEBUT</small>
-        <h2>LIVE VOTING & SKOR LAGU</h2>
+        <small className="k">{tr('MALAM DEBUT', 'DEBUT NIGHT', '파이널 데뷔 나이트')}</small>
+        <h2>{tr('LIVE VOTING & SKOR LAGU', 'LIVE VOTING & SONG SCORES', '실시간 투표 & 곡별 점수')}</h2>
 
         {ordered.slice(0, step).map((tm) => {
           const b = tm.liveBoard!;
@@ -128,25 +133,47 @@ export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone
                 <div className={`flv-rank r${b.rank}`}>{b.rank}</div>
                 <div className="flv-title">
                   {tm.title}
-                  <small>{tm.isPlayer ? `${tm.name} (tim kamu)` : tm.name}</small>
+                  <small>
+                    {tm.isPlayer
+                      ? tr(`${tm.name} (tim kamu)`, `${tm.name} (your team)`, `${tm.name} (내 팀)`)
+                      : tm.name}
+                  </small>
                 </div>
               </div>
               <div className="flv-rows">
-                <div className="flv-row"><span>Vote Penonton Studio</span><b><Count to={b.audience} run={latest || done} /></b></div>
-                <div className="flv-row"><span>Hasil Streaming</span><b><Count to={b.streaming} run={latest || done} /></b></div>
-                <div className="flv-row"><span>Vote Online</span><b><Count to={b.online} run={latest || done} /></b></div>
-                <div className="flv-row tot"><span>TOTAL</span><b><Count to={b.total} run={latest || done} /></b></div>
+                <div className="flv-row">
+                  <span>{tr('Vote Penonton Studio', 'Studio Audience Votes', '현장 관객 투표')}</span>
+                  <b><Count to={b.audience} run={latest || done} locale={numLocale} /></b>
+                </div>
+                <div className="flv-row">
+                  <span>{tr('Hasil Streaming', 'Streaming Score', '음원 스트리밍 점수')}</span>
+                  <b><Count to={b.streaming} run={latest || done} locale={numLocale} /></b>
+                </div>
+                <div className="flv-row">
+                  <span>{tr('Vote Online', 'Online Votes', '온라인 투표')}</span>
+                  <b><Count to={b.online} run={latest || done} locale={numLocale} /></b>
+                </div>
+                <div className="flv-row tot">
+                  <span>{tr('TOTAL', 'TOTAL', '총점')}</span>
+                  <b><Count to={b.total} run={latest || done} locale={numLocale} /></b>
+                </div>
               </div>
               {win && (
                 <div className="flv-bonus">
-                  🏆 LAGU PERINGKAT 1! Setiap penampil mendapat bonus +20.000 poin.
+                  {tr(
+                    '🏆 LAGU PERINGKAT 1! Setiap penampil mendapat bonus +20.000 poin.',
+                    '🏆 #1 SONG! Every performer receives a +20,000 pts bonus.',
+                    '🏆 1위 곡! 해당 무대 전원 +20,000점 보너스 획득.'
+                  )}
                 </div>
               )}
               <div className="flv-top-m">
                 <img src={`/portraits/${b.topMemberId}.jpg`} alt="" />
                 <span>
-                  Vote tertinggi lagu ini: <b>{nameOf(b.topMemberId)}</b>
-                  {b.topMemberId === biasId ? ' (bias kamu!)' : ''} · <b style={{ color: '#ffe08a' }}>+5.000</b>
+                  {tr('Vote tertinggi lagu ini:', 'Song’s top-voted member:', '곡 내 최다 득표자:')}{' '}
+                  <b>{nameOf(b.topMemberId)}</b>
+                  {b.topMemberId === biasId ? tr(' (bias kamu!)', ' (your bias!)', ' (내 최애!)') : ''} ·{' '}
+                  <b style={{ color: '#ffe08a' }}>+5{tr('.000', ',000', ',000')}</b>
                 </span>
               </div>
             </div>

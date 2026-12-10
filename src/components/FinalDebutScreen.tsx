@@ -15,6 +15,8 @@ import { relationEpilogue } from '../game/relations';
 import { shareResultCard, ShareExtras } from '../utils/shareCard';
 import { ChallengeDef } from '../game/challenges';
 import { endingTagline } from '../game/photocards';
+import { useLanguage } from '../i18n';
+import { localizeBadge, localizeChallenge, localizeCountry, localizePos } from '../i18n/gameData';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
@@ -33,6 +35,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   onViewFullRanking,
   onResetGame,
 }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const hasVote = state.ep5Teams.length > 0 && state.ep5Teams.every((t) => !!t.liveBoard);
   const [voting, setVoting] = useState(hasVote);
   const [revealing, setRevealing] = useState(true);
@@ -48,9 +51,11 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   const debutSongTitle =
     state.ep5Teams.find((t) => t.isPlayer)?.title ?? 'XI: Starlight Symphony';
 
+  const localizedChallenge = challengeResult ? localizeChallenge(challengeResult.def, lang) : null;
+
   const shareExtras: ShareExtras = {
     songTitle: debutSongTitle,
-    challengeLabel: challengeResult ? `${challengeResult.def.icon} ${challengeResult.def.title}` : undefined,
+    challengeLabel: localizedChallenge ? `${localizedChallenge.icon} ${localizedChallenge.title}` : undefined,
     challengeSuccess: challengeResult?.success,
   };
   const doShare = () =>
@@ -99,35 +104,44 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
         {/* Hero */}
         <div className="text-center">
           <div className="game-plaque inline-block rounded-full px-4 py-1 text-xs font-extrabold">
-            Episode 7 · Lineup Debut Resmi · The Final XI
+            {tr(
+              'Episode 7 · Lineup Debut Resmi · The Final XI',
+              'Episode 7 · Official Debut Lineup · The Final XI',
+              '7화 · 공식 데뷔 라인업 · The Final XI'
+            )}
           </div>
           <h1 className="mt-2 font-display text-4xl font-black tracking-tight text-[#24103A] sm:text-5xl">
             {state.ep5DebutName}
           </h1>
           <p className="mt-1.5 text-sm font-extrabold text-purple-900">
-            Juara #1 W Countdown · {bias.name}:{' '}
+            {tr('Juara #1 W Countdown', '#1 W Countdown Winner', 'W 카운트다운 1위')} · {bias.name}:{' '}
             <span className={biasDebuted ? 'text-pink-600' : 'text-rose-600'}>
-              {biasDebuted ? `Debut Peringkat #${biasRank}!` : `Peringkat #${biasRank}`}
+              {biasDebuted
+                ? tr(`Debut Peringkat #${biasRank}!`, `Debuted at Rank #${biasRank}!`, `최종 ${biasRank}위로 데뷔!`)
+                : tr(`Peringkat #${biasRank}`, `Rank #${biasRank}`, `최종 ${biasRank}위`)}
             </span>
           </p>
         </div>
 
-        {challengeResult && (
+        {challengeResult && localizedChallenge && (
           <div
             className={`mx-auto flex w-full max-w-xl items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-extrabold ${
               challengeResult.success ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900'
             }`}
           >
-            <span className="text-xl">{challengeResult.def.icon}</span>
+            <span className="text-xl">{localizedChallenge.icon}</span>
             <span>
-              {challengeResult.success ? 'TANTANGAN BERHASIL' : 'TANTANGAN GAGAL'} · {challengeResult.def.title}
+              {challengeResult.success
+                ? tr('TANTANGAN BERHASIL', 'CHALLENGE CLEARED', '챌린지 성공')
+                : tr('TANTANGAN GAGAL', 'CHALLENGE FAILED', '챌린지 실패')}{' '}
+              · {localizedChallenge.title}
             </span>
           </div>
         )}
 
         <div className="flex justify-center">
           <button type="button" onClick={doShare} className="game-btn-pink inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-extrabold">
-            📤 Bagikan Kartu Debut
+            {tr('📤 Bagikan Kartu Debut', '📤 Share Debut Card', '📤 데뷔 카드 공유')}
           </button>
         </div>
 
@@ -135,7 +149,11 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
         <Top11PyramidStage
           trainees={trainees}
           biasId={state.biasId}
-          title={`FORMASI DEBUT ${state.ep5DebutName}`}
+          title={tr(
+            `FORMASI DEBUT ${state.ep5DebutName}`,
+            `${state.ep5DebutName} DEBUT FORMATION`,
+            `${state.ep5DebutName} 데뷔 포메이션`
+          )}
         />
 
         {/* #1 Center Produce Diamond Banner */}
@@ -146,24 +164,24 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-pink-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
                   <Crown className="h-3.5 w-3.5" />
-                  <span>#1 Center Nasional</span>
+                  <span>{tr('#1 Center Nasional', '#1 National Center', '#1 내셔널 센터')}</span>
                 </div>
                 <h2 className="mt-1 font-display text-3xl font-black text-[#24103A]">
                   {centerMember.name}
-                  {centerMember.id === state.biasId ? ' (Biasmu)' : ''}
+                  {centerMember.id === state.biasId ? tr(' (Biasmu)', ' (Your Bias)', ' (내 최애)') : ''}
                 </h2>
                 <div className="text-xs font-bold text-pink-700">
-                  {centerMember.country} · {centerMember.pos}
+                  {localizeCountry(centerMember.country, lang)} · {localizePos(centerMember.pos, lang)}
                 </div>
               </div>
             </div>
 
             <div className="font-mono-num text-center sm:text-right">
               <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
-                Total Vote Final
+                {tr('Total Vote Final', 'Final Total Votes', '최종 총 득표수')}
               </div>
               <div className="text-2xl font-extrabold text-pink-600">
-                {centerMember.points.toLocaleString('id-ID')}
+                {centerMember.points.toLocaleString(numLocale)}
               </div>
             </div>
           </div>
@@ -171,16 +189,19 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
 
         {unlockedBadges.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50/90 px-4 py-3 text-xs font-extrabold text-[#24103A]">
-            <span>Lencana Produser Terbuka:</span>
-            {unlockedBadges.map((b) => (
-              <span
-                key={b.id}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 shadow-sm"
-              >
-                <span>{b.icon}</span>
-                <span>{b.title}</span>
-              </span>
-            ))}
+            <span>{tr('Lencana Produser Terbuka:', 'Producer Badges Unlocked:', '획득한 프로듀서 배지:')}</span>
+            {unlockedBadges.map((raw) => {
+              const b = localizeBadge(raw, lang);
+              return (
+                <span
+                  key={b.id}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 shadow-sm"
+                >
+                  <span>{b.icon}</span>
+                  <span>{b.title}</span>
+                </span>
+              );
+            })}
           </div>
         )}
 
@@ -192,14 +213,14 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
             className="game-btn-pink inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold"
           >
             <Sparkles className="h-4 w-4" />
-            <span>Putar Epilog W Countdown</span>
+            <span>{tr('Putar Epilog W Countdown', 'Replay W Countdown Epilogue', 'W 카운트다운 에필로그 다시 보기')}</span>
           </button>
           <button
             type="button"
             onClick={doShare}
             className="game-btn-pink rounded-2xl px-6 py-3 text-sm font-extrabold"
           >
-            Bagikan Hasil
+            {tr('Bagikan Hasil', 'Share Results', '결과 공유하기')}
           </button>
           <button
             type="button"
@@ -207,7 +228,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
             className="game-btn-pink inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-extrabold"
           >
             <BarChart3 className="h-4 w-4" />
-            <span>Lihat Kartu Siaran Lengkap</span>
+            <span>{tr('Lihat Kartu Siaran Lengkap', 'View Full Broadcast Cards', '전체 순위 카드 보기')}</span>
           </button>
           <button
             type="button"
@@ -215,7 +236,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
             className="game-btn-pearl inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-extrabold"
           >
             <RotateCcw className="h-4 w-4" />
-            <span>Main Ulang</span>
+            <span>{tr('Main Ulang', 'Play Again', '다시 플레이')}</span>
           </button>
         </div>
       </div>

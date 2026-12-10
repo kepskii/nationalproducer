@@ -1,5 +1,8 @@
 import React from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { EP4_CONCEPTS, EP5_SONGS } from '../data/episodes';
+import { useLanguage } from '../i18n';
+import { localizeEp4Concept, localizeEp5Song, localizePos } from '../i18n/gameData';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -17,6 +20,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
   onProceed,
   onBack,
 }) => {
+  const { lang, tr } = useLanguage();
   const findTrainee = (id: string) => trainees.find((t) => t.id === id);
 
   const renderEp2 = () => {
@@ -26,12 +30,12 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         {myMatch && (
           <div className="rounded-2xl border-2 border-pink-200 bg-pink-50/70 p-4">
             <div className="mb-3 text-center text-xs font-extrabold uppercase tracking-wider text-pink-700">
-              Duel Lagu "{myMatch.song.title}"
+              {tr(`Duel Lagu "${myMatch.song.title}"`, `Song Battle "${myMatch.song.title}"`, `곡 배틀 "${myMatch.song.title}"`)}
             </div>
             <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-11">
               <div className="rounded-xl border-2 border-pink-400 bg-white p-3 md:col-span-5">
                 <div className="text-xs font-extrabold text-pink-700">
-                  {myMatch.teamA.name} (Kamu · {myMatch.teamA.members.length})
+                  {myMatch.teamA.name} ({tr('Kamu', 'You', '내 팀')} · {myMatch.teamA.members.length})
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {myMatch.teamA.members.map((id) => {
@@ -57,7 +61,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
 
               <div className="rounded-xl border-2 border-purple-200 bg-white p-3 md:col-span-5">
                 <div className="text-xs font-extrabold text-purple-900">
-                  {myMatch.teamB.name} (Rival · {myMatch.teamB.members.length})
+                  {myMatch.teamB.name} ({tr('Rival', 'Rival', '라이벌')} · {myMatch.teamB.members.length})
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {myMatch.teamB.members.map((id) => {
@@ -110,7 +114,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         {myT && (
           <div className="rounded-2xl border-2 border-pink-400 bg-pink-50/70 p-4 text-center">
             <div className="text-xs font-extrabold text-pink-700">
-              Unit {myT.pos} · "{myT.title}"
+              {tr('Unit', 'Unit', '유닛')} {localizePos(myT.pos, lang)} · "{myT.title}"
             </div>
             <div className="mt-0.5 font-display text-2xl font-extrabold text-[#24103A]">
               {myT.name}
@@ -143,10 +147,10 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
               }`}
             >
               <div className="font-extrabold text-[#24103A]">
-                {tm.name} {tm.isPlayer ? '(Kamu)' : ''}
+                {tm.name} {tm.isPlayer ? tr('(Kamu)', '(You)', '(내 팀)') : ''}
               </div>
               <div className="font-semibold text-purple-800/75">
-                {tm.pos} · "{tm.title}" · {tm.members.length} Org
+                {localizePos(tm.pos, lang)} · "{tm.title}" · {tm.members.length} {tr('Org', 'Mem', '명')}
               </div>
             </div>
           ))}
@@ -157,12 +161,16 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
 
   const renderEp4 = () => {
     const myT = state.ep4Teams.find((t) => t.isPlayer);
+    const getConceptLabel = (conceptId: number, fallback: string) => {
+      const raw = EP4_CONCEPTS.find((c) => c.id === conceptId);
+      return raw ? localizeEp4Concept(raw, lang).concept : fallback;
+    };
     return (
       <>
         {myT && (
           <div className="rounded-2xl border-2 border-pink-400 bg-pink-50/70 p-4 text-center">
             <div className="text-xs font-extrabold text-pink-700">
-              {myT.concept} · "{myT.title}"
+              {getConceptLabel(myT.conceptId, myT.concept)} · "{myT.title}"
             </div>
             <div className="mt-0.5 font-display text-2xl font-extrabold text-[#24103A]">
               {myT.name}
@@ -195,10 +203,10 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
               }`}
             >
               <div className="font-extrabold text-[#24103A]">
-                {tm.name} {tm.isPlayer ? '(Kamu)' : ''}
+                {tm.name} {tm.isPlayer ? tr('(Kamu)', '(You)', '(내 팀)') : ''}
               </div>
               <div className="font-semibold text-purple-800/75">
-                "{tm.title}" · {tm.members.length} Org
+                "{tm.title}" · {tm.members.length} {tr('Org', 'Mem', '명')}
               </div>
             </div>
           ))}
@@ -210,12 +218,20 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
   const renderEp5 = () => {
     const myT = state.ep5Teams.find((t) => t.isPlayer);
     const rivals = state.ep5Teams.filter((t) => !t.isPlayer);
+    const getFinalConceptLabel = (songId: number, fallback: string) => {
+      const raw = EP5_SONGS.find((s) => s.id === songId);
+      return raw ? localizeEp5Song(raw, lang).concept : fallback;
+    };
     return (
       <>
         {myT && (
           <div className="rounded-2xl border-2 border-pink-300 bg-gradient-to-r from-pink-50 via-white to-purple-50 p-3 text-center">
             <div className="text-xs font-extrabold text-pink-700">
-              Final 3 Lagu × 8 Member · Grup Debut: {state.ep5DebutName}
+              {tr(
+                `Final 3 Lagu × 8 Member · Grup Debut: ${state.ep5DebutName}`,
+                `3 Final Songs × 8 Members · Debut Group: ${state.ep5DebutName}`,
+                `파이널 3곡 × 8명 · 데뷔 그룹명: ${state.ep5DebutName}`
+              )}
             </div>
             <div className="font-display text-xl font-extrabold text-[#24103A] sm:text-2xl">
               "{myT.title}" vs {rivals.map((r) => `"${r.title}"`).join(' vs ')}
@@ -233,9 +249,9 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
             >
               <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-[#24103A]">
                 <span>
-                  {tm.name} ({tm.members.length} Finalis)
+                  {tm.name} ({tm.members.length} {tr('Finalis', 'Finalists', '명')})
                 </span>
-                <span className="text-pink-700">{tm.concept}</span>
+                <span className="text-pink-700">{getFinalConceptLabel(tm.songId, tm.concept)}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {tm.members.map((id) => {
@@ -261,12 +277,12 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
 
   const ctaText =
     state.episode === 3
-      ? 'Masuk Diskusi Tim'
+      ? tr('Masuk Diskusi Tim', 'Enter Team Discussion', '팀 회의 입장')
       : state.episode === 4
-        ? 'Masuk Latihan Position'
+        ? tr('Masuk Latihan Position', 'Enter Position Rehearsal', '포지션 연습 입장')
         : state.episode === 5
-          ? 'Masuk Studio Konsep'
-          : 'Masuk Panggung Final Debut Night';
+          ? tr('Masuk Studio Konsep', 'Enter Concept Studio', '콘셉트 스튜디오 입장')
+          : tr('Masuk Panggung Final Debut Night', 'Enter Final Debut Stage', '파이널 데뷔 나이트 무대 입장');
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col px-3 py-3 sm:px-6 sm:py-5">
@@ -280,7 +296,7 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
             className="game-btn-coral inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:py-2 sm:text-sm"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>Kembali</span>
+            <span>{tr('Kembali', 'Back', '뒤로')}</span>
           </button>
         )}
       </div>
@@ -289,10 +305,10 @@ export const BracketScreen: React.FC<BracketScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Formasi Tim · Episode {state.episode}
+              {tr(`Formasi Tim · Episode ${state.episode}`, `Team Lineup · Episode ${state.episode}`, `팀 편성 · ${state.episode}화`)}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
-              Susunan Panggung
+              {tr('Susunan Panggung', 'Stage Lineup', '무대 라인업')}
             </h1>
           </div>
           <button
