@@ -80,7 +80,7 @@ export const RAW_ROSTER: RawRow[] = [
   ['G10', 'Amara Kinanti', 20, 'G', 'Indonesia', 'Visual/Dance', 'B', 'Ice Princess', 'Visual bak karakter anime, memikat di panggung.'],
   ['G11', 'Fiona Wardhana', 20, 'G', 'Indonesia', 'Vocal/All-Rounder', 'B', 'Sunshine', 'Karisma lembut, senyum manis, kesayangan penonton.'],
   ['G12', 'Yi Shyan', 21, 'G', 'Malaysia', 'All-Rounder', 'B', 'Leader', 'Kapten manis asal Malaysia yang menjaga harmoni tim.'],
-  ['G13', 'Nadira Putri', 20, 'G', 'Indonesia', 'Vocal', 'B', 'Perfectionist', 'Tekun berlatih, warna vokal unik pemikat juri.'],
+  ['G13', 'Nelli Mutaf', 20, 'G', 'Indonesia', 'Vocal', 'B', 'Perfectionist', 'Tekun berlatih, warna vokal unik pemikat juri.'],
   ['G14', "Nattaya 'Mint'", 18, 'G', 'Thailand', 'Vocal', 'B', 'Shy Genius', 'Suara manis, jago bikin harmoni.'],
   ['G15', 'Kyla Santos', 19, 'G', 'Filipina', 'Dance', 'B', 'Sunshine', 'Selalu bikin suasana latihan pecah.'],
   ['G16', 'Linh Nguyen', 20, 'G', 'Vietnam', 'All-Rounder', 'B', 'Underdog', 'Datang dengan modal nekat & latihan otodidak.'],
