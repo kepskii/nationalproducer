@@ -78,6 +78,7 @@ import { BonusGame, BonusKind } from './components/minigames/BonusGame';
 import { OsuEndingFairy } from './components/minigames/OsuEndingFairy';
 import { PuzzleGame } from './components/minigames/PuzzleGame';
 import { RhythmGame } from './components/minigames/RhythmGame';
+import { finalTrackCandidates } from './data/finalSongs';
 import { SequenceGame } from './components/minigames/SequenceGame';
 import { StudioGame } from './components/minigames/StudioGame';
 
@@ -196,7 +197,10 @@ export default function App() {
           FINAL: '/music/rhythm-final.mp3',
         };
         const specific = phaseTrack[state.phase];
-        candidates = specific ? [specific, '/music/rhythm.mp3'] : ['/music/rhythm.mp3'];
+        candidates =
+          state.phase === 'FINAL'
+            ? finalTrackCandidates(state.ep5Teams.find((t) => t.isPlayer)?.songId)
+            : specific ? [specific, '/music/rhythm.mp3'] : ['/music/rhythm.mp3'];
       }
       void soundEngine.playMinigameBgm(candidates);
       return;
@@ -1310,6 +1314,11 @@ export default function App() {
           banner={getRhythmMeta().banner}
           performers={activePerformers}
           biasId={state.biasId}
+          trackCandidates={
+            state.phase === 'FINAL'
+              ? finalTrackCandidates(state.ep5Teams.find((t) => t.isPlayer)?.songId)
+              : undefined
+          }
           onFinish={handleRhythmFinish}
         />
       )}

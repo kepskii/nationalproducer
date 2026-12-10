@@ -52,8 +52,8 @@ export const FREE_PLAY_TRACKS: FreePlayTrack[] = [
   },
   {
     id: 'final',
-    title: 'Final Debut Night',
-    subtitle: 'Episode 7 · Panggung Puncak Live',
+    title: 'XI: Crown Ignition',
+    subtitle: 'Episode 7 · Final Debut Night',
     url: '/music/rhythm-final.mp3',
     phase: 'FINAL',
   },

@@ -14,6 +14,8 @@ interface RhythmGameProps {
   performers?: Trainee[];
   biasId?: string | null;
   customTrackUrl?: string;
+  /** daftar lagu berurutan (dipakai Final Debut Night per lagu) */
+  trackCandidates?: string[];
   difficulty?: 'NORMAL' | 'HARD';
   onFinish: (score: number, accuracy: number, maxCombo: number) => void;
 }
@@ -156,6 +158,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   performers = [],
   biasId = null,
   customTrackUrl,
+  trackCandidates,
   difficulty = 'NORMAL',
   onFinish,
 }) => {
@@ -303,7 +306,9 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     const spd = difficulty === 'HARD' ? baseSpd + 0.06 : baseSpd;
 
     const startStage = async () => {
-      const candidates = customTrackUrl
+      const candidates = trackCandidates?.length
+        ? trackCandidates
+        : customTrackUrl
         ? [customTrackUrl, '/music/rhythm.mp3']
         : PHASE_CANDIDATES[phase] ?? ['/music/rhythm.mp3'];
       const timeout = new Promise<null>((resolve) =>
@@ -529,7 +534,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [phase, customTrackUrl, difficulty, hitLane, togglePause]);
+  }, [phase, customTrackUrl, trackCandidates?.join('|'), difficulty, hitLane, togglePause]);
 
   const pointerStampRef = useRef<number[]>([0, 0, 0, 0]);
   const featuredName =
