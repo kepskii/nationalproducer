@@ -68,13 +68,39 @@ function drawWrappedText(
   if (line) c.fillText(line, x, curY);
 }
 
+export interface ShareExtras {
+  /** judul lagu debut tim pemain */
+  songTitle?: string;
+  /** label tantangan, mis. "🎟️ Tanpa Tiket" */
+  challengeLabel?: string;
+  challengeSuccess?: boolean;
+}
+
+/** Perjalanan kelas bias, mis. "D › B › A". */
+export function classJourney(t?: Trainee): string {
+  if (!t) return '';
+  const log = t.gradeLog && t.gradeLog.length ? [...t.gradeLog] : [t.oldGrade ?? t.grade];
+  if (log[log.length - 1] !== t.grade) log.push(t.grade);
+  return log.join(' › ');
+}
+
 /** Gambar kartu poster debut 1080x1500 berisi logo terbaru, tanggal debut, formasi Top 11, ajakan & QR code. */
 export async function drawResultCard(
   trainees: Trainee[],
   debutName: string,
   biasId: string | null,
-  tagline?: string
+  tagline?: string,
+  extras: ShareExtras = {}
 ): Promise<HTMLCanvasElement> {
+  try {
+    await Promise.all([
+      document.fonts.load('700 30px "Cinzel"'),
+      document.fonts.load('900 30px "Outfit"'),
+      document.fonts.load('700 24px "Plus Jakarta Sans"'),
+    ]);
+  } catch {
+    /* font opsional */
+  }
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1500;
@@ -99,9 +125,26 @@ export async function drawResultCard(
   // Subtle metallic frame border
   c.save();
   drawRoundedRect(c, 26, 26, 1028, 1448, 34);
-  c.lineWidth = 2;
-  c.strokeStyle = 'rgba(255, 213, 74, 0.28)';
+  const frame = c.createLinearGradient(0, 0, 1080, 1500);
+  frame.addColorStop(0, '#F9E7A6');
+  frame.addColorStop(0.35, '#C99732');
+  frame.addColorStop(0.65, '#FFF1B8');
+  frame.addColorStop(1, '#B9852B');
+  c.lineWidth = 4;
+  c.strokeStyle = frame;
   c.stroke();
+  drawRoundedRect(c, 40, 40, 1000, 1420, 26);
+  c.lineWidth = 1.5;
+  c.strokeStyle = 'rgba(249, 231, 166, 0.4)';
+  c.stroke();
+  c.restore();
+
+  // ornamen sudut
+  c.save();
+  c.fillStyle = '#F5D67B';
+  c.font = '700 30px "Cinzel", serif';
+  c.textAlign = 'center';
+  for (const [x, y] of [[62, 74], [1018, 74], [62, 1440], [1018, 1440]]) c.fillText('✦', x, y);
   c.restore();
 
   c.textAlign = 'center';
@@ -109,39 +152,44 @@ export async function drawResultCard(
   // Latest National Producer XI Logo
   const logo = await load('/logo-np.png?v=2');
   if (logo) {
-    const lh = 225;
+    const lh = 190;
     const lw = (lh * logo.width) / logo.height;
-    c.drawImage(logo, 540 - lw / 2, 42, lw, lh);
+    c.drawImage(logo, 540 - lw / 2, 46, lw, lh);
   }
 
   // English debut date line + Group Name
   c.fillStyle = '#F5D67B';
-  c.font = '700 25px "Plus Jakarta Sans", sans-serif';
-  c.fillText(formatDebutHeadline(), 540, 304, 960);
+  c.font = '700 24px "Cinzel", "Plus Jakarta Sans", serif';
+  c.fillText(formatDebutHeadline(), 540, 268, 940);
 
   c.save();
   c.shadowColor = 'rgba(14, 3, 26, 0.65)';
   c.shadowBlur = 16;
   c.fillStyle = '#FFFFFF';
-  c.font = '900 66px "Outfit", sans-serif';
-  c.fillText(debutName.toUpperCase(), 540, 376, 980);
+  c.font = '900 64px "Outfit", sans-serif';
+  c.fillText(debutName.toUpperCase(), 540, 338, 940);
   c.restore();
 
+  if (extras.songTitle) {
+    c.fillStyle = '#FFE9A8';
+    c.font = '700 27px "Cinzel", "Plus Jakarta Sans", serif';
+    c.fillText(`♪ ${extras.songTitle} ♪`, 540, 382, 940);
+  }
   if (tagline) {
     c.fillStyle = '#E9C6FF';
-    c.font = '800 24px "Plus Jakarta Sans", sans-serif';
-    c.fillText(tagline, 540, 410, 960);
+    c.font = '800 22px "Plus Jakarta Sans", sans-serif';
+    c.fillText(tagline, 540, extras.songTitle ? 414 : 392, 940);
   }
 
   // Top 11 Pyramid (1 - 4 - 6)
   const rows = [
-    { from: 0, count: 1, y: 515, r: 94 },
-    { from: 1, count: 4, y: 752, r: 78 },
-    { from: 5, count: 6, y: 980, r: 64 },
+    { from: 0, count: 1, y: 508, r: 76 },
+    { from: 1, count: 4, y: 722, r: 62 },
+    { from: 5, count: 6, y: 912, r: 52 },
   ];
 
   for (const row of rows) {
-    const gap = 980 / Math.max(row.count, 4.1);
+    const gap = 960 / Math.max(row.count, 4.1);
     for (let i = 0; i < row.count; i++) {
       const t = trainees[row.from + i];
       if (!t) continue;
@@ -175,11 +223,75 @@ export async function drawResultCard(
     }
   }
 
+  // Panel bias: potret, peringkat, perjalanan kelas, tantangan
+  const bias = trainees.find((t) => t.id === biasId);
+  if (bias) {
+    const rank = trainees.findIndex((t) => t.id === biasId) + 1;
+    const py = 1044;
+    const ph = 112;
+    c.save();
+    drawRoundedRect(c, 64, py, 952, ph, 26);
+    const pg = c.createLinearGradient(64, py, 1016, py);
+    pg.addColorStop(0, 'rgba(255, 213, 74, 0.20)');
+    pg.addColorStop(1, 'rgba(168, 85, 247, 0.16)');
+    c.fillStyle = pg;
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = 'rgba(255, 213, 74, 0.55)';
+    c.stroke();
+    c.restore();
+
+    const img = await load(`/portraits/${bias.id}.jpg`);
+    const px = 64 + 18 + 42;
+    c.save();
+    c.beginPath();
+    c.arc(px, py + ph / 2, 42, 0, Math.PI * 2);
+    c.clip();
+    c.fillStyle = '#3a1850';
+    c.fill();
+    if (img) c.drawImage(img, px - 42, py + ph / 2 - 42, 84, 84);
+    c.restore();
+    c.lineWidth = 5;
+    c.strokeStyle = '#FFD54A';
+    c.beginPath();
+    c.arc(px, py + ph / 2, 42, 0, Math.PI * 2);
+    c.stroke();
+
+    c.save();
+    c.textAlign = 'left';
+    const tx = px + 42 + 24;
+    c.fillStyle = '#F5D67B';
+    c.font = '800 17px "Plus Jakarta Sans", sans-serif';
+    c.fillText('BIAS PRODUCER', tx, py + 30);
+    c.fillStyle = '#FFFFFF';
+    c.font = '800 34px "Outfit", sans-serif';
+    c.fillText(bias.name, tx, py + 66, 400);
+    c.fillStyle = rank <= 11 ? '#FFD54A' : '#FDA4AF';
+    c.font = '800 21px "Plus Jakarta Sans", sans-serif';
+    c.fillText(rank <= 11 ? `DEBUT · PERINGKAT #${rank}` : `PERINGKAT #${rank}`, tx, py + 97, 400);
+
+    // perjalanan kelas
+    const jx = 64 + 952 - 28;
+    c.textAlign = 'right';
+    c.fillStyle = '#C9B7E8';
+    c.font = '700 16px "Plus Jakarta Sans", sans-serif';
+    c.fillText('PERJALANAN KELAS', jx, py + 30);
+    c.fillStyle = '#FFFFFF';
+    c.font = '700 38px "Cinzel", "Outfit", serif';
+    c.fillText(classJourney(bias), jx, py + 70, 320);
+    if (extras.challengeLabel) {
+      c.fillStyle = extras.challengeSuccess ? '#86EFAC' : '#FCA5A5';
+      c.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      c.fillText(`${extras.challengeSuccess ? '✔' : '✖'} Tantangan ${extras.challengeLabel}`, jx, py + 98, 330);
+    }
+    c.restore();
+  }
+
   // Bottom Invitation + QR Code Card
   const cardX = 64;
-  const cardY = 1146;
+  const cardY = 1176;
   const cardW = 952;
-  const cardH = 238;
+  const cardH = 214;
 
   c.save();
   drawRoundedRect(c, cardX, cardY, cardW, cardH, 28);
@@ -191,7 +303,7 @@ export async function drawResultCard(
   c.restore();
 
   // Generate Scannable QR Code
-  const qrSize = 192;
+  const qrSize = 168;
   const qrCanvas = document.createElement('canvas');
   try {
     await QRCode.toCanvas(qrCanvas, GAME_PUBLIC_URL, {
@@ -221,22 +333,22 @@ export async function drawResultCard(
 
   c.fillStyle = '#F5D67B';
   c.font = '800 18px "Plus Jakarta Sans", sans-serif';
-  c.fillText('AYO IKUT BERMAIN', textX, cardY + 50);
+  c.fillText('AYO IKUT BERMAIN', textX, cardY + 46);
 
   c.fillStyle = '#FFFFFF';
   c.font = '700 26px "Plus Jakarta Sans", sans-serif';
-  drawWrappedText(c, SHARE_INVITE_TEXT, textX, cardY + 90, maxTextW, 35);
+  drawWrappedText(c, SHARE_INVITE_TEXT, textX, cardY + 84, maxTextW, 35);
 
   c.fillStyle = '#FFD54A';
   c.font = '800 28px "Outfit", sans-serif';
-  c.fillText(GAME_PUBLIC_LABEL, textX, cardY + 204, maxTextW);
+  c.fillText(GAME_PUBLIC_LABEL, textX, cardY + 182, maxTextW);
   c.restore();
 
   // Footer credit
   c.textAlign = 'center';
   c.fillStyle = '#DFC8EE';
   c.font = '700 23px "Plus Jakarta Sans", sans-serif';
-  c.fillText('Presented by KepsDev ©2027', 540, 1442);
+  c.fillText('Presented by KepsDev ©2027', 540, 1432);
 
   return canvas;
 }
@@ -246,9 +358,10 @@ export async function shareResultCard(
   trainees: Trainee[],
   debutName: string,
   biasId: string | null,
-  tagline?: string
+  tagline?: string,
+  extras: ShareExtras = {}
 ) {
-  const canvas = await drawResultCard(trainees, debutName, biasId, tagline);
+  const canvas = await drawResultCard(trainees, debutName, biasId, tagline, extras);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) return;
   const file = new File([blob], 'national-producer-debut.png', { type: 'image/png' });

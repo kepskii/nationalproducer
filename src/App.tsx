@@ -59,6 +59,8 @@ import { FinalSelectScreen } from './components/FinalSelectScreen';
 import { FreePlayScreen } from './components/FreePlayScreen';
 import { GradeRevealScreen } from './components/GradeRevealScreen';
 import { HallOfFameModal } from './components/HallOfFameModal';
+import { ChallengeModal } from './components/ChallengeModal';
+import { applyChallengeResults, challengeById, ChallengeDef } from './game/challenges';
 import { IntroVideoScreen } from './components/IntroVideoScreen';
 import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
 import { NetizenForumModal } from './components/NetizenForumModal';
@@ -111,6 +113,8 @@ export default function App() {
   const screenRef = React.useRef<ScreenId>('KEPSDEV');
   const [records, setRecords] = useState<ProducerRecords>(() => loadProducerRecords());
   const [finaleBadges, setFinaleBadges] = useState<BadgeDef[]>([]);
+  const [challengeResult, setChallengeResult] = useState<{ def: ChallengeDef; success: boolean } | null>(null);
+  const [challengeOpen, setChallengeOpen] = useState(false);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
@@ -227,11 +231,16 @@ export default function App() {
     soundEngine.init();
     resetTopics();
     const freshTrainees = createInitialTrainees();
-    const freshState = createDefaultState(1);
+    const freshState: GameState = { ...createDefaultState(1), challengeId: records.activeChallenge, ticketsSpent: 0 };
+    if (records.activeChallenge) {
+      const cleared = { ...records, activeChallenge: undefined };
+      setRecords(cleared);
+      saveProducerRecords(cleared);
+    }
     setTrainees(freshTrainees);
     setState(freshState);
     setScreen('BIAS');
-  }, []);
+  }, [records]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -722,7 +731,8 @@ export default function App() {
   const runPendingEvaluation = (tickets: Record<string, number>, outcome: RiskOutcome | null, value: number) => {
     if (!pending || !bias) return;
     const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value);
-    const base = { ...pending.state, riskPick: undefined };
+    const spent = Object.values(tickets).reduce((a, n) => a + n, 0);
+    const base = { ...pending.state, riskPick: undefined, ticketsSpent: (pending.state.ticketsSpent ?? 0) + spent };
     setPending(null);
     if (pending.kind !== 'FINAL') {
       const calc =
@@ -742,9 +752,11 @@ export default function App() {
     persistProgress(res.trainees, res.state);
 
     const hof = recordDebutFinish(records, res.trainees, res.state);
-    setRecords(hof.next);
-    saveProducerRecords(hof.next);
-    setFinaleBadges(hof.newlyUnlocked);
+    const ch = applyChallengeResults(hof.next, res.trainees, res.state);
+    setRecords(ch.next);
+    saveProducerRecords(ch.next);
+    setFinaleBadges([...hof.newlyUnlocked, ...ch.newlyUnlocked]);
+    setChallengeResult(ch.run ?? null);
 
     soundEngine.playFanfare();
     soundEngine.playCrowdCheer(0.85);
@@ -975,6 +987,9 @@ export default function App() {
           hasSavedGame={hasSavedGame}
           muted={muted}
           badgeCount={Object.keys(records.unlockedBadges).length}
+          challengeUnlocked={records.debutGroups.length > 0}
+          activeChallenge={challengeById(records.activeChallenge)}
+          onOpenChallenge={() => setChallengeOpen(true)}
           onContinue={handleContinueSaved}
           onStartNewGame={startNewGame}
           onOpenFreePlay={() => {
@@ -1336,8 +1351,22 @@ export default function App() {
           trainees={trainees}
           state={state}
           unlockedBadges={finaleBadges}
+          challengeResult={challengeResult}
           onViewFullRanking={() => setScreen('RANKING')}
           onResetGame={handleResetGame}
+        />
+      )}
+
+      {challengeOpen && (
+        <ChallengeModal
+          records={records}
+          onSelect={(id) => {
+            const next = { ...records, activeChallenge: id ?? undefined };
+            setRecords(next);
+            saveProducerRecords(next);
+            setChallengeOpen(false);
+          }}
+          onClose={() => setChallengeOpen(false)}
         />
       )}
 
