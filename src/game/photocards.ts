@@ -25,7 +25,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Seragam Resmi K-Group',
     uniformName: 'Royal Navy & Silver Blazer · K-Group',
     rarity: 'SR',
-    image: '/src/assets/images/np_xi_fullbody_k01_1796822709871.jpg',
+    image: '/assets/images/np_xi_fullbody_k01_1796822709871.jpg',
     quote: 'Dari ruang latihan K-Group hingga puncak panggung global, setiap langkah adalah bukti kerja keras.',
   },
   {
@@ -36,7 +36,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Seragam Resmi J-Group',
     uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
     rarity: 'SR',
-    image: '/src/assets/images/np_xi_fullbody_j01_1796822711255.jpg',
+    image: '/assets/images/np_xi_fullbody_j01_1796822711255.jpg',
     quote: 'Pengalaman bukan alasan berhenti bermimpi—mari bersinar bersama di National Producer : XI!',
   },
   {
@@ -47,7 +47,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Seragam Resmi G-Group',
     uniformName: 'Emerald Green & Gold Crest · G-Group',
     rarity: 'UR',
-    image: '/src/assets/images/np_xi_fullbody_g01_1796822711771.jpg',
+    image: '/assets/images/np_xi_fullbody_g01_1796822711771.jpg',
     quote: 'Membawa semangat Nusantara dan seluruh dunia ke panggung debut XI!',
   },
   {
@@ -58,7 +58,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Theme Song "PICK THE XI"',
     uniformName: 'Royal Violet & Champagne Gold Ribbon',
     rarity: 'UR',
-    image: '/src/assets/images/np_xi_fullbody_pickxi_1796822712459.jpg',
+    image: '/assets/images/np_xi_fullbody_pickxi_1796822712459.jpg',
     quote: 'Lagu tema PICK THE XI menyatukan 96 mimpi dalam satu irama panggung.',
   },
   {
@@ -69,7 +69,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Final Debut Gala XI',
     uniformName: 'Pearl White & Plum Epaulettes Gala',
     rarity: 'UR',
-    image: '/src/assets/images/np_xi_fullbody_debut_1796822712594.jpg',
+    image: '/assets/images/np_xi_fullbody_debut_1796822712594.jpg',
     quote: 'Sebelas bintang terpilih, satu sejarah baru di malam penobatan The Final XI.',
   },
   {
@@ -80,7 +80,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     edition: 'Executive Ace Edition',
     uniformName: 'Deep Plum Velvet & Gold Filigree',
     rarity: 'UR',
-    image: '/src/assets/images/np_xi_fullbody_exec_1796822715280.jpg',
+    image: '/assets/images/np_xi_fullbody_exec_1796822715280.jpg',
     quote: 'Edisi kolektor eksklusif National Producer : XI dengan bordir emas resmi.',
   },
 ];
