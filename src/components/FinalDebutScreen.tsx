@@ -9,6 +9,7 @@ import { Farewell } from './Farewell';
 import { BiasEnding } from './BiasEnding';
 import { EndingShowcase } from './EndingShowcase';
 import { ClassChangeReveal } from './ClassChangeReveal';
+import { FinalLiveVote } from './FinalLiveVote';
 import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
 import { shareResultCard } from '../utils/shareCard';
@@ -29,6 +30,8 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   onViewFullRanking,
   onResetGame,
 }) => {
+  const hasVote = state.ep5Teams.length > 0 && state.ep5Teams.every((t) => !!t.liveBoard);
+  const [voting, setVoting] = useState(hasVote);
   const [revealing, setRevealing] = useState(true);
   const [classView, setClassView] = useState(true);
   const [farewell, setFarewell] = useState(true);
@@ -45,7 +48,10 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
       <TitleStageBackdrop />
-      {revealing && (
+      {voting && (
+        <FinalLiveVote teams={state.ep5Teams} trainees={trainees} biasId={state.biasId} onDone={() => setVoting(false)} />
+      )}
+      {!voting && revealing && (
         <DebutReveal
           trainees={trainees}
           biasId={state.biasId}
