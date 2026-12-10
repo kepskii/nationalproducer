@@ -84,7 +84,7 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK THE XI +1000, Ep3
   const rng = makeSeededRng(99);
   let trainees = createInitialTrainees(rng);
   let state = createDefaultState(1);
-  const biasId = 'G01'; // Carmen
+  const biasId = 'G01'; // Carissa Dewi
   state.selectedRegion = 'G';
   state.biasId = biasId;
   state.votesRevealed = false;
