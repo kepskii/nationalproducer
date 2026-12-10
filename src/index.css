@@ -88,73 +88,152 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* PRODUCE 48 × GIRLS PLANET 999 Luminous Broadcast Surfaces */
+/* ===== LUXE THEME: ungu royal + emas champagne ===== */
+:root {
+  --gold-1: #fff1b8;
+  --gold-2: #e2b556;
+  --gold-3: #b9852b;
+  --gold-deep: #8a5d17;
+  --royal-1: #3a1766;
+  --royal-2: #1c0a38;
+  --ivory: #fffdf8;
+  --ease-lux: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-luxe: "Cinzel", "Cormorant Garamond", Georgia, serif;
+}
+
+.font-luxe {
+  font-family: var(--font-luxe);
+  letter-spacing: 0.06em;
+}
+
+/* Setiap layar baru masuk dengan fade lembut (opacity saja agar elemen fixed tetap aman) */
+.np-root > * {
+  animation: np-screen-in 0.5s var(--ease-lux) both;
+}
+@keyframes np-screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+button,
+a,
+input {
+  transition:
+    transform 0.2s var(--ease-lux),
+    box-shadow 0.25s ease,
+    filter 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+::selection {
+  background: #e2b55666;
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+/* Panel kaca-gading dengan bingkai emas tipis */
 .game-panel {
-  background-color: #fefdff;
-  border: 2px solid #e4c4ef;
+  background: linear-gradient(180deg, #fffefb 0%, #fbf5ff 100%);
+  border: 1.5px solid #e8cf8f;
   box-shadow:
-    0 5px 0 rgba(118, 40, 146, 0.16),
-    0 18px 42px rgba(24, 9, 46, 0.28);
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(58, 23, 102, 0.06),
+    0 18px 44px rgba(18, 5, 36, 0.38),
+    0 0 36px rgba(226, 181, 86, 0.12);
 }
 
 .game-plaque {
-  background: linear-gradient(180deg, #ffffff 0%, #f6e9fa 100%);
-  border: 2px solid #9127b7;
-  box-shadow: 0 3px 0 #641d7d;
-  color: #391146;
+  background: linear-gradient(180deg, #ffffff 0%, #f6ecff 100%);
+  border: 1.5px solid #d9b45f;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 14px rgba(58, 23, 102, 0.22);
+  color: #2b0f45;
 }
 
-/* Primary Produce Pink CTA */
+/* CTA utama: royal violet dengan trim emas dan kilau saat hover */
 .game-btn-pink,
 .game-btn-green {
-  background: linear-gradient(180deg, #a518d7 0%, #762892 100%);
-  border: 2px solid #531a67;
-  box-shadow: 0 4px 0 #471957;
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(41, 10, 52, 0.45);
+  background:
+    linear-gradient(115deg, transparent 35%, rgba(255, 241, 184, 0.35) 50%, transparent 65%) 140% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #6a2bb0 0%, #3a1766 100%);
+  border: 1.5px solid var(--gold-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 241, 184, 0.45),
+    0 4px 0 #1c0a38,
+    0 8px 22px rgba(58, 23, 102, 0.45);
+  color: #fff7dc;
+  text-shadow: 0 1px 2px rgba(18, 5, 36, 0.6);
+  letter-spacing: 0.02em;
 }
 .game-btn-pink:hover:not(:disabled),
 .game-btn-green:hover:not(:disabled) {
-  filter: brightness(1.06);
+  background-position: -60% 0, 0 0;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 241, 184, 0.55),
+    0 5px 0 #1c0a38,
+    0 12px 28px rgba(226, 181, 86, 0.3);
 }
 .game-btn-pink:active:not(:disabled),
 .game-btn-green:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #471957;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1c0a38;
+}
+.game-btn-pink:disabled,
+.game-btn-green:disabled {
+  filter: grayscale(0.55) brightness(0.8);
 }
 
-/* Secondary Pearl-Prism Button */
+/* Tombol sekunder: gading champagne */
 .game-btn-pearl,
 .game-btn-cream {
-  background: linear-gradient(180deg, #ffffff 0%, #f5ebff 100%);
-  border: 2px solid #c084fc;
-  box-shadow: 0 3px 0 #9333ea;
-  color: #3b0764;
+  background: linear-gradient(180deg, #fffdf6 0%, #f4e8ff 100%);
+  border: 1.5px solid #d9b45f;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 #b9852b,
+    0 6px 16px rgba(58, 23, 102, 0.18);
+  color: #2b0f45;
 }
 .game-btn-pearl:hover:not(:disabled),
 .game-btn-cream:hover:not(:disabled) {
+  transform: translateY(-1px);
   filter: brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 0 #b9852b,
+    0 10px 22px rgba(226, 181, 86, 0.3);
 }
 .game-btn-pearl:active:not(:disabled),
 .game-btn-cream:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #9333ea;
+  box-shadow: 0 1px 0 #b9852b;
 }
 
-/* Crimson / Back Action Button */
+/* Tombol kembali / aksi lawan: anggur gelap bertrim emas */
 .game-btn-coral {
-  background: linear-gradient(180deg, #fb7185 0%, #772394 100%);
-  border: 2px solid #531768;
-  box-shadow: 0 3px 0 #481659;
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgba(39, 9, 50, 0.45);
+  background: linear-gradient(180deg, #a02a6a 0%, #4a1250 100%);
+  border: 1.5px solid #d9b45f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 241, 184, 0.35),
+    0 3px 0 #2a0a34,
+    0 6px 16px rgba(74, 18, 80, 0.4);
+  color: #fff7dc;
+  text-shadow: 0 1px 1px rgba(39, 9, 50, 0.55);
 }
 .game-btn-coral:hover:not(:disabled) {
-  filter: brightness(1.05);
+  transform: translateY(-1px);
+  filter: brightness(1.08);
 }
 .game-btn-coral:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #481659;
+  box-shadow: 0 1px 0 #2a0a34;
 }
 
 .game-title-stroke {
@@ -193,7 +272,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(118, 40, 146, 0.35);
+  background: linear-gradient(180deg, #e2b556, #8a5d17);
   border-radius: 3px;
 }
 
