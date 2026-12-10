@@ -19,7 +19,7 @@ const WORDS = [
 const HUGS = ['berpelukan sambil menangis', 'saling menguatkan', 'berjanji bertemu lagi di panggung lain', 'berfoto terakhir bersama'];
 
 const CSS = `
-.fw{position:fixed;inset:0;z-index:55;overflow:auto;background:#1c0828;color:#fff;padding:20px 12px;text-align:center}
+.fw{position:fixed;inset:0;z-index:55;overflow:auto;background:#1c0828;color:#fff;padding:20px 12px 40px;text-align:center}
 .fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:760px;margin:14px auto}
 .fw-card{background:#ffffff12;border:1px solid #ffffff2e;border-radius:14px;padding:10px;animation:fw-in .7s both}
 .fw-card img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:top;filter:grayscale(.7)}
@@ -42,6 +42,7 @@ export const Farewell: React.FC<{ members: Trainee[]; biasId: string | null; onD
       <style>{CSS}</style>
       <h2 style={{ fontSize: 28, fontWeight: 900, margin: 0 }}>Sampai Jumpa</h2>
       <p style={{ opacity: 0.8, fontSize: 14 }}>{list.length} peserta mengakhiri perjalanannya di sini.</p>
+      <button type="button" onClick={onDone}>Lanjut</button>
       {list.length >= 2 &&
         Array.from({ length: Math.min(3, Math.floor(list.length / 2)) }, (_, k) => (
           <div className="fw-hug" key={k} style={{ animationDelay: `${0.4 + k * 0.5}s` }}>
@@ -58,7 +59,6 @@ export const Farewell: React.FC<{ members: Trainee[]; biasId: string | null; onD
           </div>
         ))}
       </div>
-      <button type="button" onClick={onDone}>Lanjut</button>
     </div>
   );
 };

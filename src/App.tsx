@@ -67,7 +67,6 @@ import { RankingScreen } from './components/RankingScreen';
 import { ReEvalScreen } from './components/ReEvalScreen';
 import { RpsDuel } from './components/RpsDuel';
 import { EpisodeCard } from './components/EpisodeCard';
-import { RosterGalleryModal } from './components/RosterGalleryModal';
 import { SongSelectScreen } from './components/SongSelectScreen';
 import { StoryScreen } from './components/StoryScreen';
 import { SupportSelectScreen } from './components/SupportSelectScreen';
@@ -1342,14 +1341,7 @@ export default function App() {
         />
       )}
 
-      <RosterGalleryModal
-        open={galleryOpen}
-        onClose={() => setGalleryOpen(false)}
-        trainees={trainees}
-        gradesRevealed={state.gradesRevealed}
-        votesRevealed={state.votesRevealed}
-        biasId={state.biasId}
-      />
+      {galleryOpen && <PhotocardAlbum mode="gallery" album={album} trainees={trainees} onClose={() => setGalleryOpen(false)} />}
 
       {screen === 'TICKETS' && pending && (
         <TicketScreen
