@@ -32,9 +32,12 @@ export const PhotocardAlbum: React.FC<{
   album: Album;
   trainees: Trainee[];
   onClose: () => void;
-}> = ({ album, trainees, onClose }) => {
-  const [mainTab, setMainTab] = useState<MainTab>('UNIFORM');
-  const [viewMode, setViewMode] = useState<ViewMode>('fullbody');
+  /** album: hanya 6 seragam full body. gallery: 96 peserta (tampilan close-up). */
+  mode?: 'album' | 'gallery';
+}> = ({ album, trainees, onClose, mode = 'album' }) => {
+  const isGallery = mode === 'gallery';
+  const [mainTab, setMainTab] = useState<MainTab>(isGallery ? 'ROSTER' : 'UNIFORM');
+  const [viewMode, setViewMode] = useState<ViewMode>(isGallery ? 'closeup' : 'fullbody');
   const [filter, setFilter] = useState<FilterMode>('ALL');
   const [inspectItem, setInspectItem] = useState<InspectModalData | null>(null);
   const [inspectView, setInspectView] = useState<ViewMode>('fullbody');
@@ -87,19 +90,21 @@ export const PhotocardAlbum: React.FC<{
       className="fixed inset-0 z-80 overflow-y-auto bg-gradient-to-b from-[#1c0633] via-[#0f021c] to-[#07010f] p-4 text-white sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Koleksi Photocard"
+      aria-label={isGallery ? 'Galeri 96 Peserta' : 'Koleksi Photocard'}
     >
       <div className="mx-auto max-w-4xl pb-16">
         {/* Header matching the published application */}
         <h1 className="text-center font-display text-2xl sm:text-3xl font-black text-white tracking-wide">
-          Koleksi Photocard
+          {isGallery ? 'Galeri 96 Peserta' : 'Koleksi Photocard'}
         </h1>
         <p className="mt-1 text-center text-xs sm:text-sm font-semibold text-purple-200">
-          6 Seragam Full Body NP:XI · {count}/{trainees.length} Peserta Top 11 · Ketuk kartu untuk efek Hologram 3D
+          {isGallery
+            ? `${count}/${trainees.length} photocard terbuka · Ketuk kartu untuk efek Hologram 3D`
+            : '6 Seragam Full Body NP:XI · Ketuk kartu untuk efek Hologram 3D'}
         </p>
 
-        {/* Primary Navigation Pills */}
-        <div className="mx-auto my-4 flex w-full max-w-xs flex-col items-stretch gap-2.5 sm:max-w-md">
+        {/* Navigasi tab dihilangkan: album = 6 seragam, galeri = 96 peserta */}
+        <div className="hidden mx-auto my-4 flex w-full max-w-xs flex-col items-stretch gap-2.5 sm:max-w-md">
           <button
             type="button"
             onClick={() => setMainTab('UNIFORM')}
