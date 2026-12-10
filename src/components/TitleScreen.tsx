@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { BADGE_CATALOG } from '../game/achievements';
+import type { ChallengeDef } from '../game/challenges';
 import { Maximize, Volume2, VolumeX } from 'lucide-react';
 
 // Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]
@@ -45,6 +47,9 @@ interface TitleScreenProps {
   hasSavedGame: boolean;
   muted?: boolean;
   badgeCount?: number;
+  challengeUnlocked?: boolean;
+  activeChallenge?: ChallengeDef;
+  onOpenChallenge?: () => void;
   onContinue: () => void;
   onStartNewGame: () => void;
   onOpenFreePlay: () => void;
@@ -60,6 +65,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasSavedGame,
   muted = false,
   badgeCount = 0,
+  challengeUnlocked = false,
+  activeChallenge,
+  onOpenChallenge,
   onContinue,
   onStartNewGame,
   onOpenFreePlay,
@@ -136,9 +144,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 14 }} onClick={onOpenFreePlay}>
           ♪ Panggung Bebas (Arcade)
         </button>
+        {challengeUnlocked && onOpenChallenge && (
+          <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 13.5 }} onClick={onOpenChallenge}>
+            {activeChallenge ? `${activeChallenge.icon} Tantangan aktif: ${activeChallenge.title}` : '🏅 Mode Tantangan (New Game+)'}
+          </button>
+        )}
         <div className="lp-row lp-in" style={{ ...d(2), gridTemplateColumns: onOpenAlbum ? '1fr 1fr 1fr' : '1fr 1fr' }}>
           <button type="button" className="lp-glass" onClick={onOpenGallery}>Galeri</button>
-          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>Hall of Fame {badgeCount}/8</button>
+          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>Hall of Fame {badgeCount}/{BADGE_CATALOG.length}</button>
           {onOpenAlbum && (
             <button type="button" className="lp-glass" onClick={onOpenAlbum}>Photocard {albumCount}</button>
           )}

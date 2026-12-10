@@ -8,7 +8,13 @@ export type BadgeId =
   | 'pick_center'
   | 'perfect_stage'
   | 'combo_master'
-  | 'arcade_pro';
+  | 'arcade_pro'
+  | 'ch_no_ticket'
+  | 'ch_double_center'
+  | 'ch_comeback_hero'
+  | 'ch_song_king'
+  | 'ch_trio_bias'
+  | 'ch_three_regions';
 
 export interface BadgeDef {
   id: BadgeId;
@@ -40,6 +46,8 @@ export interface ProducerRecords {
   debutGroups: HallOfFameEntry[];
   unlockedBadges: Partial<Record<BadgeId, { unlockedAt: string }>>;
   arcadeScores: Record<string, ArcadeHighScore>;
+  /** tantangan yang dipilih untuk game baru berikutnya */
+  activeChallenge?: string;
 }
 
 export const RECORDS_STORAGE_KEY = 'npxi_records_v1';
@@ -93,6 +101,12 @@ export const BADGE_CATALOG: BadgeDef[] = [
     desc: 'Selesaikan lagu Mode Hard di Panggung Bebas dengan akurasi ≥ 85%.',
     icon: '🏆',
   },
+  { id: 'ch_no_ticket', title: 'Tantangan: Tanpa Tiket', desc: 'Debutkan biasmu tanpa memakai satu tiket vote pun.', icon: '🎟️' },
+  { id: 'ch_double_center', title: 'Tantangan: Center Ganda', desc: 'Menang duel center PICK THE XI dan jadi center debut (#1).', icon: '💠' },
+  { id: 'ch_comeback_hero', title: 'Tantangan: Pahlawan Kebangkitan', desc: 'Biasmu gugur, kembali lewat Special Comeback, lalu debut.', icon: '🦋' },
+  { id: 'ch_song_king', title: 'Tantangan: Raja Lagu', desc: 'Lagu timmu peringkat 1 live voting dan biasmu vote tertinggi di lagunya.', icon: '🎼' },
+  { id: 'ch_trio_bias', title: 'Tiga Bias Berbeda', desc: 'Debutkan 3 bias yang berbeda dalam beberapa musim.', icon: '🌈' },
+  { id: 'ch_three_regions', title: 'Tiga Wilayah', desc: 'Debutkan bias dari K-Group, J-Group, dan G-Group.', icon: '🌏' },
 ];
 
 export function createEmptyRecords(): ProducerRecords {
@@ -119,6 +133,7 @@ export function loadProducerRecords(): ProducerRecords {
         parsed.arcadeScores && typeof parsed.arcadeScores === 'object'
           ? parsed.arcadeScores
           : {},
+      activeChallenge: typeof parsed.activeChallenge === 'string' ? parsed.activeChallenge : undefined,
     };
   } catch {
     return createEmptyRecords();
@@ -192,7 +207,7 @@ export function recordDebutFinish(
   const earned: BadgeId[] = [];
   if (biasRank === 1) earned.push('center_debut');
   if (biasRank <= 11) earned.push('debut_xi');
-  if (biasRank <= 11 && bias.oldGrade === 'F') earned.push('miracle_f');
+  if (biasRank <= 11 && (bias.gradeLog?.[0] ?? bias.oldGrade) === 'F') earned.push('miracle_f');
   if (state.comebackDone) earned.push('comeback_king');
   if (state.ep2CenterId && state.ep2CenterId === state.biasId) earned.push('pick_center');
 

@@ -12,13 +12,15 @@ import { ClassChangeReveal } from './ClassChangeReveal';
 import { FinalLiveVote } from './FinalLiveVote';
 import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
-import { shareResultCard } from '../utils/shareCard';
+import { shareResultCard, ShareExtras } from '../utils/shareCard';
+import { ChallengeDef } from '../game/challenges';
 import { endingTagline } from '../game/photocards';
 
 interface FinalDebutScreenProps {
   trainees: Trainee[];
   state: GameState;
   unlockedBadges?: BadgeDef[];
+  challengeResult?: { def: ChallengeDef; success: boolean } | null;
   onViewFullRanking: () => void;
   onResetGame: () => void;
 }
@@ -27,6 +29,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   trainees,
   state,
   unlockedBadges = [],
+  challengeResult = null,
   onViewFullRanking,
   onResetGame,
 }) => {
@@ -44,6 +47,14 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   const debutMembers = trainees.slice(0, 11);
   const debutSongTitle =
     state.ep5Teams.find((t) => t.isPlayer)?.title ?? 'XI: Starlight Symphony';
+
+  const shareExtras: ShareExtras = {
+    songTitle: debutSongTitle,
+    challengeLabel: challengeResult ? `${challengeResult.def.icon} ${challengeResult.def.title}` : undefined,
+    challengeSuccess: challengeResult?.success,
+  };
+  const doShare = () =>
+    void shareResultCard(trainees, state.ep5DebutName, state.biasId, endingTagline(biasRank, bias.oldGrade), shareExtras);
 
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
@@ -99,6 +110,25 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
               {biasDebuted ? `Debut Peringkat #${biasRank}!` : `Peringkat #${biasRank}`}
             </span>
           </p>
+        </div>
+
+        {challengeResult && (
+          <div
+            className={`mx-auto flex w-full max-w-xl items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-extrabold ${
+              challengeResult.success ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900'
+            }`}
+          >
+            <span className="text-xl">{challengeResult.def.icon}</span>
+            <span>
+              {challengeResult.success ? 'TANTANGAN BERHASIL' : 'TANTANGAN GAGAL'} · {challengeResult.def.title}
+            </span>
+          </div>
+        )}
+
+        <div className="flex justify-center">
+          <button type="button" onClick={doShare} className="game-btn-pink inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-extrabold">
+            📤 Bagikan Kartu Debut
+          </button>
         </div>
 
         {/* Full Produce 1-4-6 Pyramid Debut Stage */}
@@ -166,7 +196,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => void shareResultCard(trainees, state.ep5DebutName, state.biasId, endingTagline(biasRank, bias.oldGrade))}
+            onClick={doShare}
             className="game-btn-pink rounded-2xl px-6 py-3 text-sm font-extrabold"
           >
             Bagikan Hasil

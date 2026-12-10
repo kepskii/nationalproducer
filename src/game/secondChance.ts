@@ -50,6 +50,7 @@ export function revive(trainees: Trainee[], ids: string[]): Trainee[] {
       ...t,
       eliminated: false,
       eliminatedEp: undefined,
+      revived: true,
       lastEvent: 'SPECIAL COMEBACK (+2.500 mentor)',
       bonusPoints: (t.bonusPoints ?? 0) + MENTOR_BONUS,
       points: Math.max(t.points, floor + 150) + MENTOR_BONUS,

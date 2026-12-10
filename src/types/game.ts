@@ -72,6 +72,8 @@ export interface Trainee {
   oldGrade: Grade;
   /** jejak kelas selama game, mis. ['D','B','A'] */
   gradeLog?: Grade[];
+  /** kembali lewat Special Comeback */
+  revived?: boolean;
   gradeShift: number;
   arch: Archetype;
   bio: string;
@@ -317,6 +319,10 @@ export interface GameState {
   ep5RhythmAcc: number;
   ep5OsuScore: number;
   finalFinished: boolean;
+  /** tantangan aktif untuk musim ini (Mode Tantangan) */
+  challengeId?: string;
+  /** jumlah tiket vote yang dipakai sepanjang musim */
+  ticketsSpent?: number;
   friendId?: string;
   rivalId?: string;
   friendBond?: number;
