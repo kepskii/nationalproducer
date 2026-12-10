@@ -31,7 +31,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_J01',
     traineeId: 'J01',
-    name: 'Aizawa Hinata',
+    name: 'Minyak Wangi Sakura',
     serial: 'NPXI-FB-002',
     edition: 'Seragam Resmi J-Group',
     uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
@@ -64,7 +64,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_DEBUT',
     traineeId: 'G03',
-    name: 'Isabel Mercado',
+    name: 'Pyona Pyo',
     serial: 'NPXI-FB-005',
     edition: 'Final Debut Gala XI',
     uniformName: 'Pearl White & Plum Epaulettes Gala',
@@ -75,7 +75,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_EXEC',
     traineeId: 'G10',
-    name: 'Amara Kinanti',
+    name: 'Maeng Laengthea',
     serial: 'NPXI-FB-006',
     edition: 'Executive Ace Edition',
     uniformName: 'Deep Plum Velvet & Gold Filigree',
