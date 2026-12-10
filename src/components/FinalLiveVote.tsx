@@ -2,9 +2,28 @@ import React, { useEffect, useState } from 'react';
 import { Ep5Team, Trainee } from '../types/game';
 
 const IMG: Record<number, string> = {
-  0: '/assets/performances/starlight.webp',
-  1: '/assets/performances/crown.webp',
-  2: '/assets/performances/moonlit.webp',
+  0: '/assets/performances/np-perf-starlight.webp',
+  1: '/assets/performances/np-perf-crown.webp',
+  2: '/assets/performances/np-perf-moonlit.webp',
+};
+
+/** Foto penampilan: coba muat, ulangi sekali dengan cache-bust, lalu pakai latar gradasi bila tetap gagal. */
+const PerfImage: React.FC<{ songId: number }> = ({ songId }) => {
+  const base = IMG[songId] ?? IMG[0];
+  const [src, setSrc] = useState(base);
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 30%,#6a2bb0,#1c0a38 70%)' }} />;
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      decoding="async"
+      onError={() => (src === base ? setSrc(`${base}?r=${Date.now()}`) : setFailed(true))}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+    />
+  );
 };
 const fmt = (n: number) => n.toLocaleString('id-ID');
 
@@ -20,7 +39,7 @@ const CSS = `
 .flv-card{position:relative;border-radius:16px;overflow:hidden;margin:14px 0;border:1px solid #e2b55666;background:#150528;box-shadow:0 10px 30px #0008;animation:flv-up .6s both}
 .flv-card.win{border-color:#ffe08a;box-shadow:0 0 0 1px #ffe08a,0 0 34px #e2b55688}
 .flv-img{height:150px;background-size:cover;background-position:center;position:relative}
-.flv-img::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,#150528)}
+.flv-img::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 40%,#150528)}
 .flv-rank{position:absolute;left:10px;top:10px;z-index:2;width:46px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;
  background:linear-gradient(#fff6d8,#e2b556);color:#2b0f45;border:2px solid #2b0f45;animation:flv-pop .6s both}
 .flv-rank.r2,.flv-rank.r3{background:linear-gradient(#fff,#b9b3c9)}
@@ -104,7 +123,8 @@ export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone
           const latest = ordered[step - 1] === tm;
           return (
             <div key={tm.songId} className={`flv-card ${win ? 'win' : ''}`}>
-              <div className="flv-img" style={{ backgroundImage: `url(${IMG[tm.songId] ?? IMG[0]})` }}>
+              <div className="flv-img">
+                <PerfImage songId={tm.songId} />
                 <div className={`flv-rank r${b.rank}`}>{b.rank}</div>
                 <div className="flv-title">
                   {tm.title}
