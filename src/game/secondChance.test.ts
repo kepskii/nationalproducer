@@ -27,3 +27,16 @@ test('special comeback: mengambil semua yang gugur, menampilkan komentar mentor,
   assert.equal(res.length, 96);
   assert.equal(res.filter((t) => !t.eliminated).length, 24);
 });
+
+test('revive mencatat episode eliminasi awal peserta comeback', async () => {
+  const { createInitialTrainees } = await import('../data/roster');
+  const { revive } = await import('./secondChance');
+  const ts = createInitialTrainees(() => 0.5);
+  ts[40].eliminated = true;
+  ts[40].eliminatedEp = 4;
+  const out = revive(ts, [ts[40].id]);
+  const back = out.find((t) => t.id === ts[40].id)!;
+  assert.equal(back.revived, true);
+  assert.equal(back.eliminatedFromEp, 4);
+  assert.equal(back.eliminated, false);
+});

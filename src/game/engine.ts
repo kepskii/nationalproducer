@@ -1730,11 +1730,10 @@ export function calculateEpisode7FinalResults(
   sortedSurv.sort((a, c) => c.points - a.points);
   sortedSurv.forEach((t, idx) => {
     t.eliminated = idx >= 11;
-    // Kelas akhir malam debut: Top 11 = A, 12-18 = B, sisanya C
+    // Kelas tidak diubah di malam debut: yang ditampilkan adalah kelas terakhir
+    // dari 3 evaluasi kelas (audisi, theme song, mentor).
     t.oldGrade = t.grade;
-    const finalGrade: Grade = idx < 11 ? 'A' : idx < 18 ? 'B' : 'C';
-    t.gradeShift = GRADES_ORDER.indexOf(t.oldGrade) - GRADES_ORDER.indexOf(finalGrade);
-    setGrade(t, finalGrade);
+    t.gradeShift = 0;
     if (t.eliminated) {
       t.eliminatedEp = 7;
     } else {

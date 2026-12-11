@@ -42,6 +42,7 @@ const CSS = `
 .dr-cand span{display:block;font-size:10px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dr-cand.bias{border-color:#ffd54a88}
 .dr-cand.hot{opacity:1;transform:scale(1.14);border-color:#ffd54a;box-shadow:0 0 18px #ffd54a}
+.dr-comeback{background:linear-gradient(90deg,#fff1c2,#ffe0f0);border-top:3px solid #ffd54a;color:#7a1f4d;padding:8px 14px;font-size:12px;font-weight:800;line-height:1.4}
 .dr-btn{background:${PINK};color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
 `;
 
@@ -71,9 +72,15 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const [suspense, setSuspense] = useState(false);
   const [season] = useState(() => Math.floor(Math.random() * 154));
   const t = trainees[rank - 1];
-  const history = t.history ?? [rank];
-  const x = (i: number) => 20 + i * (history.length > 1 ? 260 / (history.length - 1) : 0);
-  const y = (r: number) => 18 + ((r - 1) / Math.max(1, ...history.map((h) => h - 1))) * 38;
+  // Grafik peringkat per episode penilaian: Ep3, Ep4, Ep5, dan Ep7 (malam debut).
+  const EPS = [3, 4, 5, 7];
+  const slots: (number | undefined)[] = EPS.map((_, i) => t.history?.[i]);
+  const defined = slots.filter((v): v is number => typeof v === 'number');
+  const maxR = Math.max(1, ...defined.map((h) => h - 1));
+  const x = (i: number) => 24 + i * (252 / (EPS.length - 1));
+  const y = (r: number) => 20 + ((r - 1) / maxR) * 28;
+  const pts = slots.map((r, i) => (typeof r === 'number' ? { i, r } : null)).filter((p): p is { i: number; r: number } => !!p);
+  const comebackFrom = t.revived && t.eliminatedFromEp ? t.eliminatedFromEp : null;
 
   useEffect(() => {
     playMusic(open ? 'glory' : 'tense');
@@ -227,21 +234,58 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             />
           )}
         </div>
+        {open && comebackFrom && (
+          <div className="dr-comeback">
+            {tr(
+              `🔥 Sempat tereliminasi di Episode ${comebackFrom}, lalu bangkit lewat Special Comeback dan berhasil debut!`,
+              `🔥 Was eliminated in Episode ${comebackFrom}, then rose again through the Special Comeback and debuted!`,
+              `🔥 ${comebackFrom}화에서 탈락했지만 스페셜 컴백으로 돌아와 데뷔에 성공했어요!`
+            )}
+          </div>
+        )}
         {open && (
           <div className="dr-speech">
             “{buildSpeech(t, rank, t.id === biasId, season)}”
           </div>
         )}
-        {open && history.length > 0 && (
-          <svg viewBox="0 0 300 68" style={{ width: '100%', maxHeight: 74, flex: 'none', background: '#fff' }}>
-            <polyline fill="none" stroke={PINK} strokeWidth="2" points={history.map((r, i) => `${x(i)},${y(r)}`).join(' ')} />
-            {history.map((r, i) => (
-              <g key={i} fontSize="9" fontWeight="700" textAnchor="middle" fill="#5d2770">
-                <circle cx={x(i)} cy={y(r)} r="3" fill={PINK} />
-                <text x={x(i)} y={y(r) - 6}>#{r}</text>
-                <text x={x(i)} y="65">{tr(`Ep ${i + 3}`, `Ep ${i + 3}`, `${i + 3}화`)}</text>
-              </g>
-            ))}
+        {open && pts.length > 0 && (
+          <svg viewBox="0 0 300 72" style={{ width: '100%', maxHeight: 80, flex: 'none', background: '#fff' }}>
+            {pts.slice(1).map((p, k) => {
+              const a = pts[k];
+              const gap = p.i - a.i > 1;
+              return (
+                <line
+                  key={k}
+                  x1={x(a.i)}
+                  y1={y(a.r)}
+                  x2={x(p.i)}
+                  y2={y(p.r)}
+                  stroke={gap ? '#d4488a' : PINK}
+                  strokeWidth="2"
+                  strokeDasharray={gap ? '4 3' : undefined}
+                />
+              );
+            })}
+            {EPS.map((ep, i) => {
+              const r = slots[i];
+              return (
+                <g key={ep} fontSize="9" fontWeight="700" textAnchor="middle" fill="#5d2770">
+                  {typeof r === 'number' ? (
+                    <>
+                      <circle cx={x(i)} cy={y(r)} r="3" fill={PINK} />
+                      <text x={x(i)} y={y(r) - 6}>#{r}</text>
+                    </>
+                  ) : (
+                    t.revived && (
+                      <text x={x(i)} y="36" fill="#c2255c">
+                        ✕
+                      </text>
+                    )
+                  )}
+                  <text x={x(i)} y="68">{tr(`Ep ${ep}`, `Ep ${ep}`, `${ep}화`)}</text>
+                </g>
+              );
+            })}
           </svg>
         )}
         <div className="dr-foot">

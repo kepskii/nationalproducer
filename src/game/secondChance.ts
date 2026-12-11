@@ -70,6 +70,7 @@ export function revive(trainees: Trainee[], ids: string[]): Trainee[] {
       eliminated: false,
       eliminatedEp: undefined,
       revived: true,
+      eliminatedFromEp: t.eliminatedEp,
       lastEvent: tr('SPECIAL COMEBACK (+2.500 mentor)', 'SPECIAL COMEBACK (+2,500 mentor)', '스페셜 컴백 (+2,500 멘토 가산점)'),
       bonusPoints: (t.bonusPoints ?? 0) + MENTOR_BONUS,
       points: Math.max(t.points, floor + 150) + MENTOR_BONUS,
