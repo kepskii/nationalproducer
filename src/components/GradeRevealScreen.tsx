@@ -1,4 +1,6 @@
 import React from 'react';
+import { useLanguage } from '../i18n';
+import { localizeCountry, localizePos } from '../i18n/gameData';
 import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -24,12 +26,18 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
   message,
   onContinue,
 }) => {
+  const { lang, tr } = useLanguage();
+
   return (
     <div className="relative flex min-h-dvh w-full items-center justify-center px-4 py-6">
       <BroadcastStudioBackdrop />
       <div className="game-panel relative z-10 w-full max-w-2xl rounded-3xl p-5 text-center sm:p-7">
         <div className="game-plaque mx-auto inline-block rounded-full px-4 py-1 text-xs font-extrabold">
-          Episode 1 · Hasil Evaluasi Audisi Awal
+          {tr(
+            'Episode 1 · Hasil Evaluasi Audisi Awal',
+            'Episode 1 · Initial Audition Evaluation',
+            '1화 · 1차 오디션 등급 평가 결과'
+          )}
         </div>
 
         <div className="mt-4 flex flex-col items-center">
@@ -38,7 +46,7 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
             {bias.name}
           </h1>
           <div className="mt-0.5 text-xs font-extrabold uppercase tracking-wider text-pink-600">
-            {bias.country} · {bias.pos}
+            {localizeCountry(bias.country, lang)} · {localizePos(bias.pos, lang)}
           </div>
         </div>
 
@@ -48,7 +56,7 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
             <div className="produce-diamond-bg absolute inset-0 m-auto h-18 w-18 rotate-45 rounded-2xl border-4 border-white shadow-xl" />
             <div className="relative z-10 flex flex-col items-center justify-center leading-none text-white drop-shadow">
               <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-90">
-                Kelas
+                {tr('Kelas', 'Class', '클래스')}
               </span>
               <span className="font-display text-3xl font-black">
                 {bias.grade}
@@ -57,7 +65,11 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-pink-400 bg-pink-50 px-4 py-1 text-sm font-extrabold text-pink-700 shadow-sm">
-            Penempatan Awal: Kelas {bias.grade}
+            {tr(
+              `Penempatan Awal: Kelas ${bias.grade}`,
+              `Initial Placement: Class ${bias.grade}`,
+              `첫 등급 배정: ${bias.grade} 클래스`
+            )}
           </div>
         </div>
 
@@ -68,7 +80,11 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
         {/* Kelas Seluruh Anggota Grup Audisi (3-4 Member) */}
         <div className="mt-5 rounded-2xl border-2 border-purple-200 bg-white/90 p-3.5 text-left">
           <div className="mb-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-purple-900">
-            Kelas Anggota Grup Audisi ({auditionMembers.length} Member)
+            {tr(
+              `Kelas Anggota Grup Audisi (${auditionMembers.length} Member)`,
+              `Audition Team Class Results (${auditionMembers.length} Members)`,
+              `오디션 팀원 등급 (${auditionMembers.length}명)`
+            )}
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {auditionMembers.map((m) => (
@@ -89,7 +105,7 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
                     GRADE_STYLE[m.grade] ?? 'bg-purple-600 text-white'
                   }`}
                 >
-                  Kelas {m.grade}
+                  {tr(`Kelas ${m.grade}`, `Class ${m.grade}`, `${m.grade} 클래스`)}
                 </span>
               </div>
             ))}
@@ -101,7 +117,11 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
           onClick={onContinue}
           className="game-btn-pink mt-5 w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
         >
-          Lanjut Episode 2 · Evaluasi Theme Song PICK THE XI
+          {tr(
+            'Lanjut Episode 2 · Evaluasi Theme Song PICK THE XI',
+            'Continue to Episode 2 · PICK THE XI Theme Song Evaluation',
+            '2화로 이동 · PICK THE XI 테마송 평가'
+          )}
         </button>
       </div>
     </div>

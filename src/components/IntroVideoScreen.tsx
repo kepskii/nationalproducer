@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Play, Pause, Sparkles } from 'lucide-react';
 import { ASSET_CACHE_NAME } from '../utils/assetLoader';
+import { useLanguage } from '../i18n';
 
 interface IntroVideoScreenProps {
   onContinue: () => void;
@@ -19,6 +20,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
   subtitle,
   isStagePerformance = false,
 }) => {
+  const { tr } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [resolvedSrc, setResolvedSrc] = useState<string>(videoSrc);
   const [muted, setMuted] = useState(false);
@@ -26,11 +28,27 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
   const [ended, setEnded] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [, setSlow] = useState(false);
+  const [isPC, setIsPC] = useState(false);
+  const [rotateLeft, setRotateLeft] = useState(false);
 
   // Sync resolvedSrc if prop changes
   useEffect(() => {
     setResolvedSrc(videoSrc);
   }, [videoSrc]);
+
+  // Detect PC / desktop and default to rotated left for stage performance video
+  useEffect(() => {
+    const checkPC = () => {
+      const desktop = window.innerWidth >= 768;
+      setIsPC(desktop);
+      if (desktop && isStagePerformance) {
+        setRotateLeft(true);
+      }
+    };
+    checkPC();
+    window.addEventListener('resize', checkPC);
+    return () => window.removeEventListener('resize', checkPC);
+  }, [isStagePerformance]);
 
   // Prefer cached Blob URL on iOS Safari so playback avoids flaky HTTP range requests
   useEffect(() => {
@@ -158,10 +176,10 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
         <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center bg-gradient-to-b from-[#0D0219]/90 via-[#0D0219]/60 to-transparent px-4 pb-6 pt-4 text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-[11px] font-black tracking-widest text-amber-200 uppercase backdrop-blur-md">
             <Sparkles className="h-3 w-3 text-amber-300" />
-            <span>{subtitle || 'Simulasi Panggung Evaluasi · Episode 2'}</span>
+            <span>{subtitle || tr('Simulasi Panggung Evaluasi · Episode 2', 'Evaluation Stage Simulation · Episode 2', '2화 평가 무대 시뮬레이션')}</span>
           </div>
           <h2 className="mt-1.5 text-base sm:text-lg font-black tracking-wide text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-            {title || 'Penampilan Panggung: PICK THE XI'}
+            {title || tr('Penampilan Panggung: PICK THE XI', 'Stage Performance: PICK THE XI', '무대 공연: PICK THE XI')}
           </h2>
         </div>
       )}
@@ -179,16 +197,16 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
             <div className="max-w-md rounded-2xl border border-fuchsia-500/30 bg-[#240638]/90 p-6 backdrop-blur shadow-2xl">
               <Sparkles className="mx-auto h-8 w-8 text-amber-300 animate-spin" />
               <h3 className="mt-3 text-lg font-black text-amber-100">
-                {title || 'Penampilan Panggung: PICK THE XI'}
+                {title || tr('Penampilan Panggung: PICK THE XI', 'Stage Performance: PICK THE XI', '무대 공연: PICK THE XI')}
               </h3>
               <p className="mt-1 text-xs text-fuchsia-200/80">
-                {subtitle || 'Center & Seluruh Trainee Tampil di Panggung'}
+                {subtitle || tr('Center & Seluruh Trainee Tampil di Panggung', 'Center & All Trainees Perform on Stage', '센터 & 전체 연습생 합동 무대')}
               </p>
             </div>
           )}
           <div className="mt-8 inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-[#2A0845]/90 px-6 py-3.5 text-sm font-extrabold text-amber-100 shadow-2xl animate-pulse">
             <Play className="h-4 w-4 fill-current" />
-            <span>Tekan di Sini untuk Putar Video</span>
+            <span>{tr('Tekan di Sini untuk Putar Video', 'Tap Here to Play Video', '비디오 재생하기')}</span>
           </div>
         </div>
       )}
@@ -202,6 +220,10 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
           muted={muted}
           playsInline
           preload="auto"
+          style={{
+            transform: rotateLeft ? 'rotate(-90deg)' : 'none',
+            transition: 'transform 0.3s ease',
+          }}
           onPlaying={() => {
             setPlaying(true);
           }}
@@ -229,6 +251,21 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
         </div>
       )}
 
+      {/* Rotation toggle button for PC users */}
+      {isStagePerformance && isPC && !videoFailed && !ended && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setRotateLeft((r) => !r);
+          }}
+          aria-label={tr('Putar orientasi video', 'Rotate video orientation', '영상 방향 회전')}
+          className="fixed left-4 top-4 z-35 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-2 text-xs font-bold text-amber-200 backdrop-blur transition-colors hover:bg-amber-500/30 whitespace-nowrap shrink-0"
+        >
+          <span>🔄 {rotateLeft ? tr('Rotasi Normal', 'Normal Orientation', '기본 화면') : tr('Rotasi Kiri (-90°)', 'Rotate Left (-90°)', '왼쪽 회전 (-90°)')}</span>
+        </button>
+      )}
+
       {/* Subtle audio toggle while video plays */}
       {!videoFailed && !ended && (
         <button
@@ -237,11 +274,11 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
             e.stopPropagation();
             setMuted((m) => !m);
           }}
-          aria-label={muted ? 'Nyalakan suara video' : 'Bisukan suara video'}
+          aria-label={muted ? tr('Nyalakan suara video', 'Unmute video', '소리 켜기') : tr('Bisukan suara video', 'Mute video', '음소거')}
           className="fixed right-4 top-4 z-35 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/25 bg-black/65 px-3 py-2 text-xs font-bold text-white backdrop-blur transition-colors hover:bg-black/85 whitespace-nowrap shrink-0"
         >
           {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          <span>{muted ? 'Suara Mati' : 'Suara Aktif'}</span>
+          <span>{muted ? tr('Suara Mati', 'Muted', '음소거') : tr('Suara Aktif', 'Sound On', '소리 켜짐')}</span>
         </button>
       )}
 
@@ -255,7 +292,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
           }}
           className="fixed bottom-5 right-4 z-35 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/20 bg-black/60 px-4 py-2 text-xs font-bold tracking-wider text-neutral-200 backdrop-blur transition-colors hover:bg-black/85 hover:text-white whitespace-nowrap shrink-0"
         >
-          <span>Lewati</span>
+          <span>{tr('Lewati', 'Skip', '건너뛰기')}</span>
           <span className="text-[10px] text-amber-300">▶</span>
         </button>
       )}
@@ -264,7 +301,7 @@ export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
       {!isStagePerformance && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center bg-gradient-to-t from-[#0D0219] via-[#0D0219]/60 to-transparent px-4 pb-6 pt-16">
           <div className="animate-pulse bg-transparent px-4 py-2 font-display text-xs font-black tracking-[0.25em] text-amber-200 uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-sm">
-            Press Anywhere to Start
+            {tr('Sentuh Mana Saja untuk Mulai', 'Press Anywhere to Start', '화면을 터치하여 시작하세요')}
           </div>
         </div>
       )}

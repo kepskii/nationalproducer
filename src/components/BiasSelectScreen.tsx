@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Globe2, Search, Sparkles } from 'lucide-react';
+import { useLanguage } from '../i18n';
+import { localizeArch, localizeCountry, localizePos } from '../i18n/gameData';
 import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
@@ -14,40 +16,6 @@ interface BiasSelectScreenProps {
   onBack?: () => void;
 }
 
-const REGION_META: {
-  code: RegionCode;
-  title: string;
-  badge: string;
-  desc: string;
-  accent: string;
-  samples: string[];
-}[] = [
-  {
-    code: 'K',
-    title: 'Korea (K-Group)',
-    badge: '32 KONTESTAN',
-    desc: 'Vokal solid, rap tajam, & sinkronisasi dance standar K-Pop.',
-    accent: 'from-blue-600 to-indigo-700',
-    samples: ['K01', 'K02', 'K03', 'K04'],
-  },
-  {
-    code: 'J',
-    title: 'Jepang (J-Group)',
-    badge: '32 KONTESTAN',
-    desc: 'Pesona panggung ikonik, ekspresi menawan, & mental idol klasik.',
-    accent: 'from-pink-600 to-rose-600',
-    samples: ['J01', 'J02', 'J03', 'J04'],
-  },
-  {
-    code: 'G',
-    title: 'Global (G-Group)',
-    badge: '32 KONTESTAN',
-    desc: 'Talenta multinasional (Indonesia, Thailand, Filipina, USA, Eropa).',
-    accent: 'from-emerald-600 to-teal-700',
-    samples: ['G01', 'G02', 'G03', 'G09'],
-  },
-];
-
 export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   trainees,
   selectedRegion,
@@ -57,7 +25,53 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   onConfirmBias,
   onBack,
 }) => {
+  const { lang, tr } = useLanguage();
   const [query, setQuery] = useState('');
+
+  const regionMeta = useMemo(
+    () => [
+      {
+        code: 'K' as RegionCode,
+        groupLabel: tr('K-GROUP', 'K-GROUP', 'K-그룹'),
+        title: tr('Korea (K-Group)', 'Korea (K-Group)', '한국 (K-그룹)'),
+        badge: tr('32 KONTESTAN', '32 CONTESTANTS', '32명의 연습생'),
+        desc: tr(
+          'Vokal solid, rap tajam, & sinkronisasi dance standar K-Pop.',
+          'Solid vocals, razor-sharp rap, & standard K-Pop dance synchronization.',
+          '탄탄한 보컬, 날카로운 랩, 그리고 완벽한 K-POP 칼군무 실력파.'
+        ),
+        accent: 'from-blue-600 to-indigo-700',
+        samples: ['K01', 'K02', 'K03', 'K04'],
+      },
+      {
+        code: 'J' as RegionCode,
+        groupLabel: tr('J-GROUP', 'J-GROUP', 'J-그룹'),
+        title: tr('Jepang (J-Group)', 'Japan (J-Group)', '일본 (J-그룹)'),
+        badge: tr('32 KONTESTAN', '32 CONTESTANTS', '32명의 연습생'),
+        desc: tr(
+          'Pesona panggung ikonik, ekspresi menawan, & mental idol klasik.',
+          'Iconic stage charm, captivating expressions, & classic idol mentality.',
+          '아이코닉한 무대 매력, 다채로운 표정 연기, 그리고 정통 아이돌 정신.'
+        ),
+        accent: 'from-pink-600 to-rose-600',
+        samples: ['J01', 'J02', 'J03', 'J04'],
+      },
+      {
+        code: 'G' as RegionCode,
+        groupLabel: tr('G-GROUP', 'G-GROUP', 'G-그룹'),
+        title: tr('Global (G-Group)', 'Global (G-Group)', '글로벌 (G-그룹)'),
+        badge: tr('32 KONTESTAN', '32 CONTESTANTS', '32명의 연습생'),
+        desc: tr(
+          'Talenta multinasional (Indonesia, Thailand, Filipina, USA, Eropa).',
+          'Multinational talent (Indonesia, Thailand, Philippines, USA, Europe).',
+          '다국적 글로벌 인재 (인도네시아, 태국, 필리핀, 미국, 유럽 등).'
+        ),
+        accent: 'from-emerald-600 to-teal-700',
+        samples: ['G01', 'G02', 'G03', 'G09'],
+      },
+    ],
+    [tr]
+  );
 
   const filtered = useMemo(() => {
     if (!selectedRegion) return [];
@@ -68,36 +82,60 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
       return (
         t.name.toLowerCase().includes(q) ||
         t.country.toLowerCase().includes(q) ||
-        t.pos.toLowerCase().includes(q)
+        localizeCountry(t.country, lang).toLowerCase().includes(q) ||
+        t.pos.toLowerCase().includes(q) ||
+        localizePos(t.pos, lang).toLowerCase().includes(q)
       );
     });
-  }, [trainees, selectedRegion, query]);
+  }, [trainees, selectedRegion, query, lang]);
 
   const selectedBias = trainees.find((t) => t.id === biasId && t.cat === selectedRegion) ?? null;
-  const activeRegionMeta = REGION_META.find((r) => r.code === selectedRegion) ?? null;
+  const activeRegionMeta = regionMeta.find((r) => r.code === selectedRegion) ?? null;
 
   if (!selectedRegion || !activeRegionMeta) {
     return (
       <CozyCounterShell
-      actionsAt="bottom"
-        title="Episode 1 · Pilih Grup Dukungan"
-        subtitle="Pilih grup yang ingin kamu dukung: Korea (K), Jepang (J), atau Global (G)."
-        coachQuote="Belum ada voting maupun peringkat! Tentukan grup pilihanmu dulu sebelum audisi."
+        actionsAt="bottom"
+        title={tr(
+          'Episode 1 · Pilih Grup Dukungan',
+          'Episode 1 · Choose Support Group',
+          '1화 · 응원 그룹 선택'
+        )}
+        subtitle={tr(
+          'Pilih grup yang ingin kamu dukung: Korea (K), Jepang (J), atau Global (G).',
+          'Select the group you want to support: Korea (K), Japan (J), or Global (G).',
+          '응원할 그룹을 선택하세요: 한국(K-그룹), 일본(J-그룹), 또는 글로벌(G-그룹).'
+        )}
+        coachQuote={tr(
+          'Belum ada voting maupun peringkat! Tentukan grup pilihanmu dulu sebelum audisi.',
+          'No voting or rankings yet! Pick your group first before auditions begin.',
+          '아직 투표도 순위도 없습니다! 오디션 전에 먼저 그룹을 선택해 주세요.'
+        )}
         onBack={onBack}
         bottomLeft={
           <div className="flex items-center gap-2 text-xs font-extrabold text-purple-900/80">
             <Globe2 className="h-4 w-4 text-pink-600" />
-            <span>Tahap 1/2 · Pilih Grup Audisi</span>
+            <span>
+              {tr(
+                'Tahap 1/2 · Pilih Grup Audisi',
+                'Step 1/2 · Choose Audition Group',
+                '1/2단계 · 오디션 그룹 선택'
+              )}
+            </span>
           </div>
         }
         bottomRight={
           <div className="text-xs font-extrabold text-pink-700">
-            Ketuk salah satu kartu grup di atas
+            {tr(
+              'Ketuk salah satu kartu grup di atas',
+              'Tap one of the group cards above',
+              '위 그룹 카드 중 하나를 선택하세요'
+            )}
           </div>
         }
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {REGION_META.map((grp) => {
+          {regionMeta.map((grp) => {
             const sampleTrainees = grp.samples
               .map((id) => trainees.find((t) => t.id === id))
               .filter((t): t is Trainee => Boolean(t));
@@ -117,7 +155,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                     <span
                       className={`rounded-lg bg-gradient-to-r ${grp.accent} px-2.5 py-1 font-mono-num text-[11px] font-extrabold text-white shadow-sm`}
                     >
-                      {grp.code}-GROUP
+                      {grp.groupLabel}
                     </span>
                     <span className="font-mono-num text-[11px] font-extrabold text-purple-700">
                       {grp.badge}
@@ -142,7 +180,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600">
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>Pilih Grup →</span>
+                    <span>{tr('Pilih Grup →', 'Select Group →', '그룹 선택 →')}</span>
                   </span>
                 </div>
               </button>
@@ -155,12 +193,28 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
 
   return (
     <CozyCounterShell
-      title={`Pilih 1 Bias · ${activeRegionMeta.title}`}
-      subtitle="Tahap Audisi Awal · Belum ada rank & vote. Bias akan mendapat 3–4 anggota random."
+      title={tr(
+        `Pilih 1 Bias · ${activeRegionMeta.title}`,
+        `Pick 1 Bias · ${activeRegionMeta.title}`,
+        `최애 1명 선택 · ${activeRegionMeta.title}`
+      )}
+      subtitle={tr(
+        'Tahap Audisi Awal · Belum ada rank & vote. Bias akan mendapat 3–4 anggota random.',
+        'Initial Audition Stage · No rank & votes yet. Your bias gets 3–4 random teammates.',
+        '1차 오디션 단계 · 아직 순위와 투표가 없습니다. 3~4명의 팀원이 랜덤 배정됩니다.'
+      )}
       coachQuote={
         selectedBias
-          ? `${selectedBias.name} siap audisi! Kunci pilihanmu untuk mengacak anggota tim audisi.`
-          : `Pilih 1 Bias andalanmu dari ${activeRegionMeta.title}!`
+          ? tr(
+              `${selectedBias.name} siap audisi! Kunci pilihanmu untuk mengacak anggota tim audisi.`,
+              `${selectedBias.name} is ready to audition! Lock in your pick to randomize audition teammates.`,
+              `${selectedBias.name} 오디션 준비 완료! 선택을 확정하면 오디션 팀원이 배정됩니다.`
+            )
+          : tr(
+              `Pilih 1 Bias andalanmu dari ${activeRegionMeta.title}!`,
+              `Pick your 1 favorite Bias from ${activeRegionMeta.title}!`,
+              `${activeRegionMeta.title}에서 나만의 최애 1명을 선택하세요!`
+            )
       }
       onBack={() => onSelectRegion(null)}
       bottomLeft={
@@ -169,16 +223,20 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
             <CharacterPortrait trainee={selectedBias} size="xs" showCrown />
             <div>
               <div className="text-sm font-extrabold text-[#24103A]">
-                {selectedBias.name} ({selectedBias.country})
+                {selectedBias.name} ({localizeCountry(selectedBias.country, lang)})
               </div>
               <div className="text-xs font-semibold text-pink-700">
-                {selectedBias.pos} · {selectedBias.arch}
+                {localizePos(selectedBias.pos, lang)} · {localizeArch(selectedBias.arch, lang)}
               </div>
             </div>
           </div>
         ) : (
           <div className="text-xs font-bold text-purple-900/70">
-            Belum ada Bias dipilih di {activeRegionMeta.code}-Group (0/1)
+            {tr(
+              `Belum ada Bias dipilih di ${activeRegionMeta.code}-Group (0/1)`,
+              `No Bias selected in ${activeRegionMeta.code}-Group yet (0/1)`,
+              `${activeRegionMeta.groupLabel}에서 아직 최애를 선택하지 않았습니다 (0/1)`
+            )}
           </div>
         )
       }
@@ -189,7 +247,9 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           onClick={onConfirmBias}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
-          {selectedBias ? 'Kunci Bias & Mulai Audisi!' : 'Pilih 1 Bias'}
+          {selectedBias
+            ? tr('Kunci Bias & Mulai Audisi!', 'Lock Bias & Start Audition!', '최애 확정 & 오디션 시작!')
+            : tr('Pilih 1 Bias', 'Pick 1 Bias', '최애 1명 선택')}
         </button>
       }
     >
@@ -201,26 +261,30 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-extrabold text-purple-900 hover:bg-purple-100"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Ganti Grup ({activeRegionMeta.code})</span>
+          <span>{tr(`Ganti Grup (${activeRegionMeta.code})`, `Switch Group (${activeRegionMeta.code})`, `그룹 변경 (${activeRegionMeta.code})`)}</span>
         </button>
 
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pink-500" />
           <label htmlFor="bias-search-input" className="sr-only">
-            Cari peserta
+            {tr('Cari peserta', 'Search contestants', '연습생 검색')}
           </label>
           <input
             id="bias-search-input"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Cari nama / posisi di ${activeRegionMeta.title}...`}
+            placeholder={tr(
+              `Cari nama / posisi di ${activeRegionMeta.title}...`,
+              `Search name / position in ${activeRegionMeta.title}...`,
+              `${activeRegionMeta.title} 이름 / 포지션 검색...`
+            )}
             className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Visual Portrait Card Grid (Selected Group Only, No Rank / No Vote / No Class Yet) */}
+      {/* Visual Portrait Card Grid */}
       <div className="grid max-h-[54dvh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
         {filtered.map((t) => {
           const isSel = t.id === biasId;
@@ -243,7 +307,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                 {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-600" />}
               </div>
               <div className="mt-0.5 w-full truncate text-[11px] font-semibold text-purple-800/75">
-                {t.country} · {t.pos}
+                {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
               </div>
             </button>
           );

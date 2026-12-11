@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
@@ -15,9 +16,13 @@ const SEQ_FREQS = [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880
 export const SequenceGame: React.FC<SequenceGameProps> = ({
   performers = [],
   biasId = null,
-  stageLabel = 'Position Battle Ep 4',
+  stageLabel,
   onFinish,
 }) => {
+  const { tr } = useLanguage();
+  const resolvedStageLabel =
+    stageLabel ?? tr('Position Battle Ep 4', 'Ep 4 Position Battle', '4화 포지션 배틀');
+
   const [round, setRound] = useState(1);
   const [pattern, setPattern] = useState<number[]>([]);
   const [input, setInput] = useState<number[]>([]);
@@ -29,7 +34,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
     idx: number;
     type: 'ok' | 'err';
   } | null>(null);
-  const [msg, setMsg] = useState('Perhatikan urutan formasi panggung...');
+  const [msgKey, setMsgKey] = useState<'watch' | 'tap' | 'miss'>('watch');
 
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
@@ -42,7 +47,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
     setPattern(nextPat);
     setInput([]);
     setCanTap(false);
-    setMsg('Perhatikan urutan formasi yang menyala...');
+    setMsgKey('watch');
 
     const timers: ReturnType<typeof setTimeout>[] = [];
     nextPat.forEach((pIdx, step) => {
@@ -59,7 +64,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
           const t3 = setTimeout(() => {
             if (!active) return;
             setCanTap(true);
-            setMsg('Giliranmu! Tap urutan formasi tadi.');
+            setMsgKey('tap');
           }, 420);
           timers.push(t3);
         }
@@ -102,7 +107,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
       setCanTap(false);
       setPadFeedback({ idx, type: 'err' });
       soundEngine.playTone(150, 0.25, 'sawtooth', 0.14);
-      setMsg('Formasi meleset! Lanjut ronde berikutnya...');
+      setMsgKey('miss');
       setTimeout(() => setPadFeedback(null), 280);
 
       if (round < 3) {
@@ -113,6 +118,13 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
     }
   };
 
+  const msg =
+    msgKey === 'tap'
+      ? tr('Giliranmu! Tap urutan formasi tadi.', 'Your turn! Tap the formation sequence.', '차례입니다! 방금 빛난 순서대로 눌러주세요.')
+      : msgKey === 'miss'
+        ? tr('Formasi meleset! Lanjut ronde berikutnya...', 'Formation missed! Moving to next round...', '동선이 틀렸어요! 다음 라운드로 넘어갑니다...')
+        : tr('Perhatikan urutan formasi yang menyala...', 'Watch the glowing formation sequence...', '빛나는 대형 순서를 잘 지켜보세요...');
+
   return (
     <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-3.5 px-3 py-4 sm:gap-4 sm:px-4 sm:py-5">
       <ConcertArenaBackdrop />
@@ -120,14 +132,14 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-pink-300 sm:text-xs">
-            Minigame Episode 3
+            {tr('Minigame Episode 4', 'Episode 4 Minigame', '4화 미니게임')}
           </div>
           <h1 className="font-display text-2xl font-bold text-[#F6F2EB] sm:text-3xl">
-            Latihan Formasi & Beat 3×3
+            {tr('Latihan Formasi & Beat 3×3', '3×3 Formation & Beat Drill', '3×3 대형 & 비트 연습')}
           </h1>
         </div>
         <div className="font-mono-num shrink-0 text-xs font-bold text-[#E5C158] sm:text-sm">
-          RONDE {round} / 3
+          {tr(`RONDE ${round} / 3`, `ROUND ${round} / 3`, `라운드 ${round} / 3`)}
         </div>
       </div>
 
@@ -136,7 +148,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
           <PerformingGroupStage
             performers={performers}
             biasId={biasId}
-            stageLabel={stageLabel}
+            stageLabel={resolvedStageLabel}
             combo={round * 2}
           />
         </div>
@@ -145,7 +157,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
       <div className="relative z-10 rounded-xl border border-white/15 bg-[#150F22]/90 p-3.5 text-center sm:p-4">
         <div className="text-sm font-bold text-[#F3D77A]">{msg}</div>
         <div className="mt-1 font-mono-num text-xs text-[#BEB5D4]">
-          Skor Formasi: {score}
+          {tr(`Skor Formasi: ${score}`, `Formation Score: ${score}`, `대형 점수: ${score}`)}
         </div>
       </div>
 

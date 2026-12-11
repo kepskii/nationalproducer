@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUp, Crown, Sparkles } from 'lucide-react';
+import { useLanguage } from '../i18n';
+import { localizeCountry, localizePos } from '../i18n/gameData';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -17,6 +19,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
   mode,
   onProceed,
 }) => {
+  const { lang, tr } = useLanguage();
   const [tab, setTab] = useState<'SHIFT' | 'UP' | 'DN' | 'ALL'>('SHIFT');
 
   const bias = trainees.find((t) => t.id === state.biasId)!;
@@ -60,13 +63,21 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
               {mode === 'EP2_THEME'
-                ? 'Episode 2 · Evaluasi Theme Song "PICK THE XI"'
-                : 'Episode 4 · Pengumuman Perubahan Kelas oleh Mentor (66 Besar)'}
+                ? tr(
+                    'Episode 2 · Evaluasi Theme Song "PICK THE XI"',
+                    'Episode 2 · "PICK THE XI" Theme Song Evaluation',
+                    '2화 · 테마송 "PICK THE XI" 등급 재평가'
+                  )
+                : tr(
+                    'Episode 4 · Pengumuman Perubahan Kelas oleh Mentor (66 Besar)',
+                    'Episode 4 · Mentor Class Re-Evaluation (Top 66)',
+                    '4화 · 멘토 등급 재조정 발표 (66강)'
+                  )}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {mode === 'EP2_THEME'
-                ? 'Center PICK THE XI & Kelas Baru A – F'
-                : 'Perubahan Kelas A – F'}
+                ? tr('Center PICK THE XI & Kelas Baru A – F', 'PICK THE XI Center & New Classes A – F', 'PICK THE XI 센터 & 새 등급 A – F')
+                : tr('Perubahan Kelas A – F', 'Class Shifts A – F', '등급 변동 A – F')}
             </h1>
           </div>
           <button
@@ -75,8 +86,8 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             className="game-btn-pink w-full rounded-2xl px-6 py-3 text-sm font-extrabold sm:w-auto"
           >
             {mode === 'EP2_THEME'
-              ? 'Lanjut Episode 3 · Group Battle'
-              : 'Lanjut Position Evaluation'}
+              ? tr('Lanjut Episode 3 · Group Battle', 'Continue to Episode 3 · Group Battle', '3화로 이동 · 그룹 배틀')
+              : tr('Lanjut Position Evaluation', 'Continue to Position Evaluation', '포지션 평가로 이동')}
           </button>
         </div>
 
@@ -88,21 +99,22 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-[#24103A]">
                   <Crown className="h-3 w-3" />
-                  <span>CENTER THEME SONG PICK THE XI</span>
+                  <span>{tr('CENTER THEME SONG PICK THE XI', 'PICK THE XI THEME SONG CENTER', 'PICK THE XI 테마송 센터')}</span>
                 </div>
                 <div className="mt-1 font-display text-xl font-black text-[#24103A]">
                   {centerMember.name}
-                  {centerMember.id === bias.id ? ' (Biasmu!)' : ''}
+                  {centerMember.id === bias.id ? tr(' (Biasmu!)', ' (Your Bias!)', ' (내 최애!)') : ''}
                 </div>
                 <div className="text-xs font-bold text-purple-900/80">
-                  {centerMember.country} · Kelas {centerMember.grade}
+                  {localizeCountry(centerMember.country, lang)} ·{' '}
+                  {tr(`Kelas ${centerMember.grade}`, `Class ${centerMember.grade}`, `${centerMember.grade} 클래스`)}
                 </div>
               </div>
             </div>
 
             <div className="inline-flex items-center gap-1.5 rounded-xl border-2 border-pink-300 bg-white px-3.5 py-2 text-xs font-extrabold text-pink-700">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              <span>Benefit Skor Tertinggi: +1.000 Poin</span>
+              <span>{tr('Benefit Skor Tertinggi: +1.000 Poin', 'Top Center Benefit: +1,000 Pts', '센터 베네핏: +1,000점')}</span>
             </div>
           </div>
         )}
@@ -116,7 +128,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
                 {bias.name}
               </div>
               <div className="text-xs font-bold text-pink-700">
-                {bias.country} · {bias.pos}
+                {localizeCountry(bias.country, lang)} · {localizePos(bias.pos, lang)}
               </div>
             </div>
           </div>
@@ -131,11 +143,15 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             </div>
             <div className="text-xs font-extrabold">
               {bias.gradeShift > 0 ? (
-                <span className="text-emerald-700">Naik {bias.gradeShift}</span>
+                <span className="text-emerald-700">
+                  {tr(`Naik ${bias.gradeShift}`, `Up ${bias.gradeShift}`, `${bias.gradeShift}단계 상승`)}
+                </span>
               ) : bias.gradeShift < 0 ? (
-                <span className="text-rose-600">Turun {Math.abs(bias.gradeShift)}</span>
+                <span className="text-rose-600">
+                  {tr(`Turun ${Math.abs(bias.gradeShift)}`, `Down ${Math.abs(bias.gradeShift)}`, `${Math.abs(bias.gradeShift)}단계 하락`)}
+                </span>
               ) : (
-                <span className="text-purple-800">Tetap</span>
+                <span className="text-purple-800">{tr('Tetap', 'Same', '유지')}</span>
               )}
             </div>
           </div>
@@ -145,10 +161,10 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
         <div className="flex w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border-2 border-purple-200 bg-purple-50/70 p-1 sm:w-auto sm:self-start">
           {(
             [
-              ['SHIFT', 'Berubah'],
-              ['UP', 'Naik'],
-              ['DN', 'Turun'],
-              ['ALL', `Semua (${pool.length})`],
+              ['SHIFT', tr('Berubah', 'Changed', '변동')],
+              ['UP', tr('Naik', 'Up', '상승')],
+              ['DN', tr('Turun', 'Down', '하락')],
+              ['ALL', tr(`Semua (${pool.length})`, `All (${pool.length})`, `전체 (${pool.length})`)],
             ] as const
           ).map(([code, label]) => (
             <button
@@ -179,7 +195,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
                   {t.name}
                 </div>
                 <div className="truncate text-[11px] font-semibold text-purple-800/75">
-                  {t.country} · {t.pos}
+                  {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
                 </div>
               </div>
               <div className="flex items-center gap-1 font-mono-num text-xs font-extrabold text-[#24103A]">

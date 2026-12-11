@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Check, Lock, Search } from 'lucide-react';
 import { EP4_CONCEPTS, EP5_SONGS } from '../data/episodes';
 import { getEp2QuotaStatus } from '../game/engine';
+import { useLanguage } from '../i18n';
+import { localizeCountry, localizeEp4Concept, localizeEp5Song, localizePos } from '../i18n/gameData';
 import { GameState, RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
@@ -21,6 +23,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
   onConfirmSupport,
   onBack,
 }) => {
+  const { lang, tr } = useLanguage();
   const [filterCat, setFilterCat] = useState<'ALL' | RegionCode>('ALL');
   const [filterGrade, setFilterGrade] = useState<'ALL' | 'A' | 'BCD' | 'F'>('ALL');
   const [query, setQuery] = useState('');
@@ -34,10 +37,12 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
     state.supportIds
   );
 
-  const conceptObj =
+  const rawConceptObj =
     ep === 5 ? EP4_CONCEPTS.find((c) => c.id === state.ep4ConceptId) : undefined;
-  const finalObj =
+  const conceptObj = rawConceptObj ? localizeEp4Concept(rawConceptObj, lang) : undefined;
+  const rawFinalObj =
     ep === 7 ? EP5_SONGS.find((s) => s.id === state.ep5SongId) : undefined;
+  const finalObj = rawFinalObj ? localizeEp5Song(rawFinalObj, lang) : undefined;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,6 +58,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         !q ||
         t.name.toLowerCase().includes(q) ||
         t.country.toLowerCase().includes(q) ||
+        localizeCountry(t.country, lang).toLowerCase().includes(q) ||
         t.grade.toLowerCase() === q;
       return mCat && mGrade && mQ;
     });
@@ -80,7 +86,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
       });
     }
     return list;
-  }, [trainees, ep, filterCat, filterGrade, query, state.biasId, state.ep1AuditionIds, conceptObj]);
+  }, [trainees, ep, filterCat, filterGrade, query, state.biasId, state.ep1AuditionIds, conceptObj, lang]);
 
   const maxCount = ep === 3 ? qStat.totalReq : ep === 5 ? 2 : 3;
   const count = state.supportIds.length;
@@ -89,24 +95,36 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
 
   const headerTitle =
     ep === 3
-      ? 'Episode 3 · Rekrut 5 Support Group Battle'
+      ? tr('Episode 3 · Rekrut 5 Support Group Battle', 'Episode 3 · Recruit 5 Battle Teammates', '3화 · 그룹 배틀 서포트 5명 영입')
       : ep === 5
-        ? 'Episode 5 · Pilih 2 Rekan Konsep'
-        : 'Episode 7 · Pilih 3 Rekan Final';
+        ? tr('Episode 5 · Pilih 2 Rekan Konsep', 'Episode 5 · Pick 2 Concept Teammates', '5화 · 콘셉트 팀원 2명 선택')
+        : tr('Episode 7 · Pilih 3 Rekan Final', 'Episode 7 · Pick 3 Final Teammates', '7화 · 파이널 팀원 3명 선택');
 
   const subtitle =
     ep === 3
-      ? `Wajib kuota kelas: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`
+      ? tr(
+          `Wajib kuota kelas: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`,
+          `Required class quota: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`,
+          `필수 등급 정원: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`
+        )
       : ep === 5
-        ? `Konsep "${conceptObj?.title}" · +2 rekan diacak sistem (Tim 5 orang).`
-        : `Lagu "${finalObj?.title}" · 4 finalis lain otomatis bergabung.`;
+        ? tr(
+            `Konsep "${conceptObj?.title}" · +2 rekan diacak sistem (Tim 5 orang).`,
+            `Concept "${conceptObj?.title}" · +2 teammates auto-drawn (5-member team).`,
+            `콘셉트 "${conceptObj?.title}" · +2명은 시스템 랜덤 배정 (5인조 팀).`
+          )
+        : tr(
+            `Lagu "${finalObj?.title}" · 4 finalis lain otomatis bergabung.`,
+            `Song "${finalObj?.title}" · 4 other finalists will join automatically.`,
+            `곡 "${finalObj?.title}" · 나머지 파이널리스트 4명은 자동 합류합니다.`
+          );
 
   const ctaLabel =
     ep === 3
-      ? 'Pilih Lagu Duel'
+      ? tr('Pilih Lagu Duel', 'Choose Battle Song', '배틀 곡 선택')
       : ep === 5
-        ? 'Lihat Tim Konsep'
-        : 'Lihat Formasi 3 Tim Final';
+        ? tr('Lihat Tim Konsep', 'View Concept Team', '콘셉트 팀 확인')
+        : tr('Lihat Formasi 3 Tim Final', 'View 3 Final Teams', '파이널 3팀 편성 보기');
 
   return (
     <CozyCounterShell
@@ -116,14 +134,18 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         warn
           ? warn
           : isReady
-            ? 'Formasi tim mantap! Ayo lanjut!'
-            : `Pilih ${maxCount - count} rekan lagi ya!`
+            ? tr('Formasi tim mantap! Ayo lanjut!', 'Great team lineup! Let’s keep going!', '완벽한 팀 조합이에요! 다음으로 가죠!')
+            : tr(
+                `Pilih ${maxCount - count} rekan lagi ya!`,
+                `Pick ${maxCount - count} more teammates!`,
+                `팀원을 ${maxCount - count}명 더 선택해 주세요!`
+              )
       }
       onBack={onBack}
       bottomLeft={
         <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#24103A]">
           <span className="font-mono-num">
-            Terpilih: {count} / {maxCount}
+            {tr(`Terpilih: ${count} / ${maxCount}`, `Selected: ${count} / ${maxCount}`, `선택됨: ${count} / ${maxCount}`)}
           </span>
           {warn && <span className="text-rose-600">· {warn}</span>}
         </div>
@@ -144,10 +166,10 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:flex">
           {(
             [
-              ['ALL', 'Semua'],
-              ['K', 'K-Group'],
-              ['J', 'J-Group'],
-              ['G', 'G-Group'],
+              ['ALL', tr('Semua', 'All', '전체')],
+              ['K', tr('K-Group', 'K-Group', 'K-그룹')],
+              ['J', tr('J-Group', 'J-Group', 'J-그룹')],
+              ['G', tr('G-Group', 'G-Group', 'G-그룹')],
             ] as const
           ).map(([code, label]) => (
             <button
@@ -184,7 +206,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
                     : 'text-purple-900 hover:bg-purple-100'
                 }`}
               >
-                Kelas {gLabel}
+                {tr(`Kelas ${gLabel}`, `Class ${gLabel}`, `${gLabel}클래스`)}
               </button>
             )
           )}
@@ -193,14 +215,14 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         <div className="relative min-w-[140px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pink-500" />
           <label htmlFor="support-search-input" className="sr-only">
-            Cari peserta support
+            {tr('Cari peserta support', 'Search support teammates', '서포트 연습생 검색')}
           </label>
           <input
             id="support-search-input"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama..."
+            placeholder={tr('Cari nama...', 'Search name...', '이름 검색...')}
             className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
           />
         </div>
@@ -248,16 +270,16 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
                 {lockedEp1 && <Lock className="h-3 w-3 shrink-0 text-purple-400" />}
               </div>
               <div className="w-full truncate text-[11px] font-semibold text-purple-800/75">
-                {t.country} · {t.pos}
+                {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
               </div>
               {fitMatch && !disabled && (
                 <div className="mt-0.5 text-[10px] font-extrabold text-pink-600">
-                  Cocok Konsep
+                  {tr('Cocok Konsep', 'Concept Match', '콘셉트 찰떡')}
                 </div>
               )}
               {isBias && (
                 <div className="mt-0.5 text-[10px] font-extrabold text-amber-700">
-                  Bias Utama
+                  {tr('Bias Utama', 'Main Bias', '내 최애')}
                 </div>
               )}
             </button>

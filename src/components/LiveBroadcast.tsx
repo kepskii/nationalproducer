@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChatLine, chatLine } from '../game/live';
+import { useLanguage } from '../i18n';
 
 const CSS = `
 @keyframes lb-run{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
@@ -59,6 +60,7 @@ export const Audience: React.FC<{ excited?: boolean; count?: number }> = ({ exci
 
 /** Chat live di bagian bawah layar + spam reaction di sisi kanan. */
 export const LiveChat: React.FC<{ names: string[]; every?: number; lines?: number; compact?: boolean }> = ({ names, every = 2000, lines: max = 3, compact }) => {
+  const { lang } = useLanguage();
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [spams, setSpams] = useState<string[]>(['❤️', '🔥', '👏']);
 
@@ -71,7 +73,7 @@ export const LiveChat: React.FC<{ names: string[]; every?: number; lines?: numbe
     add();
     const id = setInterval(add, every);
     return () => clearInterval(id);
-  }, [names, every, max]);
+  }, [names, every, max, lang]);
 
   return (
     <>

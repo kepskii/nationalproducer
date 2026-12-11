@@ -1,6 +1,8 @@
 import React from 'react';
 import { Mic2, Music2, Sparkles } from 'lucide-react';
 import { EP3_SONGS } from '../data/episodes';
+import { useLanguage } from '../i18n';
+import { localizeEp3Song, localizePos } from '../i18n/gameData';
 import { PositionCategory } from '../types/game';
 import { CozyCounterShell } from './CozyCounterShell';
 
@@ -25,17 +27,34 @@ export const PositionSelectScreen: React.FC<PositionSelectScreenProps> = ({
   onConfirm,
   onBack,
 }) => {
-  const songs = EP3_SONGS[pos];
+  const { lang, tr } = useLanguage();
+  const songs = EP3_SONGS[pos].map((s) => localizeEp3Song(s, lang));
   const selectedSong = songs.find((s) => s.id === songId) ?? null;
 
   return (
     <CozyCounterShell
-      title="Episode 4 · Pilih Posisi & Lagu"
-      subtitle="#1 tiap grup +5.000 poin · #1 kategori (Vocal/Dance/Rap) +100.000 poin!"
+      title={tr(
+        'Episode 4 · Pilih Posisi & Lagu',
+        'Episode 4 · Choose Position & Song',
+        '4화 · 포지션 및 선곡'
+      )}
+      subtitle={tr(
+        '#1 tiap grup +5.000 poin · #1 kategori (Vocal/Dance/Rap) +100.000 poin!',
+        'Team #1 +5,000 pts · Category #1 (Vocal/Dance/Rap) +100,000 pts!',
+        '팀 1위 +5,000점 · 포지션 전체 1위(보컬/댄스/랩) +100,000점!'
+      )}
       coachQuote={
         selectedSong
-          ? `Unit ${pos} "${selectedSong.title}" siap diacak!`
-          : 'Pilih posisi Vocal, Dance, atau Rap!'
+          ? tr(
+              `Unit ${pos} "${selectedSong.title}" siap diacak!`,
+              `${pos} Unit "${selectedSong.title}" ready to form!`,
+              `${localizePos(pos, lang)} 유닛 "${selectedSong.title}" 팀 편성 준비 완료!`
+            )
+          : tr(
+              'Pilih posisi Vocal, Dance, atau Rap!',
+              'Choose Vocal, Dance, or Rap position!',
+              '보컬, 댄스, 또는 랩 포지션을 선택하세요!'
+            )
       }
       onBack={onBack}
       bottomLeft={
@@ -44,7 +63,7 @@ export const PositionSelectScreen: React.FC<PositionSelectScreenProps> = ({
             htmlFor="ep3-unit-name"
             className="text-xs font-extrabold text-purple-900 whitespace-nowrap"
           >
-            Nama Unit:
+            {tr('Nama Unit:', 'Unit Name:', '유닛 이름:')}
           </label>
           <input
             id="ep3-unit-name"
@@ -52,7 +71,7 @@ export const PositionSelectScreen: React.FC<PositionSelectScreenProps> = ({
             maxLength={22}
             value={groupName}
             onChange={(e) => onChangeGroupName(e.target.value)}
-            placeholder="Nama unit..."
+            placeholder={tr('Nama unit...', 'Unit name...', '유닛 이름 입력...')}
             className="w-full rounded-xl border-2 border-pink-200 bg-white px-3 py-1.5 text-sm font-bold text-[#24103A] focus:border-pink-500 focus:outline-none sm:w-52"
           />
         </div>
@@ -64,16 +83,16 @@ export const PositionSelectScreen: React.FC<PositionSelectScreenProps> = ({
           onClick={onConfirm}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
-          Acak Tim & Lihat Unit
+          {tr('Acak Tim & Lihat Unit', 'Draw Teams & View Unit', '팀 추첨 & 유닛 보기')}
         </button>
       }
     >
       <div className="mb-3 grid grid-cols-3 gap-1.5 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:inline-flex">
         {(
           [
-            ['Vocal', 'Vocal (4)'],
-            ['Dance', 'Dance (4)'],
-            ['Rap', 'Rap (3)'],
+            ['Vocal', tr('Vocal (4)', 'Vocal (4)', '보컬 (4)')],
+            ['Dance', tr('Dance (4)', 'Dance (4)', '댄스 (4)')],
+            ['Rap', tr('Rap (3)', 'Rap (3)', '랩 (3)')],
           ] as const
         ).map(([code, label]) => (
           <button

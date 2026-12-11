@@ -1,6 +1,8 @@
 import React from 'react';
 import { Crown } from 'lucide-react';
 import { EP5_SONGS } from '../data/episodes';
+import { useLanguage } from '../i18n';
+import { localizeEp5Song } from '../i18n/gameData';
 import { Trainee } from '../types/game';
 import { CozyCounterShell } from './CozyCounterShell';
 
@@ -23,16 +25,34 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
   onConfirm,
   onBack,
 }) => {
-  const chosen = EP5_SONGS.find((s) => s.id === songId) ?? null;
+  const { lang, tr } = useLanguage();
+  const songs = EP5_SONGS.map((s) => localizeEp5Song(s, lang));
+  const chosen = songs.find((s) => s.id === songId) ?? null;
 
   return (
     <CozyCounterShell
-      title="Episode 7 · Final Debut & Nama Grup"
-      subtitle="24 Finalis bersaing untuk Piramida Top 11 Debut!"
+      title={tr(
+        'Episode 7 · Final Debut & Nama Grup',
+        'Episode 7 · Final Debut & Group Name',
+        '7화 · 파이널 데뷔곡 & 그룹명'
+      )}
+      subtitle={tr(
+        '24 Finalis bersaing untuk Piramida Top 11 Debut!',
+        '24 Finalists compete for the Top 11 Debut Pyramid!',
+        '24명의 파이널리스트가 데뷔 Top 11 피라미드를 향해 경쟁합니다!'
+      )}
       coachQuote={
         chosen
-          ? `Nama "${debutName || 'XI'}" bakal legendaris!`
-          : 'Pilih 1 lagu final & nama grup debut!'
+          ? tr(
+              `Nama "${debutName || 'XI'}" bakal legendaris!`,
+              `"${debutName || 'XI'}" is going to be legendary!`,
+              `"${debutName || 'XI'}" 그룹명 정말 레전드가 될 거예요!`
+            )
+          : tr(
+              'Pilih 1 lagu final & nama grup debut!',
+              'Pick 1 final song & name the debut group!',
+              '파이널 곡 1개와 데뷔 그룹 이름을 정해주세요!'
+            )
       }
       onBack={onBack}
       bottomLeft={
@@ -41,7 +61,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
             htmlFor="ep5-debut-name"
             className="text-xs font-extrabold text-purple-900 whitespace-nowrap"
           >
-            Nama Grup XI:
+            {tr('Nama Grup XI:', 'XI Group Name:', 'XI 데뷔 그룹명:')}
           </label>
           <input
             id="ep5-debut-name"
@@ -49,7 +69,7 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
             maxLength={22}
             value={debutName}
             onChange={(e) => onChangeDebutName(e.target.value)}
-            placeholder="Nama grup debut..."
+            placeholder={tr('Nama grup debut...', 'Debut group name...', '데뷔 그룹명 입력...')}
             className="w-full rounded-xl border-2 border-pink-200 bg-white px-3 py-1.5 text-sm font-extrabold uppercase text-[#24103A] focus:border-pink-500 focus:outline-none sm:w-56"
           />
         </div>
@@ -61,12 +81,12 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
           onClick={onConfirm}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
-          Pilih 3 Rekan Final
+          {tr('Pilih 3 Rekan Final', 'Pick 3 Final Teammates', '파이널 팀원 3명 선택')}
         </button>
       }
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {EP5_SONGS.map((s) => {
+        {songs.map((s) => {
           const isSel = songId === s.id;
           const fits = s.fit.includes(bias.arch);
           return (
@@ -90,12 +110,12 @@ export const FinalSelectScreen: React.FC<FinalSelectScreenProps> = ({
                   </span>
                   {fits && (
                     <span className="shrink-0 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-extrabold text-pink-700">
-                      Cocok Bias
+                      {tr('Cocok Bias', 'Bias Fit', '최애 찰떡')}
                     </span>
                   )}
                 </div>
                 <div className="mt-0.5 text-xs font-bold text-purple-800/75">
-                  {s.concept} · 8 member
+                  {s.concept} · {tr('8 member', '8 members', '8인조')}
                 </div>
                 <div className="mt-1 text-xs text-purple-900/70">{s.desc}</div>
               </div>

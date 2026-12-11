@@ -1,5 +1,6 @@
 import React from 'react';
 import { Music, Sparkles } from 'lucide-react';
+import { useLanguage } from '../i18n';
 import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { GrandStage } from './GrandStage';
@@ -40,6 +41,7 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
   combo = 0,
   active = true,
 }) => {
+  const { tr } = useLanguage();
   // Put Bias at center of choreography formation
   const arranged = React.useMemo(() => {
     if (performers.length <= 1) return performers;
@@ -84,11 +86,11 @@ export const PerformingGroupStage: React.FC<PerformingGroupStageProps> = ({
         {isHyped ? (
           <span className="inline-flex items-center gap-1 rounded bg-amber-400 px-2 py-0.5 text-[#24103A] shadow">
             <Sparkles className="h-3 w-3" />
-            FEVER {combo}x
+            {tr('FEVER', 'FEVER', '피버')} {combo}x
           </span>
         ) : (
           <span className="rounded bg-black/55 px-2 py-0.5 text-pink-200">
-            LIVE PERFORM
+            {tr('LIVE PERFORM', 'LIVE STAGE', '라이브 무대')}
           </span>
         )}
       </div>

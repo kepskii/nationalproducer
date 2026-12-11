@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr } from '../i18n';
 
 export const TitleStageBackdrop: React.FC = () => (
   <svg
@@ -217,7 +218,7 @@ export const BroadcastGuideWidget: React.FC<{ quote: string; className?: string 
     {/* Broadcast Signal Tip Bubble */}
     <div className="relative mb-3 max-w-[230px] rounded-2xl border-2 border-pink-300 bg-white px-4 py-3 text-center shadow-lg">
       <div className="mb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-pink-600">
-        Planet Guide
+        {tr('Planet Guide', 'Planet Guide', '플래닛 가이드')}
       </div>
       <p className="text-xs font-bold leading-snug text-[#24103A] sm:text-sm">
         {quote}

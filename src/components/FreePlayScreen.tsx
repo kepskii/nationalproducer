@@ -5,6 +5,8 @@ import { BadgeDef, ProducerRecords } from '../game/achievements';
 import { CharacterPortrait } from './CharacterPortrait';
 import { TitleStageBackdrop } from './SceneArt';
 import { RhythmGame } from './minigames/RhythmGame';
+import { LanguageSwitcher, useLanguage } from '../i18n';
+import { localizeBadge, localizeFreePlayTrack } from '../i18n/gameData';
 
 export interface FreePlayTrack {
   id: string;
@@ -98,6 +100,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
   onRecordScore,
   onBackHome,
 }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const [selectedId, setSelectedId] = useState<string>(FREE_PLAY_TRACKS[1].id);
   const [difficulty, setDifficulty] = useState<'NORMAL' | 'HARD'>('NORMAL');
   const [centerId, setCenterId] = useState<string>(trainees[0]?.id ?? 'K01');
@@ -111,8 +114,9 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
     newlyUnlocked: BadgeDef[];
   } | null>(null);
 
-  const selectedTrack =
+  const rawSelectedTrack =
     FREE_PLAY_TRACKS.find((t) => t.id === selectedId) ?? FREE_PLAY_TRACKS[0];
+  const selectedTrack = localizeFreePlayTrack(rawSelectedTrack, lang);
   const centerTrainee = trainees.find((t) => t.id === centerId) ?? trainees[0];
 
   const performers = useMemo(() => {
@@ -141,7 +145,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
       <div className="flex min-h-dvh w-full flex-col bg-[#160928]">
         <div className="flex items-center justify-between border-b border-pink-400/30 bg-[#1F0B3B] px-4 py-2 text-white">
           <span className="font-display text-xs font-extrabold text-pink-300 sm:text-sm">
-            Mode Panggung Bebas · {difficulty}
+            {tr(`Mode Panggung Bebas · ${difficulty}`, `Free Play Mode · ${difficulty}`, `프리 플레이 모드 · ${difficulty}`)}
           </span>
           <button
             type="button"
@@ -149,13 +153,13 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
             className="game-btn-pearl inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-extrabold"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
-            <span>Pilih Lagu</span>
+            <span>{tr('Pilih Lagu', 'Select Song', '곡 선택')}</span>
           </button>
         </div>
         <RhythmGame
           phase={selectedTrack.phase}
           title={selectedTrack.title}
-          banner={`Center ${centerTrainee.name} · ${difficulty}`}
+          banner={tr(`Center ${centerTrainee.name} · ${difficulty}`, `${centerTrainee.name} Center · ${difficulty}`, `센터 ${centerTrainee.name} · ${difficulty}`)}
           performers={performers}
           biasId={centerTrainee.id}
           customTrackUrl={playingUrl}
@@ -194,20 +198,23 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Mode Arcade · Panggung Bebas
+              {tr('Mode Arcade · Panggung Bebas', 'Arcade Mode · Free Play', '아케이드 모드 · 프리 플레이', 'アーケードモード · フリープレイ')}
             </div>
             <h1 className="font-display text-2xl font-black text-[#24103A] sm:text-3xl">
-              Pilih Lagu & Center Panggung
+              {tr('Pilih Lagu & Center Panggung', 'Pick Song & Stage Center', '선곡 & 무대 센터 선택', '楽曲＆ステージセンター選択')}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-extrabold"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            <span>Menu Utama</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageSwitcher variant="title" />
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-extrabold"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴', 'メインメニュー')}</span>
+            </button>
+          </div>
         </div>
 
         {/* Result Banner if just finished a song */}
@@ -225,12 +232,16 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     </span>
                     {result.isNewHighScore && (
                       <span className="rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-extrabold text-[#24103A]">
-                        REKOR BARU!
+                        {tr('REKOR BARU!', 'NEW RECORD!', '신기록!')}
                       </span>
                     )}
                   </div>
                   <div className="font-mono-num text-xs font-bold text-purple-900">
-                    Skor {result.score.toLocaleString('id-ID')} · Akurasi {result.accPct}% · Max Combo {result.maxCombo}x
+                    {tr(
+                      `Skor ${result.score.toLocaleString(numLocale)} · Akurasi ${result.accPct}% · Max Combo ${result.maxCombo}x`,
+                      `Score ${result.score.toLocaleString(numLocale)} · Accuracy ${result.accPct}% · Max Combo ${result.maxCombo}x`,
+                      `점수 ${result.score.toLocaleString(numLocale)} · 정확도 ${result.accPct}% · 최대 콤보 ${result.maxCombo}x`
+                    )}
                   </div>
                 </div>
               </div>
@@ -240,20 +251,23 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                 className="game-btn-pink inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Main Lagi</span>
+                <span>{tr('Main Lagi', 'Play Again', '다시 플레이')}</span>
               </button>
             </div>
             {result.newlyUnlocked.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-2 border-t border-amber-200 pt-2">
-                {result.newlyUnlocked.map((b) => (
-                  <span
-                    key={b.id}
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-200/80 px-2.5 py-1 text-xs font-extrabold text-[#24103A]"
-                  >
-                    <span>{b.icon}</span>
-                    <span>Lencana Terbuka: {b.title}</span>
-                  </span>
-                ))}
+                {result.newlyUnlocked.map((raw) => {
+                  const b = localizeBadge(raw, lang);
+                  return (
+                    <span
+                      key={b.id}
+                      className="inline-flex items-center gap-1 rounded-lg bg-amber-200/80 px-2.5 py-1 text-xs font-extrabold text-[#24103A]"
+                    >
+                      <span>{b.icon}</span>
+                      <span>{tr('Lencana Terbuka:', 'Badge Unlocked:', '배지 획득:')} {b.title}</span>
+                    </span>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -263,17 +277,22 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
           {/* Track List */}
           <div className="space-y-2 lg:col-span-7">
             <div className="text-xs font-extrabold uppercase tracking-wider text-purple-900">
-              1. Pilih Lagu ({FREE_PLAY_TRACKS.length} Trek)
+              {tr(
+                `1. Pilih Lagu (${FREE_PLAY_TRACKS.length} Trek)`,
+                `1. Choose Song (${FREE_PLAY_TRACKS.length} Tracks)`,
+                `1. 곡 선택 (${FREE_PLAY_TRACKS.length}곡)`
+              )}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {FREE_PLAY_TRACKS.map((tr) => {
-                const active = tr.id === selectedId;
-                const best = records.arcadeScores[tr.id];
+              {FREE_PLAY_TRACKS.map((rawTrack) => {
+                const track = localizeFreePlayTrack(rawTrack, lang);
+                const active = track.id === selectedId;
+                const best = records.arcadeScores[track.id];
                 return (
                   <button
-                    key={tr.id}
+                    key={track.id}
                     type="button"
-                    onClick={() => setSelectedId(tr.id)}
+                    onClick={() => setSelectedId(track.id)}
                     className={`flex flex-col items-start rounded-2xl border-2 p-3 text-left transition-transform active:scale-[0.98] ${
                       active
                         ? 'border-pink-500 bg-pink-50 ring-2 ring-pink-300'
@@ -283,20 +302,20 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     <div className="flex w-full items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600">
                         <Music className="h-3.5 w-3.5" />
-                        <span>{tr.phase}</span>
+                        <span>{track.phase}</span>
                       </span>
                       {best && (
                         <span className="inline-flex items-center gap-1 font-mono-num text-[11px] font-extrabold text-purple-900">
                           <Trophy className="h-3 w-3 text-amber-500" />
-                          {best.bestScore.toLocaleString('id-ID')}
+                          {best.bestScore.toLocaleString(numLocale)}
                         </span>
                       )}
                     </div>
                     <div className="mt-1 text-sm font-extrabold text-[#24103A]">
-                      {tr.title}
+                      {track.title}
                     </div>
                     <div className="text-[11px] font-medium text-purple-800/80">
-                      {tr.subtitle}
+                      {track.subtitle}
                     </div>
                   </button>
                 );
@@ -309,7 +328,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
             <div className="space-y-4">
               <div>
                 <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-900">
-                  2. Tingkat Kesulitan
+                  {tr('2. Tingkat Kesulitan', '2. Difficulty', '2. 난이도')}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -321,7 +340,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                         : 'border-purple-200 bg-white text-[#24103A]'
                     }`}
                   >
-                    NORMAL (Santai)
+                    {tr('NORMAL (Santai)', 'NORMAL (Relaxed)', 'NORMAL (일반)')}
                   </button>
                   <button
                     type="button"
@@ -333,21 +352,21 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     }`}
                   >
                     <Flame className="h-3.5 w-3.5" />
-                    <span>HARD (Ketukan Rapat)</span>
+                    <span>{tr('HARD (Ketukan Rapat)', 'HARD (Dense Notes)', 'HARD (고밀도 노트)')}</span>
                   </button>
                 </div>
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-purple-900">
-                  <span>3. Center Panggung</span>
+                  <span>{tr('3. Center Panggung', '3. Stage Center', '3. 무대 센터')}</span>
                   <span className="text-pink-600">{centerTrainee.name}</span>
                 </div>
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari nama bias dari 96 peserta..."
+                  placeholder={tr('Cari nama bias dari 96 peserta...', 'Search among 96 trainees...', '96명 연습생 중 이름 검색...')}
                   className="mb-2 w-full rounded-xl border-2 border-purple-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#24103A] focus:border-pink-500 focus:outline-none"
                 />
                 <div className="grid max-h-48 grid-cols-3 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-4">
@@ -381,7 +400,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
               className="game-btn-pink inline-flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-black shadow-md"
             >
               <Play className="h-5 w-5 fill-current" />
-              <span>Mulai Panggung</span>
+              <span>{tr('Mulai Panggung', 'Start Stage', '무대 시작')}</span>
             </button>
           </div>
         </div>

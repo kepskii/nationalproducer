@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { useLanguage } from '../i18n';
+import { localizeCountry } from '../i18n/gameData';
 import { GameState, Trainee } from '../types/game';
 import { EvalKind, resolveRisk, RiskOutcome, ticketValue, TICKETS } from '../game/risk';
 import { soundEngine } from '../utils/audio';
@@ -27,7 +29,8 @@ interface Props {
 }
 
 /** Jam terakhir voting: tiket vote dan hasil taruhan sebelum hasil dihitung. */
-export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, onConfirm }) => {
+export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, onConfirm }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const value = ticketValue(kind);
   const outcome = useMemo(() => resolveRisk(state), [state]);
   const total = TICKETS[kind];
@@ -49,8 +52,13 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
   const shown = useMemo(() => {
     if (!search.trim()) return alive;
     const q = search.toLowerCase();
-    return alive.filter(({ t }) => t.name.toLowerCase().includes(q) || t.country.toLowerCase().includes(q));
-  }, [alive, search]);
+    return alive.filter(
+      ({ t }) =>
+        t.name.toLowerCase().includes(q) ||
+        t.country.toLowerCase().includes(q) ||
+        localizeCountry(t.country, lang).toLowerCase().includes(q)
+    );
+  }, [alive, search, lang]);
 
   const change = (id: string, d: number) => {
     if (d > 0 && used >= total) return;
@@ -61,22 +69,34 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
   return (
     <div className="tk">
       <style>{CSS}</style>
-      <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 3 }}>JAM TERAKHIR VOTING</div>
-      <h1>Tiket Vote</h1>
+      <div style={{ textAlign: 'center', fontSize: 12, letterSpacing: 3 }}>
+        {tr('JAM TERAKHIR VOTING', 'FINAL HOUR OF VOTING', '투표 마감 직전')}
+      </div>
+      <h1>{tr('Tiket Vote', 'Vote Tickets', '투표 티켓')}</h1>
       <p style={{ textAlign: 'center', fontSize: 13, margin: 0 }}>
-        Kamu punya <b>{total - used}</b> tiket. Satu tiket = <b>+{value.toLocaleString('id-ID')}</b> vote.
+        {tr('Kamu punya', 'You have', '보유 티켓:')} <b>{total - used}</b>{' '}
+        {tr('tiket. Satu tiket =', 'tickets. One ticket =', '장 · 1장당')}{' '}
+        <b>+{value.toLocaleString(numLocale)}</b> {tr('vote.', 'votes.', '표.')}
       </p>
       <p style={{ textAlign: 'center', fontSize: 11, opacity: 0.75, margin: '4px 0 0' }}>
-        Posisi & vote saat ini disembunyikan. Pilih peserta yang kamu yakini butuh dorongan.
+        {tr(
+          'Posisi & vote saat ini disembunyikan. Pilih peserta yang kamu yakini butuh dorongan.',
+          'Current ranks & votes are hidden. Pick contestants you believe need a boost.',
+          '현재 순위와 득표수는 비공개입니다. 응원이 필요한 참가자에게 투표하세요.'
+        )}
       </p>
 
       {outcome && outcome.picked === 'bold' && (
         <div className="tk-box tk-risk">
-          <b>{outcome.success ? '🎉 Taruhan berhasil' : '💥 Taruhan gagal'}</b>
+          <b>
+            {outcome.success
+              ? tr('🎉 Taruhan berhasil', '🎉 Bold gamble succeeded', '🎉 도박 승부수 성공')
+              : tr('💥 Taruhan gagal', '💥 Bold gamble failed', '💥 도박 승부수 실패')}
+          </b>
           <div style={{ fontSize: 13, marginTop: 4 }}>{outcome.text}</div>
           <div style={{ fontWeight: 900, marginTop: 4 }} className={outcome.success ? '' : 'tk-danger'}>
             {outcome.delta > 0 ? '+' : ''}
-            {outcome.delta.toLocaleString('id-ID')} vote
+            {outcome.delta.toLocaleString(numLocale)} {tr('vote', 'votes', '표', '票')}
           </div>
         </div>
       )}
@@ -84,13 +104,18 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
       <div className="tk-box">
         <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: '#f9a8d4' }}>
-            Semua Peserta Tampil ({shown.length})
+            {tr(
+              `Semua Peserta Tampil (${shown.length})`,
+              `All Active Trainees (${shown.length})`,
+              `참가자 전체 (${shown.length}명)`,
+              `参加練習生全体 (${shown.length}名)`,
+            )}
           </span>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama peserta..."
+            placeholder={tr('Cari nama peserta...', 'Search trainee...', '참가자 이름 검색...', '練習生名を検索...')}
             style={{
               padding: '5px 10px',
               borderRadius: 8,
@@ -109,20 +134,36 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, teamIds, 
               <img src={`/portraits/${t.id}.jpg`} alt="" loading="lazy" />
               <span>
                 {t.name}
-                {t.id === state.biasId ? ' (bias)' : ''}
+                {t.id === state.biasId ? tr(' (bias)', ' (bias)', ' (최애)', ' (推し)') : ''}
                 <br />
-                <small style={{ opacity: 0.7 }}>{t.country}</small>
+                <small style={{ opacity: 0.7 }}>{localizeCountry(t.country, lang)}</small>
               </span>
-              <button type="button" aria-label={`Kurangi tiket ${t.name}`} disabled={!tickets[t.id]} onClick={() => change(t.id, -1)}>−</button>
+              <button
+                type="button"
+                aria-label={tr(`Kurangi tiket ${t.name}`, `Remove ticket for ${t.name}`, `${t.name} 티켓 감소`, `${t.name}のチケットを減らす`)}
+                disabled={!tickets[t.id]}
+                onClick={() => change(t.id, -1)}
+              >
+                −
+              </button>
               <em>{tickets[t.id] ?? 0}</em>
-              <button type="button" aria-label={`Tambah tiket ${t.name}`} disabled={used >= total} onClick={() => change(t.id, 1)}>+</button>
+              <button
+                type="button"
+                aria-label={tr(`Tambah tiket ${t.name}`, `Add ticket for ${t.name}`, `${t.name} 티켓 추가`, `${t.name}のチケットを増やす`)}
+                disabled={used >= total}
+                onClick={() => change(t.id, 1)}
+              >
+                +
+              </button>
             </div>
           ))}
         </div>
       </div>
 
       <button type="button" className="tk-cta" onClick={() => onConfirm(tickets, outcome, value)}>
-        {used === 0 ? 'Lewati, simpan tiket' : `Pakai ${used} tiket`} & Mulai Penghitungan
+        {used === 0
+          ? tr('Lewati, simpan tiket & Mulai Penghitungan', 'Skip, save tickets & Tally Votes', '건너뛰기 & 집계 시작', 'スキップしてチケット保存＆集計開始')
+          : tr(`Pakai ${used} tiket & Mulai Penghitungan`, `Use ${used} tickets & Tally Votes`, `${used}장 사용 & 집계 시작`, `${used}枚使用して集計開始`)}
       </button>
     </div>
   );

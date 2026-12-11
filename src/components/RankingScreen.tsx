@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, Crown, Flame, MessageCircle, Trophy } from 'lucide-react';
 import { GameState, PositionCategory, Trainee } from '../types/game';
 import { buildRankingComments } from '../game/netizen';
+import { useLanguage } from '../i18n';
+import { localizeLastEvent } from '../i18n/gameData';
 import { CharacterPortrait } from './CharacterPortrait';
 import { ProduceBroadcastCard, Top11PyramidStage } from './ProduceRankingVisuals';
 import { BroadcastStudioBackdrop } from './SceneArt';
@@ -27,6 +29,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   onGoHome,
   onOpenForum,
 }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const [tab, setTab] = useState<'ALL' | 'TOP11' | 'MINE' | 'GROUPS' | 'ELIM'>('ALL');
   const [revealing, setRevealing] = useState(state.episode < 7);
   const justOut = ({ 3: 30, 4: 33, 5: 11 } as Record<number, number>)[state.episode] ?? 0;
@@ -46,7 +49,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         dramaEvents: state.dramaEvents,
         top1Name: trainees[0]?.name,
       }),
-    [bias, biasRank, state.episode, state.dramaEvents, trainees]
+    [bias, biasRank, state.episode, state.dramaEvents, trainees, lang]
   );
 
   const currentSupIds =
@@ -62,12 +65,12 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
 
   const headerTitle =
     state.episode === 3
-      ? 'Pengumuman 66 Besar (Group Battle)'
+      ? tr('Pengumuman 66 Besar (Group Battle)', 'Top 66 Announcement (Group Battle)', '66위 생존자 발표 (그룹 배틀)')
       : state.episode === 4
-        ? 'Pengumuman 33 Besar (Position Battle)'
+        ? tr('Pengumuman 33 Besar (Position Battle)', 'Top 33 Announcement (Position Battle)', '33위 생존자 발표 (포지션 배틀)')
         : state.episode === 5
-          ? 'Pengumuman 22 Finalis (Concept Battle)'
-          : `Hasil Final · ${state.ep5DebutName}`;
+          ? tr('Pengumuman 22 Finalis (Concept Battle)', 'Top 22 Finalists (Concept Battle)', '파이널 진출 22인 발표 (콘셉트 배틀)')
+          : tr(`Hasil Final · ${state.ep5DebutName}`, `Final Results · ${state.ep5DebutName}`, `최종 결과 · ${state.ep5DebutName}`);
 
   const cutoff =
     state.episode === 3
@@ -133,7 +136,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
             className="game-btn-coral inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:py-2 sm:text-sm"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>Menu Utama</span>
+            <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴', 'メインメニュー')}</span>
           </button>
         ) : (
           <div />
@@ -143,7 +146,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           onClick={scrollToCards}
           className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold sm:text-sm"
         >
-          <span>Lihat Daftar Peringkat ↓</span>
+          <span>{tr('Lihat Daftar Peringkat ↓', 'View Ranking Cards ↓', '순위 카드 보기 ↓', '順位カード一覧を見る ↓')}</span>
         </button>
       </div>
 
@@ -151,7 +154,12 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              Siaran Eliminasi · Episode {state.episode}
+              {tr(
+                `Siaran Eliminasi · Episode ${state.episode}`,
+                `Elimination Broadcast · Episode ${state.episode}`,
+                `순위 발표식 · 에피소드 ${state.episode}`,
+                `第${state.episode}話 順位発表式`,
+              )}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {headerTitle}
@@ -166,10 +174,25 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 className="game-btn-pink w-full rounded-2xl px-5 py-2.5 text-sm font-extrabold sm:w-auto"
               >
                 {bias && biasRank > cutoff
-                  ? `Planet Pass (${bias.name} → Ep ${state.episode + 1})`
+                  ? tr(
+                      `Planet Pass (${bias.name} → Ep ${state.episode + 1})`,
+                      `Planet Pass (${bias.name} → Ep ${state.episode + 1})`,
+                      `플래닛 패스 (${bias.name} → ${state.episode + 1}화)`,
+                      `プラネットパス (${bias.name} → 第${state.episode + 1}話)`,
+                    )
                   : state.episode === 5
-                    ? 'Lanjut Episode 6 · Special Comeback'
-                    : `Lanjut Episode ${state.episode + 1}`}
+                    ? tr(
+                        'Lanjut Episode 6 · Special Comeback',
+                        'Continue to Episode 6 · Special Comeback',
+                        '6화 · 스페셜 컴백으로 이동',
+                        '第6話 スペシャルカムバックへ進む',
+                      )
+                    : tr(
+                        `Lanjut Episode ${state.episode + 1}`,
+                        `Continue to Episode ${state.episode + 1}`,
+                        `${state.episode + 1}화로 계속하기`,
+                        `第${state.episode + 1}話へ進む`,
+                      )}
               </button>
             ) : (
               <>
@@ -179,14 +202,14 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                   className="game-btn-pink inline-flex w-full items-center justify-center gap-1.5 rounded-2xl px-5 py-2.5 text-sm font-extrabold sm:w-auto"
                 >
                   <Crown className="h-4 w-4" />
-                  <span>Piramida Debut {state.ep5DebutName}</span>
+                  <span>{tr(`Piramida Debut ${state.ep5DebutName}`, `${state.ep5DebutName} Debut Pyramid`, `${state.ep5DebutName} 데뷔 피라미드`, `${state.ep5DebutName} デビューピラミッド`)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onResetGame}
                   className="game-btn-pearl w-full rounded-2xl px-4 py-2.5 text-sm font-extrabold sm:w-auto"
                 >
-                  Main Ulang
+                  {tr('Main Ulang', 'Play Again', '다시 플레이', 'もう一度プレイ')}
                 </button>
               </>
             )}
@@ -200,26 +223,30 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               <CharacterPortrait trainee={bias} size="xs" showCrown />
               <div className="flex flex-wrap items-center gap-1.5">
                 <span>
-                  Biasmu: {bias.name} · Peringkat #{biasRank} ({bias.points.toLocaleString('id-ID')} pts)
+                  {tr(
+                    `Biasmu: ${bias.name} · Peringkat #${biasRank} (${bias.points.toLocaleString(numLocale)} pts)`,
+                    `Your Bias: ${bias.name} · Rank #${biasRank} (${bias.points.toLocaleString(numLocale)} pts)`,
+                    `내 최애: ${bias.name} · ${biasRank}위 (${bias.points.toLocaleString(numLocale)} pts)`
+                  )}
                 </span>
                 {bias.bonusPoints !== undefined && bias.bonusPoints > 0 && (
                   <span className="rounded bg-pink-100 px-1.5 py-0.5 font-mono-num text-[11px] font-bold text-pink-700">
-                    +{(bias.bonusPoints).toLocaleString('id-ID')} pts bonus
+                    +{bias.bonusPoints.toLocaleString(numLocale)} {tr('pts bonus', 'bonus pts', '보너스 pts')}
                   </span>
                 )}
               </div>
             </div>
             {bias.lastEvent ? (
               <span className="rounded-lg border border-pink-200 bg-white px-2.5 py-1 text-[11px] font-extrabold text-pink-700">
-                {bias.lastEvent}
+                {localizeLastEvent(bias.lastEvent, lang)}
               </span>
             ) : biasRank <= 11 ? (
               <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800">
-                ✨ Zona Debut Top 11
+                {tr('✨ Zona Debut Top 11', '✨ Top 11 Debut Zone', '✨ Top 11 데뷔권')}
               </span>
             ) : (
               <span className="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-[11px] font-extrabold text-purple-700">
-                Lolos ke Episode {state.episode + 1}
+                {tr(`Lolos ke Episode ${state.episode + 1}`, `Qualified for Episode ${state.episode + 1}`, `${state.episode + 1}화 진출 확정`)}
               </span>
             )}
           </div>
@@ -232,7 +259,11 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           title={
             state.episode === 7
               ? `FINAL TOP 11 · ${state.ep5DebutName}`
-              : `TOP 11 SEMENTARA · EPISODE ${state.episode}`
+              : tr(
+                  `TOP 11 SEMENTARA · EPISODE ${state.episode}`,
+                  `CURRENT TOP 11 · EPISODE ${state.episode}`,
+                  `현재 TOP 11 · 에피소드 ${state.episode}`
+                )
           }
         />
 
@@ -241,7 +272,13 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           <div className="rounded-2xl border-2 border-rose-200 bg-rose-50/75 p-3.5">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-700">
               <Flame className="h-4 w-4" />
-              <span>Drama & Insiden Acara Episode {state.episode} ({state.dramaEvents.length} Kejadian)</span>
+              <span>
+                {tr(
+                  `Drama & Insiden Acara Episode ${state.episode} (${state.dramaEvents.length} Kejadian)`,
+                  `Episode ${state.episode} Show Drama & Incidents (${state.dramaEvents.length} Events)`,
+                  `에피소드 ${state.episode} 비하인드 & 이슈 (${state.dramaEvents.length}건)`
+                )}
+              </span>
             </div>
             <div className="grid max-h-44 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
               {state.dramaEvents.map((ev) => (
@@ -275,7 +312,13 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-800">
               <MessageCircle className="h-4 w-4 text-pink-600" />
-              <span>Reaksi Netizen Live · Tren Episode {state.episode}</span>
+              <span>
+                {tr(
+                  `Reaksi Netizen Live · Tren Episode ${state.episode}`,
+                  `Live Netizen Reactions · Episode ${state.episode} Trends`,
+                  `실시간 네티즌 반응 · ${state.episode}화 트렌드`
+                )}
+              </span>
             </div>
             {onOpenForum && (
               <button
@@ -284,7 +327,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 className="game-btn-pink inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-extrabold whitespace-nowrap"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>Buka Forum Gosip & Trending</span>
+                <span>{tr('Buka Forum Gosip & Trending', 'Open Fan Forum & Trends', '팬 커뮤니티 & 실시간 트렌드')}</span>
               </button>
             )}
           </div>
@@ -321,11 +364,11 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         >
           {(
             [
-              ['ALL', 'Kartu Vote & Bonus'],
+              ['ALL', tr('Kartu Vote & Bonus', 'Vote & Bonus Cards', '투표·보너스 카드')],
               ['TOP11', 'Top 11 (XI)'],
-              ['MINE', 'Pilihanku'],
-              ['GROUPS', 'Hasil Grup & Vote Studio'],
-              ['ELIM', 'Gugur'],
+              ['MINE', tr('Pilihanku', 'My Picks', '내 픽')],
+              ['GROUPS', tr('Hasil Grup & Vote Studio', 'Group & Studio Votes', '팀 결과·현장 투표')],
+              ['ELIM', tr('Gugur', 'Eliminated', '탈락')],
             ] as const
           ).map(([code, label]) => (
             <button
@@ -364,9 +407,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                     >
                       <div className="flex items-center justify-between font-extrabold text-[#24103A]">
                         <span>
-                          {tm.name} {tm.won ? '🏆 MENANG' : ''}
+                          {tm.name} {tm.won ? tr('🏆 MENANG', '🏆 WIN', '🏆 승리') : ''}
                         </span>
-                        <span className="font-mono-num text-pink-700">{tm.score.toLocaleString('id-ID')} pts</span>
+                        <span className="font-mono-num text-pink-700">{tm.score.toLocaleString(numLocale)} pts</span>
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {tm.members.map((id) => {
@@ -380,7 +423,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                                 isTop ? 'bg-amber-200 text-[#24103A]' : 'bg-white text-purple-900'
                               }`}
                             >
-                              {mb.name}: {mb.studioVotes ?? 0} vote{isTop ? ' ★' : ''}
+                              {mb.name}: {mb.studioVotes ?? 0} {tr('vote', 'votes', '표')}{isTop ? ' ★' : ''}
                             </span>
                           );
                         })}
@@ -399,7 +442,11 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                       return (
                         <div key={cat} className="rounded-xl bg-white p-2.5 font-extrabold text-[#24103A]">
                           <div className="text-[10px] uppercase text-pink-600">
-                            #1 Kategori {cat} (+100.000 pts)
+                            {tr(
+                              `#1 Kategori ${cat} (+100.000 pts)`,
+                              `#1 ${cat} Category (+100,000 pts)`,
+                              `${cat} 포지션 1위 (+100,000 pts)`
+                            )}
                           </div>
                           <div className="mt-0.5 text-sm">{w.name}</div>
                         </div>
@@ -414,11 +461,16 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                   >
                     <div className="flex items-center justify-between font-extrabold text-[#24103A]">
                       <span>{tm.name} · {tm.pos} "{tm.title}"</span>
-                      <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
+                      <span className="font-mono-num">{tm.score.toLocaleString(numLocale)} pts</span>
                     </div>
                     {tm.mvpName && (
                       <div className="mt-1 inline-flex items-center gap-1 font-bold text-pink-700">
-                        <Trophy className="h-3.5 w-3.5 text-amber-500" /> #1 Grup: {tm.mvpName} (+5.000 pts)
+                        <Trophy className="h-3.5 w-3.5 text-amber-500" />{' '}
+                        {tr(
+                          `#1 Grup: ${tm.mvpName} (+5.000 pts)`,
+                          `Team #1: ${tm.mvpName} (+5,000 pts)`,
+                          `팀 내 1위: ${tm.mvpName} (+5,000 pts)`
+                        )}
                       </div>
                     )}
                   </div>
@@ -436,11 +488,15 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 >
                   <div className="flex items-center justify-between font-extrabold text-[#24103A]">
                     <span>{tm.name} · {tm.title}</span>
-                    <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
+                    <span className="font-mono-num">{tm.score.toLocaleString(numLocale)} pts</span>
                   </div>
                   {tm.wonConcept && (
                     <div className="mt-1 font-bold text-pink-700">
-                      🏆 Juara #1 Konsep (+130.000 pts: {tm.mvpName} +50.000, lainnya +20.000)
+                      {tr(
+                        `🏆 Juara #1 Konsep (+130.000 pts: ${tm.mvpName} +50.000, lainnya +20.000)`,
+                        `🏆 #1 Concept Winner (+130,000 pts: ${tm.mvpName} +50,000, others +20,000)`,
+                        `🏆 콘셉트 1위 (+130,000 pts: ${tm.mvpName} +50,000, 팀원 +20,000)`
+                      )}
                     </div>
                   )}
                 </div>
@@ -454,7 +510,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 >
                   <div className="flex items-center justify-between font-extrabold text-[#24103A]">
                     <span>{tm.title}</span>
-                    <span className="font-mono-num">{tm.score.toLocaleString('id-ID')} pts</span>
+                    <span className="font-mono-num">{tm.score.toLocaleString(numLocale)} pts</span>
                   </div>
                 </div>
               ))}

@@ -1,14 +1,10 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Crown } from 'lucide-react';
 import { buildPyramidTiers, buildSparklineCoordinates } from '../game/ranking';
+import { useLanguage } from '../i18n';
+import { localizeCountry, localizeLastEvent, localizePos } from '../i18n/gameData';
 import { Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
-
-const GROUP_LABEL: Record<string, string> = {
-  K: 'K-GROUP',
-  J: 'J-GROUP',
-  G: 'G-GROUP',
-};
 
 interface Top11PyramidStageProps {
   trainees: Trainee[];
@@ -21,7 +17,21 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
   biasId,
   title = 'TOP 11 DEBUT PYRAMID',
 }) => {
+  const { lang } = useLanguage();
   const { peak, row2, row3 } = buildPyramidTiers(trainees);
+
+  const groupLabel = (cat: string, country: string) => {
+    if (lang === 'ko') {
+      if (cat === 'K') return 'K-그룹';
+      if (cat === 'J') return 'J-그룹';
+      if (cat === 'G') return 'G-그룹';
+      return localizeCountry(country, lang);
+    }
+    if (cat === 'K') return 'K-GROUP';
+    if (cat === 'J') return 'J-GROUP';
+    if (cat === 'G') return 'G-GROUP';
+    return localizeCountry(country, lang);
+  };
 
   const renderPyramidCard = (
     entry: { trainee: Trainee; rank: number },
@@ -76,7 +86,7 @@ export const Top11PyramidStage: React.FC<Top11PyramidStageProps> = ({
           {entry.trainee.name}
         </div>
         <div className="hidden w-full truncate text-[9px] font-bold uppercase tracking-wider text-pink-700/80 sm:block">
-          {GROUP_LABEL[entry.trainee.cat] ?? entry.trainee.country}
+          {groupLabel(entry.trainee.cat, entry.trainee.country)}
         </div>
       </div>
     );
@@ -151,6 +161,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
   isSupport,
   cutoff,
 }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const delta =
     episode >= 4 && trainee.prevRank && !trainee.eliminated
       ? trainee.prevRank - rank
@@ -158,6 +169,23 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
   const sparkline = buildSparklineCoordinates(trainee, rank, episode);
   const isDebutZone = rank <= 11 && !trainee.eliminated;
   const isSafe = rank <= cutoff && !trainee.eliminated;
+
+  const groupTag =
+    lang === 'ko'
+      ? trainee.cat === 'K'
+        ? 'K-그룹'
+        : trainee.cat === 'J'
+          ? 'J-그룹'
+          : trainee.cat === 'G'
+            ? 'G-그룹'
+            : localizeCountry(trainee.country, lang)
+      : trainee.cat === 'K'
+        ? 'K-GROUP'
+        : trainee.cat === 'J'
+          ? 'J-GROUP'
+          : trainee.cat === 'G'
+            ? 'G-GROUP'
+            : localizeCountry(trainee.country, lang);
 
   return (
     <div
@@ -204,7 +232,7 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
           </div>
 
           <div className="mt-1 rounded-full bg-white/95 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-pink-700 shadow-sm ring-1 ring-pink-200">
-            {trainee.points.toLocaleString('id-ID')} pts
+            {trainee.points.toLocaleString(numLocale)} pts
           </div>
         </div>
 
@@ -213,30 +241,30 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
           {(trainee.studioVotes !== undefined || trainee.onlineVotes !== undefined) && (
             <div className="flex flex-col gap-0.5 rounded-xl bg-white/80 px-2 py-1 font-mono-num">
               <div className="flex justify-between gap-1">
-                <span>Studio:</span>
-                <span>{(trainee.studioVotes ?? 0).toLocaleString('id-ID')}</span>
+                <span>{tr('Studio:', 'Studio:', '현장:')}</span>
+                <span>{(trainee.studioVotes ?? 0).toLocaleString(numLocale)}</span>
               </div>
               <div className="flex justify-between gap-1">
-                <span>Online:</span>
-                <span>{(trainee.onlineVotes ?? 0).toLocaleString('id-ID')}</span>
+                <span>{tr('Online:', 'Online:', '온라인:')}</span>
+                <span>{(trainee.onlineVotes ?? 0).toLocaleString(numLocale)}</span>
               </div>
               {(trainee.bonusPoints ?? 0) > 0 && (
                 <div className="flex justify-between gap-1 text-pink-700">
-                  <span>Bonus:</span>
-                  <span>+{(trainee.bonusPoints ?? 0).toLocaleString('id-ID')}</span>
+                  <span>{tr('Bonus:', 'Bonus:', '보너스:')}</span>
+                  <span>+{(trainee.bonusPoints ?? 0).toLocaleString(numLocale)}</span>
                 </div>
               )}
               {(trainee.prevBonusPoints ?? 0) > 0 && (
                 <div className="flex justify-between gap-1 text-purple-700">
-                  <span>Bonus Sblm:</span>
-                  <span>+{(trainee.prevBonusPoints ?? 0).toLocaleString('id-ID')}</span>
+                  <span>{tr('Bonus Sblm:', 'Prev Bonus:', '이전 보너스:')}</span>
+                  <span>+{(trainee.prevBonusPoints ?? 0).toLocaleString(numLocale)}</span>
                 </div>
               )}
             </div>
           )}
           {trainee.lastEvent && (
             <div className="mt-1 truncate rounded bg-pink-600/90 px-1.5 py-0.5 text-center text-[9px] font-extrabold text-white">
-              {trainee.lastEvent}
+              {localizeLastEvent(trainee.lastEvent, lang)}
             </div>
           )}
         </div>
@@ -285,18 +313,22 @@ export const ProduceBroadcastCard: React.FC<ProduceBroadcastCardProps> = ({
                     : 'bg-rose-100 text-rose-700'
             }`}
           >
-            {trainee.eliminated ? 'GUGUR' : isDebutZone ? 'TOP 11' : `KLS ${trainee.grade}`}
+            {trainee.eliminated
+              ? tr('GUGUR', 'ELIM', '탈락')
+              : isDebutZone
+                ? 'TOP 11'
+                : tr(`KLS ${trainee.grade}`, `GRD ${trainee.grade}`, `${trainee.grade}반`)}
           </span>
         </div>
 
         <div className="min-w-0 text-right">
           <div className="truncate text-[10px] font-extrabold uppercase tracking-wider text-pink-600">
-            {GROUP_LABEL[trainee.cat] ?? trainee.country} · {trainee.pos}
+            {groupTag} · {localizePos(trainee.pos, lang)}
           </div>
           <div className="flex items-center justify-end gap-1">
             {isBias && (
               <span className="rounded bg-amber-100 px-1 text-[9px] font-extrabold text-amber-800">
-                BIAS
+                {tr('BIAS', 'BIAS', '최애')}
               </span>
             )}
             <span className="truncate font-display text-sm font-extrabold text-[#24103A] sm:text-base">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
@@ -10,18 +11,21 @@ interface PuzzleGameProps {
   onFinish: (puzzleScore: number, chemGain: number) => void;
 }
 
-const PUZ_ICONS = [
-  { icon: '🎤', label: 'Vocal' },
-  { icon: '💃', label: 'Dance' },
-  { icon: '👑', label: 'Center' },
-  { icon: '🇰🇷', label: 'Korea' },
-  { icon: '🇯🇵', label: 'Jepang' },
-  { icon: '🌏', label: 'Global' },
+const PUZ_ICONS: { key: string; icon: string; id: string; en: string; ko: string }[] = [
+  { key: 'vocal', icon: '🎤', id: 'Vocal', en: 'Vocal', ko: '보컬' },
+  { key: 'dance', icon: '💃', id: 'Dance', en: 'Dance', ko: '댄스' },
+  { key: 'center', icon: '👑', id: 'Center', en: 'Center', ko: '센터' },
+  { key: 'korea', icon: '🇰🇷', id: 'Korea', en: 'Korea', ko: '한국' },
+  { key: 'japan', icon: '🇯🇵', id: 'Jepang', en: 'Japan', ko: '일본' },
+  { key: 'global', icon: '🌏', id: 'Global', en: 'Global', ko: '글로벌' },
 ];
 
 interface CardSlot {
+  key: string;
   icon: string;
-  label: string;
+  id: string;
+  en: string;
+  ko: string;
   idx: number;
   done: boolean;
 }
@@ -29,9 +33,13 @@ interface CardSlot {
 export const PuzzleGame: React.FC<PuzzleGameProps> = ({
   performers = [],
   biasId = null,
-  stageLabel = 'Latihan Duel Grup Ep 2',
+  stageLabel,
   onFinish,
 }) => {
+  const { tr } = useLanguage();
+  const resolvedStageLabel =
+    stageLabel ?? tr('Latihan Duel Grup Ep 3', 'Ep 3 Group Battle Practice', '3화 그룹 배틀 연습');
+
   const [cards, setCards] = useState<CardSlot[]>(() =>
     [...PUZ_ICONS, ...PUZ_ICONS]
       .sort(() => Math.random() - 0.5)
@@ -67,7 +75,7 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
 
     if (nextFlipped.length === 2) {
       const [a, b] = nextFlipped;
-      if (cards[a].label === cards[b].label) {
+      if (cards[a].key === cards[b].key) {
         const nextCards = cards.map((c, i) =>
           i === a || i === b ? { ...c, done: true } : c
         );
@@ -98,10 +106,10 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-pink-300 sm:text-xs">
-            Minigame Episode 2
+            {tr('Minigame Episode 3', 'Episode 3 Minigame', '3화 미니게임')}
           </div>
           <h1 className="font-display text-2xl font-bold text-[#F6F2EB] sm:text-3xl">
-            Latihan Koreo & Bahasa
+            {tr('Latihan Koreo & Bahasa', 'Choreo & Language Match', '안무 & 언어 매칭 연습')}
           </h1>
         </div>
         <div className="font-mono-num text-xl font-bold text-[#E5C158]">
@@ -114,17 +122,20 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
           <PerformingGroupStage
             performers={performers}
             biasId={biasId}
-            stageLabel={stageLabel}
+            stageLabel={resolvedStageLabel}
             combo={matched * 2}
           />
         </div>
       )}
 
       <div className="relative z-10 rounded-xl border border-white/15 bg-[#150F22]/90 p-3 text-center text-xs text-[#BEB5D4] sm:p-4 sm:text-sm">
-        Cocokkan <strong>6 pasang kartu</strong> secepat mungkin untuk menyatukan
-        Chemistry tim.{' '}
+        {tr(
+          'Cocokkan 6 pasang kartu secepat mungkin untuk menyatukan Chemistry tim.',
+          'Match all 6 card pairs as fast as you can to boost Team Chemistry.',
+          '팀 케미를 높이기 위해 6쌍의 카드를 최대한 빠르게 맞춰보세요.'
+        )}{' '}
         <span className="font-mono-num font-bold text-[#E5C158]">
-          Pasangan: {matched} / 6
+          {tr(`Pasangan: ${matched} / 6`, `Pairs: ${matched} / 6`, `매칭: ${matched} / 6`)}
         </span>
       </div>
 
@@ -149,7 +160,7 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
                 <>
                   <span>{c.icon}</span>
                   <span className="mt-1 text-xs font-semibold text-[#BEB5D4]">
-                    {c.label}
+                    {tr(c.id, c.en, c.ko)}
                   </span>
                 </>
               ) : (

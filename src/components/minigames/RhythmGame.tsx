@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { useLanguage } from '../../i18n';
 import { EpisodePhase, Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { BeatMap } from '../../utils/beatMap';
@@ -162,6 +163,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   difficulty = 'NORMAL',
   onFinish,
 }) => {
+  const { tr } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
   // Durasi rhythm game disamakan 1 menit (60 detik) untuk seluruh episode
@@ -538,7 +540,9 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
   const pointerStampRef = useRef<number[]>([0, 0, 0, 0]);
   const featuredName =
-    performers.find((p) => p.id === biasId)?.name ?? performers[0]?.name ?? 'Biasmu';
+    performers.find((p) => p.id === biasId)?.name ??
+    performers[0]?.name ??
+    tr('Biasmu', 'Your Bias', '내 최애', '推し');
   const liveReaction = getLiveStageComment(featuredName, hud.combo, hud.acc, hud.judgeText);
 
   const performerNames = useMemo(
@@ -563,6 +567,15 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       ? liveReaction
       : chatComment ?? liveReaction;
 
+  const judgeDisplay =
+    hud.judgeText === 'PERFECT'
+      ? tr('PERFECT', 'PERFECT', '퍼펙트', 'パーフェクト')
+      : hud.judgeText === 'GOOD'
+        ? tr('GOOD', 'GOOD', '굿', 'グッド')
+        : hud.judgeText === 'MISS'
+          ? tr('MISS', 'MISS', '미스', 'ミス')
+          : '';
+
   return (
     <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
       <ConcertArenaBackdrop />
@@ -570,7 +583,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/15 pb-2.5 sm:pb-3">
         <div className="min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-pink-300 sm:text-xs">
-            Panggung Evaluasi Live {hud.bpm > 0 ? `· ${hud.bpm} BPM Sync` : ''}
+            {tr('Panggung Evaluasi Live', 'Live Evaluation Stage', '라이브 평가 무대', 'ライブ評価ステージ')}{' '}
+            {hud.bpm > 0 ? `· ${hud.bpm} BPM Sync` : ''}
           </div>
           <h1 className="truncate font-display text-xl font-bold text-[#F6F2EB] sm:text-2xl">
             {title}
@@ -580,7 +594,9 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
 
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <div className="font-mono-num text-right">
-            <div className="text-[10px] text-[#BEB5D4] sm:text-[11px]">SISA WAKTU</div>
+            <div className="text-[10px] text-[#BEB5D4] sm:text-[11px]">
+              {tr('SISA WAKTU', 'TIME LEFT', '남은 시간', '残り時間')}
+            </div>
             <div className="text-lg font-bold text-[#E5C158] sm:text-xl">
               {hud.secsLeft >= 60
                 ? `${Math.floor(hud.secsLeft / 60)}:${String(hud.secsLeft % 60).padStart(2, '0')}`
@@ -594,7 +610,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
               e.currentTarget.blur();
               togglePause();
             }}
-            aria-label={hud.paused ? 'Lanjutkan' : 'Jeda'}
+            aria-label={hud.paused ? tr('Lanjutkan', 'Resume', '계속하기', '再開') : tr('Jeda', 'Pause', '일시정지', '一時停止')}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-[#1B142C]/90 text-[#F6F2EB] hover:border-pink-400"
           >
             {hud.paused ? (
@@ -622,17 +638,17 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       {/* Live HUD Metrics */}
       <div className="relative z-10 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-[#150F22]/90 px-3 py-2 text-center font-mono-num sm:px-4 sm:py-2.5">
         <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">SKOR</div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">{tr('SKOR', 'SCORE', '점수', 'スコア')}</div>
           <div className="text-base font-bold text-[#E5C158] sm:text-lg" data-testid="rhythm-score">
             {hud.score}
           </div>
         </div>
         <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">COMBO</div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">{tr('COMBO', 'COMBO', '콤보', 'コンボ')}</div>
           <div className="text-base font-bold text-[#aa2bd7] sm:text-lg">{hud.combo}x</div>
         </div>
         <div>
-          <div className="text-[10px] uppercase text-[#9E94B8]">AKURASI</div>
+          <div className="text-[10px] uppercase text-[#9E94B8]">{tr('AKURASI', 'ACCURACY', '정확도', '正確度')}</div>
           <div className="text-base font-bold text-[#F6F2EB] sm:text-lg">{hud.acc}%</div>
         </div>
       </div>
@@ -647,29 +663,34 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
           className="h-[220px] w-full flex-1 object-fill sm:h-[260px] md:h-[280px]"
         />
 
-        {hud.judgeText && (
+        {judgeDisplay && (
           <div
             className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 font-display text-2xl font-bold tracking-wider sm:text-3xl"
             style={{ color: hud.judgeColor }}
           >
-            {hud.judgeText}
+            {judgeDisplay}
           </div>
         )}
 
         {hud.paused && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0812]/85 p-6 text-center">
             <h2 className="font-display text-3xl font-bold text-[#F6F2EB]">
-              Panggung Dijeda
+              {tr('Panggung Dijeda', 'Stage Paused', '무대 일시정지', 'ステージ一時停止')}
             </h2>
             <p className="mt-1 text-xs text-[#BEB5D4]">
-              Tekan Esc atau P untuk melanjutkan lagu.
+              {tr(
+                'Tekan Esc atau P untuk melanjutkan lagu.',
+                'Press Esc or P to resume the track.',
+                'Esc 또는 P 키를 눌러 계속하세요.',
+                'EscまたはPキーを押して再開してください。'
+              )}
             </p>
             <button
               type="button"
               onClick={togglePause}
               className="mt-4 rounded-xl bg-[#772394] px-6 py-2.5 text-sm font-bold text-white"
             >
-              Lanjutkan
+              {tr('Lanjutkan', 'Resume', '계속하기', '再開')}
             </button>
           </div>
         )}
@@ -687,7 +708,12 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
                 if (performance.now() - pointerStampRef.current[laneIdx] < 450) return;
                 hitLane(laneIdx);
               }}
-              aria-label={`Jalur ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`}
+              aria-label={tr(
+                `Jalur ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`,
+                `Lane ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`,
+                `레인 ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`,
+                `レーン ${laneIdx + 1} (${LANE_KEYS[laneIdx]})`
+              )}
               className="flex h-16 select-none flex-col items-center justify-center rounded-xl border border-white/15 bg-[#22173A] text-white transition-transform active:scale-95 active:bg-[#772394]"
             >
               <span className="text-lg font-bold">{sym}</span>
@@ -702,7 +728,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       {/* Kolom Chat Komentar Penonton di Bagian Bawah */}
       <div className="relative z-10 flex items-center gap-2 truncate rounded-xl border border-white/15 bg-[#140E22]/95 px-3 py-2 text-xs text-[#E6DCF8] shadow-sm">
         <span className="shrink-0 rounded bg-pink-600/80 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
-          LIVE CHAT
+          {tr('LIVE CHAT', 'LIVE CHAT', '실시간 채팅', 'ライブチャット')}
         </span>
         <span className="shrink-0 font-bold text-pink-300">{activeComment.handle}</span>
         <span className="truncate text-white/90">{activeComment.text}</span>

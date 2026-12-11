@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { RegionCode, Trainee } from '../types/game';
 
 export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'UR';
@@ -20,7 +21,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_K01',
     traineeId: 'K01',
-    name: 'Karina',
+    name: 'Kang Ri-an',
     serial: 'NPXI-FB-001',
     edition: 'Seragam Resmi K-Group',
     uniformName: 'Royal Navy & Silver Blazer · K-Group',
@@ -31,7 +32,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_J01',
     traineeId: 'J01',
-    name: 'Miyawaki Sakura',
+    name: 'Minyak Wangi Sakura',
     serial: 'NPXI-FB-002',
     edition: 'Seragam Resmi J-Group',
     uniformName: 'Burgundy & Rose Piping Blazer · J-Group',
@@ -42,7 +43,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_G01',
     traineeId: 'G01',
-    name: 'Carmen',
+    name: 'Carissa Dewi',
     serial: 'NPXI-FB-003',
     edition: 'Seragam Resmi G-Group',
     uniformName: 'Emerald Green & Gold Crest · G-Group',
@@ -64,7 +65,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_DEBUT',
     traineeId: 'G03',
-    name: 'Sophia Laforteza',
+    name: 'Pyona Pyo',
     serial: 'NPXI-FB-005',
     edition: 'Final Debut Gala XI',
     uniformName: 'Pearl White & Plum Epaulettes Gala',
@@ -75,7 +76,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
   {
     id: 'FB_EXEC',
     traineeId: 'G10',
-    name: 'Marsha Lenathea',
+    name: 'Maeng Laengthea',
     serial: 'NPXI-FB-006',
     edition: 'Executive Ace Edition',
     uniformName: 'Deep Plum Velvet & Gold Filigree',
@@ -169,9 +170,9 @@ export function unlockTop11(album: Album, ranked: Trainee[], debut = false): { n
 
 /** Tagline kartu bagikan sesuai hasil bias. */
 export function endingTagline(rank: number, oldGrade: string): string {
-  if (rank === 1) return 'CENTER NASIONAL · Puncak Piramida';
-  if (rank <= 5) return 'TOP 5 · Hampir Menggenggam Mahkota';
-  if (rank <= 11 && oldGrade === 'F') return 'KEAJAIBAN KELAS F · Dari Dasar ke Debut';
-  if (rank <= 11) return 'DEBUT · Satu dari Sebelas';
-  return 'Belum Waktunya · Perjalanan Belum Selesai';
+  if (rank === 1) return tr('CENTER NASIONAL · Puncak Piramida', 'NATIONAL CENTER · Summit of the Pyramid', '내셔널 센터 · 피라미드의 정상', 'ナショナルセンター · ピラミッドの頂点');
+  if (rank <= 5) return tr('TOP 5 · Hampir Menggenggam Mahkota', 'TOP 5 · Within Reach of the Crown', 'TOP 5 · 왕관을 코앞에 둔 주역', 'TOP 5 · 王冠に最も近い主人公');
+  if (rank <= 11 && oldGrade === 'F') return tr('KEAJAIBAN KELAS F · Dari Dasar ke Debut', 'CLASS F MIRACLE · From Bottom to Debut', 'F클래스의 기적 · 최하위에서 데뷔까지', 'Fクラスの奇跡 · 最下位からデビューへ');
+  if (rank <= 11) return tr('DEBUT · Satu dari Sebelas', 'DEBUT · One of the Final Eleven', '데뷔 확정 · 기적의 11인', 'デビュー決定 · 奇跡の11人');
+  return tr('Belum Waktunya · Perjalanan Belum Selesai', 'Not Yet · The Journey Continues', '아쉬운 결말 · 여정은 계속된다', '惜しい別れ · 旅はまだ続く');
 }

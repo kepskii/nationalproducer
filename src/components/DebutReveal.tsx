@@ -5,6 +5,8 @@ import { Trainee } from '../types/game';
 import { GrandStage } from './GrandStage';
 import { playMusic, stopMusic } from '../utils/bgm';
 import { soundEngine } from '../utils/audio';
+import { useLanguage } from '../i18n';
+import { localizeCountry } from '../i18n/gameData';
 
 interface DebutRevealProps {
   trainees: Trainee[]; // urut peringkat final
@@ -36,6 +38,7 @@ const CSS = `
 
 /** Pengumuman Top 11 langsung berbentuk Piramida 1-4-6 sesuai peringkat (#11 -> #1). */
 export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debutName, onDone }) => {
+  const { lang, tr, numLocale } = useLanguage();
   const total = Math.min(11, trainees.length);
   const [rank, setRank] = useState(total);
   const [open, setOpen] = useState(false);
@@ -127,14 +130,14 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   };
 
   return (
-    <div className="dr" role="dialog" aria-modal="true" aria-label="Pengumuman debut piramida">
+    <div className="dr" role="dialog" aria-modal="true" aria-label={tr('Pengumuman debut piramida', 'Debut pyramid announcement', '데뷔 피라미드 발표')}>
       <style>{CSS}</style>
 
       {/* Piramida Top 11 Tersusun Sesuai Peringkat (#1 di puncak, #2-#5, #6-#11) */}
       <div className="dr-pyr">
         <div className="flex w-full max-w-3xl items-center justify-between px-2">
           <span style={{ fontWeight: 900, fontSize: 12, letterSpacing: 1.5, color: '#f9a8d4' }}>
-            PIRAMIDA TOP 11 · {debutName}
+            {tr(`PIRAMIDA TOP 11 · ${debutName}`, `TOP 11 PYRAMID · ${debutName}`, `TOP 11 피라미드 · ${debutName}`)}
           </span>
           <button
             type="button"
@@ -142,7 +145,7 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             style={{ background: '#5d2770', fontSize: 11, padding: '4px 10px' }}
             onClick={onDone}
           >
-            Lewati
+            {tr('Lewati', 'Skip', '건너뛰기')}
           </button>
         </div>
 
@@ -177,7 +180,7 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
               <g key={i} fontSize="9" fontWeight="700" textAnchor="middle" fill="#5d2770">
                 <circle cx={x(i)} cy={y(r)} r="3" fill={PINK} />
                 <text x={x(i)} y={y(r) - 6}>#{r}</text>
-                <text x={x(i)} y="65">Ep {i + 3}</text>
+                <text x={x(i)} y="65">{tr(`Ep ${i + 3}`, `Ep ${i + 3}`, `${i + 3}화`)}</text>
               </g>
             ))}
           </svg>
@@ -185,12 +188,20 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         <div className="dr-foot">
           <div>
             <div style={{ fontSize: 12, fontWeight: 800 }}>
-              Peringkat #{rank}{open && ` · ${t.country} · ${t.points.toLocaleString('id-ID')} Poin`}
+              {tr(`Peringkat #${rank}`, `Rank #${rank}`, `${rank}위`)}
+              {open &&
+                ` · ${localizeCountry(t.country, lang)} · ${t.points.toLocaleString(numLocale)} ${tr('Poin', 'Pts', '점')}`}
             </div>
             <div className="dr-name">{open ? t.name : '? ? ?'}</div>
           </div>
           <button type="button" className="dr-btn" disabled={suspense} onClick={next}>
-            {suspense ? '🥁 Menghitung Suara...' : !open ? `Umumkan #${rank}` : rank === 1 ? 'Menuju Panggung Debut' : 'Berikutnya'}
+            {suspense
+              ? tr('🥁 Menghitung Suara...', '🥁 Counting Votes...', '🥁 투표 집계 중...')
+              : !open
+                ? tr(`Umumkan #${rank}`, `Reveal #${rank}`, `${rank}위 발표`)
+                : rank === 1
+                  ? tr('Menuju Panggung Debut', 'To the Debut Stage', '데뷔 무대로')
+                  : tr('Berikutnya', 'Next', '다음')}
           </button>
         </div>
       </div>
