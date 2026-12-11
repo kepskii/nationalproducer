@@ -52,23 +52,23 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#140826]/80 p-2 backdrop-blur-sm sm:p-4 md:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리')}
+      aria-label={tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー')}
     >
       <div className="game-panel flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl sm:h-[90vh] sm:rounded-3xl">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b-2 border-pink-100 px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <h2 className="truncate font-display text-xl font-extrabold text-[#24103A] sm:text-2xl">
-              {tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리')}
+              {tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー')}
             </h2>
             <p className="truncate text-xs font-semibold text-pink-700">
-              {tr('32 K-Group · 32 J-Group · 32 G-Group', '32 K-Group · 32 J-Group · 32 G-Group', '32 K-그룹 · 32 J-그룹 · 32 G-그룹')}
+              {tr('32 K-Group · 32 J-Group · 32 G-Group', '32 K-Group · 32 J-Group · 32 G-Group', '32 K-그룹 · 32 J-그룹 · 32 G-그룹', '32 K-Group · 32 J-Group · 32 G-Group')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={tr('Tutup Galeri 96 Peserta', 'Close 96-Trainee Gallery', '참가자 갤러리 닫기')}
+            aria-label={tr('Tutup Galeri 96 Peserta', 'Close 96-Trainee Gallery', '참가자 갤러리 닫기', 'ギャラリーを閉じる')}
             className="game-btn-coral inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
           >
             <X className="h-5 w-5" />
@@ -86,10 +86,10 @@ export const RosterGalleryModal: React.FC<RosterGalleryModalProps> = ({
               <div className="grid grid-cols-2 gap-1 rounded-xl border-2 border-pink-200 bg-pink-50/70 p-1 sm:flex">
                 {(
                   [
-                    ['ALL', tr('Semua (96)', 'All (96)', '전체 (96)')],
-                    ['K', tr('K-Group (32)', 'K-Group (32)', 'K-그룹 (32)')],
-                    ['J', tr('J-Group (32)', 'J-Group (32)', 'J-그룹 (32)')],
-                    ['G', tr('G-Group (32)', 'G-Group (32)', 'G-그룹 (32)')],
+                    ['ALL', tr('Semua (96)', 'All (96)', '전체 (96)', 'すべて (96)')],
+                    ['K', tr('K-Group (32)', 'K-Group (32)', 'K-그룹 (32)', 'K-Group (32)')],
+                    ['J', tr('J-Group (32)', 'J-Group (32)', 'J-그룹 (32)', 'J-Group (32)')],
+                    ['G', tr('G-Group (32)', 'G-Group (32)', 'G-그룹 (32)', 'G-Group (32)')],
                   ] as const
                 ).map(([code, label]) => (
                   <button

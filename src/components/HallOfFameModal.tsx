@@ -48,7 +48,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={tr('Tutup Hall of Fame', 'Close Hall of Fame', '명예의 전당 닫기')}
+            aria-label={tr('Tutup Hall of Fame', 'Close Hall of Fame', '명예의 전당 닫기', '名誉の殿堂を閉じる')}
             className="game-btn-coral inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
           >
             <X className="h-5 w-5" />
@@ -59,9 +59,9 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
         <div className="flex gap-1 border-b border-pink-100 bg-purple-50/60 px-4 py-2 sm:px-6">
           {(
             [
-              ['BADGES', tr(`Lencana (${unlockedCount}/${BADGE_CATALOG.length})`, `Badges (${unlockedCount}/${BADGE_CATALOG.length})`, `배지 (${unlockedCount}/${BADGE_CATALOG.length})`)],
-              ['GROUPS', tr(`Grup Debut (${records.debutGroups.length})`, `Debut Groups (${records.debutGroups.length})`, `데뷔 그룹 (${records.debutGroups.length})`)],
-              ['ARCADE', tr('Rekor Panggung Bebas', 'Free Play Records', '프리 플레이 기록')],
+              ['BADGES', tr(`Lencana (${unlockedCount}/${BADGE_CATALOG.length})`, `Badges (${unlockedCount}/${BADGE_CATALOG.length})`, `배지 (${unlockedCount}/${BADGE_CATALOG.length})`, `バッジ (${unlockedCount}/${BADGE_CATALOG.length})`)],
+              ['GROUPS', tr(`Grup Debut (${records.debutGroups.length})`, `Debut Groups (${records.debutGroups.length})`, `데뷔 그룹 (${records.debutGroups.length})`, `デビューグループ (${records.debutGroups.length})`)],
+              ['ARCADE', tr('Rekor Panggung Bebas', 'Free Play Records', '프리 플레이 기록', 'フリープレイ記録')],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -114,7 +114,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                               : 'bg-purple-100 text-purple-700'
                           }`}
                         >
-                          {earned ? tr('Terbuka', 'Unlocked', '획득함') : tr('Terkunci', 'Locked', '잠김')}
+                          {earned ? tr('Terbuka', 'Unlocked', '획득함', '獲得済') : tr('Terkunci', 'Locked', '잠김', '未獲得')}
                         </span>
                       </div>
                       <p className="mt-1 text-xs font-medium text-purple-900/80">{b.desc}</p>

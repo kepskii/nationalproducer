@@ -158,12 +158,12 @@ export const RpsDuel: React.FC<Props> = ({ contenders, all, board, biasId, onDon
       )}
       {!done && !playerIn && (
         <button type="button" onClick={() => play()} style={{ padding: '12px 24px', borderRadius: 999, border: 0, fontWeight: 900, background: '#ffd54a', cursor: 'pointer', color: '#24103A' }}>
-          {tr('Mulai Ronde', 'Start Round', '라운드 시작')}
+          {tr('Mulai Ronde', 'Start Round', '라운드 시작', 'ラウンド開始')}
         </button>
       )}
       {done && (
         <button type="button" onClick={() => onDone(alive[0], losers)} style={{ padding: '12px 24px', borderRadius: 999, border: 0, fontWeight: 900, background: '#ffd54a', cursor: 'pointer', color: '#24103A' }}>
-          {tr('Lanjut', 'Continue', '계속하기')}
+          {tr('Lanjut', 'Continue', '계속하기', '続ける')}
         </button>
       )}
     </div>

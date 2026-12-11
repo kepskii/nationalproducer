@@ -119,7 +119,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               type="button"
               tabIndex={-1}
               className="lp-glass lp-round"
-              aria-label={muted ? tr('Aktifkan suara', 'Unmute audio', '음소거 해제') : tr('Bisukan suara', 'Mute audio', '음소거')}
+              aria-label={muted ? tr('Aktifkan suara', 'Unmute audio', '음소거 해제', '音声をオンにする') : tr('Bisukan suara', 'Mute audio', '음소거', 'ミュート')}
               onClick={(e) => {
                 e.currentTarget.blur();
                 onToggleMute();
@@ -128,7 +128,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
           )}
-          <button type="button" className="lp-glass lp-round" aria-label={tr('Layar penuh', 'Fullscreen', '전체 화면')} onClick={toggleFullscreen}>
+          <button type="button" className="lp-glass lp-round" aria-label={tr('Layar penuh', 'Fullscreen', '전체 화면', '全画面表示')} onClick={toggleFullscreen}>
             <Maximize size={17} />
           </button>
         </div>
@@ -138,7 +138,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="lp-row lp-in" style={{ ...d(0), gridTemplateColumns: hasSavedGame ? '1fr 1fr' : '1fr' }}>
           {hasSavedGame && (
             <button type="button" className="lp-gold" onClick={onContinue}>
-              {tr('Lanjutkan', 'Continue', '이어하기')}
+              {tr('Lanjutkan', 'Continue', '이어하기', '続ける')}
             </button>
           )}
           <button
@@ -148,29 +148,29 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             style={hasSavedGame ? { fontSize: 13.5, fontWeight: 900, letterSpacing: '.04em', textTransform: 'uppercase', whiteSpace: 'nowrap' } : undefined}
             onClick={onStartNewGame}
           >
-            {tr('▶ Mulai Baru', '▶ New Season', '▶ 새 시즌 시작')}
+            {tr('▶ Mulai Baru', '▶ New Season', '▶ 새 시즌 시작', '▶ 新シーズン開始')}
           </button>
         </div>
         <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 14 }} onClick={onOpenFreePlay}>
-          {tr('♪ Panggung Bebas (Arcade)', '♪ Free Stage (Arcade)', '♪ 프리 스테이지 (아케이드)')}
+          {tr('♪ Panggung Bebas (Arcade)', '♪ Free Stage (Arcade)', '♪ 프리 스테이지 (아케이드)', '♪ フリーステージ (アーケード)')}
         </button>
         {challengeUnlocked && onOpenChallenge && (
           <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 13.5 }} onClick={onOpenChallenge}>
             {locChallenge
-              ? `${locChallenge.icon} ${tr('Tantangan aktif', 'Active challenge', '진행 중인 챌린지')}: ${locChallenge.title}`
-              : tr('🏅 Mode Tantangan (New Game+)', '🏅 Challenge Mode (New Game+)', '🏅 챌린지 모드 (뉴 게임+)')}
+              ? `${locChallenge.icon} ${tr('Tantangan aktif', 'Active challenge', '진행 중인 챌린지', '挑戦中のチャレンジ')}: ${locChallenge.title}`
+              : tr('🏅 Mode Tantangan (New Game+)', '🏅 Challenge Mode (New Game+)', '🏅 챌린지 모드 (뉴 게임+)', '🏅 チャレンジモード (ニューゲーム+)')}
           </button>
         )}
         <div className="lp-row lp-in" style={{ ...d(2), gridTemplateColumns: onOpenAlbum ? '1fr 1fr 1fr' : '1fr 1fr' }}>
           <button type="button" className="lp-glass" onClick={onOpenGallery}>
-            {tr('Galeri', 'Gallery', '갤러리')}
+            {tr('Galeri', 'Gallery', '갤러리', 'ギャラリー')}
           </button>
           <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>
-            {tr('Hall of Fame', 'Hall of Fame', '명예의 전당')} {badgeCount}/{BADGE_CATALOG.length}
+            {tr('Hall of Fame', 'Hall of Fame', '명예의 전당', '名誉の殿堂')} {badgeCount}/{BADGE_CATALOG.length}
           </button>
           {onOpenAlbum && (
             <button type="button" className="lp-glass" onClick={onOpenAlbum}>
-              {tr('Photocard', 'Photocards', '포토카드')} {albumCount}
+              {tr('Photocard', 'Photocards', '포토카드', 'フォトカード')} {albumCount}
             </button>
           )}
         </div>
@@ -189,8 +189,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             }}
           >
             {confirmReset
-              ? tr('Tap lagi untuk menghapus semua progres', 'Tap again to erase all progress', '다시 탭하면 모든 진행 데이터가 초기화됩니다')
-              : tr('Reset akun game', 'Reset save data', '저장 데이터 초기화')}
+              ? tr(
+                  'Tap lagi untuk menghapus semua progres',
+                  'Tap again to erase all progress',
+                  '다시 탭하면 모든 진행 데이터가 초기화됩니다',
+                  'もう一度タップして全進行状況を削除',
+                )
+              : tr('Reset akun game', 'Reset save data', '저장 데이터 초기화', 'セーブデータ初期化')}
           </button>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>

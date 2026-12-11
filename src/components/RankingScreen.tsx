@@ -136,7 +136,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
             className="game-btn-coral inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold sm:px-4 sm:py-2 sm:text-sm"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴')}</span>
+            <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴', 'メインメニュー')}</span>
           </button>
         ) : (
           <div />
@@ -146,7 +146,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
           onClick={scrollToCards}
           className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold sm:text-sm"
         >
-          <span>{tr('Lihat Daftar Peringkat ↓', 'View Ranking Cards ↓', '순위 카드 보기 ↓')}</span>
+          <span>{tr('Lihat Daftar Peringkat ↓', 'View Ranking Cards ↓', '순위 카드 보기 ↓', '順位カード一覧を見る ↓')}</span>
         </button>
       </div>
 
@@ -157,7 +157,8 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
               {tr(
                 `Siaran Eliminasi · Episode ${state.episode}`,
                 `Elimination Broadcast · Episode ${state.episode}`,
-                `순위 발표식 · 에피소드 ${state.episode}`
+                `순위 발표식 · 에피소드 ${state.episode}`,
+                `第${state.episode}話 順位発表式`,
               )}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
@@ -176,11 +177,22 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                   ? tr(
                       `Planet Pass (${bias.name} → Ep ${state.episode + 1})`,
                       `Planet Pass (${bias.name} → Ep ${state.episode + 1})`,
-                      `플래닛 패스 (${bias.name} → ${state.episode + 1}화)`
+                      `플래닛 패스 (${bias.name} → ${state.episode + 1}화)`,
+                      `プラネットパス (${bias.name} → 第${state.episode + 1}話)`,
                     )
                   : state.episode === 5
-                    ? tr('Lanjut Episode 6 · Special Comeback', 'Continue to Episode 6 · Special Comeback', '6화 · 스페셜 컴백으로 이동')
-                    : tr(`Lanjut Episode ${state.episode + 1}`, `Continue to Episode ${state.episode + 1}`, `${state.episode + 1}화로 계속하기`)}
+                    ? tr(
+                        'Lanjut Episode 6 · Special Comeback',
+                        'Continue to Episode 6 · Special Comeback',
+                        '6화 · 스페셜 컴백으로 이동',
+                        '第6話 スペシャルカムバックへ進む',
+                      )
+                    : tr(
+                        `Lanjut Episode ${state.episode + 1}`,
+                        `Continue to Episode ${state.episode + 1}`,
+                        `${state.episode + 1}화로 계속하기`,
+                        `第${state.episode + 1}話へ進む`,
+                      )}
               </button>
             ) : (
               <>
@@ -190,14 +202,14 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                   className="game-btn-pink inline-flex w-full items-center justify-center gap-1.5 rounded-2xl px-5 py-2.5 text-sm font-extrabold sm:w-auto"
                 >
                   <Crown className="h-4 w-4" />
-                  <span>{tr(`Piramida Debut ${state.ep5DebutName}`, `${state.ep5DebutName} Debut Pyramid`, `${state.ep5DebutName} 데뷔 피라미드`)}</span>
+                  <span>{tr(`Piramida Debut ${state.ep5DebutName}`, `${state.ep5DebutName} Debut Pyramid`, `${state.ep5DebutName} 데뷔 피라미드`, `${state.ep5DebutName} デビューピラミッド`)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={onResetGame}
                   className="game-btn-pearl w-full rounded-2xl px-4 py-2.5 text-sm font-extrabold sm:w-auto"
                 >
-                  {tr('Main Ulang', 'Play Again', '다시 플레이')}
+                  {tr('Main Ulang', 'Play Again', '다시 플레이', 'もう一度プレイ')}
                 </button>
               </>
             )}

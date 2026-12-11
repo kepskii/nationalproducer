@@ -1,80 +1,80 @@
 import { Archetype, Ep2Song, Ep3Song, Ep4Concept, Ep5Song, PositionCategory, RegionCode, Trainee } from '../types/game';
 import { getLang, Lang, tr } from './index';
 
-type Triplet = [string, string, string]; // [id, en, ko]
+type Quadruplet = [string, string, string, string]; // [id, en, ko, ja]
 
-export const REGION_NAME_MAP: Record<RegionCode, Triplet> = {
-  K: ['K-Group (Korea)', 'K-Group (Korea)', 'K-그룹 (한국)'],
-  J: ['J-Group (Jepang)', 'J-Group (Japan)', 'J-그룹 (일본)'],
-  G: ['G-Group (Global)', 'G-Group (Global)', 'G-그룹 (글로벌)'],
+export const REGION_NAME_MAP: Record<RegionCode, Quadruplet> = {
+  K: ['K-Group (Korea)', 'K-Group (Korea)', 'K-그룹 (한국)', 'K-Group (韓国)'],
+  J: ['J-Group (Jepang)', 'J-Group (Japan)', 'J-그룹 (일본)', 'J-Group (日本)'],
+  G: ['G-Group (Global)', 'G-Group (Global)', 'G-그룹 (글로벌)', 'G-Group (グローバル)'],
 };
 
 export function localizeRegionLabel(cat: RegionCode, lang = getLang()): string {
   const row = REGION_NAME_MAP[cat];
-  return row ? tr(row[0], row[1], row[2], lang) : `${cat}-Group`;
+  return row ? tr(row[0], row[1], row[2], row[3], lang) : `${cat}-Group`;
 }
 
-export const COUNTRY_MAP: Record<string, Triplet> = {
-  Korea: ['Korea', 'South Korea', '한국'],
-  Jepang: ['Jepang', 'Japan', '일본'],
-  Indonesia: ['Indonesia', 'Indonesia', '인도네시아'],
-  Thailand: ['Thailand', 'Thailand', '태국'],
-  Filipina: ['Filipina', 'Philippines', '필리핀'],
-  Tiongkok: ['Tiongkok', 'China', '중국'],
-  USA: ['USA', 'USA', '미국'],
-  Brasil: ['Brasil', 'Brazil', '브라질'],
-  Malaysia: ['Malaysia', 'Malaysia', '말레이시아'],
-  Vietnam: ['Vietnam', 'Vietnam', '베트남'],
-  Singapura: ['Singapura', 'Singapore', '싱가포르'],
-  Taiwan: ['Taiwan', 'Taiwan', '대만'],
-  Prancis: ['Prancis', 'France', '프랑스'],
-  'Hong Kong': ['Hong Kong', 'Hong Kong', '홍콩'],
-  'USA/Meksiko': ['USA/Meksiko', 'USA/Mexico', '미국/멕시코'],
-  Kanada: ['Kanada', 'Canada', '캐나다'],
-  UK: ['UK', 'UK', '영국'],
-  Australia: ['Australia', 'Australia', '호주'],
-  Kazakhstan: ['Kazakhstan', 'Kazakhstan', '카자흐스탄'],
-  Rusia: ['Rusia', 'Russia', '러시아'],
+export const COUNTRY_MAP: Record<string, Quadruplet> = {
+  Korea: ['Korea', 'South Korea', '한국', '韓国'],
+  Jepang: ['Jepang', 'Japan', '일본', '日本'],
+  Indonesia: ['Indonesia', 'Indonesia', '인도네시아', 'インドネシア'],
+  Thailand: ['Thailand', 'Thailand', '태국', 'タイ'],
+  Filipina: ['Filipina', 'Philippines', '필리핀', 'フィリピン'],
+  Tiongkok: ['Tiongkok', 'China', '중국', '中国'],
+  USA: ['USA', 'USA', '미국', 'アメリカ'],
+  Brasil: ['Brasil', 'Brazil', '브라질', 'ブラジル'],
+  Malaysia: ['Malaysia', 'Malaysia', '말레이시아', 'マレーシア'],
+  Vietnam: ['Vietnam', 'Vietnam', '베트남', 'ベトナム'],
+  Singapura: ['Singapura', 'Singapore', '싱가포르', 'シンガポール'],
+  Taiwan: ['Taiwan', 'Taiwan', '대만', '台湾'],
+  Prancis: ['Prancis', 'France', '프랑스', 'フランス'],
+  'Hong Kong': ['Hong Kong', 'Hong Kong', '홍콩', '香港'],
+  'USA/Meksiko': ['USA/Meksiko', 'USA/Mexico', '미국/멕시코', 'アメリカ/メキシコ'],
+  Kanada: ['Kanada', 'Canada', '캐나다', 'カナダ'],
+  UK: ['UK', 'UK', '영국', 'イギリス'],
+  Australia: ['Australia', 'Australia', '호주', 'オーストラリア'],
+  Kazakhstan: ['Kazakhstan', 'Kazakhstan', '카자흐스탄', 'カザフスタン'],
+  Rusia: ['Rusia', 'Russia', '러시아', 'ロシア'],
 };
 
 export function localizeCountry(country: string, lang = getLang()): string {
   const row = COUNTRY_MAP[country];
-  return row ? tr(row[0], row[1], row[2], lang) : country;
+  return row ? tr(row[0], row[1], row[2], row[3], lang) : country;
 }
 
-export const POS_MAP: Record<string, Triplet> = {
-  'All-Rounder': ['All-Rounder', 'All-Rounder', '올라운더'],
-  'Visual/All-Rounder': ['Visual/All-Rounder', 'Visual / All-Rounder', '비주얼/올라운더'],
-  Dance: ['Dance', 'Dance', '댄스'],
-  'Dance/All-Rounder': ['Dance/All-Rounder', 'Dance / All-Rounder', '댄스/올라운더'],
-  Vocal: ['Vocal', 'Vocal', '보컬'],
-  'Vocal/All-Rounder': ['Vocal/All-Rounder', 'Vocal / All-Rounder', '보컬/올라운더'],
-  Rap: ['Rap', 'Rap', '랩'],
-  Visual: ['Visual', 'Visual', '비주얼'],
-  'Visual/Dance': ['Visual/Dance', 'Visual / Dance', '비주얼/댄스'],
-  'Visual/Vocal': ['Visual/Vocal', 'Visual / Vocal', '비주얼/보컬'],
+export const POS_MAP: Record<string, Quadruplet> = {
+  'All-Rounder': ['All-Rounder', 'All-Rounder', '올라운더', 'オールラウンダー'],
+  'Visual/All-Rounder': ['Visual/All-Rounder', 'Visual / All-Rounder', '비주얼/올라운더', 'ビジュアル/オールラウンダー'],
+  Dance: ['Dance', 'Dance', '댄스', 'ダンス'],
+  'Dance/All-Rounder': ['Dance/All-Rounder', 'Dance / All-Rounder', '댄스/올라운더', 'ダンス/オールラウンダー'],
+  Vocal: ['Vocal', 'Vocal', '보컬', 'ボーカル'],
+  'Vocal/All-Rounder': ['Vocal/All-Rounder', 'Vocal / All-Rounder', '보컬/올라운더', 'ボーカル/オールラウンダー'],
+  Rap: ['Rap', 'Rap', '랩', 'ラップ'],
+  Visual: ['Visual', 'Visual', '비주얼', 'ビジュアル'],
+  'Visual/Dance': ['Visual/Dance', 'Visual / Dance', '비주얼/댄스', 'ビジュアル/ダンス'],
+  'Visual/Vocal': ['Visual/Vocal', 'Visual / Vocal', '비주얼/보컬', 'ビジュアル/ボーカル'],
 };
 
 export function localizePos(pos: string, lang = getLang()): string {
   const row = POS_MAP[pos];
-  return row ? tr(row[0], row[1], row[2], lang) : pos;
+  return row ? tr(row[0], row[1], row[2], row[3], lang) : pos;
 }
 
-export const ARCH_MAP: Record<Archetype, Triplet> = {
-  Ace: ['Ace', 'Ace', '에이스'],
-  Leader: ['Leader', 'Leader', '리더'],
-  Perfectionist: ['Perfectionist', 'Perfectionist', '완벽주의자'],
-  'Shy Genius': ['Shy Genius', 'Shy Genius', '수줍은 천재'],
-  'Ice Princess': ['Ice Princess', 'Ice Princess', '얼음 공주'],
-  Veteran: ['Veteran', 'Veteran', '베테랑'],
-  Sunshine: ['Sunshine', 'Sunshine', '햇살 매력'],
-  Quirky: ['Quirky', 'Quirky', '4차원 매력'],
-  Underdog: ['Underdog', 'Underdog', '언더독'],
+export const ARCH_MAP: Record<Archetype, Quadruplet> = {
+  Ace: ['Ace', 'Ace', '에이스', 'エース'],
+  Leader: ['Leader', 'Leader', '리더', 'リーダー'],
+  Perfectionist: ['Perfectionist', 'Perfectionist', '완벽주의자', '完璧主義者'],
+  'Shy Genius': ['Shy Genius', 'Shy Genius', '수줍은 천재', 'シャイな天才'],
+  'Ice Princess': ['Ice Princess', 'Ice Princess', '얼음 공주', '氷のプリンセス'],
+  Veteran: ['Veteran', 'Veteran', '베테랑', 'ベテラン'],
+  Sunshine: ['Sunshine', 'Sunshine', '햇살 매력', 'サンシャイン'],
+  Quirky: ['Quirky', 'Quirky', '4차원 매력', '四次元の魅力'],
+  Underdog: ['Underdog', 'Underdog', '언더독', 'アンダードッグ'],
 };
 
 export function localizeArch(arch: Archetype, lang = getLang()): string {
   const row = ARCH_MAP[arch];
-  return row ? tr(row[0], row[1], row[2], lang) : arch;
+  return row ? tr(row[0], row[1], row[2], row[3], lang) : arch;
 }
 
 // [English bio, Korean bio] keyed by trainee ID
@@ -293,62 +293,62 @@ export function localizeEp5Song(s: Ep5Song, lang = getLang()): Ep5Song {
 }
 
 // Badges localized
-const BADGE_EN_KO: Record<string, { title: [string, string]; desc: [string, string] }> = {
+const BADGE_EN_KO: Record<string, { title: [string, string, string]; desc: [string, string, string] }> = {
   center_debut: {
-    title: ['National Center #1', '내셔널 센터 #1'],
-    desc: ['Debut your bias at the #1 peak of the pyramid.', '최애 연습생을 피라미드 최정상 1위로 데뷔시키세요.'],
+    title: ['National Center #1', '내셔널 센터 #1', 'ナショナルセンター #1'],
+    desc: ['Debut your bias at the #1 peak of the pyramid.', '최애 연습생을 피라미드 최정상 1위로 데뷔시키세요.', '推し練習生をピラミッドの頂点（1位）でデビューさせましょう。'],
   },
   debut_xi: {
-    title: ['The Final XI Lineup', '파이널 XI 데뷔'],
-    desc: ['Bring your bias into the official Top 11 debut lineup.', '최애 연습생을 최종 11인 데뷔 라인업에 올리세요.'],
+    title: ['The Final XI Lineup', '파이널 XI 데뷔', 'ファイナルXIデビュー'],
+    desc: ['Bring your bias into the official Top 11 debut lineup.', '최애 연습생을 최종 11인 데뷔 라인업에 올리세요.', '推し練習生を最終11人のデビュー組に入れましょう。'],
   },
   miracle_f: {
-    title: ['Grade F Miracle', 'F클래스의 기적'],
-    desc: ['Debut a trainee who started auditions in Grade F.', '오디션에서 F등급으로 시작한 연습생을 데뷔시키세요.'],
+    title: ['Grade F Miracle', 'F클래스의 기적', 'Fクラスの奇跡'],
+    desc: ['Debut a trainee who started auditions in Grade F.', '오디션에서 F등급으로 시작한 연습생을 데뷔시키세요.', 'オーディションでFクラスからスタートした練習生をデビューさせましょう。'],
   },
   comeback_king: {
-    title: ['Ep 6 Comeback Miracle', '6화 부활의 주역'],
-    desc: ['Finish a season after going through Episode 6 Special Comeback.', '6화 스페셜 컴백을 거쳐 시즌을 완주하세요.'],
+    title: ['Ep 6 Comeback Miracle', '6화 부활의 주역', '第6話 復活の主役'],
+    desc: ['Finish a season after going through Episode 6 Special Comeback.', '6화 스페셜 컴백을 거쳐 시즌을 완주하세요.', '第6話のスペシャルカムバックを経てシーズンを完走しましょう。'],
   },
   pick_center: {
-    title: ['PICK THE XI Center', 'PICK THE XI 센터'],
-    desc: ['Claim the Center spot in the Episode 2 Theme Song.', '2화 테마송 평가에서 센터 자리를 차지하세요.'],
+    title: ['PICK THE XI Center', 'PICK THE XI 센터', 'PICK THE XI センター'],
+    desc: ['Claim the Center spot in the Episode 2 Theme Song.', '2화 테마송 평가에서 센터 자리를 차지하세요.', '第2話のテーマ曲評価でセンターを獲得しましょう。'],
   },
   perfect_stage: {
-    title: ['Flawless Stage', '퍼펙트 스테이지'],
-    desc: ['Achieve 95%+ accuracy on any Rhythm stage.', '리듬 게임 스테이지에서 정확도 95% 이상을 달성하세요.'],
+    title: ['Flawless Stage', '퍼펙트 스테이지', 'パーフェクトステージ'],
+    desc: ['Achieve 95%+ accuracy on any Rhythm stage.', '리듬 게임 스테이지에서 정확도 95% 이상을 달성하세요.', 'リズムゲームステージで正解率95%以上を達成しましょう。'],
   },
   combo_master: {
-    title: ['25x Combo Machine', '25x 콤보 마스터'],
-    desc: ['Hit a 25x streak without missing on a Rhythm stage.', '리듬 게임에서 미스 없이 25연속 콤보를 달성하세요.'],
+    title: ['25x Combo Machine', '25x 콤보 마스터', '25x コンボマスター'],
+    desc: ['Hit a 25x streak without missing on a Rhythm stage.', '리듬 게임에서 미스 없이 25연속 콤보를 달성하세요.', 'リズムゲームでミスなく25連続コンボを達成しましょう。'],
   },
   arcade_pro: {
-    title: ['Free Stage Star', '프리 플레이 스타'],
-    desc: ['Clear a Hard track in Free Play with ≥ 85% accuracy.', '프리 플레이 하드 모드에서 정확도 85% 이상으로 클리어하세요.'],
+    title: ['Free Stage Star', '프리 플레이 스타', 'フリープレイスター'],
+    desc: ['Clear a Hard track in Free Play with ≥ 85% accuracy.', '프리 플레이 하드 모드에서 정확도 85% 이상으로 클리어하세요.', 'フリープレイのハードモードで正解率85%以上でクリアしましょう。'],
   },
   ch_no_ticket: {
-    title: ['Challenge: No Tickets', '챌린지: 무티켓 데뷔'],
-    desc: ['Debut your bias without spending a single vote ticket.', '투표 티켓을 단 한 장도 쓰지 않고 최애를 데뷔시키세요.'],
+    title: ['Challenge: No Tickets', '챌린지: 무티켓 데뷔', 'チャレンジ: ノーチケット'],
+    desc: ['Debut your bias without spending a single vote ticket.', '투표 티켓을 단 한 장도 쓰지 않고 최애를 데뷔시키세요.', '投票チケットを1枚も使わずに推しをデビューさせましょう。'],
   },
   ch_double_center: {
-    title: ['Challenge: Double Center', '챌린지: 더블 센터'],
-    desc: ['Win the PICK THE XI center duel and debut at #1.', '테마송 센터 대결에서 승리하고 최종 데뷔 1위(#1)를 차지하세요.'],
+    title: ['Challenge: Double Center', '챌린지: 더블 센터', 'チャレンジ: ダブルセンター'],
+    desc: ['Win the PICK THE XI center duel and debut at #1.', '테마송 센터 대결에서 승리하고 최종 데뷔 1위(#1)를 차지하세요.', 'テーマ曲センター対決で勝利し、最終1位でデビューさせましょう。'],
   },
   ch_comeback_hero: {
-    title: ['Challenge: Comeback Hero', '챌린지: 부활의 영웅'],
-    desc: ['Have your bias eliminated, return via Special Comeback, then debut.', '최애가 탈락한 뒤 스페셜 컴백으로 부활해 데뷔에 성공하세요.'],
+    title: ['Challenge: Comeback Hero', '챌린지: 부활의 영웅', 'チャレンジ: 復活の英雄'],
+    desc: ['Have your bias eliminated, return via Special Comeback, then debut.', '최애가 탈락한 뒤 스페셜 컴백으로 부활해 데뷔에 성공하세요.', '一度脱落した推しをスペシャルカムバックで復活させてデビューさせましょう。'],
   },
   ch_song_king: {
-    title: ['Challenge: Song Monarch', '챌린지: 음원 제왕'],
-    desc: ['Your team song ranks #1 in live voting with your bias as top scorer.', '라이브 투표 팀 곡 1위와 해당 곡 개인 투표 1위를 동시에 달성하세요.'],
+    title: ['Challenge: Song Monarch', '챌린지: 음원 제왕', 'チャレンジ: 音源の覇者'],
+    desc: ['Your team song ranks #1 in live voting with your bias as top scorer.', '라이브 투표 팀 곡 1위와 해당 곡 개인 투표 1위를 동시에 달성하세요.', 'ライブ投票でチーム曲1位と個人最多得票を同時に達成しましょう。'],
   },
   ch_trio_bias: {
-    title: ['Three Different Biases', '3인 3색 최애 데뷔'],
-    desc: ['Debut 3 different biases across multiple seasons.', '서로 다른 최애 연습생 3명을 데뷔시키세요.'],
+    title: ['Three Different Biases', '3인 3색 최애 데뷔', '3人3色の推しデビュー'],
+    desc: ['Debut 3 different biases across multiple seasons.', '서로 다른 최애 연습생 3명을 데뷔시키세요.', 'それぞれ異なる推し練習生3人をデビューさせましょう。'],
   },
   ch_three_regions: {
-    title: ['All Three Regions', 'K·J·G 그랜드 슬램'],
-    desc: ['Debut biases from K-Group, J-Group, and G-Group.', 'K-그룹, J-그룹, G-그룹 출신 최애를 모두 데뷔시키세요.'],
+    title: ['All Three Regions', 'K·J·G 그랜드 슬램', 'K·J·G グランドスラム'],
+    desc: ['Debut biases from K-Group, J-Group, and G-Group.', 'K-그룹, J-그룹, G-그룹 출신 최애를 모두 데뷔시키세요.', 'K・J・G各グループ出身の推しを全員デビューさせましょう。'],
   },
 };
 
@@ -356,37 +356,38 @@ export function localizeBadge<T extends { id: string; title: string; desc: strin
   if (lang === 'id') return b;
   const entry = BADGE_EN_KO[b.id];
   if (!entry) return b;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
   return {
     ...b,
-    title: lang === 'en' ? entry.title[0] : entry.title[1],
-    desc: lang === 'en' ? entry.desc[0] : entry.desc[1],
+    title: entry.title[idx] || entry.title[0],
+    desc: entry.desc[idx] || entry.desc[0],
   };
 }
 
-const CHALLENGE_EN_KO: Record<string, { title: [string, string]; desc: [string, string] }> = {
+const CHALLENGE_EN_KO: Record<string, { title: [string, string, string]; desc: [string, string, string] }> = {
   no_ticket: {
-    title: ['No Tickets', '무티켓 도전'],
-    desc: ['Debut your bias without using a single vote ticket.', '투표 티켓을 전혀 사용하지 않고 최애를 데뷔시키세요.'],
+    title: ['No Tickets', '무티켓 도전', 'ノーチケット'],
+    desc: ['Debut your bias without using a single vote ticket.', '투표 티켓을 전혀 사용하지 않고 최애를 데뷔시키세요.', '投票チケットを1枚も使わずに推しをデビューさせましょう。'],
   },
   double_center: {
-    title: ['Double Center', '더블 센터'],
-    desc: ['Win the PICK THE XI center duel, then debut at #1.', 'PICK THE XI 센터 대결 우승 후 최종 데뷔 #1을 차지하세요.'],
+    title: ['Double Center', '더블 센터', 'ダブルセンター'],
+    desc: ['Win the PICK THE XI center duel, then debut at #1.', 'PICK THE XI 센터 대결 우승 후 최종 데뷔 #1을 차지하세요.', 'PICK THE XI センター対決で勝利し、最終1位でデビューさせましょう。'],
   },
   comeback_hero: {
-    title: ['Comeback Hero', '부활의 영웅'],
-    desc: ['Your bias must be eliminated first, return in Special Comeback, then debut.', '최애가 먼저 탈락한 뒤 스페셜 컴백으로 돌아와 데뷔하세요.'],
+    title: ['Comeback Hero', '부활의 영웅', '復活の英雄'],
+    desc: ['Your bias must be eliminated first, return in Special Comeback, then debut.', '최애가 먼저 탈락한 뒤 스페셜 컴백으로 돌아와 데뷔하세요.', '一度脱落した推しをスペシャルカムバックで復活させてデビューさせましょう。'],
   },
   song_king: {
-    title: ['Song Monarch', '음원 제왕'],
-    desc: ['Your team song wins #1 live voting and your bias tops its votes.', '팀 곡이 라이브 투표 1위를 차지하고 최애가 곡 내 최다 득표를 기록하세요.'],
+    title: ['Song Monarch', '음원 제왕', '音源の覇者'],
+    desc: ['Your team song wins #1 live voting and your bias tops its votes.', '팀 곡이 라이브 투표 1위를 차지하고 최애가 곡 내 최다 득표를 기록하세요.', 'チーム曲がライブ投票1位を獲得し、推しが個人最多得票を達成しましょう。'],
   },
   trio_bias: {
-    title: ['Three Different Biases', '서로 다른 3명의 최애'],
-    desc: ['Debut 3 different bias trainees.', '서로 다른 최애 연습생 3명을 데뷔시키세요.'],
+    title: ['Three Different Biases', '서로 다른 3명의 최애', '3人の異なる推し'],
+    desc: ['Debut 3 different bias trainees.', '서로 다른 최애 연습생 3명을 데뷔시키세요.', '異なる推し練習生3人をデビューさせましょう。'],
   },
   three_regions: {
-    title: ['All Three Regions', '3개 권역 정복'],
-    desc: ['Debut biases from K-Group, J-Group, and G-Group.', 'K-그룹, J-그룹, G-그룹에서 각각 최애를 데뷔시키세요.'],
+    title: ['All Three Regions', '3개 권역 정복', '3大地域制覇'],
+    desc: ['Debut biases from K-Group, J-Group, and G-Group.', 'K-그룹, J-그룹, G-그룹에서 각각 최애를 데뷔시키세요.', 'K・J・G各グループからそれぞれ推しをデビューさせましょう。'],
   },
 };
 
@@ -394,44 +395,45 @@ export function localizeChallenge<T extends { id: string; title: string; desc: s
   if (lang === 'id') return c;
   const entry = CHALLENGE_EN_KO[c.id];
   if (!entry) return c;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
   return {
     ...c,
-    title: lang === 'en' ? entry.title[0] : entry.title[1],
-    desc: lang === 'en' ? entry.desc[0] : entry.desc[1],
+    title: entry.title[idx] || entry.title[0],
+    desc: entry.desc[idx] || entry.desc[0],
   };
 }
 
 // Photocards full-body cards localized
-const FULLBODY_EN_KO: Record<string, { edition: [string, string]; uniformName: [string, string]; quote: [string, string] }> = {
+const FULLBODY_EN_KO: Record<string, { edition: [string, string, string]; uniformName: [string, string, string]; quote: [string, string, string] }> = {
   FB_K01: {
-    edition: ['Official K-Group Uniform', 'K-그룹 공식 교복'],
-    uniformName: ['Royal Navy & Silver Blazer · K-Group', '로열 네이비 & 실버 블레이저 · K-그룹'],
-    quote: ['From K-Group practice halls to the global stage summit, every step proves hard work.', 'K-그룹 연습실에서 글로벌 무대 정상까지, 모든 걸음이 노력의 증거입니다.'],
+    edition: ['Official K-Group Uniform', 'K-그룹 공식 교복', 'K-Group 公式制服'],
+    uniformName: ['Royal Navy & Silver Blazer · K-Group', '로열 네이비 & 실버 블레이저 · K-그룹', 'ロイヤルネイビー＆シルバーブレザー · K-Group'],
+    quote: ['From K-Group practice halls to the global stage summit, every step proves hard work.', 'K-그룹 연습실에서 글로벌 무대 정상까지, 모든 걸음이 노력의 증거입니다.', 'K-Groupの練習室からグローバルステージの頂点まで、すべての歩みが努力の証です。'],
   },
   FB_J01: {
-    edition: ['Official J-Group Uniform', 'J-그룹 공식 교복'],
-    uniformName: ['Burgundy & Rose Piping Blazer · J-Group', '버건디 & 로즈 파이핑 블레이저 · J-그룹'],
-    quote: ['Experience is never a reason to stop dreaming—let us shine together in National Producer : XI!', '경험은 꿈을 멈출 이유가 아닙니다—National Producer : XI에서 함께 빛나요!'],
+    edition: ['Official J-Group Uniform', 'J-그룹 공식 교복', 'J-Group 公式制服'],
+    uniformName: ['Burgundy & Rose Piping Blazer · J-Group', '버건디 & 로즈 파이핑 블레이저 · J-그룹', 'バーガンディ＆ローズパイピングブレザー · J-Group'],
+    quote: ['Experience is never a reason to stop dreaming—let us shine together in National Producer : XI!', '경험은 꿈을 멈출 이유가 아닙니다—National Producer : XI에서 함께 빛나요!', '経験は夢を諦める理由にはならない—National Producer : XIで一緒に輝きましょう！'],
   },
   FB_G01: {
-    edition: ['Official G-Group Uniform', 'G-그룹 공식 교복'],
-    uniformName: ['Emerald Green & Gold Crest · G-Group', '에메랄드 그린 & 골드 크레스트 · G-그룹'],
-    quote: ['Carrying the spirit of Nusantara and the world onto the XI debut stage!', '인도네시아와 전 세계의 열정을 XI 데뷔 무대 위로!'],
+    edition: ['Official G-Group Uniform', 'G-그룹 공식 교복', 'G-Group 公式制服'],
+    uniformName: ['Emerald Green & Gold Crest · G-Group', '에메랄드 그린 & 골드 크레스트 · G-그룹', 'エメラルドグリーン＆ゴールドクレスト · G-Group'],
+    quote: ['Carrying the spirit of Nusantara and the world onto the XI debut stage!', '인도네시아와 전 세계의 열정을 XI 데뷔 무대 위로!', '世界とインドネシアの情熱を胸に、XIデビューのステージへ！'],
   },
   FB_PICKXI: {
-    edition: ['Theme Song "PICK THE XI"', '테마송 "PICK THE XI"'],
-    uniformName: ['Royal Violet & Champagne Gold Ribbon', '로열 바이올렛 & 샴페인 골드 리본'],
-    quote: ['The theme song PICK THE XI unites 96 dreams into a single stage rhythm.', '테마송 PICK THE XI가 96개의 꿈을 하나의 무대 리듬으로 잇습니다.'],
+    edition: ['Theme Song "PICK THE XI"', '테마송 "PICK THE XI"', 'テーマ曲「PICK THE XI」'],
+    uniformName: ['Royal Violet & Champagne Gold Ribbon', '로열 바이올렛 & 샴페인 골드 리본', 'ロイヤルバイオレット＆シャンパンゴールドリボン'],
+    quote: ['The theme song PICK THE XI unites 96 dreams into a single stage rhythm.', '테마송 PICK THE XI가 96개의 꿈을 하나의 무대 리듬으로 잇습니다.', 'テーマ曲PICK THE XIが96の夢をひとつのステージリズムで繋ぎます。'],
   },
   FB_DEBUT: {
-    edition: ['Final Debut Gala XI', '파이널 데뷔 갈라 XI'],
-    uniformName: ['Pearl White & Plum Epaulettes Gala', '펄 화이트 & 플럼 견장 갈라 수트'],
-    quote: ['Eleven chosen stars, one new chapter at the coronation of The Final XI.', '선택받은 11명의 별, 파이널 XI 대관식의 새로운 역사.'],
+    edition: ['Final Debut Gala XI', '파이널 데뷔 갈라 XI', 'ファイナルデビューガラ XI'],
+    uniformName: ['Pearl White & Plum Epaulettes Gala', '펄 화이트 & 플럼 견장 갈라 수트', 'パールホワイト＆プラム肩章ガラスーツ'],
+    quote: ['Eleven chosen stars, one new chapter at the coronation of The Final XI.', '선택받은 11명의 별, 파이널 XI 대관식의 새로운 역사.', '選ばれし11の星、ファイナルXI戴冠式が刻む新たな歴史。'],
   },
   FB_EXEC: {
-    edition: ['Executive Ace Edition', '이그제큐티브 에이스 에디션'],
-    uniformName: ['Deep Plum Velvet & Gold Filigree', '딥 플럼 벨벳 & 골드 필리그리'],
-    quote: ['Exclusive collector’s edition of National Producer : XI with official gold embroidery.', '공식 골드 자수가 수놓아진 National Producer : XI 한정 컬렉터 에디션.'],
+    edition: ['Executive Ace Edition', '이그제큐티브 에이스 에디션', 'エグゼクティブ・エース・エディション'],
+    uniformName: ['Deep Plum Velvet & Gold Filigree', '딥 플럼 벨벳 & 골드 필리그리', 'ディーププラムベルベット＆ゴールドフィリグリー'],
+    quote: ['Exclusive collector’s edition of National Producer : XI with official gold embroidery.', '공식 골드 자수가 수놓아진 National Producer : XI 한정 컬렉터 에디션.', '公式ゴールド刺繍が施されたNational Producer : XI限定コレクターズエディション。'],
   },
 };
 
@@ -439,59 +441,62 @@ export function localizeFullBodyCard<T extends { id: string; edition: string; un
   if (lang === 'id') return card;
   const entry = FULLBODY_EN_KO[card.id];
   if (!entry) return card;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
   return {
     ...card,
-    edition: lang === 'en' ? entry.edition[0] : entry.edition[1],
-    uniformName: lang === 'en' ? entry.uniformName[0] : entry.uniformName[1],
-    quote: lang === 'en' ? entry.quote[0] : entry.quote[1],
+    edition: entry.edition[idx] || entry.edition[0],
+    uniformName: entry.uniformName[idx] || entry.uniformName[0],
+    quote: entry.quote[idx] || entry.quote[0],
   };
 }
 
-const REGION_UNIFORM_EN_KO: Record<RegionCode, [string, string]> = {
-  K: ['K-Group Uniform · Indigo Violet & Silver', 'K-그룹 교복 · 인디고 바이올렛 & 실버'],
-  J: ['J-Group Uniform · Deep Maroon & Gold', 'J-그룹 교복 · 딥 마룬 & 골드'],
-  G: ['G-Group Uniform · Emerald Green & Gold', 'G-그룹 교복 · 에메랄드 그린 & 골드'],
+const REGION_UNIFORM_EN_KO: Record<RegionCode, [string, string, string]> = {
+  K: ['K-Group Uniform · Indigo Violet & Silver', 'K-그룹 교복 · 인디고 바이올렛 & 실버', 'K-Group 制服 · インディゴバイオレット＆シルバー'],
+  J: ['J-Group Uniform · Deep Maroon & Gold', 'J-그룹 교복 · 딥 마룬 & 골드', 'J-Group 制服 · ディープマルーン＆ゴールド'],
+  G: ['G-Group Uniform · Emerald Green & Gold', 'G-그룹 교복 · 에메랄드 그린 & 골드', 'G-Group 制服 · エメラルドグリーン＆ゴールド'],
 };
 
 export function localizeRegionUniformName(region: RegionCode, fallback: string, lang = getLang()): string {
   if (lang === 'id') return fallback;
-  const pair = REGION_UNIFORM_EN_KO[region];
-  return pair ? (lang === 'en' ? pair[0] : pair[1]) : fallback;
+  const trio = REGION_UNIFORM_EN_KO[region];
+  if (!trio) return fallback;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
+  return trio[idx] || trio[0];
 }
 
 // Free Play Tracks localized
-const FREEPLAY_EN_KO: Record<string, { title: [string, string]; subtitle: [string, string] }> = {
+const FREEPLAY_EN_KO: Record<string, { title: [string, string, string]; subtitle: [string, string, string] }> = {
   audisi: {
-    title: ['Initial Audition · Debut Stage', '1차 오디션 · 데뷔 스테이지'],
-    subtitle: ['Episode 1 · Opening Rhythm', '1화 · 오프닝 리듬'],
+    title: ['Initial Audition · Debut Stage', '1차 오디션 · 데뷔 스테이지', '1次オーディション · デビューステージ'],
+    subtitle: ['Episode 1 · Opening Rhythm', '1화 · 오프닝 리듬', '第1話 · オープニングリズム'],
   },
   themesong: {
-    title: ['Theme Song: PICK THE XI', '테마송: PICK THE XI'],
-    subtitle: ['Episode 2 · 1-Minute Stage', '2화 · 1분 테마송 무대'],
+    title: ['Theme Song: PICK THE XI', '테마송: PICK THE XI', 'テーマ曲: PICK THE XI'],
+    subtitle: ['Episode 2 · 1-Minute Stage', '2화 · 1분 테마송 무대', '第2話 · 1分テーマ曲ステージ'],
   },
   battle: {
-    title: ['Group Battle Stage', '그룹 배틀 스테이지'],
-    subtitle: ['Episode 3 · Team Duel', '3화 · 팀 대결'],
+    title: ['Group Battle Stage', '그룹 배틀 스테이지', 'グループバトルステージ'],
+    subtitle: ['Episode 3 · Team Duel', '3화 · 팀 대결', '第3話 · チーム対決'],
   },
   position: {
-    title: ['Position Evaluation', '포지션 평가'],
-    subtitle: ['Episode 4 · Vocal, Dance & Rap Test', '4화 · 보컬·댄스·랩 대결'],
+    title: ['Position Evaluation', '포지션 평가', 'ポジション評価'],
+    subtitle: ['Episode 4 · Vocal, Dance & Rap Test', '4화 · 보컬·댄스·랩 대결', '第4話 · ボーカル・ダンス・ラップ対決'],
   },
   concept: {
-    title: ['Concept Evaluation', '콘셉트 평가'],
-    subtitle: ['Episode 5 · Original Concept Track', '5화 · 오리지널 콘셉트 곡'],
+    title: ['Concept Evaluation', '콘셉트 평가', 'コンセプト評価'],
+    subtitle: ['Episode 5 · Original Concept Track', '5화 · 오리지널 콘셉트 곡', '第5話 · オリジナルコンセプト楽曲'],
   },
   final: {
-    title: ['XI: Crown Ignition', 'XI: Crown Ignition'],
-    subtitle: ['Episode 7 · Final Debut Night', '7화 · 파이널 데뷔 나이트'],
+    title: ['XI: Crown Ignition', 'XI: Crown Ignition', 'XI: Crown Ignition'],
+    subtitle: ['Episode 7 · Final Debut Night', '7화 · 파이널 데뷔 나이트', '第7話 · ファイナルデビューナイト'],
   },
   bonus: {
-    title: ['Crown Ignition (Bonus Stage)', 'Crown Ignition (보너스 무대)'],
-    subtitle: ['Special Mission & Encore', '스페셜 미션 & 앙코르'],
+    title: ['Crown Ignition (Bonus Stage)', 'Crown Ignition (보너스 무대)', 'Crown Ignition (ボーナスステージ)'],
+    subtitle: ['Special Mission & Encore', '스페셜 미션 & 앙코르', 'スペシャルミッション＆アンコール'],
   },
   rhythm: {
-    title: ['Special Stage XI', '스페셜 스테이지 XI'],
-    subtitle: ['Bonus Track · Fast 142 BPM Beat', '보너스 트랙 · 142 BPM 고속 비트'],
+    title: ['Special Stage XI', '스페셜 스테이지 XI', 'スペシャルステージ XI'],
+    subtitle: ['Bonus Track · Fast 142 BPM Beat', '보너스 트랙 · 142 BPM 고속 비트', 'ボーナストラック · 142 BPM 高速ビート'],
   },
 };
 
@@ -499,30 +504,32 @@ export function localizeFreePlayTrack<T extends { id: string; title: string; sub
   if (lang === 'id') return t;
   const entry = FREEPLAY_EN_KO[t.id];
   if (!entry) return t;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
   return {
     ...t,
-    title: lang === 'en' ? entry.title[0] : entry.title[1],
-    subtitle: lang === 'en' ? entry.subtitle[0] : entry.subtitle[1],
+    title: entry.title[idx] || entry.title[0],
+    subtitle: entry.subtitle[idx] || entry.subtitle[0],
   };
 }
 
 // Campus Buildings localized
-const BUILDING_EN_KO: Record<string, { label: [string, string]; tag: [string, string] }> = {
-  AGENCY: { label: ['Bias Agency', '소속사 (최애 선택)'], tag: ['1-Pick', '1-Pick'] },
-  PRACTICE: { label: ['Practice Studio', '연습실'], tag: ['Team & Song', '팀 & 선곡'] },
-  DORM: { label: ['Dorm 96', '96 합숙소'], tag: ['Gallery', '갤러리'] },
-  STAGE: { label: ['Live Stage', '라이브 무대'], tag: ['Evaluation', '평가 무대'] },
-  PODIUM: { label: ['XI Ranking', 'XI 순위 발표'], tag: ['Top XI', 'Top XI'] },
+const BUILDING_EN_KO: Record<string, { label: [string, string, string]; tag: [string, string, string] }> = {
+  AGENCY: { label: ['Bias Agency', '소속사 (최애 선택)', '所属事務所 (推し選択)'], tag: ['1-Pick', '1-Pick', 'ワンピック'] },
+  PRACTICE: { label: ['Practice Studio', '연습실', '練習スタジオ'], tag: ['Team & Song', '팀 & 선곡', 'チーム＆選曲'] },
+  DORM: { label: ['Dorm 96', '96 합숙소', '96宿舎'], tag: ['Gallery', '갤러리', 'ギャラリー'] },
+  STAGE: { label: ['Live Stage', '라이브 무대', 'ライブステージ'], tag: ['Evaluation', '평가 무대', '評価ステージ'] },
+  PODIUM: { label: ['XI Ranking', 'XI 순위 발표', 'XI 順位発表'], tag: ['Top XI', 'Top XI', 'Top XI'] },
 };
 
 export function localizeCampusBuilding<T extends { id: string; label: string; tag?: string }>(b: T, lang = getLang()): T {
   if (lang === 'id') return b;
   const entry = BUILDING_EN_KO[b.id];
   if (!entry) return b;
+  const idx = lang === 'en' ? 0 : lang === 'ko' ? 1 : 2;
   return {
     ...b,
-    label: lang === 'en' ? entry.label[0] : entry.label[1],
-    tag: b.tag ? (lang === 'en' ? entry.tag[0] : entry.tag[1]) : undefined,
+    label: entry.label[idx] || entry.label[0],
+    tag: b.tag ? (entry.tag[idx] || entry.tag[0]) : undefined,
   };
 }
 
@@ -530,28 +537,28 @@ export function localizeCampusBuilding<T extends { id: string; label: string; ta
 export function localizeLastEvent(ev: string, lang: Lang = getLang()): string {
   if (!ev || lang === 'id') return ev;
   const rules: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
-    [/^CENTER PICK THE XI \(\+1\.000\)$/, () => (lang === 'en' ? 'PICK THE XI CENTER (+1,000)' : 'PICK THE XI 센터 (+1,000)')],
-    [/^FINALIS CENTER \(\+500\)$/, () => (lang === 'en' ? 'CENTER FINALIST (+500)' : '센터 후보 (+500)')],
-    [/^MINIM SCREEN TIME$/, () => (lang === 'en' ? 'LOW SCREEN TIME' : '분량 실종')],
-    [/^SALAH PART LIVE$/, () => (lang === 'en' ? 'LIVE PART MISTAKE' : '라이브 파트 실수')],
-    [/^FANCAM VIRAL$/, () => (lang === 'en' ? 'VIRAL FANCAM' : '직캠 바이럴')],
-    [/^ENDING FAIRY VIRAL$/, () => (lang === 'en' ? 'VIRAL ENDING FAIRY' : '엔딩 요정 바이럴')],
-    [/^VOICE CRACK$/, () => (lang === 'en' ? 'VOICE CRACK' : '음 이탈')],
-    [/^PROFESIONAL LIVE$/, () => (lang === 'en' ? 'PRO LIVE SAVE' : '프로페셔널 라이브')],
-    [/^ANGEL EDIT$/, () => (lang === 'en' ? 'ANGEL EDIT' : '천사 편집')],
-    [/^KONFLIK PART$/, () => (lang === 'en' ? 'PART CONFLICT' : '파트 갈등')],
-    [/^SALAH BLOCKING$/, () => (lang === 'en' ? 'BLOCKING SLIP' : '동선 실수')],
-    [/^KEJUTAN PANGGUNG$/, () => (lang === 'en' ? 'STAGE SURPRISE' : '무대 깜짝 애드리브')],
-    [/^TEGURAN MENTOR$/, () => (lang === 'en' ? 'MENTOR WARNING' : '멘토 경고')],
-    [/^PLANET PASS SAVE$/, () => (lang === 'en' ? 'PLANET PASS SAVE' : '플래닛 패스 구제')],
-    [/^ANGEL EDIT \(\+550\)$/, () => (lang === 'en' ? 'ANGEL EDIT (+550)' : '천사 편집 (+550)')],
-    [/^EVIL EDIT VIRAL$/, () => (lang === 'en' ? 'VIRAL EVIL EDIT' : '악마의 편집 바이럴')],
-    [/^CONCEPT #1 \(\+50\.000\)$/, () => (lang === 'en' ? 'CONCEPT #1 (+50,000)' : '콘셉트 1위 (+50,000)')],
-    [/^TIM #1 \(\+20\.000\)$/, () => (lang === 'en' ? 'TEAM #1 (+20,000)' : '팀 1위 (+20,000)')],
-    [/^#1 GRUP (VOCAL|DANCE|RAP) \(\+5\.000\)$/, (m) => (lang === 'en' ? `#1 ${m[1]} GROUP (+5,000)` : `${m[1]} 그룹 1위 (+5,000)`)],
-    [/^JUARA #1 (VOCAL|DANCE|RAP) \(\+100\.000\)$/, (m) => (lang === 'en' ? `#1 OVERALL ${m[1]} (+100,000)` : `${m[1]} 전체 1위 (+100,000)`)],
-    [/LAGU PERINGKAT 1 \(\+20\.000\)/g, () => (lang === 'en' ? '#1 SONG (+20,000)' : '1위 곡 보너스 (+20,000)')],
-    [/VOTE TERTINGGI LAGU \(\+5\.000\)/g, () => (lang === 'en' ? 'SONG TOP VOTE (+5,000)' : '곡 최다 득표 (+5,000)')],
+    [/^CENTER PICK THE XI \(\+1\.000\)$/, () => (lang === 'en' ? 'PICK THE XI CENTER (+1,000)' : lang === 'ko' ? 'PICK THE XI 센터 (+1,000)' : 'PICK THE XI センター (+1,000)')],
+    [/^FINALIS CENTER \(\+500\)$/, () => (lang === 'en' ? 'CENTER FINALIST (+500)' : lang === 'ko' ? '센터 후보 (+500)' : 'センター候補 (+500)')],
+    [/^MINIM SCREEN TIME$/, () => (lang === 'en' ? 'LOW SCREEN TIME' : lang === 'ko' ? '분량 실종' : '分量不足')],
+    [/^SALAH PART LIVE$/, () => (lang === 'en' ? 'LIVE PART MISTAKE' : lang === 'ko' ? '라이브 파트 실수' : 'ライブパートミス')],
+    [/^FANCAM VIRAL$/, () => (lang === 'en' ? 'VIRAL FANCAM' : lang === 'ko' ? '직캠 바이럴' : 'バズったチッケム')],
+    [/^ENDING FAIRY VIRAL$/, () => (lang === 'en' ? 'VIRAL ENDING FAIRY' : lang === 'ko' ? '엔딩 요정 바이럴' : 'エンディング妖精バズ')],
+    [/^VOICE CRACK$/, () => (lang === 'en' ? 'VOICE CRACK' : lang === 'ko' ? '음 이탈' : '音離脱')],
+    [/^PROFESIONAL LIVE$/, () => (lang === 'en' ? 'PRO LIVE SAVE' : lang === 'ko' ? '프로페셔널 라이브' : '完璧なライブ')],
+    [/^ANGEL EDIT$/, () => (lang === 'en' ? 'ANGEL EDIT' : lang === 'ko' ? '천사 편집' : 'エンジェル編集')],
+    [/^KONFLIK PART$/, () => (lang === 'en' ? 'PART CONFLICT' : lang === 'ko' ? '파트 갈등' : 'パート衝突')],
+    [/^SALAH BLOCKING$/, () => (lang === 'en' ? 'BLOCKING SLIP' : lang === 'ko' ? '동선 실수' : '動線ミス')],
+    [/^KEJUTAN PANGGUNG$/, () => (lang === 'en' ? 'STAGE SURPRISE' : lang === 'ko' ? '무대 깜짝 애드리브' : 'ステージサプライズ')],
+    [/^TEGURAN MENTOR$/, () => (lang === 'en' ? 'MENTOR WARNING' : lang === 'ko' ? '멘토 경고' : 'メンター警告')],
+    [/^PLANET PASS SAVE$/, () => (lang === 'en' ? 'PLANET PASS SAVE' : lang === 'ko' ? '플래닛 패스 구제' : 'プラネットパス救済')],
+    [/^ANGEL EDIT \(\+550\)$/, () => (lang === 'en' ? 'ANGEL EDIT (+550)' : lang === 'ko' ? '천사 편집 (+550)' : 'エンジェル編集 (+550)')],
+    [/^EVIL EDIT VIRAL$/, () => (lang === 'en' ? 'VIRAL EVIL EDIT' : lang === 'ko' ? '악마의 편집 바이럴' : '悪魔の編集バズ')],
+    [/^CONCEPT #1 \(\+50\.000\)$/, () => (lang === 'en' ? 'CONCEPT #1 (+50,000)' : lang === 'ko' ? '콘셉트 1위 (+50,000)' : 'コンセプト 1位 (+50,000)')],
+    [/^TIM #1 \(\+20\.000\)$/, () => (lang === 'en' ? 'TEAM #1 (+20,000)' : lang === 'ko' ? '팀 1위 (+20,000)' : 'チーム 1位 (+20,000)')],
+    [/^#1 GRUP (VOCAL|DANCE|RAP) \(\+5\.000\)$/, (m) => (lang === 'en' ? `#1 ${m[1]} GROUP (+5,000)` : lang === 'ko' ? `${m[1]} 그룹 1위 (+5,000)` : `${m[1]} グループ1位 (+5,000)`)],
+    [/^JUARA #1 (VOCAL|DANCE|RAP) \(\+100\.000\)$/, (m) => (lang === 'en' ? `#1 OVERALL ${m[1]} (+100,000)` : lang === 'ko' ? `${m[1]} 전체 1위 (+100,000)` : `${m[1]} 総合1位 (+100,000)`)],
+    [/LAGU PERINGKAT 1 \(\+20\.000\)/g, () => (lang === 'en' ? '#1 SONG (+20,000)' : lang === 'ko' ? '1위 곡 보너스 (+20,000)' : '1位楽曲ボーナス (+20,000)')],
+    [/VOTE TERTINGGI LAGU \(\+5\.000\)/g, () => (lang === 'en' ? 'SONG TOP VOTE (+5,000)' : lang === 'ko' ? '곡 최다 득표 (+5,000)' : '楽曲最多得票 (+5,000)')],
   ];
   let out = ev;
   for (const [rx, rep] of rules) {
@@ -563,7 +570,8 @@ export function localizeLastEvent(ev: string, lang: Lang = getLang()): string {
 }
 
 export function localizeRpsMove(move: 'gunting' | 'batu' | 'kertas', lang = getLang()): string {
-  if (move === 'gunting') return tr('Gunting', 'Scissors', '가위', lang);
-  if (move === 'batu') return tr('Batu', 'Rock', '바위', lang);
-  return tr('Kertas', 'Paper', '보', lang);
+  if (move === 'gunting') return tr('Gunting', 'Scissors', '가위', 'チョキ', lang);
+  if (move === 'batu') return tr('Batu', 'Rock', '바위', 'グー', lang);
+  return tr('Kertas', 'Paper', '보', 'パー', lang);
 }
+

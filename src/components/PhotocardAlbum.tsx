@@ -101,22 +101,22 @@ export const PhotocardAlbum: React.FC<{
       className="fixed inset-0 z-80 overflow-y-auto bg-gradient-to-b from-[#1c0633] via-[#0f021c] to-[#07010f] p-4 text-white sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션')}
+      aria-label={isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')}
     >
       <div className="mx-auto max-w-4xl pb-16">
         {/* Header matching the published application */}
         <div className="sticky top-0 z-10 -mx-4 mb-1 flex items-center justify-between gap-3 bg-[#1c0633]/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
           <h1 className="min-w-0 truncate font-display text-xl sm:text-3xl font-black text-white tracking-wide">
-            {isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션')}
+            {isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')}
           </h1>
           <button
             type="button"
             onClick={onClose}
-            aria-label={tr('Tutup', 'Close', '닫기')}
+            aria-label={tr('Tutup', 'Close', '닫기', '閉じる')}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-white hover:bg-white/20"
           >
             <X className="h-4 w-4" />
-            <span>{tr('Tutup', 'Close', '닫기')}</span>
+            <span>{tr('Tutup', 'Close', '닫기', '閉じる')}</span>
           </button>
         </div>
         <p className="mt-1 text-center text-xs sm:text-sm font-semibold text-purple-200">
@@ -124,12 +124,14 @@ export const PhotocardAlbum: React.FC<{
             ? tr(
                 `${count}/${trainees.length} photocard terbuka · Ketuk kartu untuk efek Hologram 3D`,
                 `${count}/${trainees.length} photocards unlocked · Tap a card for 3D Hologram`,
-                `${count}/${trainees.length} 포토카드 잠금 해제 · 카드를 터치해 3D 홀로그램 보기`
+                `${count}/${trainees.length} 포토카드 잠금 해제 · 카드를 터치해 3D 홀로그램 보기`,
+                `${count}/${trainees.length} フォトカード解放済 · タップして3Dホログラム表示`,
               )
             : tr(
                 '6 Seragam Full Body NP:XI · Ketuk kartu untuk efek Hologram 3D',
                 '6 NP:XI Full-Body Uniforms · Tap a card for 3D Hologram',
-                'NP:XI 전신 유니폼 6종 · 카드를 터치해 3D 홀로그램 보기'
+                'NP:XI 전신 유니폼 6종 · 카드를 터치해 3D 홀로그램 보기',
+                'NP:XI 全身制服6種 · タップして3Dホログラム表示',
               )}
         </p>
 
@@ -329,7 +331,7 @@ export const PhotocardAlbum: React.FC<{
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={tr('Inspeksi Hologram Photocard', '3D Hologram Photocard Inspector', '3D 홀로그램 포토카드 보기')}
+          aria-label={tr('Inspeksi Hologram Photocard', '3D Hologram Photocard Inspector', '3D 홀로그램 포토카드 보기', '3Dホログラムカードビューア')}
           className="fixed inset-0 z-90 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           onClick={() => setInspectItem(null)}
         >
@@ -352,7 +354,7 @@ export const PhotocardAlbum: React.FC<{
               <button
                 type="button"
                 onClick={() => setInspectItem(null)}
-                aria-label={tr('Tutup kartu hologram', 'Close hologram card', '홀로그램 카드 닫기')}
+                aria-label={tr('Tutup kartu hologram', 'Close hologram card', '홀로그램 카드 닫기', 'ホログラムカードを閉じる')}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-4 w-4" />
@@ -501,7 +503,7 @@ export const PhotocardAlbum: React.FC<{
                     {inspectItem.type === 'uniform' && localizedInspectUniform
                       ? `${localizedInspectUniform.serial} · ${localizedInspectUniform.uniformName}`
                       : inspectItem.type === 'trainee'
-                      ? `NPXI-${inspectItem.trainee.id} · ${tr('Seragam Resmi National Producer : XI', 'Official National Producer : XI Uniform', 'National Producer : XI 공식 유니폼')}`
+                      ? `NPXI-${inspectItem.trainee.id} · ${tr('Seragam Resmi National Producer : XI', 'Official National Producer : XI Uniform', 'National Producer : XI 공식 유니폼', 'National Producer : XI 公式制服')}`
                       : ''}
                   </div>
                 </div>
@@ -519,14 +521,15 @@ export const PhotocardAlbum: React.FC<{
                 className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold"
               >
                 <RotateCw className="h-4 w-4" />
-                <span>{flipped ? tr('Lihat Sisi Depan', 'View Front', '앞면 보기') : tr('Putar Kartu', 'Flip Card', '카드 뒤집기')}</span>
+                <span>{flipped ? tr('Lihat Sisi Depan', 'View Front', '앞면 보기', '表面を見る') : tr('Putar Kartu', 'Flip Card', '카드 뒤집기', 'カードを裏返す')}</span>
               </button>
             </div>
             <p className="text-[11px] font-medium text-white/65">
               {tr(
                 'Gerakkan kursor atau usap kartu untuk melihat pantulan hologram 3D.',
                 'Move your cursor or swipe the card to inspect the 3D hologram shine.',
-                '커서를 움직이거나 카드를 문질러 3D 홀로그램 빛반사를 감상하세요.'
+                '커서를 움직이거나 카드를 문질러 3D 홀로그램 빛반사를 감상하세요.',
+                'カーソルを動かすかカードをスワイプして3Dホログラムの輝きをご覧ください。',
               )}
             </p>
           </div>

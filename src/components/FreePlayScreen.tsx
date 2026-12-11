@@ -198,10 +198,10 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
-              {tr('Mode Arcade · Panggung Bebas', 'Arcade Mode · Free Play', '아케이드 모드 · 프리 플레이')}
+              {tr('Mode Arcade · Panggung Bebas', 'Arcade Mode · Free Play', '아케이드 모드 · 프리 플레이', 'アーケードモード · フリープレイ')}
             </div>
             <h1 className="font-display text-2xl font-black text-[#24103A] sm:text-3xl">
-              {tr('Pilih Lagu & Center Panggung', 'Pick Song & Stage Center', '선곡 & 무대 센터 선택')}
+              {tr('Pilih Lagu & Center Panggung', 'Pick Song & Stage Center', '선곡 & 무대 센터 선택', '楽曲＆ステージセンター選択')}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +212,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
               className="game-btn-pearl inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-extrabold"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴')}</span>
+              <span>{tr('Menu Utama', 'Main Menu', '메인 메뉴', 'メインメニュー')}</span>
             </button>
           </div>
         </div>

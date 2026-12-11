@@ -43,21 +43,22 @@ export const Farewell: React.FC<{ members: Trainee[]; biasId: string | null; onD
   ];
   const list = [...members].sort((a, b) => Number(b.id === biasId) - Number(a.id === biasId));
   return (
-    <div className="fw" role="dialog" aria-modal="true" aria-label={tr('Perpisahan', 'Farewell', '작별 인사')}>
+    <div className="fw" role="dialog" aria-modal="true" aria-label={tr('Perpisahan', 'Farewell', '작별 인사', '別れの時')}>
       <style>{CSS}</style>
-      <h2 style={{ fontSize: 28, fontWeight: 900, margin: 0 }}>{tr('Sampai Jumpa', 'Until Next Time', '다시 만날 날까지')}</h2>
+      <h2 style={{ fontSize: 28, fontWeight: 900, margin: 0 }}>{tr('Sampai Jumpa', 'Until Next Time', '다시 만날 날까지', 'また会う日まで')}</h2>
       <p style={{ opacity: 0.8, fontSize: 14 }}>
         {tr(
           `${list.length} peserta mengakhiri perjalanannya di sini.`,
           `${list.length} trainees conclude their journey here.`,
-          `${list.length}명의 참가자가 이곳에서 여정을 마무리합니다.`
+          `${list.length}명의 참가자가 이곳에서 여정을 마무리합니다.`,
+          `${list.length}名の練習生がここで旅を終えます。`,
         )}
       </p>
-      <button type="button" onClick={onDone}>{tr('Lanjut', 'Continue', '계속하기')}</button>
+      <button type="button" onClick={onDone}>{tr('Lanjut', 'Continue', '계속하기', '続ける')}</button>
       {list.length >= 2 &&
         Array.from({ length: Math.min(3, Math.floor(list.length / 2)) }, (_, k) => (
           <div className="fw-hug" key={k} style={{ animationDelay: `${0.4 + k * 0.5}s` }}>
-            🤗 {list[k * 2].name} {tr('dan', 'and', '과(와)')} {list[k * 2 + 1].name} {hugs[k % hugs.length]}
+            🤗 {list[k * 2].name} {tr('dan', 'and', '과(와)', 'と')} {list[k * 2 + 1].name} {hugs[k % hugs.length]}
           </div>
         ))}
       <div className="fw-grid">

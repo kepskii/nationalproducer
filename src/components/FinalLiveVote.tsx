@@ -135,26 +135,26 @@ export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone
                   {tm.title}
                   <small>
                     {tm.isPlayer
-                      ? tr(`${tm.name} (tim kamu)`, `${tm.name} (your team)`, `${tm.name} (내 팀)`)
+                      ? tr(`${tm.name} (tim kamu)`, `${tm.name} (your team)`, `${tm.name} (내 팀)`, `${tm.name} (あなたのチーム)`)
                       : tm.name}
                   </small>
                 </div>
               </div>
               <div className="flv-rows">
                 <div className="flv-row">
-                  <span>{tr('Vote Penonton Studio', 'Studio Audience Votes', '현장 관객 투표')}</span>
+                  <span>{tr('Vote Penonton Studio', 'Studio Audience Votes', '현장 관객 투표', 'スタジオ現場投票')}</span>
                   <b><Count to={b.audience} run={latest || done} locale={numLocale} /></b>
                 </div>
                 <div className="flv-row">
-                  <span>{tr('Hasil Streaming', 'Streaming Score', '음원 스트리밍 점수')}</span>
+                  <span>{tr('Hasil Streaming', 'Streaming Score', '음원 스트리밍 점수', 'ストリーミングスコア')}</span>
                   <b><Count to={b.streaming} run={latest || done} locale={numLocale} /></b>
                 </div>
                 <div className="flv-row">
-                  <span>{tr('Vote Online', 'Online Votes', '온라인 투표')}</span>
+                  <span>{tr('Vote Online', 'Online Votes', '온라인 투표', 'オンライン投票')}</span>
                   <b><Count to={b.online} run={latest || done} locale={numLocale} /></b>
                 </div>
                 <div className="flv-row tot">
-                  <span>{tr('TOTAL', 'TOTAL', '총점')}</span>
+                  <span>{tr('TOTAL', 'TOTAL', '총점', '合計')}</span>
                   <b><Count to={b.total} run={latest || done} locale={numLocale} /></b>
                 </div>
               </div>
@@ -163,17 +163,18 @@ export const FinalLiveVote: React.FC<Props> = ({ teams, trainees, biasId, onDone
                   {tr(
                     '🏆 LAGU PERINGKAT 1! Setiap penampil mendapat bonus +20.000 poin.',
                     '🏆 #1 SONG! Every performer receives a +20,000 pts bonus.',
-                    '🏆 1위 곡! 해당 무대 전원 +20,000점 보너스 획득.'
+                    '🏆 1위 곡! 해당 무대 전원 +20,000점 보너스 획득.',
+                    '🏆 1位楽曲！全出演者に+20,000点ボーナス。',
                   )}
                 </div>
               )}
               <div className="flv-top-m">
                 <img src={`/portraits/${b.topMemberId}.jpg`} alt="" />
                 <span>
-                  {tr('Vote tertinggi lagu ini:', 'Song’s top-voted member:', '곡 내 최다 득표자:')}{' '}
+                  {tr('Vote tertinggi lagu ini:', 'Song’s top-voted member:', '곡 내 최다 득표자:', '楽曲内最多得票者:')}{' '}
                   <b>{nameOf(b.topMemberId)}</b>
-                  {b.topMemberId === biasId ? tr(' (bias kamu!)', ' (your bias!)', ' (내 최애!)') : ''} ·{' '}
-                  <b style={{ color: '#ffe08a' }}>+5{tr('.000', ',000', ',000')}</b>
+                  {b.topMemberId === biasId ? tr(' (bias kamu!)', ' (your bias!)', ' (내 최애!)', ' (あなたの推し!)') : ''} ·{' '}
+                  <b style={{ color: '#ffe08a' }}>+5{tr('.000', ',000', ',000', ',000')}</b>
                 </span>
               </div>
             </div>

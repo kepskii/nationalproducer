@@ -170,9 +170,9 @@ export function unlockTop11(album: Album, ranked: Trainee[], debut = false): { n
 
 /** Tagline kartu bagikan sesuai hasil bias. */
 export function endingTagline(rank: number, oldGrade: string): string {
-  if (rank === 1) return tr('CENTER NASIONAL · Puncak Piramida', 'NATIONAL CENTER · Summit of the Pyramid', '내셔널 센터 · 피라미드의 정상');
-  if (rank <= 5) return tr('TOP 5 · Hampir Menggenggam Mahkota', 'TOP 5 · Within Reach of the Crown', 'TOP 5 · 왕관을 코앞에 둔 주역');
-  if (rank <= 11 && oldGrade === 'F') return tr('KEAJAIBAN KELAS F · Dari Dasar ke Debut', 'CLASS F MIRACLE · From Bottom to Debut', 'F클래스의 기적 · 최하위에서 데뷔까지');
-  if (rank <= 11) return tr('DEBUT · Satu dari Sebelas', 'DEBUT · One of the Final Eleven', '데뷔 확정 · 기적의 11인');
-  return tr('Belum Waktunya · Perjalanan Belum Selesai', 'Not Yet · The Journey Continues', '아쉬운 결말 · 여정은 계속된다');
+  if (rank === 1) return tr('CENTER NASIONAL · Puncak Piramida', 'NATIONAL CENTER · Summit of the Pyramid', '내셔널 센터 · 피라미드의 정상', 'ナショナルセンター · ピラミッドの頂点');
+  if (rank <= 5) return tr('TOP 5 · Hampir Menggenggam Mahkota', 'TOP 5 · Within Reach of the Crown', 'TOP 5 · 왕관을 코앞에 둔 주역', 'TOP 5 · 王冠に最も近い主人公');
+  if (rank <= 11 && oldGrade === 'F') return tr('KEAJAIBAN KELAS F · Dari Dasar ke Debut', 'CLASS F MIRACLE · From Bottom to Debut', 'F클래스의 기적 · 최하위에서 데뷔까지', 'Fクラスの奇跡 · 最下位からデビューへ');
+  if (rank <= 11) return tr('DEBUT · Satu dari Sebelas', 'DEBUT · One of the Final Eleven', '데뷔 확정 · 기적의 11인', 'デビュー決定 · 奇跡の11人');
+  return tr('Belum Waktunya · Perjalanan Belum Selesai', 'Not Yet · The Journey Continues', '아쉬운 결말 · 여정은 계속된다', '惜しい別れ · 旅はまだ続く');
 }

@@ -165,16 +165,16 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           <button
             type="button"
             onClick={onOpenGallery}
-            aria-label={tr('Buka Galeri 96 Peserta', 'Open 96 Trainees Gallery', '96명 연습생 갤러리 열기')}
+            aria-label={tr('Buka Galeri 96 Peserta', 'Open 96 Trainees Gallery', '96명 연습생 갤러리 열기', '96名の練習生ギャラリーを開く')}
             className="game-btn-pearl flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold sm:h-10"
           >
             <BookOpen className="h-4 w-4" />
-            <span className="hidden sm:inline">{tr('96 Peserta', '96 Trainees', '96명 연습생')}</span>
+            <span className="hidden sm:inline">{tr('96 Peserta', '96 Trainees', '96명 연습생', '96名の練習生')}</span>
           </button>
           <button
             type="button"
             onClick={() => onEnterBuilding('PODIUM')}
-            aria-label={tr('Lihat Papan Peringkat', 'View Leaderboard', '순위표 보기')}
+            aria-label={tr('Lihat Papan Peringkat', 'View Leaderboard', '순위표 보기', '順位表を見る')}
             className="game-btn-pearl flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10"
           >
             <Trophy className="h-4 w-4" />
@@ -186,7 +186,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
               e.currentTarget.blur();
               onToggleMute();
             }}
-            aria-label={muted ? tr('Aktifkan Suara', 'Unmute Sound', '음소거 해제') : tr('Bisukan Suara', 'Mute Sound', '음소거')}
+            aria-label={muted ? tr('Aktifkan Suara', 'Unmute Sound', '음소거 해제', '音声をオンにする') : tr('Bisukan Suara', 'Mute Sound', '음소거', 'ミュート')}
             className="game-btn-pearl flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -194,7 +194,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           <button
             type="button"
             onClick={onGoHome}
-            aria-label={tr('Kembali ke Menu Utama', 'Back to Main Menu', '메인 메뉴로 돌아가기')}
+            aria-label={tr('Kembali ke Menu Utama', 'Back to Main Menu', '메인 메뉴로 돌아가기', 'メインメニューへ戻る')}
             className="game-btn-pearl flex h-9 w-9 items-center justify-center rounded-full sm:h-10 sm:w-10"
           >
             <Home className="h-4 w-4" />
@@ -372,7 +372,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
 
                 {locked && (
                   <div className="absolute -right-2 -top-2 rounded-full border-2 border-purple-200 bg-white px-2 py-0.5 text-[10px] font-extrabold text-purple-900 shadow-sm">
-                    {tr('Terkunci', 'Locked', '잠김')}
+                    {tr('Terkunci', 'Locked', '잠김', 'ロック中')}
                   </div>
                 )}
               </div>
@@ -398,7 +398,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
         >
           <div className={`flex flex-col items-center ${walking ? 'animate-walk-hop' : 'animate-cozy-float'}`}>
             <div className="mb-0.5 rounded-full border border-pink-300 bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-[#24103A] shadow-sm whitespace-nowrap">
-              {bias ? bias.name : tr('Produser', 'Producer', '프로듀서')}
+              {bias ? bias.name : tr('Produser', 'Producer', '프로듀서', 'プロデューサー')}
             </div>
             <div
               style={{ transform: facingLeft ? 'scaleX(-1)' : 'scaleX(1)' }}
@@ -424,6 +424,7 @@ export const CampusHubScreen: React.FC<CampusHubScreenProps> = ({
           'Tap bangunan atau tekan WASD / Panah untuk jalan',
           'Tap a building or press WASD / Arrows to walk',
           '건물을 탭하거나 WASD / 방향키로 이동하세요',
+          '建物をタップするかWASD / 矢印キーで移動',
         )}
       </div>
     </div>

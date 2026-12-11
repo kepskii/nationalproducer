@@ -42,9 +42,9 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
     () => [
       { rank: '#1', tag: '#NationalProducerXI' },
       { rank: '#2', tag: '#PickTheXI' },
-      { rank: '#3', tag: tr('#DuelCenterPuncak', '#CenterDuelShowdown', '#센터대결정상') },
-      { rank: '#4', tag: tr('#SelamatkanBiasKu', '#SaveMyBias', '#최애를지켜줘') },
-      { rank: '#5', tag: tr('#UnderdogKelasF', '#ClassFUnderdog', '#F반언더독') },
+      { rank: '#3', tag: tr('#DuelCenterPuncak', '#CenterDuelShowdown', '#센터대결정상', '#センター頂上決戦') },
+      { rank: '#4', tag: tr('#SelamatkanBiasKu', '#SaveMyBias', '#최애를지켜줘', '#推しを守って') },
+      { rank: '#5', tag: tr('#UnderdogKelasF', '#ClassFUnderdog', '#F반언더독', '#Fクラス下克上') },
     ],
     [lang]
   );
@@ -231,7 +231,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={tr('Forum Gosip dan Trending Netizen', 'Netizen Buzz & Trending Forum', '네티즌 반응 & 실시간 트렌드')}
+      aria-label={tr('Forum Gosip dan Trending Netizen', 'Netizen Buzz & Trending Forum', '네티즌 반응 & 실시간 트렌드', 'ネチズン反応＆トレンドフォーラム')}
       className="fixed inset-0 z-70 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-4"
     >
       <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-2 border-pink-300 bg-[#140824] text-white shadow-2xl">
@@ -243,10 +243,10 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
             </span>
             <div>
               <h2 className="font-display text-lg font-black text-[#F6F2EB] sm:text-xl">
-                {tr('Forum Gosip & Trending Netizen', 'Netizen Buzz & Trending Forum', '네티즌 반응 & 실시간 트렌드')}
+                {tr('Forum Gosip & Trending Netizen', 'Netizen Buzz & Trending Forum', '네티즌 반응 & 실시간 트렌드', 'ネチズン反応＆トレンドフォーラム')}
               </h2>
               <div className="flex items-center gap-2 text-[11px] font-bold text-pink-300">
-                <span>{tr(`Siaran Episode ${episode}`, `Episode ${episode} Broadcast`, `${episode}화 방송`)}</span>
+                <span>{tr(`Siaran Episode ${episode}`, `Episode ${episode} Broadcast`, `${episode}화 방송`, `第${episode}話 放送`)}</span>
                 <span aria-hidden="true">·</span>
                 <span>TheQoo & X Live Trend</span>
               </div>
@@ -255,7 +255,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={tr('Tutup forum', 'Close forum', '포럼 닫기')}
+            aria-label={tr('Tutup forum', 'Close forum', '포럼 닫기', 'フォーラムを閉じる')}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -266,7 +266,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
         <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-[#1b0a30] px-4 py-2 text-xs font-extrabold no-scrollbar">
           <span className="flex shrink-0 items-center gap-1 text-[#E5C158]">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>{tr('TRENDING:', 'TRENDING:', '트렌드:')}</span>
+            <span>{tr('TRENDING:', 'TRENDING:', '트렌드:', 'トレンド:')}</span>
           </span>
           {trendingTags.map((t) => (
             <button
@@ -318,11 +318,11 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
                   }`}
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
-                  <span className="tabular-nums">{post.likes} {tr('Dukung', 'Likes', '공감')}</span>
+                  <span className="tabular-nums">{post.likes} {tr('Dukung', 'Likes', '공감', '応援')}</span>
                 </button>
                 <span className="inline-flex items-center gap-1 text-[11px] text-white/50">
                   <MessageCircle className="h-3 w-3" />
-                  <span>{tr('Komentar Komunitas', 'Community Replies', '커뮤니티 댓글')}</span>
+                  <span>{tr('Komentar Komunitas', 'Community Replies', '커뮤니티 댓글', 'コミュニティコメント')}</span>
                 </span>
               </div>
             </div>
@@ -342,6 +342,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
               'Tulis cuitan / dukungan untuk biasmu...',
               'Write a cheer / post for your pick...',
               '최애를 위한 응원 글을 남겨보세요...',
+              '推しへの応援ツイートを投稿...',
             )}
             className="flex-1 rounded-xl border border-white/20 bg-black/40 px-3.5 py-2 text-xs text-white placeholder-white/40 focus:border-pink-400 focus:outline-none sm:text-sm"
           />
@@ -351,7 +352,7 @@ export const NetizenForumModal: React.FC<NetizenForumModalProps> = ({
             className="game-btn-pink inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-40 sm:text-sm"
           >
             <Send className="h-3.5 w-3.5" />
-            <span>{tr('Kirim', 'Post', '등록')}</span>
+            <span>{tr('Kirim', 'Post', '등록', '送信')}</span>
           </button>
         </form>
       </div>
