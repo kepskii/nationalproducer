@@ -231,6 +231,9 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK THE XI +1000, Ep3
   trainees = r7.trainees;
   state = r7.state;
   assert.equal(trainees.filter((t) => !t.eliminated).length, 11);
+  // kelas tidak dipaksa jadi A di malam debut
+  assert.ok(r7.trainees.some((t) => !t.eliminated && t.grade !== 'A'));
+  assert.ok(r7.trainees.filter((t) => !t.eliminated || t.eliminatedEp === 7).every((t) => t.gradeShift === 0));
   assert.equal(state.finalFinished, true);
   const boards = state.ep5Teams.map((tm) => tm.liveBoard!);
   assert.ok(boards.every((b) => b && b.total === b.audience + b.streaming + b.online));

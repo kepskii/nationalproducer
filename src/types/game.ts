@@ -76,6 +76,8 @@ export interface Trainee {
   gradeLog?: Grade[];
   /** kembali lewat Special Comeback */
   revived?: boolean;
+  /** episode tempat peserta ini sempat tereliminasi sebelum comeback */
+  eliminatedFromEp?: number;
   gradeShift: number;
   arch: Archetype;
   bio: string;
