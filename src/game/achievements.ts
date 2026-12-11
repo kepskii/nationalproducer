@@ -9,6 +9,8 @@ export type BadgeId =
   | 'perfect_stage'
   | 'combo_master'
   | 'arcade_pro'
+  | 'debut_hard'
+  | 'debut_nightmare'
   | 'ch_no_ticket'
   | 'ch_double_center'
   | 'ch_comeback_hero'
@@ -101,6 +103,8 @@ export const BADGE_CATALOG: BadgeDef[] = [
     desc: 'Selesaikan lagu Mode Hard di Panggung Bebas dengan akurasi ≥ 85%.',
     icon: '🏆',
   },
+  { id: 'debut_hard', title: 'Debut Mode Sulit', desc: 'Debutkan biasmu di kesulitan Sulit atau Neraka.', icon: '🔥' },
+  { id: 'debut_nightmare', title: 'Legenda Neraka', desc: 'Debutkan biasmu di kesulitan Neraka.', icon: '💀' },
   { id: 'ch_no_ticket', title: 'Tantangan: Tanpa Tiket', desc: 'Debutkan biasmu tanpa memakai satu tiket vote pun.', icon: '🎟️' },
   { id: 'ch_double_center', title: 'Tantangan: Center Ganda', desc: 'Menang duel center PICK THE XI dan jadi center debut (#1).', icon: '💠' },
   { id: 'ch_comeback_hero', title: 'Tantangan: Pahlawan Kebangkitan', desc: 'Biasmu gugur, kembali lewat Special Comeback, lalu debut.', icon: '🦋' },
@@ -208,6 +212,8 @@ export function recordDebutFinish(
   if (biasRank === 1) earned.push('center_debut');
   if (biasRank <= 11) earned.push('debut_xi');
   if (biasRank <= 11 && (bias.gradeLog?.[0] ?? bias.oldGrade) === 'F') earned.push('miracle_f');
+  if (biasRank <= 11 && (state.difficulty === 'HARD' || state.difficulty === 'NIGHTMARE')) earned.push('debut_hard');
+  if (biasRank <= 11 && state.difficulty === 'NIGHTMARE') earned.push('debut_nightmare');
   if (state.comebackDone) earned.push('comeback_king');
   if (state.ep2CenterId && state.ep2CenterId === state.biasId) earned.push('pick_center');
 

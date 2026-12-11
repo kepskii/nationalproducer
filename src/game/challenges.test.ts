@@ -47,3 +47,10 @@ test('tantangan karier: tiga bias dan tiga wilayah dari riwayat debut', () => {
   assert.ok(out.newlyUnlocked.some((b) => b.id === 'ch_trio_bias'));
   assert.ok(out.newlyUnlocked.some((b) => b.id === 'ch_three_regions'));
 });
+
+test('tingkat kesulitan: Neraka lebih berat dari Normal', async () => {
+  const { difficultyOf } = await import('./difficulty');
+  assert.ok(difficultyOf('NIGHTMARE').rivalBonus > difficultyOf('HARD').rivalBonus);
+  assert.ok(difficultyOf('HARD').rivalBonus > difficultyOf('NORMAL').rivalBonus);
+  assert.equal(difficultyOf(undefined).id, 'NORMAL');
+});

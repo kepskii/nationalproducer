@@ -47,7 +47,7 @@ import {
   saveProducerRecords,
   unlockBadges,
 } from './game/achievements';
-import { EpisodePhase, GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
+import { Difficulty, EpisodePhase, GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
 import { AssetLoaderScreen } from './components/AssetLoaderScreen';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
@@ -60,6 +60,7 @@ import { FreePlayScreen } from './components/FreePlayScreen';
 import { GradeRevealScreen } from './components/GradeRevealScreen';
 import { HallOfFameModal } from './components/HallOfFameModal';
 import { ChallengeModal } from './components/ChallengeModal';
+import { DifficultyModal } from './components/DifficultyModal';
 import { applyChallengeResults, challengeById, ChallengeDef } from './game/challenges';
 import { IntroVideoScreen } from './components/IntroVideoScreen';
 import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
@@ -118,6 +119,7 @@ export default function App() {
   const [finaleBadges, setFinaleBadges] = useState<BadgeDef[]>([]);
   const [challengeResult, setChallengeResult] = useState<{ def: ChallengeDef; success: boolean } | null>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
+  const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
@@ -233,11 +235,11 @@ export default function App() {
     }
   }, [screen, bonus, finalMission, freePlayUrl, state.phase]);
 
-  const startNewGame = useCallback(() => {
+  const startNewGame = useCallback((difficulty: Difficulty = 'NORMAL') => {
     soundEngine.init();
     resetTopics();
     const freshTrainees = createInitialTrainees();
-    const freshState: GameState = { ...createDefaultState(1), challengeId: records.activeChallenge, ticketsSpent: 0 };
+    const freshState: GameState = { ...createDefaultState(1), challengeId: records.activeChallenge, ticketsSpent: 0, difficulty };
     if (records.activeChallenge) {
       const cleared = { ...records, activeChallenge: undefined };
       setRecords(cleared);
@@ -1050,7 +1052,7 @@ export default function App() {
           activeChallenge={challengeById(records.activeChallenge)}
           onOpenChallenge={() => setChallengeOpen(true)}
           onContinue={handleContinueSaved}
-          onStartNewGame={startNewGame}
+          onStartNewGame={() => setDifficultyOpen(true)}
           onOpenFreePlay={() => {
             soundEngine.init();
             setFreePlayUrl(null);
@@ -1418,6 +1420,16 @@ export default function App() {
           challengeResult={challengeResult}
           onViewFullRanking={() => setScreen('RANKING')}
           onResetGame={handleResetGame}
+        />
+      )}
+
+      {difficultyOpen && (
+        <DifficultyModal
+          onSelect={(d) => {
+            setDifficultyOpen(false);
+            startNewGame(d);
+          }}
+          onClose={() => setDifficultyOpen(false)}
         />
       )}
 
