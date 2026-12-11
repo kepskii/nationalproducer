@@ -61,6 +61,7 @@ import { GradeRevealScreen } from './components/GradeRevealScreen';
 import { HallOfFameModal } from './components/HallOfFameModal';
 import { ChallengeModal } from './components/ChallengeModal';
 import { DifficultyModal } from './components/DifficultyModal';
+import { KennyTvPrologue } from './components/KennyTvPrologue';
 import { applyChallengeResults, challengeById, ChallengeDef } from './game/challenges';
 import { IntroVideoScreen } from './components/IntroVideoScreen';
 import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
@@ -247,7 +248,7 @@ export default function App() {
     }
     setTrainees(freshTrainees);
     setState(freshState);
-    setScreen('BIAS');
+    setScreen('KENNY_PROLOGUE');
   }, [records]);
 
   useEffect(() => {
@@ -946,6 +947,7 @@ export default function App() {
     screen !== 'LOADING' &&
     screen !== 'INTRO' &&
     screen !== 'TITLE' &&
+    screen !== 'KENNY_PROLOGUE' &&
     screen !== 'FREE_PLAY';
 
   const auditionMembers = useMemo(
@@ -1065,6 +1067,10 @@ export default function App() {
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
         />
+      )}
+
+      {screen === 'KENNY_PROLOGUE' && (
+        <KennyTvPrologue onDone={() => setScreen('BIAS')} />
       )}
 
       {screen === 'FREE_PLAY' && (

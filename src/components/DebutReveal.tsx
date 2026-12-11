@@ -3,10 +3,11 @@ import { Crown } from 'lucide-react';
 import { buildSpeech } from '../game/drama';
 import { Trainee } from '../types/game';
 import { GrandStage } from './GrandStage';
+import { Host, useTypewriter } from './Host';
 import { playMusic, stopMusic } from '../utils/bgm';
 import { soundEngine } from '../utils/audio';
 import { useLanguage } from '../i18n';
-import { localizeCountry } from '../i18n/gameData';
+import { localizeCountry, localizePos } from '../i18n/gameData';
 
 interface DebutRevealProps {
   trainees: Trainee[]; // urut peringkat final
@@ -44,6 +45,16 @@ const CSS = `
 .dr-cand.hot{opacity:1;transform:scale(1.14);border-color:#ffd54a;box-shadow:0 0 18px #ffd54a}
 .dr-comeback{background:linear-gradient(90deg,#fff1c2,#ffe0f0);border-top:3px solid #ffd54a;color:#7a1f4d;padding:8px 14px;font-size:12px;font-weight:800;line-height:1.4}
 .dr-btn{background:${PINK};color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
+.dr-mc-box{margin:10px 12px;background:radial-gradient(ellipse at 50% 0%,#35114e 0%,#160526 85%);border:1.5px solid rgba(255,213,74,0.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.2);display:flex;flex-direction:column;gap:8px;animation:dr-in .35s ease-out both}
+@keyframes dr-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dr-mc-head{display:flex;align-items:center;gap:10px}
+.dr-mc-live{display:inline-flex;align-items:center;gap:5px;background:#e11d48;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.1em;padding:2.5px 7px;border-radius:999px;box-shadow:0 0 10px rgba(225,29,72,0.6)}
+.dr-mc-dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:dr-pulse .9s infinite alternate}
+@keyframes dr-pulse{from{opacity:.3}to{opacity:1}}
+.dr-mc-title{font-size:12.5px;font-weight:900;color:#ffd54a;letter-spacing:.04em;line-height:1.2}
+.dr-mc-text{font-size:13.5px;line-height:1.6;color:#fdf4ff;font-weight:500;margin:0;min-height:56px;text-shadow:0 1px 4px rgba(0,0,0,0.7)}
+.dr-mc-clues{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.dr-mc-clue{background:rgba(255,213,74,0.12);border:1px solid rgba(255,213,74,0.32);color:#ffd54a;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
 `;
 
 /** Pengumuman Top 11 berbentuk Piramida 1-4-6: #10 -> #1, lalu kursi terakhir #11 dengan 5 kandidat. */
@@ -81,6 +92,152 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const y = (r: number) => 20 + ((r - 1) / maxR) * 28;
   const pts = slots.map((r, i) => (typeof r === 'number' ? { i, r } : null)).filter((p): p is { i: number; r: number } => !!p);
   const comebackFrom = t.revived && t.eliminatedFromEp ? t.eliminatedFromEp : null;
+
+  const mcNarration = useMemo(() => {
+    if (suspense) {
+      return {
+        title: tr(
+          '🎙️ MC KENNY · MENGHITUNG SUARA FINAL...',
+          '🎙️ MC KENNY · COUNTING FINAL VOTES...',
+          '🎙️ MC 케니 · 최종 투표 집계 중...',
+          '🎙️ MCケニー · 最終投票集計中...'
+        ),
+        clues: [
+          tr('Penghitungan Suara Ketat', 'Tight Vote Count', '치열한 집계', '大激戦の集計'),
+          debutName,
+        ],
+        text: tr(
+          `Dan trainee yang berhasil mengamankan peringkat #${rank} dan resmi debut bersama ${debutName} adalah...`,
+          `And the trainee claiming Rank #${rank} to officially debut with ${debutName} is...`,
+          `그리고 #${rank}위로 ${debutName}에 정식 데뷔할 주인공은 바로...`,
+          `そして第${rank}位で${debutName}として正式デビューを果たす主人公は…`
+        ),
+      };
+    }
+
+    if (rank === 1) {
+      return {
+        title: tr(
+          '👑 MC KENNY · PENENTUAN THE NATIONAL CENTER (#1)',
+          '👑 MC KENNY · THE NATIONAL CENTER RACE (#1)',
+          '👑 MC 케니 · 영광의 1위 센터 발표',
+          '👑 MCケニー · 栄光の第1位センター発表'
+        ),
+        clues: [
+          tr('Puncak Piramida', 'Pyramid Peak', '피라미드 정점', 'ピラミッド頂点'),
+          `${t.cat}-Group`,
+          localizePos(t.pos, lang),
+          tr('Wajah Utama Debut', 'Face of Debut', '데뷔 그룹의 얼굴', 'デビューの顔'),
+        ],
+        text: tr(
+          `National Producer di seluruh dunia... saat yang kita nantikan akhirnya tiba! Inilah tahta nomor 1 di puncak piramida debut ${debutName}! Selisih suara antara peringkat satu dan dua sangatlah tipis. Trainee ini telah memimpin dengan pesona luar biasa dan dedikasi penuh sejak awal. Siapakah yang berhak menyandang gelar THE NATIONAL CENTER?!`,
+          `National Producers worldwide... the crowning moment has arrived! Seat #1 at the pinnacle of the debut pyramid for ${debutName}! The vote margin between first and second place was razor-thin. This trainee led with unmatched charisma and dedication from day one. Who will be crowned THE NATIONAL CENTER?!`,
+          `전 세계 국민 프로듀서 여러분... 드디어 기다리던 피라미드의 가장 높은 자리, 영광의 1위 센터 발표 순간입니다! 1위와 2위 후보 간의 표차는 그 어느 때보다 치열했습니다. 데뷔 그룹의 얼굴이 될 최고의 센터는 누구일까요?!`,
+          `世界中の国民プロデューサーの皆様…ついにピラミッドの頂点、栄光の第1位センター発表の瞬間です！1位と2位の票差は極めて僅差の激戦でした。${debutName}の顔となる国民的センターは誰なのか？！`
+        ),
+      };
+    }
+
+    if (rank <= 3) {
+      return {
+        title: tr(
+          `✨ MC KENNY · PENGUMUMAN BARISAN DEPAN (#${rank})`,
+          `✨ MC KENNY · FRONTLINE ANNOUNCEMENT (#${rank})`,
+          `✨ MC 케니 · 프론트라인 데뷔석 (#${rank}위)`,
+          `✨ MCケニー · フロントライン発表 (第${rank}位)`
+        ),
+        clues: [
+          `${t.cat}-Group`,
+          localizeCountry(t.country, lang),
+          localizePos(t.pos, lang),
+          tr('Kandidat Kuat Center', 'Strong Center Contender', '강력한 센터 후보', '強力なセンター候補'),
+        ],
+        text: tr(
+          `Kita berada di barisan teratas piramida debut! Peringkat #${rank}! Trainee dari ${t.cat}-Group (${localizeCountry(t.country, lang)}) ini selalu menjadi magnet panggung di setiap evaluasi. Dengan keunggulan di posisi ${localizePos(t.pos, lang)}, ia berhasil mengantongi dukungan masif dari National Producer!`,
+          `We are at the absolute peak tier of the debut pyramid! Rank #${rank}! Hailing from ${t.cat}-Group (${localizeCountry(t.country, lang)}), this trainee has been a stage magnet across every evaluation. Excelling in their role as ${localizePos(t.pos, lang)}, they secured massive support!`,
+          `피라미드의 최상단 라인! #${rank}위의 주인공입니다! ${t.cat}-그룹(${localizeCountry(t.country, lang)}) 출신으로, 뛰어난 ${localizePos(t.pos, lang)} 실력으로 무대를 압도하며 국민 프로듀서들의 열광적인 투표를 이끌어냈습니다!`,
+          `ピラミッド最上位ライン！第${rank}位の主人公です！${t.cat}-Group (${localizeCountry(t.country, lang)})出身、卓越した${localizePos(t.pos, lang)}力でステージを圧倒し、国民プロデューサーから絶大な支持を集めました！`
+        ),
+      };
+    }
+
+    if (rank <= 5) {
+      return {
+        title: tr(
+          `🌟 MC KENNY · PENGUMUMAN TOP 5 BESAR (#${rank})`,
+          `🌟 MC KENNY · TOP 5 ANNOUNCEMENT (#${rank})`,
+          `🌟 MC 케니 · Top 5 발표 (#${rank}위)`,
+          `🌟 MCケニー · Top 5発表 (第${rank}位)`
+        ),
+        clues: [
+          `${t.cat}-Group`,
+          localizeCountry(t.country, lang),
+          localizePos(t.pos, lang),
+          tr('Konsistensi Panggung', 'Stage Consistency', '무대 안정성', '安定したステージ力'),
+        ],
+        text: tr(
+          `Peringkat #${rank}! Dari evaluasi ke evaluasi, trainee ini membuktikan bahwa dedikasi tak pernah mengkhianati hasil. Dengan performa vokal dan tarian yang semakin matang, ia sukses mengunci kursi emas Top 5 debut!`,
+          `Rank #${rank}! Across every evaluation, this trainee demonstrated that relentless dedication yields triumph. With increasingly polished stage presence, they locked down a golden Top 5 debut seat tonight!`,
+          `데뷔 확정 #${rank}위 발표입니다! 매 라운드마다 눈부신 성장과 흔들림 없는 실력으로 국민 프로듀서의 신뢰를 쟁취하며 당당히 Top 5 골든 시트를 차지했습니다!`,
+          `デビュー確定、第${rank}位の発表です！毎回の評価で目覚ましい成長と安定した実力を見せ、国民プロデューサーの信頼を掴んでTop 5の栄光を手にしました！`
+        ),
+      };
+    }
+
+    if (rank <= 10) {
+      return {
+        title: tr(
+          `🎙️ MC KENNY · PENGUMUMAN KURSI DEBUT #${rank}`,
+          `🎙️ MC KENNY · DEBUT SEAT #${rank}`,
+          `🎙️ MC 케니 · 데뷔 확정 #${rank}위 발표`,
+          `🎙️ MCケニー · デビュー席発表 (第${rank}位)`
+        ),
+        clues: [
+          `${t.cat}-Group`,
+          localizeCountry(t.country, lang),
+          localizePos(t.pos, lang),
+          t.revived
+            ? tr('Pahlawan Comeback', 'Comeback Hero', '부활의 영웅', '復活のヒロイン')
+            : tr('Pesona Luar Biasa', 'Vibrant Energy', '독보적 매력', '圧倒的エネルギー'),
+        ],
+        text: t.revived
+          ? tr(
+              `Peringkat #${rank}! Trainee ini sempat merasakan getirnya eliminasi, namun bangkit kembali lewat panggung Special Comeback dan membuktikan kualitasnya di hadapan jutaan pemirsa siaran langsung Kenny TV!`,
+              `Rank #${rank}! This trainee once tasted bitter elimination, but roared back through the Special Comeback stage to prove their undeniable caliber live on Kenny TV!`,
+              `데뷔 #${rank}위! 한때 탈락의 아픔을 겪었지만, 스페셜 컴백 무대를 통해 당당히 부활하여 오늘 밤 KENNY TV 생방송에서 기적을 증명해냈습니다!`,
+              `デビュー第${rank}位！一度は脱落の苦杯を味わいながらも、スペシャルカムバックで見事に復活し、今夜KENNY TVの生放送で奇跡を証明した練習生です！`
+            )
+          : tr(
+              `Mengumumkan kursi debut peringkat #${rank}! Trainee berbakat asal ${localizeCountry(t.country, lang)} dari ${t.cat}-Group yang memiliki karisma panggung unik. Latihan keras tanpa henti membawanya mewujudkan mimpi debut malam ini!`,
+              `Announcing debut seat #${rank}! A gifted performer from ${localizeCountry(t.country, lang)} in ${t.cat}-Group with unique magnetism. Countless hours in the practice studio have brought them to this glorious debut moment tonight!`,
+              `데뷔 확정 #${rank}위입니다! ${t.cat}-그룹(${localizeCountry(t.country, lang)}) 출신으로 독보적인 무대 매력을 지닌 연습생입니다. 끊임없는 연습과 열정으로 오늘 밤 마침내 데뷔의 꿈을 이룹니다!`,
+              `デビュー確定、第${rank}位の発表です！${t.cat}-Group (${localizeCountry(t.country, lang)})出身、独自の輝きを放つ実力者。惜しみない努力が、今夜ついにデビューという最高の結実を迎えました！`
+            ),
+      };
+    }
+
+    return {
+      title: tr(
+        '🔥 MC KENNY · PENENTUAN TIKET EMAS TERAKHIR (#11)',
+        '🔥 MC KENNY · THE FINAL GOLDEN TICKET (#11)',
+        '🔥 MC 케니 · 기적의 마지막 11위 티켓',
+        '🔥 MCケニー · 奇跡のラスト11位チケット'
+      ),
+      clues: [
+        tr('5 Nama di Layar', '5 Trainees on Screen', '화면 속 5명의 후보', 'モニターに映る5名の候補'),
+        tr('Hanya Selisih Tipis', 'Razor-thin Vote Gap', '초박빙 표차', '超僅差の争い'),
+        tr('Satu Tiket Terakhir', 'Final Golden Ticket', '마지막 데뷔 티켓', '最後のデビュー枠'),
+      ],
+      text: tr(
+        `Inilah momen paling mendebarkan dalam sejarah siaran survival Kenny TV! Kursi ke-11... tiket debut terakhir! 10 kursi telah terisi dan kini 5 kandidat tersisa berdiri menahan napas di hadapan jutaan pemirsa. Hanya selisih tipis vote yang menentukan siapa yang akan dipanggil untuk melengkapi formasi debut ${debutName}!`,
+        `This is the most heart-stopping moment in Kenny TV survival history! The 11th and final debut ticket! With 10 seats already claimed, 5 remaining candidates stand holding their breath. A microscopic vote margin decides who will complete the ${debutName} lineup!`,
+        `KENNY TV 서바이벌 역사상 가장 숨 막히는 순간! 마지막 11번째 데뷔 티켓입니다! 10석이 모두 채워진 지금, 화면 속 5명의 후보가 숨을 죽이고 있습니다. 기적처럼 마지막으로 ${debutName}에 합류할 주인공은 누구일까요?!`,
+        `KENNY TVサバイバル史上、最も息をのむ瞬間！最後の11枚目のデビューチケット発表です！10席が埋まり、モニターに映る5名の候補が息を呑んで待っています。奇跡のラスト1人として${debutName}に加わるのは誰なのか？！`
+      ),
+    };
+  }, [rank, t, suspense, lang, debutName]);
+
+  const [typedMcText, mcTalking] = useTypewriter(mcNarration.text);
 
   useEffect(() => {
     playMusic(open ? 'glory' : 'tense');
@@ -234,6 +391,34 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             />
           )}
         </div>
+        {!open && (
+          <div className="dr-mc-box">
+            <div className="dr-mc-head">
+              <div className="shrink-0">
+                <Host speaker="MC Kenny" talking={mcTalking && !suspense} size={52} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="dr-mc-live">
+                    <span className="dr-mc-dot" />
+                    LIVE ON AIR · KENNY TV
+                  </span>
+                </div>
+                <div className="dr-mc-title">{mcNarration.title}</div>
+              </div>
+            </div>
+
+            <p className="dr-mc-text">{typedMcText}</p>
+
+            <div className="dr-mc-clues">
+              {mcNarration.clues.map((clue, idx) => (
+                <span key={idx} className="dr-mc-clue">
+                  💡 {clue}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         {open && comebackFrom && (
           <div className="dr-comeback">
             {tr(
@@ -291,22 +476,22 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         <div className="dr-foot">
           <div>
             <div style={{ fontSize: 12, fontWeight: 800 }}>
-              {tr(`Peringkat #${rank}`, `Rank #${rank}`, `${rank}위`)}
+              {tr(`Peringkat #${rank}`, `Rank #${rank}`, `${rank}위`, `第${rank}位`)}
               {open &&
-                ` · ${localizeCountry(t.country, lang)} · ${t.points.toLocaleString(numLocale)} ${tr('Poin', 'Pts', '점')}`}
+                ` · ${localizeCountry(t.country, lang)} · ${t.points.toLocaleString(numLocale)} ${tr('Poin', 'Pts', '점', '票')}`}
             </div>
             <div className="dr-name">{open ? t.name : '? ? ?'}</div>
           </div>
           <button type="button" className="dr-btn" disabled={suspense} onClick={next}>
             {suspense
-              ? tr('🥁 Menghitung Suara...', '🥁 Counting Votes...', '🥁 투표 집계 중...')
+              ? tr('🥁 Menghitung Suara...', '🥁 Counting Votes...', '🥁 투표 집계 중...', '🥁 最終投票を集計中...')
               : !open
                 ? lastSeat
-                  ? tr('Umumkan Kursi Terakhir (#11)', 'Reveal the Final Seat (#11)', '마지막 자리(11위) 발표')
-                  : tr(`Umumkan #${rank}`, `Reveal #${rank}`, `${rank}위 발표`)
+                  ? tr('Umumkan Kursi Terakhir (#11)', 'Reveal the Final Seat (#11)', '마지막 자리(11위) 발표', '最後のデビュー席(第11位)を発表')
+                  : tr(`Umumkan #${rank}`, `Reveal #${rank}`, `${rank}위 발표`, `第${rank}位を発表`)
                 : step >= order.length - 1
-                  ? tr('Menuju Panggung Debut', 'To the Debut Stage', '데뷔 무대로')
-                  : tr('Berikutnya', 'Next', '다음')}
+                  ? tr('Menuju Panggung Debut', 'To the Debut Stage', '데뷔 무대로', 'デビューグランドステージへ')
+                  : tr('Berikutnya', 'Next', '다음', '次へ')}
           </button>
         </div>
       </div>

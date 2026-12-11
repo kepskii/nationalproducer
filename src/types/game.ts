@@ -28,6 +28,7 @@ export type ScreenId =
   | 'LOADING'
   | 'INTRO'
   | 'TITLE'
+  | 'KENNY_PROLOGUE'
   | 'FREE_PLAY'
   | 'SECOND_CHANCE'
   | 'TICKETS'
