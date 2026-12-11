@@ -1,3 +1,5 @@
+export type Difficulty = 'NORMAL' | 'HARD' | 'NIGHTMARE';
+
 export type RegionCode = 'K' | 'J' | 'G';
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'F';
 export type PositionCategory = 'Vocal' | 'Dance' | 'Rap';
@@ -321,6 +323,8 @@ export interface GameState {
   finalFinished: boolean;
   /** tantangan aktif untuk musim ini (Mode Tantangan) */
   challengeId?: string;
+  /** tingkat kesulitan musim ini (default NORMAL) */
+  difficulty?: Difficulty;
   /** jumlah tiket vote yang dipakai sepanjang musim */
   ticketsSpent?: number;
   friendId?: string;

@@ -18,6 +18,7 @@ import {
   PositionCategory,
   Trainee,
 } from '../types/game';
+import { biasMult, indBonus, rivalBonus } from './difficulty';
 
 export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
   return {
@@ -963,7 +964,7 @@ export function calculateEpisode3BattleResults(
 
   const ben = myWon ? 1200 : 0;
   const biasPts =
-    Math.round(raw * 0.55) +
+    Math.round(raw * biasMult(state)) +
     (state.ep2BiasSpotlight ? 320 : 0) +
     ben;
   const supEachPts =
@@ -1160,7 +1161,7 @@ export function calculateEpisode4PositionResults(
       copy.score = raw;
     } else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 420;
+      copy.score = r.score + 420 + rivalBonus(state);
       copy.note = r.note;
     }
     copy.wonPos = false;
@@ -1175,7 +1176,7 @@ export function calculateEpisode4PositionResults(
       if (!m) return;
       const posFit = m.pos.includes(tm.pos) || m.pos.includes('All-Rounder') ? 180 : 40;
       const gradePts: Record<Grade, number> = { A: 420, B: 340, C: 260, D: 200, F: 150 };
-      let sc = gradePts[m.grade] + posFit + Math.round(rng() * 320);
+      let sc = gradePts[m.grade] + posFit + Math.round(rng() * 320) + indBonus(state);
       if (id === b.id) {
         sc = Math.round(320 + state.ep3RhythmAcc * 520 + (state.ep3BiasSpotlight ? 180 : 0));
       }
@@ -1234,7 +1235,7 @@ export function calculateEpisode4PositionResults(
     }
   });
 
-  const biasPts = Math.round(raw * 0.55) + (state.ep3AngelEdit ? 550 : 0);
+  const biasPts = Math.round(raw * biasMult(state)) + (state.ep3AngelEdit ? 550 : 0);
   const supEachPts = Math.round((raw * 0.4) / 5);
   b.playerPoints = biasPts;
   b.points += biasPts;
@@ -1367,7 +1368,7 @@ export function calculateEpisode5ConceptResults(
     if (copy.isPlayer) copy.score = raw;
     else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 520;
+      copy.score = r.score + 520 + rivalBonus(state);
       copy.note = r.note;
     }
     copy.wonConcept = false;
@@ -1402,7 +1403,7 @@ export function calculateEpisode5ConceptResults(
 
   const myWonConcept = winTeam.isPlayer;
   const biasPts =
-    Math.round(raw * 0.55) +
+    Math.round(raw * biasMult(state)) +
     (state.ep4BiasSpotlight ? 420 : 0) +
     (state.ep4ViralClip ? 450 : 0);
   const supEachPts = Math.round((raw * 0.4) / Math.max(1, state.ep4SupportIds.length));
@@ -1516,7 +1517,7 @@ export function calculateEpisode7FinalResults(
     if (copy.isPlayer) copy.score = raw;
     else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 950;
+      copy.score = r.score + 950 + rivalBonus(state);
       copy.note = r.note;
       rivalTotal = copy.score;
     }
@@ -1525,7 +1526,7 @@ export function calculateEpisode7FinalResults(
   });
 
   const biasPts =
-    Math.round(raw * 0.7) +
+    Math.round(raw * biasMult(state) * (0.7 / 0.55)) +
     (state.ep5BiasCenter ? 750 : 0) +
     (state.ep5HeartfeltSpeech ? 650 : 0);
   const supEachPts = Math.round((raw * 0.3) / Math.max(1, state.ep5SupportIds.length));
