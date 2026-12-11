@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Crown } from 'lucide-react';
 import { buildSpeech } from '../game/drama';
 import { Trainee } from '../types/game';
@@ -33,14 +33,40 @@ const CSS = `
 .dr-speech{background:#fff;border-top:3px solid ${PINK};padding:10px 14px;font-size:13px;line-height:1.5;font-weight:600}
 .dr-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:2px solid #e6c8f1;background:#fff}
 .dr-name{font-size:22px;font-weight:900;color:#6b2882}
+.dr-cands{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.dr-cands-title{font-size:20px;font-weight:900;letter-spacing:.14em;color:#ffd54a;text-shadow:0 2px 10px #000a}
+.dr-cands-sub{font-size:12px;font-weight:700;color:#f3e3ff;text-shadow:0 1px 6px #000a}
+.dr-cands-row{display:flex;flex-wrap:nowrap;justify-content:center;gap:5px;width:100%;max-width:420px}
+.dr-cand{width:calc((100% - 20px) / 5);min-width:0;background:#1b072ccc;border:2px solid #ffffff44;border-radius:12px;padding:5px;color:#fff;transition:transform .25s,box-shadow .25s,border-color .25s,opacity .25s;opacity:.7}
+.dr-cand img{position:static!important;transform:none!important;width:100%!important;aspect-ratio:1;border:0!important;border-radius:8px!important;box-shadow:none!important;object-fit:cover;object-position:top}
+.dr-cand span{display:block;font-size:10px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-cand.bias{border-color:#ffd54a88}
+.dr-cand.hot{opacity:1;transform:scale(1.14);border-color:#ffd54a;box-shadow:0 0 18px #ffd54a}
 .dr-btn{background:${PINK};color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
 `;
 
-/** Pengumuman Top 11 langsung berbentuk Piramida 1-4-6 sesuai peringkat (#11 -> #1). */
+/** Pengumuman Top 11 berbentuk Piramida 1-4-6: #10 -> #1, lalu kursi terakhir #11 dengan 5 kandidat. */
 export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debutName, onDone }) => {
   const { lang, tr, numLocale } = useLanguage();
   const total = Math.min(11, trainees.length);
-  const [rank, setRank] = useState(total);
+  // Urutan pengumuman: #10 -> #1, lalu kursi terakhir #11 (diawali 5 kandidat).
+  const order = useMemo(() => {
+    const top = Array.from({ length: Math.max(0, total - 1) }, (_, i) => total - 1 - i);
+    return total >= 11 ? [...top, 11] : top.concat(total ? [total] : []).sort((a, b) => b - a);
+  }, [total]);
+  const [step, setStep] = useState(0);
+  const rank = order[step] ?? 1;
+  const lastSeat = total >= 11 && rank === 11;
+  const candidates = useMemo(() => {
+    const pool = trainees.slice(10, 15);
+    const arr = [...pool];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [trainees]);
+  const [hot, setHot] = useState(-1);
   const [open, setOpen] = useState(false);
   const [suspense, setSuspense] = useState(false);
   const [season] = useState(() => Math.floor(Math.random() * 154));
@@ -63,7 +89,21 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const next = () => {
     if (!open) {
       if (suspense) return;
-      if (rank === 1) {
+      if (lastSeat) {
+        // Kursi terakhir: sorot kandidat satu per satu, lalu buka #11.
+        setSuspense(true);
+        soundEngine.playHeartbeat();
+        const winnerIdx = candidates.findIndex((c) => c.id === t.id);
+        const seq: number[] = [];
+        for (let i = 0; i < 9; i++) seq.push(i % Math.max(1, candidates.length));
+        seq.push(winnerIdx >= 0 ? winnerIdx : 0);
+        seq.forEach((idx, k) => setTimeout(() => setHot(idx), 450 + k * 380));
+        setTimeout(() => soundEngine.playDrumroll(2.6), 700);
+        setTimeout(() => {
+          setSuspense(false);
+          setOpen(true);
+        }, 450 + seq.length * 380 + 600);
+      } else if (rank === 1) {
         setSuspense(true);
         soundEngine.playHeartbeat();
         setTimeout(() => soundEngine.playDrumroll(2.2), 600);
@@ -84,15 +124,15 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
       }
       return;
     }
-    if (rank === 1) return onDone();
-    setRank(rank - 1);
+    if (step >= order.length - 1) return onDone();
+    setStep(step + 1);
     setOpen(false);
   };
 
   const renderSlot = (slotRank: number, isPeak = false) => {
     const member = trainees[slotRank - 1];
     if (!member) return null;
-    const isRevealed = slotRank > rank || (slotRank === rank && open);
+    const isRevealed = order.indexOf(slotRank) < step || (slotRank === rank && open);
     const isCurrent = slotRank === rank;
     return (
       <div
@@ -161,12 +201,31 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
       <div className="dr-main">
         <div className="dr-photo">
           <GrandStage title={debutName} confetti={open} />
-          <img
-            key={t.id}
-            src={`/portraits/${t.id}.jpg`}
-            alt=""
-            style={{ filter: open ? 'none' : 'brightness(0) opacity(.35)' }}
-          />
+          {lastSeat && !open ? (
+            <div className="dr-cands">
+              <div className="dr-cands-title">
+                {tr('KURSI TERAKHIR · #11', 'FINAL SEAT · #11', '마지막 자리 · 11위')}
+              </div>
+              <div className="dr-cands-sub">
+                {tr('5 nama berebut satu kursi debut', '5 names fight for the last debut seat', '5명이 마지막 한 자리를 두고 경쟁')}
+              </div>
+              <div className="dr-cands-row">
+                {candidates.map((c, i) => (
+                  <div key={c.id} className={`dr-cand ${hot === i ? 'hot' : ''} ${c.id === biasId ? 'bias' : ''}`}>
+                    <img src={`/portraits/${c.id}.jpg`} alt={c.name} />
+                    <span>{c.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <img
+              key={t.id}
+              src={`/portraits/${t.id}.jpg`}
+              alt=""
+              style={{ filter: open ? 'none' : 'brightness(0) opacity(.35)' }}
+            />
+          )}
         </div>
         {open && (
           <div className="dr-speech">
@@ -198,8 +257,10 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
             {suspense
               ? tr('🥁 Menghitung Suara...', '🥁 Counting Votes...', '🥁 투표 집계 중...')
               : !open
-                ? tr(`Umumkan #${rank}`, `Reveal #${rank}`, `${rank}위 발표`)
-                : rank === 1
+                ? lastSeat
+                  ? tr('Umumkan Kursi Terakhir (#11)', 'Reveal the Final Seat (#11)', '마지막 자리(11위) 발표')
+                  : tr(`Umumkan #${rank}`, `Reveal #${rank}`, `${rank}위 발표`)
+                : step >= order.length - 1
                   ? tr('Menuju Panggung Debut', 'To the Debut Stage', '데뷔 무대로')
                   : tr('Berikutnya', 'Next', '다음')}
           </button>
