@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Check, Globe2, Search, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Check, Flame, Globe2, Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { localizeArch, localizeCountry, localizePos } from '../i18n/gameData';
+import { fetchGlobalTraineeStats, TraineeGlobalStat } from '../game/globalStats';
 import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
@@ -25,8 +26,28 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   onConfirmBias,
   onBack,
 }) => {
-  const { lang, tr } = useLanguage();
+  const { lang, tr, numLocale } = useLanguage();
   const [query, setQuery] = useState('');
+  const [globalRankMap, setGlobalRankMap] = useState<Record<string, { rank: number; stat: TraineeGlobalStat }>>({});
+
+  useEffect(() => {
+    let alive = true;
+    fetchGlobalTraineeStats()
+      .then((rows) => {
+        if (!alive) return;
+        const next: Record<string, { rank: number; stat: TraineeGlobalStat }> = {};
+        rows.forEach((stat, idx) => {
+          next[stat.traineeId] = { rank: idx + 1, stat };
+        });
+        setGlobalRankMap(next);
+      })
+      .catch(() => {
+        // offline or unavailable gracefully ignored on local bias picker
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const regionMeta = useMemo(
     () => [
@@ -222,8 +243,14 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           <div className="flex items-center gap-2.5">
             <CharacterPortrait trainee={selectedBias} size="xs" showCrown />
             <div>
-              <div className="text-sm font-extrabold text-[#24103A]">
-                {selectedBias.name} ({localizeCountry(selectedBias.country, lang)})
+              <div className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-[#24103A]">
+                <span>{selectedBias.name} ({localizeCountry(selectedBias.country, lang)})</span>
+                {globalRankMap[selectedBias.id] && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
+                    <Flame className="h-3 w-3 text-pink-600" />
+                    Global #{globalRankMap[selectedBias.id].rank} ({globalRankMap[selectedBias.id].stat.pickCount.toLocaleString(numLocale)})
+                  </span>
+                )}
               </div>
               <div className="text-xs font-semibold text-pink-700">
                 {localizePos(selectedBias.pos, lang)} · {localizeArch(selectedBias.arch, lang)}
@@ -235,7 +262,8 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
             {tr(
               `Belum ada Bias dipilih di ${activeRegionMeta.code}-Group (0/1)`,
               `No Bias selected in ${activeRegionMeta.code}-Group yet (0/1)`,
-              `${activeRegionMeta.groupLabel}에서 아직 최애를 선택하지 않았습니다 (0/1)`
+              `${activeRegionMeta.groupLabel}에서 아직 최애를 선택하지 않았습니다 (0/1)`,
+              `${activeRegionMeta.groupLabel}でまだ推しが選ばれていません (0/1)`
             )}
           </div>
         )
@@ -248,8 +276,8 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
           {selectedBias
-            ? tr('Kunci Bias & Mulai Audisi!', 'Lock Bias & Start Audition!', '최애 확정 & 오디션 시작!')
-            : tr('Pilih 1 Bias', 'Pick 1 Bias', '최애 1명 선택')}
+            ? tr('Kunci Bias & Mulai Audisi!', 'Lock Bias & Start Audition!', '최애 확정 & 오디션 시작!', '推しを確定＆オーディション開始！')
+            : tr('Pilih 1 Bias', 'Pick 1 Bias', '최애 1명 선택', '推しを1名選択')}
         </button>
       }
     >
@@ -261,13 +289,13 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-extrabold text-purple-900 hover:bg-purple-100"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{tr(`Ganti Grup (${activeRegionMeta.code})`, `Switch Group (${activeRegionMeta.code})`, `그룹 변경 (${activeRegionMeta.code})`)}</span>
+          <span>{tr(`Ganti Grup (${activeRegionMeta.code})`, `Switch Group (${activeRegionMeta.code})`, `그룹 변경 (${activeRegionMeta.code})`, `グループ変更 (${activeRegionMeta.code})`)}</span>
         </button>
 
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pink-500" />
           <label htmlFor="bias-search-input" className="sr-only">
-            {tr('Cari peserta', 'Search contestants', '연습생 검색')}
+            {tr('Cari peserta', 'Search contestants', '연습생 검색', '練習生検索')}
           </label>
           <input
             id="bias-search-input"
@@ -277,7 +305,8 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
             placeholder={tr(
               `Cari nama / posisi di ${activeRegionMeta.title}...`,
               `Search name / position in ${activeRegionMeta.title}...`,
-              `${activeRegionMeta.title} 이름 / 포지션 검색...`
+              `${activeRegionMeta.title} 이름 / 포지션 검색...`,
+              `${activeRegionMeta.title} 名前・ポジション検索...`
             )}
             className="w-full rounded-xl border-2 border-pink-200 bg-white py-1.5 pl-9 pr-3 text-sm font-semibold text-[#24103A] placeholder-purple-400 focus:border-pink-500 focus:outline-none"
           />
@@ -288,17 +317,23 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
       <div className="grid max-h-[54dvh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
         {filtered.map((t) => {
           const isSel = t.id === biasId;
+          const gRank = globalRankMap[t.id];
           return (
             <button
               key={t.id}
               type="button"
               onClick={() => onSelectBias(t.id)}
-              className={`flex flex-col items-center rounded-2xl border-2 p-3 text-center transition-transform active:scale-95 ${
+              className={`relative flex flex-col items-center rounded-2xl border-2 p-3 text-center transition-transform active:scale-95 ${
                 isSel
                   ? 'border-pink-500 bg-pink-50 shadow-md ring-2 ring-pink-300'
                   : 'border-purple-100 bg-white hover:border-pink-300 hover:bg-pink-50/40'
               }`}
             >
+              {gRank && gRank.rank <= 11 && (
+                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
+                  🌐 #{gRank.rank}
+                </span>
+              )}
               <CharacterPortrait trainee={t} size="md" showCrown={isSel} />
               <div className="mt-2 flex w-full items-center justify-center gap-1">
                 <span className="truncate text-xs font-extrabold text-[#24103A] sm:text-sm">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, Crown, Flame, MessageCircle, Trophy } from 'lucide-react';
+import { ChevronLeft, Crown, Flame, MessageCircle, Newspaper, Trophy } from 'lucide-react';
 import { GameState, PositionCategory, Trainee } from '../types/game';
 import { buildRankingComments } from '../game/netizen';
 import { useLanguage } from '../i18n';
@@ -48,8 +48,9 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
         episode: state.episode,
         dramaEvents: state.dramaEvents,
         top1Name: trainees[0]?.name,
+        portalTag: state.portalTag,
       }),
-    [bias, biasRank, state.episode, state.dramaEvents, trainees, lang]
+    [bias, biasRank, state.episode, state.dramaEvents, state.portalTag, trainees, lang]
   );
 
   const currentSupIds =
@@ -249,6 +250,27 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
                 {tr(`Lolos ke Episode ${state.episode + 1}`, `Qualified for Episode ${state.episode + 1}`, `${state.episode + 1}화 진출 확정`)}
               </span>
             )}
+          </div>
+        )}
+
+        {/* Latest Breaking Entertainment Portal Headline Card */}
+        {state.headlineLog && state.headlineLog.length > 0 && (
+          <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-amber-300/90 bg-gradient-to-r from-[#24103A] via-[#341552] to-[#24103A] px-4 py-3 text-white shadow-md sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-amber-300">
+                <Newspaper className="h-3.5 w-3.5" />
+                <span>{state.headlineLog[0].outlet} · Ep {state.headlineLog[0].episode}</span>
+                <span className="rounded bg-pink-600 px-1.5 py-0.5 text-[9px] text-white">
+                  {state.headlineLog[0].tag.replace('_', ' ')}
+                </span>
+              </div>
+              <div className="mt-1 text-xs font-extrabold text-white sm:text-sm">
+                {state.headlineLog[0].headline}
+              </div>
+              <div className="mt-0.5 text-[11px] text-pink-100/80">
+                {state.headlineLog[0].subtext}
+              </div>
+            </div>
           </div>
         )}
 

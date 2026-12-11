@@ -94,6 +94,18 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
   const comebackFrom = t.revived && t.eliminatedFromEp ? t.eliminatedFromEp : null;
 
   const mcNarration = useMemo(() => {
+    const nextBelow = trainees[rank];
+    const gapBelow = nextBelow ? Math.max(0, t.points - nextBelow.points) : 0;
+    const gapFormatted = gapBelow.toLocaleString(numLocale);
+    const gapRatio = gapBelow / Math.max(1, t.points);
+
+    const hist = t.history ?? [];
+    const prevKnown = hist.length >= 2 ? hist[hist.length - 2] : t.prevRank;
+    const rankSurge = typeof prevKnown === 'number' ? prevKnown - rank : 0;
+    const rankDrop = typeof prevKnown === 'number' ? rank - prevKnown : 0;
+    const wasClassF = t.oldGrade === 'F' || t.grade === 'F';
+    const isBiasReveal = t.id === biasId;
+
     if (suspense) {
       return {
         title: tr(
@@ -103,7 +115,7 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
           '🎙️ MCケニー · 最終投票集計中...'
         ),
         clues: [
-          tr('Penghitungan Suara Ketat', 'Tight Vote Count', '치열한 집계', '大激戦の集計'),
+          tr('Penghitungan Suara Live', 'Live Vote Tally', '실시간 집계', '生放送集計'),
           debutName,
         ],
         text: tr(
@@ -116,6 +128,54 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
     }
 
     if (rank === 1) {
+      const top2Gap = nextBelow ? Math.max(0, t.points - nextBelow.points) : 0;
+      const top2GapFmt = top2Gap.toLocaleString(numLocale);
+      const top2Ratio = top2Gap / Math.max(1, t.points);
+      const isClose = top2Gap <= 5000 || top2Ratio < 0.03;
+      const isModerate = !isClose && (top2Gap <= 22000 || top2Ratio < 0.14);
+
+      const gapSentence = isClose
+        ? tr(
+            `Selisih suara antara peringkat #1 dan #2 benar-benar setipis benang — hanya terpaut ${top2GapFmt} poin sampai detik terakhir voting ditutup!`,
+            `The vote margin between #1 and #2 is genuinely razor-thin — separated by merely ${top2GapFmt} points right up to the final second!`,
+            `1위와 2위의 표차는 그야말로 종이 한 장 차이, 단 ${top2GapFmt}점 차이의 초박빙 접전이었습니다!`,
+            `1位と2位の票差は文字通り紙一重 — 投票締切直前までわずか${top2GapFmt}票差の大接戦でした！`
+          )
+        : isModerate
+          ? tr(
+              `Persaingan tahta #1 sempat memanas, namun ia berhasil menjaga keunggulan solid sebesar ${top2GapFmt} poin di atas runner-up!`,
+              `The battle for #1 burned fiercely, yet this trainee held a decisive ${top2GapFmt}-point lead over the runner-up!`,
+              `치열한 1위 쟁탈전 속에서 2위를 ${top2GapFmt}점 차로 따돌리며 확실한 우위를 지켜냈습니다!`,
+              `激しい1位争いの中、2位に${top2GapFmt}票差をつけて確かなリードを守り切りました！`
+            )
+          : tr(
+              `Dominasi mutlak yang menggetarkan panggung Kenny TV! Ia melesat jauh tak terkejar dengan selisih telak ${top2GapFmt} poin di atas peringkat kedua!`,
+              `An undisputed landslide shaking the Kenny TV arena! They surged far ahead with a commanding ${top2GapFmt}-point margin over second place!`,
+              `KENNY TV 아레나를 뒤흔든 압도적인 독주! 2위와 무려 ${top2GapFmt}점이라는 엄청난 격차를 벌리며 정상을 장악했습니다!`,
+              `KENNY TVアリーナを揺るがす圧倒的独走！2位に${top2GapFmt}票という大差をつけて頂点を制しました！`
+            );
+
+      const dramaTag = t.revived
+        ? tr(
+            'Dari kursi eliminasi hingga menaklukkan puncak piramida—sebuah kisah kebangkitan paling gila sepanjang musim!',
+            'From the brink of elimination to conquering the pyramid peak—the wildest comeback story of the season!',
+            '탈락의 문턱에서 피라미드 정점까지 정복한 시즌 최고의 기적 같은 대서사시!',
+            '脱落の淵からピラミッドの頂点まで駆け上がった、今シーズン最も劇的な逆転劇！'
+          )
+        : wasClassF
+          ? tr(
+              'Berawal dari Kelas F yang sempat diragukan mentor, kini ia berdiri paling atas membungkam semua keraguan!',
+              'Starting in Class F doubted by the mentors, now standing at the very top silencing every critic!',
+              '멘토들의 의심 속에 F클래스로 시작했지만, 이제는 모든 의문을 잠재우고 가장 높은 곳에 섭니다!',
+              'メンターに疑問視されたFクラスから始まり、今やすべての批判を黙らせ頂点に立ちます！'
+            )
+          : tr(
+              'Sepanjang 7 episode penuh air mata dan sorotan tajam kamera, pesonanya selalu menjadi pusat gravitasi panggung!',
+              'Across 7 grueling episodes of tears and unforgiving spotlights, their aura remained the stage’s center of gravity!',
+              '눈물과 치열한 경쟁으로 가득했던 7화 내내, 무대의 중심을 지켜낸 절대적 에이스입니다!',
+              '涙とスポットライトに満ちた全7話を通して、常にステージの中心を輝かせ続けた絶対的エースです！'
+            );
+
       return {
         title: tr(
           '👑 MC KENNY · PENENTUAN THE NATIONAL CENTER (#1)',
@@ -124,21 +184,53 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
           '👑 MCケニー · 栄光の第1位センター発表'
         ),
         clues: [
-          tr('Puncak Piramida', 'Pyramid Peak', '피라미드 정점', 'ピラミッド頂点'),
+          isClose
+            ? tr(`Selisih Tipis: ${top2GapFmt}`, `Razor Gap: ${top2GapFmt}`, `초박빙 ${top2GapFmt}점차`, `僅差 ${top2GapFmt}票差`)
+            : tr(`Unggul ${top2GapFmt} Poin`, `Lead: +${top2GapFmt} Pts`, `격차 +${top2GapFmt}점`, `リード +${top2GapFmt}票`),
           `${t.cat}-Group`,
           localizePos(t.pos, lang),
-          tr('Wajah Utama Debut', 'Face of Debut', '데뷔 그룹의 얼굴', 'デビューの顔'),
+          wasClassF
+            ? tr('Keajaiban Kelas F', 'Class F Miracle', 'F클래스의 기적', 'Fクラスの奇跡')
+            : tr('Wajah Utama Debut', 'Face of Debut', '데뷔 그룹의 얼굴', 'デビューの顔'),
         ],
         text: tr(
-          `National Producer di seluruh dunia... saat yang kita nantikan akhirnya tiba! Inilah tahta nomor 1 di puncak piramida debut ${debutName}! Selisih suara antara peringkat satu dan dua sangatlah tipis. Trainee ini telah memimpin dengan pesona luar biasa dan dedikasi penuh sejak awal. Siapakah yang berhak menyandang gelar THE NATIONAL CENTER?!`,
-          `National Producers worldwide... the crowning moment has arrived! Seat #1 at the pinnacle of the debut pyramid for ${debutName}! The vote margin between first and second place was razor-thin. This trainee led with unmatched charisma and dedication from day one. Who will be crowned THE NATIONAL CENTER?!`,
-          `전 세계 국민 프로듀서 여러분... 드디어 기다리던 피라미드의 가장 높은 자리, 영광의 1위 센터 발표 순간입니다! 1위와 2위 후보 간의 표차는 그 어느 때보다 치열했습니다. 데뷔 그룹의 얼굴이 될 최고의 센터는 누구일까요?!`,
-          `世界中の国民プロデューサーの皆様…ついにピラミッドの頂点、栄光の第1位センター発表の瞬間です！1位と2位の票差は極めて僅差の激戦でした。${debutName}の顔となる国民的センターは誰なのか？！`
+          `National Producer di seluruh dunia... saat yang kita nantikan akhirnya tiba! Inilah tahta nomor 1 di puncak piramida debut ${debutName}! ${gapSentence} ${dramaTag} Siapakah THE NATIONAL CENTER?!`,
+          `National Producers worldwide... the crowning moment has arrived! Seat #1 at the pinnacle of ${debutName}! ${gapSentence} ${dramaTag} Who is THE NATIONAL CENTER?!`,
+          `전 세계 국민 프로듀서 여러분... 드디어 ${debutName} 피라미드의 가장 높은 자리, 영광의 1위 발표입니다! ${gapSentence} ${dramaTag} 최고의 센터는 누구일까요?!`,
+          `世界中の国民プロデューサーの皆様…ついに${debutName}ピラミッドの頂点、栄光の第1位発表です！${gapSentence} ${dramaTag} 国民的センターは誰なのか？！`
         ),
       };
     }
 
     if (rank <= 3) {
+      const rank23Drama = t.revived
+        ? tr(
+            `Setelah sempat tereliminasi di Episode ${t.eliminatedFromEp ?? 5}, kebangkitannya lewat Special Comeback mengantarnya langsung menembus barisan elite Top 3!`,
+            `After facing elimination in Episode ${t.eliminatedFromEp ?? 5}, their Special Comeback surge launched them straight into the elite Top 3!`,
+            `지난 ${t.eliminatedFromEp ?? 5}화 탈락의 아픔을 딛고 스페셜 컴백으로 부활해 단숨에 최상위 Top 3까지 치고 올라왔습니다!`,
+            `第${t.eliminatedFromEp ?? 5}話で一度は脱落しながらも、スペシャルカムバックで見事復活し一気にTop 3へ駆け上がりました！`
+          )
+        : rankSurge >= 4
+          ? tr(
+              `Kejutan besar malam ini! Melesat naik ${rankSurge} peringkat dari evaluasi sebelumnya setelah penampilan klimaksnya viral di forum komunitas!`,
+              `Massive upset tonight! Surging up ${rankSurge} spots since the last evaluation after a viral performance clip broke the forums!`,
+              `오늘 밤 최대 이변! 지난 평가 이후 커뮤니티를 뒤흔든 레전드 무대에 힘입어 무려 ${rankSurge}계단 수직 상승했습니다!`,
+              `今夜最大のサプライズ！前回の評価からコミュニティを震撼させた神パフォーマンスで一気に${rankSurge}ランク急上昇しました！`
+            )
+          : gapBelow > 18000
+            ? tr(
+                `Unggul telak ${gapFormatted} poin di atas peringkat #${rank + 1}, trainee ${t.cat}-Group ini membuktikan aura bintangnya tak tergoyahkan oleh rumor apa pun.`,
+                `Commanding a ${gapFormatted}-point lead over #${rank + 1}, this ${t.cat}-Group star proved their spotlight is untouchable by any rumor.`,
+                `#${rank + 1}위와 ${gapFormatted}점이라는 큰 격차를 벌리며, 온갖 루머 속에서도 흔들리지 않는 에이스의 저력을 입증했습니다.`,
+                `第${rank + 1}位に${gapFormatted}票の大差をつけ、あらゆる噂を跳ね除けて不動のスター性を証明しました。`
+              )
+            : tr(
+                `Bersaing ketat hingga terpaut hanya ${gapFormatted} poin dari kursi di bawahnya, dukungan fanatik National Producer mengamankannya di barisan depan!`,
+                `Locked in a fierce race separated by just ${gapFormatted} points from the rank below, passionate fans locked them into the front row!`,
+                `바로 아래 순위와 단 ${gapFormatted}점 차이의 치열한 접전 끝에, 국민 프로듀서들의 뜨거운 응원으로 프론트 라인을 지켜냈습니다!`,
+                `下位とはわずか${gapFormatted}票差という熾烈な争いの末、熱い応援を受けてフロントラインの座を勝ち取りました！`
+              );
+
       return {
         title: tr(
           `✨ MC KENNY · PENGUMUMAN BARISAN DEPAN (#${rank})`,
@@ -150,18 +242,41 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
           `${t.cat}-Group`,
           localizeCountry(t.country, lang),
           localizePos(t.pos, lang),
-          tr('Kandidat Kuat Center', 'Strong Center Contender', '강력한 센터 후보', '強力なセンター候補'),
+          rankSurge >= 4
+            ? tr(`Melesat +${rankSurge} Peringkat`, `Surged +${rankSurge} Ranks`, `+${rankSurge}계단 급상승`, `+${rankSurge}位急上昇`)
+            : tr('Kandidat Kuat Center', 'Strong Center Contender', '강력한 센터 후보', '強力なセンター候補'),
         ],
         text: tr(
-          `Kita berada di barisan teratas piramida debut! Peringkat #${rank}! Trainee dari ${t.cat}-Group (${localizeCountry(t.country, lang)}) ini selalu menjadi magnet panggung di setiap evaluasi. Dengan keunggulan di posisi ${localizePos(t.pos, lang)}, ia berhasil mengantongi dukungan masif dari National Producer!`,
-          `We are at the absolute peak tier of the debut pyramid! Rank #${rank}! Hailing from ${t.cat}-Group (${localizeCountry(t.country, lang)}), this trainee has been a stage magnet across every evaluation. Excelling in their role as ${localizePos(t.pos, lang)}, they secured massive support!`,
-          `피라미드의 최상단 라인! #${rank}위의 주인공입니다! ${t.cat}-그룹(${localizeCountry(t.country, lang)}) 출신으로, 뛰어난 ${localizePos(t.pos, lang)} 실력으로 무대를 압도하며 국민 프로듀서들의 열광적인 투표를 이끌어냈습니다!`,
-          `ピラミッド最上位ライン！第${rank}位の主人公です！${t.cat}-Group (${localizeCountry(t.country, lang)})出身、卓越した${localizePos(t.pos, lang)}力でステージを圧倒し、国民プロデューサーから絶大な支持を集めました！`
+          `Kita memasuki barisan elite piramida debut—peringkat #${rank}! ${rank23Drama}`,
+          `Entering the elite front row of the debut pyramid—Rank #${rank}! ${rank23Drama}`,
+          `피라미드 최상단 프론트 라인—영광의 #${rank}위입니다! ${rank23Drama}`,
+          `ピラミッド最上位のフロントライン——第${rank}位の発表です！${rank23Drama}`
         ),
       };
     }
 
     if (rank <= 5) {
+      const top5Drama = wasClassF
+        ? tr(
+            `Siapa sangka trainee yang dulu menangis di ruang latihan Kelas F karena koreografi dasar kini menembus 5 besar? Semua usaha subuhnya terbayar lunas malam ini!`,
+            `Who would have guessed a trainee once crying over basic steps in Class F would break into the Top 5? Every 3 AM rehearsal paid off tonight!`,
+            `F클래스에서 기본 안무로 눈물짓던 연습생이 Top 5에 진입할 줄 누가 알았을까요? 새벽까지 흘린 땀방울이 오늘 밤 기적을 만들었습니다!`,
+            `かつてFクラスで基礎練習に涙していた練習生がTop 5入りを果たすとは誰が想像したでしょう！深夜までの努力が今夜報われました！`
+          )
+        : rankDrop >= 3
+          ? tr(
+              `Sempat diterpa badai kritik dan merosot ${rankDrop} peringkat di pekan lalu, ia membungkam keraguan netizen lewat penampilan live tanpa celah malam ini!`,
+              `After enduring harsh criticism and dropping ${rankDrop} ranks last week, they silenced skeptics with a flawless live stage tonight!`,
+              `지난주 악성 댓글과 함께 순위가 ${rankDrop}계단 하락하는 위기를 겪었지만, 오늘 밤 완벽한 라이브로 모든 우려를 씻어냈습니다!`,
+              `先週の批判と${rankDrop}ランクダウンの危機を乗り越え、今夜完璧な生ステージで懐疑的な声をすべて払拭しました！`
+            )
+          : tr(
+              `Meski sempat bersitegang di ruang latihan saat memperebutkan part klimaks, ia membuktikan profesionalisme dan mengunci kursi emas Top 5!`,
+              `Even after tense rehearsal clashes over the climax part, they proved pure professionalism and locked down a golden Top 5 seat!`,
+              `연습실에서 하이라이트 파트를 두고 팽팽한 긴장감이 감돌기도 했지만, 프로다운 실력으로 당당히 Top 5 골든 시트를 차지했습니다!`,
+              `練習室でクライマックスパートを巡り緊張が走る場面もありましたが、プロ意識を見せて堂々とTop 5の栄光を掴みました！`
+            );
+
       return {
         title: tr(
           `🌟 MC KENNY · PENGUMUMAN TOP 5 BESAR (#${rank})`,
@@ -173,18 +288,62 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
           `${t.cat}-Group`,
           localizeCountry(t.country, lang),
           localizePos(t.pos, lang),
-          tr('Konsistensi Panggung', 'Stage Consistency', '무대 안정성', '安定したステージ力'),
+          wasClassF
+            ? tr('Underdog Kelas F', 'Class F Underdog', 'F클래스 반란', 'Fクラスの下剋上')
+            : tr('Konsistensi Panggung', 'Stage Consistency', '무대 안정성', '安定したステージ力'),
         ],
         text: tr(
-          `Peringkat #${rank}! Dari evaluasi ke evaluasi, trainee ini membuktikan bahwa dedikasi tak pernah mengkhianati hasil. Dengan performa vokal dan tarian yang semakin matang, ia sukses mengunci kursi emas Top 5 debut!`,
-          `Rank #${rank}! Across every evaluation, this trainee demonstrated that relentless dedication yields triumph. With increasingly polished stage presence, they locked down a golden Top 5 debut seat tonight!`,
-          `데뷔 확정 #${rank}위 발표입니다! 매 라운드마다 눈부신 성장과 흔들림 없는 실력으로 국민 프로듀서의 신뢰를 쟁취하며 당당히 Top 5 골든 시트를 차지했습니다!`,
-          `デビュー確定、第${rank}位の発表です！毎回の評価で目覚ましい成長と安定した実力を見せ、国民プロデューサーの信頼を掴んでTop 5の栄光を手にしました！`
+          `Peringkat #${rank}! ${top5Drama} Selamat atas kursi Top 5 di ${debutName}!`,
+          `Rank #${rank}! ${top5Drama} Welcome to the Top 5 of ${debutName}!`,
+          `데뷔 확정 #${rank}위! ${top5Drama} ${debutName}의 Top 5 합류를 축하합니다!`,
+          `デビュー確定、第${rank}位！${top5Drama} ${debutName}のTop 5入り、おめでとうございます！`
         ),
       };
     }
 
     if (rank <= 10) {
+      const dramaScenario = t.revived
+        ? tr(
+            `Peringkat #${rank}! Inilah keajaiban sejati siaran Kenny TV! Sempat tersingkir di Episode ${t.eliminatedFromEp ?? 5} dan berkemas meninggalkan asrama, ia bangkit dari abu lewat Special Comeback dan merebut tiket debut!`,
+            `Rank #${rank}! A true Kenny TV miracle! Previously eliminated in Episode ${t.eliminatedFromEp ?? 5} and packing their bags, they rose through Special Comeback to claim a debut spot!`,
+            `데뷔 #${rank}위! KENNY TV 역사에 남을 기적입니다! ${t.eliminatedFromEp ?? 5}화에서 탈락해 짐을 쌌던 연습생이 스페셜 컴백으로 돌아와 끝내 데뷔의 꿈을 이뤘습니다!`,
+            `デビュー第${rank}位！KENNY TV史上屈指の奇跡！第${t.eliminatedFromEp ?? 5}話で一度は脱落して荷物をまとめた練習生が、スペシャルカムバックを経てついにデビューを勝ち取りました！`
+          )
+        : wasClassF
+          ? tr(
+              `Kursi debut peringkat #${rank}! Berangkat dari Kelas F yang sering terpotong screen time-nya, ketulusan dan kerja kerasnya mencuri hati pemirsa hingga menyalip banyak unggulan!`,
+              `Debut seat #${rank}! Rising from Class F with barely any early screen time, their grit and sincerity stole viewers’ hearts and overtook top favorites!`,
+              `데뷔 확정 #${rank}위! 방송 분량조차 적었던 F클래스 출신이지만, 진심 어린 열정과 노력으로 수많은 우승 후보들을 제치고 당당히 데뷔조에 입성했습니다!`,
+              `デビュー確定、第${rank}位！当初はFクラスで放送分量も少なかったものの、ひたむきな努力で視聴者の心を掴み、有力候補を追い抜いてデビューを掴みました！`
+            )
+          : rankSurge >= 5
+            ? tr(
+                `Kuda hitam paling mengejutkan di kursi #${rank}! Sebelumnya berada di luar zona aman, satu momen ending fairy dan dukungan fanbase global melambungkannya naik ${rankSurge} peringkat sekaligus!`,
+                `The ultimate dark horse takes #${rank}! Previously outside the safe zone, one unforgettable ending fairy and global fan rally rocketed them up ${rankSurge} places!`,
+                `가장 극적인 다크호스 #${rank}위! 탈락 위기권에서 단 한 번의 레전드 엔딩 요정과 글로벌 팬덤의 화력으로 무려 ${rankSurge}계단을 뛰어올랐습니다!`,
+                `最大のダークホースが第${rank}位に！圏外ギリギリから伝説のエンディング妖精とグローバルファンの応援で一気に${rankSurge}ランク急上昇しました！`
+              )
+            : isBiasReveal
+              ? tr(
+                  `Peringkat #${rank}! Ruang tunggu mendadak gempar—sorotan kamera langsung mengarah ke sosok yang sejak audisi awal mencuri perhatian National Producer lewat pesona khasnya!`,
+                  `Rank #${rank}! The green room erupts—cameras snap toward the trainee who captured the National Producer’s eye with undeniable charisma from day one!`,
+                  `데뷔 #${rank}위! 대기실이 술렁입니다! 1화 오디션부터 독보적인 매력으로 국민 프로듀서의 시선을 사로잡았던 바로 그 연습생입니다!`,
+                  `デビュー第${rank}位！控室がどよめきます！第1話のオーディションから唯一無二の魅力で国民プロデューサーの視線を奪い続けた練習生です！`
+                )
+              : (rank + season) % 2 === 0
+                ? tr(
+                    `Mengumumkan peringkat #${rank}! Di balik senyumnya di panggung, ia pernah nyaris menyerah saat latihan subuh dan mengalami cedera ringan. Namun malam ini, ${localizeCountry(t.country, lang)} boleh berbangga!`,
+                    `Announcing Rank #${rank}! Behind that bright stage smile, they nearly broke down during 3 AM drills and battled a minor injury. Tonight, ${localizeCountry(t.country, lang)} stands proud!`,
+                    `#${rank}위 발표입니다! 화려한 미소 뒤에는 새벽 연습실의 눈물과 작은 부상을 이겨낸 투혼이 있었습니다. 오늘 밤 ${localizeCountry(t.country, lang)}의 자랑이 탄생합니다!`,
+                    `第${rank}位の発表です！華やかな笑顔の裏には、深夜練習の涙や小さな怪我を乗り越えた闘志がありました。今夜、${localizeCountry(t.country, lang)}の誇りが誕生します！`
+                  )
+                : tr(
+                    `Kursi debut #${rank} resmi terkunci! Meski sempat terseret rumor komunitas dan tekanan evaluasi bertubi-tubi, trainee ${t.cat}-Group ini menjawab semuanya lewat kualitas vokal & panggung di siaran langsung Kenny TV!`,
+                    `Debut seat #${rank} is locked! Despite battling forum rumors and relentless pressure, this ${t.cat}-Group talent answered every doubter live on Kenny TV!`,
+                    `데뷔석 #${rank}위 확정! 커뮤니티 루머와 혹독한 평가 속에서도 오직 무대 실력으로 모든 의심을 꺾고 KENNY TV 생방송에서 꿈을 증명해냈습니다!`,
+                    `デビュー席第${rank}位確定！ネットの噂や過酷な評価のプレッシャーをすべて跳ね除け、KENNY TVの生放送で圧巻のパフォーマンスを証明しました！`
+                  );
+
       return {
         title: tr(
           `🎙️ MC KENNY · PENGUMUMAN KURSI DEBUT #${rank}`,
@@ -198,23 +357,49 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
           localizePos(t.pos, lang),
           t.revived
             ? tr('Pahlawan Comeback', 'Comeback Hero', '부활의 영웅', '復活のヒロイン')
-            : tr('Pesona Luar Biasa', 'Vibrant Energy', '독보적 매력', '圧倒的エネルギー'),
+            : wasClassF
+              ? tr('Keajaiban Kelas F', 'Class F Miracle', 'F클래스 기적', 'Fクラスの奇跡')
+              : rankSurge >= 5
+                ? tr(`Lonjakan +${rankSurge} Peringkat`, `Jump +${rankSurge} Ranks`, `+${rankSurge}계단 급상승`, `+${rankSurge}位急上昇`)
+                : tr('Bertahan di Badai Rumor', 'Storm Survivor', '루머 돌파', '逆境突破'),
         ],
-        text: t.revived
-          ? tr(
-              `Peringkat #${rank}! Trainee ini sempat merasakan getirnya eliminasi, namun bangkit kembali lewat panggung Special Comeback dan membuktikan kualitasnya di hadapan jutaan pemirsa siaran langsung Kenny TV!`,
-              `Rank #${rank}! This trainee once tasted bitter elimination, but roared back through the Special Comeback stage to prove their undeniable caliber live on Kenny TV!`,
-              `데뷔 #${rank}위! 한때 탈락의 아픔을 겪었지만, 스페셜 컴백 무대를 통해 당당히 부활하여 오늘 밤 KENNY TV 생방송에서 기적을 증명해냈습니다!`,
-              `デビュー第${rank}位！一度は脱落の苦杯を味わいながらも、スペシャルカムバックで見事に復活し、今夜KENNY TVの生放送で奇跡を証明した練習生です！`
-            )
-          : tr(
-              `Mengumumkan kursi debut peringkat #${rank}! Trainee berbakat asal ${localizeCountry(t.country, lang)} dari ${t.cat}-Group yang memiliki karisma panggung unik. Latihan keras tanpa henti membawanya mewujudkan mimpi debut malam ini!`,
-              `Announcing debut seat #${rank}! A gifted performer from ${localizeCountry(t.country, lang)} in ${t.cat}-Group with unique magnetism. Countless hours in the practice studio have brought them to this glorious debut moment tonight!`,
-              `데뷔 확정 #${rank}위입니다! ${t.cat}-그룹(${localizeCountry(t.country, lang)}) 출신으로 독보적인 무대 매력을 지닌 연습생입니다. 끊임없는 연습과 열정으로 오늘 밤 마침내 데뷔의 꿈을 이룹니다!`,
-              `デビュー確定、第${rank}位の発表です！${t.cat}-Group (${localizeCountry(t.country, lang)})出身、独自の輝きを放つ実力者。惜しみない努力が、今夜ついにデビューという最高の結実を迎えました！`
-            ),
+        text: dramaScenario,
       };
     }
+
+    const cand12 = trainees[11];
+    const gap11 = cand12 ? Math.max(0, t.points - cand12.points) : 0;
+    const gap11Fmt = gap11.toLocaleString(numLocale);
+    const hasRevivedCand = candidates.some((c) => c.revived);
+    const hasClassFCand = candidates.some((c) => c.oldGrade === 'F' || c.grade === 'F');
+    const finalSeatExtra =
+      gap11 <= 4000
+        ? tr(
+            `Selisih dengan peringkat #12 bahkan tidak sampai ${Math.max(500, gap11 + 100).toLocaleString(numLocale)} poin—satu vote terakhir milik penonton bisa membalikkan segalanya!`,
+            `The gap to #12 isn’t even ${Math.max(500, gap11 + 100).toLocaleString(numLocale)} points—a single final-minute vote could flip everything!`,
+            `12위와의 표차가 단 ${gap11Fmt}점 안팎! 팬들의 마지막 한 표가 운명을 뒤집는 극적인 상황입니다!`,
+            `12位との差はわずか${gap11Fmt}票前後！最後の一票が運命をひっくり返す緊迫の瞬間です！`
+          )
+        : hasRevivedCand
+          ? tr(
+              'Bahkan ada alumni Special Comeback di antara 5 kandidat ini—akankah keajaiban kedua terjadi, atau mimpi berakhir di ambang pintu debut?',
+              'Even a Special Comeback survivor stands among these 5 finalists—will lightning strike twice, or end right at debut’s doorstep?',
+              '심지어 5명의 후보 중에는 스페셜 컴백 생존자도 포함되어 있습니다! 두 번째 기적이 일어날까요?',
+              '5名の候補の中にはスペシャルカムバック復活組もいます！二度目の奇跡は起きるのでしょうか？'
+            )
+          : hasClassFCand
+            ? tr(
+                'Air mata mulai jatuh di panggung—beberapa dari mereka berjuang dari Kelas F demi satu tiket terakhir ini!',
+                'Tears are already falling on stage—several fought all the way from Class F for this one final ticket!',
+                '무대 위에는 이미 눈물이 흐르고 있습니다. F클래스부터 버텨온 간절한 꿈이 이 마지막 한 자리에 걸려 있습니다!',
+                'ステージ上ではすでに涙が流れています。Fクラスから這い上がってきた切実な夢が最後の1席に懸かっています！'
+              )
+            : tr(
+                'Para finalis saling menggenggam tangan gemetar menunggu satu nama yang akan melengkapi formasi XI!',
+                'Finalists grip each other’s trembling hands waiting for the one name that completes the XI lineup!',
+                '떨리는 손을 맞잡은 5명의 후보들! 마침내 XI의 마지막 퍼즐을 완성할 단 한 명의 이름이 불립니다!',
+                '震える手を握り合う5名の候補たち！ついにXIの最後のピースを埋める名前が呼ばれます！'
+              );
 
     return {
       title: tr(
@@ -224,18 +409,20 @@ export const DebutReveal: React.FC<DebutRevealProps> = ({ trainees, biasId, debu
         '🔥 MCケニー · 奇跡のラスト11位チケット'
       ),
       clues: [
-        tr('5 Nama di Layar', '5 Trainees on Screen', '화면 속 5명의 후보', 'モニターに映る5名の候補'),
-        tr('Hanya Selisih Tipis', 'Razor-thin Vote Gap', '초박빙 표차', '超僅差の争い'),
-        tr('Satu Tiket Terakhir', 'Final Golden Ticket', '마지막 데뷔 티켓', '最後のデビュー枠'),
+        tr('5 Kandidat di Layar', '5 Finalists on Screen', '화면 속 5명의 후보', 'モニターに映る5名'),
+        gap11 <= 4000
+          ? tr(`Selisih Tipis: ${gap11Fmt}`, `Razor Gap: ${gap11Fmt}`, `초박빙 ${gap11Fmt}점차`, `僅差 ${gap11Fmt}票差`)
+          : tr(`Selisih ${gap11Fmt} Poin`, `Margin: ${gap11Fmt} Pts`, `${gap11Fmt}점 차이`, `${gap11Fmt}票差`),
+        tr('Tiket Debut Terakhir', 'Final Debut Ticket', '마지막 데뷔 티켓', '最後のデビュー枠'),
       ],
       text: tr(
-        `Inilah momen paling mendebarkan dalam sejarah siaran survival Kenny TV! Kursi ke-11... tiket debut terakhir! 10 kursi telah terisi dan kini 5 kandidat tersisa berdiri menahan napas di hadapan jutaan pemirsa. Hanya selisih tipis vote yang menentukan siapa yang akan dipanggil untuk melengkapi formasi debut ${debutName}!`,
-        `This is the most heart-stopping moment in Kenny TV survival history! The 11th and final debut ticket! With 10 seats already claimed, 5 remaining candidates stand holding their breath. A microscopic vote margin decides who will complete the ${debutName} lineup!`,
-        `KENNY TV 서바이벌 역사상 가장 숨 막히는 순간! 마지막 11번째 데뷔 티켓입니다! 10석이 모두 채워진 지금, 화면 속 5명의 후보가 숨을 죽이고 있습니다. 기적처럼 마지막으로 ${debutName}에 합류할 주인공은 누구일까요?!`,
-        `KENNY TVサバイバル史上、最も息をのむ瞬間！最後の11枚目のデビューチケット発表です！10席が埋まり、モニターに映る5名の候補が息を呑んで待っています。奇跡のラスト1人として${debutName}に加わるのは誰なのか？！`
+        `Inilah momen paling mendebarkan dalam sejarah siaran survival Kenny TV! Kursi ke-11... tiket debut terakhir untuk melengkapi ${debutName}! ${finalSeatExtra} Siapakah yang akan dipanggil?!`,
+        `This is the most heart-stopping moment in Kenny TV history! The 11th and final debut ticket to complete ${debutName}! ${finalSeatExtra} Whose name will be called?!`,
+        `KENNY TV 서바이벌 역사상 가장 숨 막히는 순간! ${debutName}을 완성할 마지막 11번째 티켓! ${finalSeatExtra} 과연 누가 불릴까요?!`,
+        `KENNY TVサバイバル史上、最も息をのむ瞬間！${debutName}を完成させる最後の11枚目のチケット！${finalSeatExtra} 呼ばれるのは誰なのか？！`
       ),
     };
-  }, [rank, t, suspense, lang, debutName]);
+  }, [rank, t, trainees, biasId, season, suspense, lang, numLocale, debutName, candidates]);
 
   const [typedMcText, mcTalking] = useTypewriter(mcNarration.text);
 

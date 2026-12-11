@@ -15,6 +15,7 @@ export interface FullBodyUniformCard {
   rarity: Rarity;
   image: string;
   quote: string;
+  category?: 'UNIFORM' | 'DEBUT_NIGHT' | 'GROUP' | 'SPECIAL';
 }
 
 export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
@@ -28,6 +29,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'SR',
     image: '/assets/images/np_xi_fullbody_k01_1796822709871.jpg',
     quote: 'Dari ruang latihan K-Group hingga puncak panggung global, setiap langkah adalah bukti kerja keras.',
+    category: 'UNIFORM',
   },
   {
     id: 'FB_J01',
@@ -39,6 +41,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'SR',
     image: '/assets/images/np_xi_fullbody_j01_1796822711255.jpg',
     quote: 'Pengalaman bukan alasan berhenti bermimpi—mari bersinar bersama di National Producer : XI!',
+    category: 'UNIFORM',
   },
   {
     id: 'FB_G01',
@@ -50,6 +53,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'UR',
     image: '/assets/images/np_xi_fullbody_g01_1796822711771.jpg',
     quote: 'Membawa semangat Nusantara dan seluruh dunia ke panggung debut XI!',
+    category: 'UNIFORM',
   },
   {
     id: 'FB_PICKXI',
@@ -61,6 +65,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'UR',
     image: '/assets/images/np_xi_fullbody_pickxi_1796822712459.jpg',
     quote: 'Lagu tema PICK THE XI menyatukan 96 mimpi dalam satu irama panggung.',
+    category: 'UNIFORM',
   },
   {
     id: 'FB_DEBUT',
@@ -72,6 +77,7 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'UR',
     image: '/assets/images/np_xi_fullbody_debut_1796822712594.jpg',
     quote: 'Sebelas bintang terpilih, satu sejarah baru di malam penobatan The Final XI.',
+    category: 'UNIFORM',
   },
   {
     id: 'FB_EXEC',
@@ -83,7 +89,348 @@ export const FULL_BODY_UNIFORM_CARDS: FullBodyUniformCard[] = [
     rarity: 'UR',
     image: '/assets/images/np_xi_fullbody_exec_1796822715280.jpg',
     quote: 'Edisi kolektor eksklusif National Producer : XI dengan bordir emas resmi.',
+    category: 'UNIFORM',
   },
+];
+
+export const DEBUT_NIGHT_PHOTOCARDS: FullBodyUniformCard[] = [
+  {
+    id: 'DN_CROWN_K03',
+    traineeId: 'K03',
+    name: 'Park Ji-woo',
+    serial: 'NPXI-DN-001',
+    edition: 'Debut Night · Crown Ignition',
+    uniformName: 'Royal Purple Velvet & Gold Epaulettes · Main Dancer Stage',
+    rarity: 'UR',
+    image: '/src/assets/images/debut_crown_jiwoo_1797000226821.jpg',
+    quote: 'Setiap ketukan kaki di panggung Crown Ignition membuktikan siapa yang pantas memegang mahkota.',
+    category: 'DEBUT_NIGHT',
+  },
+  {
+    id: 'DN_CROWN_J02',
+    traineeId: 'J02',
+    name: 'Kuroda Rin',
+    serial: 'NPXI-DN-002',
+    edition: 'Debut Night · Crown Ignition',
+    uniformName: 'Plum & Black Leather Studded Stage · Ending Fairy',
+    rarity: 'UR',
+    image: '/src/assets/images/debut_crown_rin_1797000227720.jpg',
+    quote: 'Sorotan lampu emas dan kilatan kembang api malam debut—momen ending fairy yang tak terlupakan.',
+    category: 'DEBUT_NIGHT',
+  },
+  {
+    id: 'DN_STAR_K04',
+    traineeId: 'K04',
+    name: 'Choi Yoo-na',
+    serial: 'NPXI-DN-003',
+    edition: 'Debut Night · Starlight Symphony',
+    uniformName: 'Pearl Chiffon & Silver Star Dress · High-Note Solo',
+    rarity: 'SSR',
+    image: '/src/assets/images/debut_starlight_yoona_1797000228927.jpg',
+    quote: 'Rasa gugup berubah menjadi suara terindah di tengah lautan cahaya bintang National Producer.',
+    category: 'DEBUT_NIGHT',
+  },
+  {
+    id: 'DN_STAR_G02',
+    traineeId: 'G02',
+    name: 'Praewa Sirin',
+    serial: 'NPXI-DN-004',
+    edition: 'Debut Night · Starlight Symphony',
+    uniformName: 'Celestial Ivory Satin & Pearl Chain · Spotlight Stage',
+    rarity: 'SSR',
+    image: '/src/assets/images/debut_starlight_praewa_1797000230142.jpg',
+    quote: 'Dari Bangkok ke panggung final Kenny TV—sinar Starlight Symphony milik kita bersama.',
+    category: 'DEBUT_NIGHT',
+  },
+  {
+    id: 'DN_MOON_J04',
+    traineeId: 'J04',
+    name: 'Hanazono Yuzu',
+    serial: 'NPXI-DN-005',
+    edition: 'Debut Night · Moonlit Promise',
+    uniformName: 'Lilac & Champagne Gold Blazer · Crescent Center',
+    rarity: 'UR',
+    image: '/src/assets/images/debut_moonlit_yuzu_1797000228471.jpg',
+    quote: 'Di bawah bulan sabit Moonlit Promise, aku berjanji akan selalu membalas dukungan 1-Pick kalian.',
+    category: 'DEBUT_NIGHT',
+  },
+  {
+    id: 'DN_MOON_G09',
+    traineeId: 'G09',
+    name: 'Ci Gre',
+    serial: 'NPXI-DN-006',
+    edition: 'Debut Night · Moonlit Promise',
+    uniformName: 'Lavender & Gold Satin Gala · Final Debut Waltz',
+    rarity: 'UR',
+    image: '/src/assets/images/debut_moonlit_cigre_1797000228815.jpg',
+    quote: 'Konfeti emas turun di malam debut—terima kasih sudah berjalan bersama hingga titik ini!',
+    category: 'DEBUT_NIGHT',
+  },
+];
+
+export const GROUP_PHOTOCARDS: FullBodyUniformCard[] = [
+  {
+    id: 'GRP_K',
+    traineeId: 'K_GROUP',
+    name: 'K-Group All Members I',
+    serial: 'NPXI-GRP-K',
+    edition: 'Foto Grup Resmi · Korea (Unit I)',
+    uniformName: 'Royal Navy & Silver Blazer · K-Group Lineup I',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_k_1797000848937.jpg',
+    quote: 'Harmoni vokal dan ketajaman koreografi perwakilan awal K-Group dalam bingkai resmi pertama.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_K2',
+    traineeId: 'K_GROUP_2',
+    name: 'K-Group All Members II',
+    serial: 'NPXI-GRP-K2',
+    edition: 'Foto Grup Resmi · Korea (Unit II)',
+    uniformName: 'Royal Navy & Silver Blazer · K-Group Lineup II',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_k2_1797001125327.jpg',
+    quote: 'Sepuluh trainee berbakat K-Group Unit II tampil memukau dengan pesona dan energi kompak.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_K3',
+    traineeId: 'K_GROUP_3',
+    name: 'K-Group All Members III',
+    serial: 'NPXI-GRP-K3',
+    edition: 'Foto Grup Resmi · Korea (Unit III)',
+    uniformName: 'Royal Navy & Silver Blazer · K-Group Lineup III',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_k3_1797001128387.jpg',
+    quote: 'Melengkapi seluruh 32 member K-Group—dua belas bintang penuh tekad siap menaklukkan panggung!',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_J',
+    traineeId: 'J_GROUP',
+    name: 'J-Group All Members I',
+    serial: 'NPXI-GRP-J',
+    edition: 'Foto Grup Resmi · Jepang (Unit I)',
+    uniformName: 'Burgundy & Rose Piping Blazer · J-Group Lineup I',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_j_1797000847255.jpg',
+    quote: 'Pesona panggung ikonik dan kekompakan ceria J-Group Unit I bersatu menyapa National Producer.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_J2',
+    traineeId: 'J_GROUP_2',
+    name: 'J-Group All Members II',
+    serial: 'NPXI-GRP-J2',
+    edition: 'Foto Grup Resmi · Jepang (Unit II)',
+    uniformName: 'Burgundy & Rose Piping Blazer · J-Group Lineup II',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_j2_1797001130931.jpg',
+    quote: 'Sepuluh wajah penuh semangat dari J-Group Unit II siap mencuri sorotan panggung global.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_J3',
+    traineeId: 'J_GROUP_3',
+    name: 'J-Group All Members III',
+    serial: 'NPXI-GRP-J3',
+    edition: 'Foto Grup Resmi · Jepang (Unit III)',
+    uniformName: 'Burgundy & Rose Piping Blazer · J-Group Lineup III',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_j3_1797001129916.jpg',
+    quote: 'Melengkapi seluruh 32 member J-Group—kebersamaan hangat dan ambisi debut yang tak tergoyahkan!',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_G',
+    traineeId: 'G_GROUP',
+    name: 'G-Group All Members I',
+    serial: 'NPXI-GRP-G',
+    edition: 'Foto Grup Resmi · Global (Unit I)',
+    uniformName: 'Emerald Green & Gold Crest · G-Group Lineup I',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_g_1797000848983.jpg',
+    quote: 'Beragam budaya dari seluruh dunia berpadu membawa warna baru di panggung National Producer : XI.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_G2',
+    traineeId: 'G_GROUP_2',
+    name: 'G-Group All Members II',
+    serial: 'NPXI-GRP-G2',
+    edition: 'Foto Grup Resmi · Global (Unit II)',
+    uniformName: 'Emerald Green & Gold Crest · G-Group Lineup II',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_g2_1797001129858.jpg',
+    quote: 'Barisan talenta Asia Tenggara, Asia Timur, hingga Eropa dalam G-Group All Member II yang memikat.',
+    category: 'GROUP',
+  },
+  {
+    id: 'GRP_G3',
+    traineeId: 'G_GROUP_3',
+    name: 'G-Group All Members III',
+    serial: 'NPXI-GRP-G3',
+    edition: 'Foto Grup Resmi · Global (Unit III)',
+    uniformName: 'Emerald Green & Gold Crest · G-Group Lineup III',
+    rarity: 'UR',
+    image: '/src/assets/images/group_photocard_g3_1797001132563.jpg',
+    quote: 'Melengkapi seluruh 32 member G-Group—harmoni global dari 5 benua bersatu dalam satu mimpi debut!',
+    category: 'GROUP',
+  },
+];
+
+export const SPECIAL_EDITION_PHOTOCARDS: FullBodyUniformCard[] = [
+  {
+    id: 'SP_BACKSTAGE_K05',
+    traineeId: 'K05',
+    name: 'Jung Ye-jin',
+    serial: 'NPXI-SP-001',
+    edition: 'Backstage · Waiting Room',
+    uniformName: 'K-Group Navy Blazer · Backstage Cue Card',
+    rarity: 'SSR',
+    image: '/src/assets/images/special_backstage_yejin_1797001667785.jpg',
+    quote: 'Di balik tirai panggung, satu kartu skrip dan tatapan fokus sebelum giliran tampil.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_RECORDING_J03',
+    traineeId: 'J03',
+    name: 'Tsukino Mio',
+    serial: 'NPXI-SP-002',
+    edition: 'Studio · Midnight Recording',
+    uniformName: 'J-Group Burgundy Blazer · Vocal Booth',
+    rarity: 'SSR',
+    image: '/src/assets/images/special_recording_mio_1797001668429.jpg',
+    quote: 'Mikrofon kondensor dan rekaman vokal hingga larut malam demi harmonisasi sempurna.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_PRESS_G06',
+    traineeId: 'G06',
+    name: 'Maya Jenkins',
+    serial: 'NPXI-SP-003',
+    edition: 'Kenny TV · Press Spotlight',
+    uniformName: 'G-Group Emerald Blazer · Gala Press',
+    rarity: 'UR',
+    image: '/src/assets/images/special_press_maya_1797001669892.jpg',
+    quote: 'Menyapa media global dengan senyum percaya diri di karpet ungu Kenny TV!',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_PRACTICE_K09',
+    traineeId: 'K09',
+    name: 'Jang Ha-rin',
+    serial: 'NPXI-SP-004',
+    edition: 'Behind The Scenes · Practice Room',
+    uniformName: 'Royal Violet Tracksuit · Studio Mirror',
+    rarity: 'SR',
+    image: '/src/assets/images/special_practice_harin_1797001669079.jpg',
+    quote: 'Latihan berjam-jam tetap terasa seru kalau dijalani bareng senyum semangat maknae!',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_CONCEPT_G04',
+    traineeId: 'G04',
+    name: 'Lin Xiao-mei',
+    serial: 'NPXI-SP-005',
+    edition: 'Unit Concept · Swan Velvet',
+    uniformName: 'Pearl Silk & Crystal Costume · Concept Stage',
+    rarity: 'UR',
+    image: '/src/assets/images/special_concept_xiaomei_1797001670615.jpg',
+    quote: 'Gerakan balet klasik menyatu dengan gemerlap panggung K-Pop di bawah sorotan perak.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_ENCORE_J02',
+    traineeId: 'J02',
+    name: 'Kuroda Rin',
+    serial: 'NPXI-SP-006',
+    edition: 'Final Encore · 1st Debut Trophy',
+    uniformName: 'Ivory & Gold Epaulettes Gala · Winner Encore',
+    rarity: 'UR',
+    image: '/src/assets/images/special_encore_rin_1797001671667.jpg',
+    quote: 'Piala kemenangan perdana di tengah hujan konfeti emas—hadiah terindah untuk semua fans!',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_CAFE_G11',
+    traineeId: 'G11',
+    name: 'Freia Nurdana',
+    serial: 'NPXI-SP-007',
+    edition: 'Fan Cafe · Latte Break',
+    uniformName: 'Cream Knit & Emerald Collar · Seoul Cafe',
+    rarity: 'SR',
+    image: '/src/assets/images/special_cafe_freia_1797002493206.jpg',
+    quote: 'Istirahat sejenak dengan segelas es latte sebelum kembali menyapa para penggemar.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_ACOUSTIC_K07',
+    traineeId: 'K07',
+    name: 'Kim Min-seo',
+    serial: 'NPXI-SP-008',
+    edition: 'Acoustic Lounge · Ballad Night',
+    uniformName: 'K-Group Navy Velvet Blazer · Guitar Session',
+    rarity: 'SSR',
+    image: '/src/assets/images/special_acoustic_minseo_1797002494761.jpg',
+    quote: 'Petikan gitar akustik di ruangan hangat menjadi teman terbaik menyiapkan lagu ballad.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_VARIETY_J05',
+    traineeId: 'J05',
+    name: 'Ueno Ritsuki',
+    serial: 'NPXI-SP-009',
+    edition: 'Variety Special · Studio Laughs',
+    uniformName: 'J-Group Burgundy Blazer · TV Broadcast',
+    rarity: 'SR',
+    image: '/src/assets/images/special_variety_ritsuki_1797002495438.jpg',
+    quote: 'Tawa pecah di studio variety Kenny TV—energi ceria untuk seluruh National Producer!',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_DANCE_G08',
+    traineeId: 'G08',
+    name: 'Camila Silva',
+    serial: 'NPXI-SP-010',
+    edition: 'Dance Break · Arena Hype',
+    uniformName: 'Emerald & Gold Stage Jacket · Live Concert',
+    rarity: 'SSR',
+    image: '/src/assets/images/special_dance_camila_1797002495282.jpg',
+    quote: 'Dentuman musik dan sorakan ribuan penonton membakar semangat di tengah panggung!',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_CAMPUS_K14',
+    traineeId: 'K14',
+    name: 'Baek Su-jin',
+    serial: 'NPXI-SP-011',
+    edition: 'Academy Spring · Sakura Courtyard',
+    uniformName: 'K-Group Navy & Silver Uniform · Golden Hour',
+    rarity: 'SSR',
+    image: '/src/assets/images/special_campus_sujin_1797002496155.jpg',
+    quote: 'Musim semi di halaman akademi, tempat awal seluruh mimpi besar kami dimulai.',
+    category: 'SPECIAL',
+  },
+  {
+    id: 'SP_FANCON_G12',
+    traineeId: 'G12',
+    name: 'Yi Shyan',
+    serial: 'NPXI-SP-012',
+    edition: 'Global Fancon · Lightstick Ocean',
+    uniformName: 'Emerald Velvet & Gold Crest · Encore Wave',
+    rarity: 'UR',
+    image: '/src/assets/images/special_fancon_yishyan_1797002496725.jpg',
+    quote: 'Melihat lautan cahaya lightstick ungu dan emas dari atas panggung adalah keajaiban sejati.',
+    category: 'SPECIAL',
+  },
+];
+
+export const COLLECTOR_PHOTOCARDS: FullBodyUniformCard[] = [
+  ...FULL_BODY_UNIFORM_CARDS,
+  ...DEBUT_NIGHT_PHOTOCARDS,
+  ...GROUP_PHOTOCARDS,
+  ...SPECIAL_EDITION_PHOTOCARDS,
 ];
 
 export interface RegionUniformSpec {
@@ -123,7 +470,68 @@ export function defaultRarityFor(t: Trainee): Rarity {
 }
 
 export const ALBUM_KEY = 'npxi_album_v1';
+export const COLLECTOR_CARDS_KEY = 'npxi_collector_cards_v1';
 const ORDER: Rarity[] = ['N', 'R', 'SR', 'SSR', 'UR'];
+const COLLECTOR_ID_SET = new Set(COLLECTOR_PHOTOCARDS.map((c) => c.id));
+
+/** Pilih hingga `count` kartu kolektor yang belum terbuka secara acak. */
+export function grantCollectorCards(
+  currentIds: string[],
+  count = 3,
+  rng: () => number = Math.random
+): { next: string[]; newlyUnlocked: FullBodyUniformCard[] } {
+  const owned = new Set(currentIds.filter((id) => COLLECTOR_ID_SET.has(id)));
+  const pool = COLLECTOR_PHOTOCARDS.filter((c) => !owned.has(c.id));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picked = pool.slice(0, Math.max(0, count));
+  return {
+    next: [...owned, ...picked.map((c) => c.id)],
+    newlyUnlocked: picked,
+  };
+}
+
+export function saveUnlockedCollectorIds(ids: string[]) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const clean = Array.from(new Set(ids.filter((id) => COLLECTOR_ID_SET.has(id))));
+    localStorage.setItem(COLLECTOR_CARDS_KEY, JSON.stringify(clean));
+  } catch {
+    // abaikan
+  }
+}
+
+export function loadUnlockedCollectorIds(
+  debutGroupCount = 0,
+  rng: () => number = Math.random
+): string[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(COLLECTOR_CARDS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return Array.from(
+          new Set(parsed.filter((id): id is string => typeof id === 'string' && COLLECTOR_ID_SET.has(id)))
+        );
+      }
+    }
+    if (debutGroupCount > 0) {
+      const seeded = grantCollectorCards(
+        [],
+        Math.min(COLLECTOR_PHOTOCARDS.length, debutGroupCount * 3),
+        rng
+      ).next;
+      saveUnlockedCollectorIds(seeded);
+      return seeded;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
 
 export function rarityFor(t: Trainee, rank: number, debut: boolean): Rarity {
   if (debut && rank === 1) return 'UR';

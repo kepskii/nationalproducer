@@ -22,6 +22,20 @@ export const LANG_OPTIONS: LanguageOption[] = [
   { code: 'ja', short: 'JA', label: '日本語', nativeLabel: '日本語', country: '日本', flag: '🇯🇵' },
 ];
 
+export function detectBrowserLang(): Lang {
+  try {
+    if (typeof navigator === 'undefined') return 'id';
+    const raw = (navigator.languages?.[0] || navigator.language || '').toLowerCase();
+    if (!raw) return 'id';
+    if (raw.startsWith('ko')) return 'ko';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('id') || raw.startsWith('ms')) return 'id';
+    return 'en';
+  } catch {
+    return 'id';
+  }
+}
+
 function readStoredLang(): Lang {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return 'id';
@@ -30,7 +44,7 @@ function readStoredLang(): Lang {
   } catch {
     // ignore storage errors
   }
-  return 'id';
+  return detectBrowserLang();
 }
 
 let currentLang: Lang = readStoredLang();

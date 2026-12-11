@@ -20,28 +20,51 @@ const getRisks = () => [
     q: tr(
       'Bagian solo klimaks kosong. Kasih ke trainee kelas F yang berani minta, atau pertahankan formasi aman?',
       'The climax solo part is open. Give it to a bold Class F trainee, or keep the safe formation?',
-      '클라이맥스 솔로 파트가 비어 있습니다. 용기 있게 지원한 F클래스 연습생에게 맡길까요, 안전하게 갈까요?'
+      '클라이맥스 솔로 파트가 비어 있습니다. 용기 있게 지원한 F클래스 연습생에게 맡길까요, 안전하게 갈까요?',
+      'クライマックスのソロパートが空いています。勇気を出して立候補したFクラスの練習生に任せるか、安全なフォーメーションを保つか？'
     ),
-    safe: tr('Formasi aman', 'Keep safe formation', '안전한 포메이션 유지'),
-    bold: tr('Beri solo ke trainee F', 'Give solo to Class F', 'F클래스 연습생에게 맡기기'),
+    safe: tr('Formasi aman', 'Keep safe formation', '안전한 포메이션 유지', '安全なフォーメーションを維持'),
+    bold: tr('Beri solo ke trainee F', 'Give solo to Class F', 'F클래스 연습생에게 맡기기', 'Fクラス練習生にソロを任せる'),
   },
   {
     q: tr(
       'Mentor menawarkan perubahan koreo menit terakhir yang jauh lebih spektakuler tapi belum dilatih.',
       'The mentor pitches a last-minute choreo twist—far more spectacular, yet completely unrehearsed.',
-      '멘토가 무대 직전 훨씬 화려하지만 한 번도 연습하지 않은 안무 수정을 제안했습니다.'
+      '멘토가 무대 직전 훨씬 화려하지만 한 번도 연습하지 않은 안무 수정을 제안했습니다.',
+      'メンターが本番直前に、より華やかだが未練習の振り付け変更を提案してきました。'
     ),
-    safe: tr('Tolak, pakai koreo lama', 'Decline, keep original choreo', '거절하고 기존 안무 고수'),
-    bold: tr('Terima tantangannya', 'Accept the gamble', '도전을 받아들인다'),
+    safe: tr('Tolak, pakai koreo lama', 'Decline, keep original choreo', '거절하고 기존 안무 고수', '断って元の振り付けを守る'),
+    bold: tr('Terima tantangannya', 'Accept the gamble', '도전을 받아들인다', '勝負を受ける'),
   },
   {
     q: tr(
       'Kamera produksi minta timmu tampil tanpa musik pengiring di 8 hitungan pertama.',
       'The broadcast director asks your team to perform the first 8 beats acapella without backing track.',
-      '방송 카메라 감독이 도입부 8박자를 반주 없이 무반주 라이브로 소화해 달라고 요청합니다.'
+      '방송 카메라 감독이 도입부 8박자를 반주 없이 무반주 라이브로 소화해 달라고 요청합니다.',
+      '番組ディレクターから、冒頭8ビートを伴奏なしのアカペラ生歌で披露してほしいと要請がありました。'
     ),
-    safe: tr('Pakai musik penuh', 'Use full backing track', '기존 MR 사용'),
-    bold: tr('Tampil acapella', 'Perform acapella intro', '무반주 아카펠라 강행'),
+    safe: tr('Pakai musik penuh', 'Use full backing track', '기존 MR 사용', 'フル伴奏を使用する'),
+    bold: tr('Tampil acapella', 'Perform acapella intro', '무반주 아카펠라 강행', 'アカペラで勝負する'),
+  },
+  {
+    q: tr(
+      'Di sela latihan, sound system bermasalah dan produser menantang timmu tampil live tanpa efek vokal (MR raw).',
+      'During rehearsal, the sound system glitches and the producer dares your team to sing completely raw without vocal backing.',
+      '연습 중 음향 시스템에 문제가 생기자 프로듀서가 보컬 보정 없는 생라이브(MR 제거)를 제안합니다.',
+      '練習中に音響トラブルが発生し、プロデューサーからボーカル補正なしの完全生歌（生MR）での挑戦を打診されました。'
+    ),
+    safe: tr('Tunggu perbaikan audio standar', 'Wait for standard audio fix', '안정적인 기본 음향 대기', '通常の音響調整を待つ'),
+    bold: tr('Tampil vokal raw penuh risiko', 'Go full raw vocals', '무보정 생라이브 강행', '完全生歌で勝負する'),
+  },
+  {
+    q: tr(
+      'Koreografer mengusulkan aksi akrobatik transisi panggung yang bisa jadi viral—atau berujung fatal bila meleset.',
+      'The choreographer proposes a viral acrobatic stage transition—electrifying if landed, disastrous if missed.',
+      '안무가가 대박 바이럴이 될 수도, 실수하면 치명적일 수도 있는 고난도 아크로바틱 전환 동작을 제안합니다.',
+      '振付師がバズる可能性大だが、失敗すれば致命的なアクロバット演出を提案してきました。'
+    ),
+    safe: tr('Pakai transisi jalan aman', 'Use safe walk transition', '안전한 기본 동선 선택', '安全な通常フォーメーションを選ぶ'),
+    bold: tr('Ambil risiko transisi akrobatik', 'Risk the acrobatic stunt', '아크로바틱 승부수 던지기', '危険なアクロバットに賭ける'),
   },
 ];
 
@@ -49,18 +72,33 @@ const getRisks = () => [
 export function withRisk(lines: StoryLine[], episode: number): StoryLine[] {
   const risks = getRisks();
   const r = risks[episode % risks.length];
+  const plusAmt = (RISK_UNIT * 3).toLocaleString('id-ID');
+  const minusAmt = (RISK_UNIT * 2).toLocaleString('id-ID');
   const line: StoryLine = {
-    speaker: tr('Keputusan Tim', 'Team Gamble', '팀 승부수'),
+    speaker: tr('🎲 TARUHAN POIN · Keputusan Tim', '🎲 POINT GAMBLE · Team Decision', '🎲 포인트 승부수 · 팀 결정', '🎲 ポイント賭け · チーム決断'),
     text: r.q,
+    isGamble: true,
     choices: [
       {
         label: r.safe,
-        effectHint: tr('Aman, tidak ada perubahan poin', 'Safe, no point swing', '안전 선택, 점수 변동 없음'),
+        isRisky: false,
+        effectHint: tr(
+          '🛡️ AMAN · Poin tidak bertambah & tidak berkurang (±0)',
+          '🛡️ SAFE · No point gain or loss (±0)',
+          '🛡️ 안전 선택 · 포인트 증감 없음 (±0)',
+          '🛡️ 安全 · ポイント増減なし (±0)'
+        ),
         action: (): Partial<GameState> => ({ riskPick: 'safe' }),
       },
       {
         label: r.bold,
-        effectHint: tr('Berisiko: bisa naik besar atau turun', 'High risk: big surge or drop', '하이리스크: 대박 또는 감점'),
+        isRisky: true,
+        effectHint: tr(
+          `🎲 PERTARUHAN POIN · Bisa +${plusAmt} jika berhasil atau -${minusAmt} jika gagal!`,
+          `🎲 POINT GAMBLE · Can ADD +6,000 if won or DEDUCT -4,000 if lost!`,
+          `🎲 포인트 도박 · 성공 시 +6,000점 또는 실패 시 -4,000점!`,
+          `🎲 ポイント賭け · 成功で+6,000票、失敗で-4,000票！`
+        ),
         action: (): Partial<GameState> => ({ riskPick: 'bold' }),
       },
     ],

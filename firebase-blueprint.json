@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "TraineeStat": {
+      "title": "TraineeStat",
+      "description": "Global aggregate 1-Pick, debut, and center statistics for a trainee.",
+      "type": "object",
+      "properties": {
+        "traineeId": {
+          "type": "string",
+          "description": "Unique contestant ID (e.g. K01, J05, G12)",
+          "minLength": 2,
+          "maxLength": 10,
+          "pattern": "^[KJG][0-9]{2}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Trainee stage name",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cat": {
+          "type": "string",
+          "description": "Region group code",
+          "enum": ["K", "J", "G"],
+          "minLength": 1,
+          "maxLength": 2
+        },
+        "pickCount": {
+          "type": "integer",
+          "description": "Cumulative global 1-Pick selection count"
+        },
+        "debutCount": {
+          "type": "integer",
+          "description": "Cumulative Top 11 debut count"
+        },
+        "centerCount": {
+          "type": "integer",
+          "description": "Cumulative #1 Center count"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update"
+        }
+      },
+      "required": ["traineeId", "name", "cat", "pickCount", "debutCount", "centerCount", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Verified producer global leaderboard record for Season Finale or Free Play Arcade.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the submitting producer",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "producerName": {
+          "type": "string",
+          "description": "Public display nickname chosen by the producer",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "mode": {
+          "type": "string",
+          "description": "Leaderboard mode category",
+          "enum": ["SEASON", "ARCADE"],
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Season or track difficulty",
+          "enum": ["NORMAL", "HARD", "NIGHTMARE"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "biasId": {
+          "type": "string",
+          "description": "Primary trainee ID or Free Play track ID",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "biasName": {
+          "type": "string",
+          "description": "Primary trainee name or track title",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "debutName": {
+          "type": "string",
+          "description": "Final debut group name or arcade badge label",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fandomName": {
+          "type": "string",
+          "description": "Custom debut group fandom name",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "score": {
+          "type": "integer",
+          "description": "Total final points or arcade high score"
+        },
+        "rankOrAcc": {
+          "type": "integer",
+          "description": "Bias rank (1..96) for Season mode or accuracy percentage (0..100) for Arcade"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on latest update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "producerName",
+        "mode",
+        "difficulty",
+        "biasId",
+        "biasName",
+        "debutName",
+        "fandomName",
+        "score",
+        "rankOrAcc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProducerProfile": {
+      "title": "ProducerProfile",
+      "description": "Owner-private non-PII producer metadata for syncing global runs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Producer display nickname",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "favoriteBiasId": {
+          "type": "string",
+          "description": "Latest selected 1-Pick trainee ID",
+          "minLength": 2,
+          "maxLength": 10,
+          "pattern": "^[KJG][0-9]{2}$"
+        },
+        "seasonsCompleted": {
+          "type": "integer",
+          "description": "Completed season count synced from client"
+        },
+        "unlockedCollectorIds": {
+          "type": "array",
+          "description": "List of unlocked collector photocard IDs (max 40)"
+        },
+        "unlockedBadgeIds": {
+          "type": "array",
+          "description": "List of unlocked producer badge IDs (max 30)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on latest update"
+        }
+      },
+      "required": ["userId", "displayName", "favoriteBiasId", "seasonsCompleted", "updatedAt"]
+    },
+    "AdminDoc": {
+      "title": "AdminDoc",
+      "description": "Server-managed developer/admin role marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["developer", "admin"],
+          "minLength": 5,
+          "maxLength": 16
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/traineeStats/{traineeId}": {
+      "schema": { "$ref": "#/entities/TraineeStat" },
+      "description": "Global 1-Pick and debut statistics keyed by trainee ID (e.g. K01)."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global top records for Season Finale and Free Play Arcade."
+    },
+    "/producerProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/ProducerProfile" },
+      "description": "Owner-only producer profile & synced unlock records."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Read-only developer/admin marker documents."
+    }
+  }
+}

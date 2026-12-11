@@ -2,7 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialTrainees } from '../data/roster';
 import { applyPreEval, resolveRisk, ticketValue, withRisk } from './risk';
-import { FULL_BODY_UNIFORM_CARDS, rarityFor, unlockTop11 } from './photocards';
+import {
+  COLLECTOR_PHOTOCARDS,
+  DEBUT_NIGHT_PHOTOCARDS,
+  FULL_BODY_UNIFORM_CARDS,
+  grantCollectorCards,
+  GROUP_PHOTOCARDS,
+  rarityFor,
+  SPECIAL_EDITION_PHOTOCARDS,
+  unlockTop11,
+} from './photocards';
 import { chatLine, tickerItems } from './live';
 import { createDefaultState } from './engine';
 
@@ -39,7 +48,10 @@ test('taruhan: aman tidak mengubah poin, berani naik atau turun sesuai hasil', (
 test('withRisk menyisipkan pilihan sebelum baris terakhir', () => {
   const lines = withRisk([{ speaker: 'a', text: '1' }, { speaker: 'b', text: '2' }, { speaker: 'c', text: '3' }], 3);
   assert.equal(lines.length, 4);
+  assert.equal(lines[2].isGamble, true);
   assert.equal(lines[2].choices!.length, 2);
+  assert.equal(lines[2].choices![0].isRisky, false);
+  assert.equal(lines[2].choices![1].isRisky, true);
   assert.deepEqual(lines[2].choices![1].action(createDefaultState(1)), { riskPick: 'bold' });
   assert.equal(lines[3].text, '3');
 });
@@ -57,7 +69,7 @@ test('photocard: kartu terbuka untuk Top 11 dan tidak turun rarity', () => {
   assert.equal(r3.fresh.length, 0);
 });
 
-test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dengan serial NPXI-FB-001 hingga 006', () => {
+test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dan DEBUT_NIGHT_PHOTOCARDS berisi 6 kartu Debut Night (total 12)', () => {
   assert.equal(FULL_BODY_UNIFORM_CARDS.length, 6);
   assert.equal(FULL_BODY_UNIFORM_CARDS[0].serial, 'NPXI-FB-001');
   assert.equal(FULL_BODY_UNIFORM_CARDS[0].name, 'Kang Ri-an');
@@ -69,6 +81,27 @@ test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dengan serial NPXI-FB
   assert.equal(FULL_BODY_UNIFORM_CARDS[3].name, 'Kim Min Ji');
   assert.equal(FULL_BODY_UNIFORM_CARDS[4].serial, 'NPXI-FB-005');
   assert.equal(FULL_BODY_UNIFORM_CARDS[5].serial, 'NPXI-FB-006');
+
+  assert.equal(DEBUT_NIGHT_PHOTOCARDS.length, 6);
+  assert.equal(DEBUT_NIGHT_PHOTOCARDS[0].serial, 'NPXI-DN-001');
+  assert.equal(DEBUT_NIGHT_PHOTOCARDS[5].serial, 'NPXI-DN-006');
+  assert.equal(GROUP_PHOTOCARDS.length, 9);
+  assert.equal(GROUP_PHOTOCARDS[0].serial, 'NPXI-GRP-K');
+  assert.equal(GROUP_PHOTOCARDS[1].serial, 'NPXI-GRP-K2');
+  assert.equal(GROUP_PHOTOCARDS[2].serial, 'NPXI-GRP-K3');
+  assert.equal(GROUP_PHOTOCARDS[6].serial, 'NPXI-GRP-G');
+  assert.equal(GROUP_PHOTOCARDS[7].serial, 'NPXI-GRP-G2');
+  assert.equal(GROUP_PHOTOCARDS[8].serial, 'NPXI-GRP-G3');
+  assert.equal(SPECIAL_EDITION_PHOTOCARDS.length, 12);
+  assert.equal(SPECIAL_EDITION_PHOTOCARDS[0].serial, 'NPXI-SP-001');
+  assert.equal(SPECIAL_EDITION_PHOTOCARDS[11].serial, 'NPXI-SP-012');
+  assert.equal(COLLECTOR_PHOTOCARDS.length, 33);
+  const run1 = grantCollectorCards([], 3, () => 0.25);
+  assert.equal(run1.newlyUnlocked.length, 3);
+  assert.equal(run1.next.length, 3);
+  const run2 = grantCollectorCards(run1.next, 3, () => 0.75);
+  assert.equal(run2.newlyUnlocked.length, 3);
+  assert.equal(new Set(run2.next).size, 6);
 });
 
 test('chat dan ticker menghasilkan teks berisi nama', () => {

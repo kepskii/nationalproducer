@@ -435,6 +435,141 @@ const FULLBODY_EN_KO: Record<string, { edition: [string, string, string]; unifor
     uniformName: ['Deep Plum Velvet & Gold Filigree', '딥 플럼 벨벳 & 골드 필리그리', 'ディーププラムベルベット＆ゴールドフィリグリー'],
     quote: ['Exclusive collector’s edition of National Producer : XI with official gold embroidery.', '공식 골드 자수가 수놓아진 National Producer : XI 한정 컬렉터 에디션.', '公式ゴールド刺繍が施されたNational Producer : XI限定コレクターズエディション。'],
   },
+  DN_CROWN_K03: {
+    edition: ['Debut Night · Crown Ignition', '데뷔 나이트 · Crown Ignition', 'デビューナイト · Crown Ignition'],
+    uniformName: ['Royal Purple Velvet & Gold Epaulettes · Main Dancer Stage', '로열 퍼플 벨벳 & 골드 견장 · 메인 댄서 무대', 'ロイヤルパープルベルベット＆ゴールド肩章 · メインダンサー舞台'],
+    quote: ['Every beat on the Crown Ignition stage proves who truly deserves the crown.', 'Crown Ignition 무대 위의 모든 스텝이 왕관의 주인을 증명합니다.', 'Crown Ignitionのステージでの一歩一歩が、王冠にふさわしい存在を証明する。'],
+  },
+  DN_CROWN_J02: {
+    edition: ['Debut Night · Crown Ignition', '데뷔 나이트 · Crown Ignition', 'デビューナイト · Crown Ignition'],
+    uniformName: ['Plum & Black Leather Studded Stage · Ending Fairy', '플럼 & 블랙 레더 스터드 · 엔딩 요정 에디션', 'プラム＆ブラックレザー · エンディング妖精エディション'],
+    quote: ['Golden spotlights and debut-night fireworks—an unforgettable ending fairy moment.', '황금빛 조명과 데뷔 밤의 불꽃놀이 속에서 완성된 잊지 못할 엔딩 요정.', '黄金のスポットライトとデビュー夜の花火が彩る、忘れられないエンディング妖精の瞬間。'],
+  },
+  DN_STAR_K04: {
+    edition: ['Debut Night · Starlight Symphony', '데뷔 나이트 · Starlight Symphony', 'デビューナイト · Starlight Symphony'],
+    uniformName: ['Pearl Chiffon & Silver Star Dress · High-Note Solo', '펄 쉬폰 & 실버 스타 드레스 · 고음 솔로 무대', 'パールシフォン＆シルバースタードレス · ハイノートソロ舞台'],
+    quote: ['Stage nerves turned into my clearest voice beneath a sea of National Producer starlight.', '긴장마저 국민 프로듀서님들의 별빛 아래 가장 맑은 목소리로 피어났어요.', '緊張さえも国民プロデューサーの星の海の下で、一番澄んだ歌声へと変わりました。'],
+  },
+  DN_STAR_G02: {
+    edition: ['Debut Night · Starlight Symphony', '데뷔 나이트 · Starlight Symphony', 'デビューナイト · Starlight Symphony'],
+    uniformName: ['Celestial Ivory Satin & Pearl Chain · Spotlight Stage', '아이보리 새틴 & 진주 체인 · 스포트라이트 무대', 'アイボリーサテン＆パールチェーン · スポットライト舞台'],
+    quote: ['From Bangkok to the Kenny TV finale—Starlight Symphony shines for all of us together.', '방콕에서 케니 TV 파이널까지—Starlight Symphony의 빛은 우리 모두의 것입니다.', 'バンコクからKenny TVファイナルへ—Starlight Symphonyの光は私たち全員のものです。'],
+  },
+  DN_MOON_J04: {
+    edition: ['Debut Night · Moonlit Promise', '데뷔 나이트 · Moonlit Promise', 'デビューナイト · Moonlit Promise'],
+    uniformName: ['Lilac & Champagne Gold Blazer · Crescent Center', '라일락 & 샴페인 골드 블레이저 · 초승달 센터', 'ライラック＆シャンパンゴールド · クレセントセンター'],
+    quote: ['Under the Moonlit Promise crescent, I vow to repay every single 1-Pick vote.', '초승달이 뜬 Moonlit Promise 무대 위에서, 보내주신 1픽 응원에 꼭 보답하겠습니다.', 'Moonlit Promiseの三日月の下で、いただいた1pickの応援に必ず応えると誓います。'],
+  },
+  DN_MOON_G09: {
+    edition: ['Debut Night · Moonlit Promise', '데뷔 나이트 · Moonlit Promise', 'デビューナイト · Moonlit Promise'],
+    uniformName: ['Lavender & Gold Satin Gala · Final Debut Waltz', '라벤더 & 골드 새틴 갈라 · 파이널 데뷔 왈츠', 'ラベンダー＆ゴールドサテンガラ · ファイナルワルツ'],
+    quote: ['Golden confetti falling on Debut Night—thank you for walking with us all the way here!', '데뷔 밤에 쏟아진 황금빛 꽃가루—여기까지 함께 걸어와 주셔서 감사합니다!', 'デビューの夜に舞う黄金の紙吹雪—ここまで一緒に歩んでくれてありがとう！'],
+  },
+  GRP_K: {
+    edition: ['Official Group Photo · K-Group (Unit I)', '공식 단체 포토 · K-그룹 (유닛 I)', '公式グループフォト · K-Group (I)'],
+    uniformName: ['Royal Navy & Silver Blazer · K-Group Lineup I', '로열 네이비 & 실버 블레이저 · K-그룹 I', 'ロイヤルネイビー＆シルバー · K-Group I'],
+    quote: ['Precision choreography, powerhouse vocals, and K-Group pride united in our opening group frame.', '완벽한 칼군무와 탄탄한 보컬, K-그룹의 시작을 담은 첫 번째 공식 단체 포토.', '精密なダンスと力強い歌声、K-Groupの幕開けを収めた第1公式集合フォト。'],
+  },
+  GRP_K2: {
+    edition: ['Official Group Photo · K-Group (Unit II)', '공식 단체 포토 · K-그룹 (유닛 II)', '公式グループフォト · K-Group (II)'],
+    uniformName: ['Royal Navy & Silver Blazer · K-Group Lineup II', '로열 네이비 & 실버 블레이저 · K-그룹 II', 'ロイヤルネイビー＆シルバー · K-Group II'],
+    quote: ['Ten vibrant K-Group Unit II trainees radiating sharp teamwork and idol charisma.', '상큼한 매력과 완벽한 호흡으로 빛나는 K-그룹 유닛 II 10인의 단체 포토.', '爽やかな魅力とチームワークが輝くK-Group ユニットII 公式集合フォト。'],
+  },
+  GRP_K3: {
+    edition: ['Official Group Photo · K-Group (Unit III)', '공식 단체 포토 · K-그룹 (유닛 III)', '公式グループフォト · K-Group (III)'],
+    uniformName: ['Royal Navy & Silver Blazer · K-Group Lineup III', '로열 네이비 & 실버 블레이저 · K-그룹 III', 'ロイヤルネイビー＆シルバー · K-Group III'],
+    quote: ['Completing all 32 K-Group members—twelve determined rising stars ready to claim the stage!', '32명의 K-그룹을 완성하는 마지막 퍼즐—무대를 빛낼 12인의 뜨거운 열정!', '32名のK-Group全員を揃える第3弾—ステージを席巻する12名の決意！'],
+  },
+  GRP_J: {
+    edition: ['Official Group Photo · J-Group (Unit I)', '공식 단체 포토 · J-그룹 (유닛 I)', '公式グループフォト · J-Group (I)'],
+    uniformName: ['Burgundy & Rose Piping Blazer · J-Group Lineup I', '버건디 & 로즈 파이핑 · J-그룹 I', 'バーガンディ＆ローズ · J-Group I'],
+    quote: ['Radiant idol charm and vibrant team spirit from J-Group Unit I greeting National Producers.', '빛나는 아이돌 매력과 팀워크로 국민 프로듀서에게 인사하는 J-그룹 유닛 I.', '輝くアイドルらしさと団結力で挨拶するJ-Group ユニットI 公式集合フォト。'],
+  },
+  GRP_J2: {
+    edition: ['Official Group Photo · J-Group (Unit II)', '공식 단체 포토 · J-그룹 (유닛 II)', '公式グループフォト · J-Group (II)'],
+    uniformName: ['Burgundy & Rose Piping Blazer · J-Group Lineup II', '버건디 & 로즈 파이핑 · J-그룹 II', 'バーガンディ＆ローズ · J-Group II'],
+    quote: ['Ten bright J-Group Unit II trainees ready to capture every spotlight on the global stage.', '글로벌 무대의 스포트라이트를 향해 나아가는 J-그룹 유닛 II 10인의 단체 포토.', 'グローバルステージの輝きを目指すJ-Group ユニットII 10名の公式集合フォト。'],
+  },
+  GRP_J3: {
+    edition: ['Official Group Photo · J-Group (Unit III)', '공식 단체 포토 · J-그룹 (유닛 III)', '公式グループフォト · J-Group (III)'],
+    uniformName: ['Burgundy & Rose Piping Blazer · J-Group Lineup III', '버건디 & 로즈 파이핑 · J-그룹 III', 'バーガンディ＆ローズ · J-Group III'],
+    quote: ['Completing all 32 J-Group members—warm solidarity and unshakable debut ambition!', '32명의 J-그룹을 완성하는 세 번째 단체 포토—데뷔를 향한 흔들리지 않는 열망!', '32名のJ-Group全員が揃う第3弾—揺るがないデビューへの情熱と絆！'],
+  },
+  GRP_G: {
+    edition: ['Official Group Photo · G-Group (Unit I)', '공식 단체 포토 · G-그룹 (유닛 I)', '公式グループフォト · G-Group (I)'],
+    uniformName: ['Emerald Green & Gold Crest · G-Group Lineup I', '에메랄드 그린 & 골드 · G-그룹 I', 'エメラルドグリーン＆ゴールド · G-Group I'],
+    quote: ['Global talents from across nations shining together in our opening G-Group portrait.', '전 세계에서 모인 글로벌 인재들이 함께 빛나는 G-그룹 첫 번째 단체 포토.', '世界各国から集まったグローバルな才能が輝くG-Group 第1公式集合フォト。'],
+  },
+  GRP_G2: {
+    edition: ['Official Group Photo · G-Group (Unit II)', '공식 단체 포토 · G-그룹 (유닛 II)', '公式グループフォト · G-Group (II)'],
+    uniformName: ['Emerald Green & Gold Crest · G-Group Lineup II', '에메랄드 그린 & 골드 · G-그룹 II', 'エメラルドグリーン＆ゴールド · G-Group II'],
+    quote: ['Talents across Southeast Asia, East Asia, and Europe united in G-Group All Members II.', '동남아·동아시아·유럽의 인재들이 어우러진 G-그룹 올 멤버 II 공식 포토.', '東南アジア・東アジア・欧州の才能がひとつに集うG-Group II 公式集合フォト。'],
+  },
+  GRP_G3: {
+    edition: ['Official Group Photo · G-Group (Unit III)', '공식 단체 포토 · G-그룹 (유닛 III)', '公式グループフォト · G-Group (III)'],
+    uniformName: ['Emerald Green & Gold Crest · G-Group Lineup III', '에메랄드 그린 & 골드 · G-그룹 III', 'エメラルドグリーン＆ゴールド · G-Group III'],
+    quote: ['Completing all 32 G-Group members—five continents united under one debut dream!', '32명의 G-그룹 전원을 완성하는 세 번째 단체 포토—하나의 꿈으로 모인 글로벌 스타들!', '32名のG-Group全員が揃う第3弾—ひとつの夢で結ばれたグローバルの星たち！'],
+  },
+  SP_BACKSTAGE_K05: {
+    edition: ['Backstage · Waiting Room', '백스테이지 · 대기실', 'バックステージ · 控室'],
+    uniformName: ['K-Group Navy Blazer · Backstage Cue Card', 'K-그룹 네이비 블레이저 · 큐카드 에디션', 'K-Group ネイビー · キューカード'],
+    quote: ['Behind the stage curtain—one cue card and calm focus moments before showtime.', '무대 커튼 뒤, 본 무대 직전의 큐카드와 흔들림 없는 눈빛.', '舞台袖で迎える緊張の一瞬、キューカードを手に集中を高める時間。'],
+  },
+  SP_RECORDING_J03: {
+    edition: ['Studio · Midnight Recording', '스튜디오 · 심야 녹음실', 'スタジオ · 深夜レコーディング'],
+    uniformName: ['J-Group Burgundy Blazer · Vocal Booth', 'J-그룹 버건디 블레이저 · 보컬 부스', 'J-Group バーガンディ · ボーカルブース'],
+    quote: ['Condenser mic and late-night vocal sessions polishing every harmony to perfection.', '완벽한 화음을 위해 콘덴서 마이크 앞에 선 깊은 밤의 녹음실.', '完璧なハーモニーを求め、深夜まで続いたレコーディングの一コマ。'],
+  },
+  SP_PRESS_G06: {
+    edition: ['Kenny TV · Press Spotlight', '케니 TV · 프레스 스포트라이트', 'Kenny TV · プレススポットライト'],
+    uniformName: ['G-Group Emerald Blazer · Gala Press', 'G-그룹 에메랄드 블레이저 · 기자회견', 'G-Group エメラルド · 記者会見'],
+    quote: ['Greeting global press with a radiant smile on the purple carpet of Kenny TV!', '케니 TV 퍼플 카펫 위에서 환한 미소로 전 세계 취재진을 맞이하는 순간!', 'Kenny TVのパープルカーペットで世界中の報道陣に笑顔を届ける瞬間！'],
+  },
+  SP_PRACTICE_K09: {
+    edition: ['Behind The Scenes · Practice Room', '비하인드 · 연습실 거울 셀카', 'ビハインド · 練習室ショット'],
+    uniformName: ['Royal Violet Tracksuit · Studio Mirror', '로열 바이올렛 트레이닝복 · 연습실', 'ロイヤルバイオレット · 練習着'],
+    quote: ['Hours of choreography rehearsal feel bright when powered by maknae sunshine energy!', '몇 시간씩 이어진 안무 연습도 막내의 해피 에너지와 함께라면 즐거워요!', '長時間のダンス練習も、マンネの明るい笑顔があればいつでも楽しい時間に！'],
+  },
+  SP_CONCEPT_G04: {
+    edition: ['Unit Concept · Swan Velvet', '유닛 콘셉트 · 스완 벨벳', 'ユニットコンセプト · スワンベルベット'],
+    uniformName: ['Pearl Silk & Crystal Costume · Concept Stage', '펄 실크 & 크리스탈 · 콘셉트 무대', 'パールシルク＆クリスタル · コンセプト'],
+    quote: ['Classical ballet grace fused with K-Pop brilliance under silver stage spotlights.', '은빛 조명 아래 클래식 발레의 우아함과 K-POP 무대의 화려함이 만나는 순간.', '銀色のスポットライトの下、クラシックバレエの優雅さとK-POPの輝きが融合。'],
+  },
+  SP_ENCORE_J02: {
+    edition: ['Final Encore · 1st Debut Trophy', '파이널 앙코르 · 첫 데뷔 트로피', 'ファイナルアンコール · 初デビュー杯'],
+    uniformName: ['Ivory & Gold Epaulettes Gala · Winner Encore', '아이보리 & 골드 갈라 · 우승 앙코르', 'アイボリー＆ゴールド · 優勝アンコール'],
+    quote: ['Holding the debut trophy beneath a shower of golden confetti—our greatest gift to fans!', '황금빛 꽃가루 속에서 들어 올린 첫 데뷔 트로피—팬 여러분께 바치는 최고의 선물!', '黄金の紙吹雪の中で掲げた初デビュートロフィー、ファンへの最高の贈り物！'],
+  },
+  SP_CAFE_G11: {
+    edition: ['Fan Cafe · Latte Break', '팬카페 · 라떼 브레이크', 'ファンカフェ · ラテブレイク'],
+    uniformName: ['Cream Knit & Emerald Collar · Seoul Cafe', '크림 니트 & 에메랄드 카라 · 서울 카페', 'クリームニット＆エメラルド · カフェ'],
+    quote: ['Taking a warm latte break before heading back to greet all our supporters!', '팬 여러분을 다시 만나기 전, 달콤한 라떼 한 잔의 여유로운 휴식 시간!', 'ファンに会いに行く前の、甘いラテと過ごすほっと一息のカフェタイム！'],
+  },
+  SP_ACOUSTIC_K07: {
+    edition: ['Acoustic Lounge · Ballad Night', '어쿠스틱 라운지 · 발라드 나이트', 'アコースティック · バラードナイト'],
+    uniformName: ['K-Group Navy Velvet Blazer · Guitar Session', 'K-그룹 네이비 벨벳 · 기타 세션', 'K-Group ネイビー · ギターセッション'],
+    quote: ['Gentle acoustic guitar chords in a warm lounge—preparing my heartfelt ballad stage.', '따스한 어쿠스틱 기타 선율과 함께 진심을 담아 준비하는 발라드 무대.', '温かなアコースティックギターの音色とともに、心を込めて準備するバラードステージ。'],
+  },
+  SP_VARIETY_J05: {
+    edition: ['Variety Special · Studio Laughs', '예능 스페셜 · 스튜디오의 웃음', 'バラエティSP · スタジオ笑顔'],
+    uniformName: ['J-Group Burgundy Blazer · TV Broadcast', 'J-그룹 버건디 블레이저 · 방송 녹화', 'J-Group バーガンディ · 番組収録'],
+    quote: ['Non-stop laughter on the Kenny TV variety set—sending bright energy to National Producers!', '케니 TV 예능 촬영장의 유쾌한 웃음—국민 프로듀서님들께 해피 에너지 전송!', 'Kenny TVバラエティ収録の明るい笑顔、国民プロデューサーにハッピーをお届け！'],
+  },
+  SP_DANCE_G08: {
+    edition: ['Dance Break · Arena Hype', '댄스 브레이크 · 아레나 열기', 'ダンスブレイク · アリーナの熱狂'],
+    uniformName: ['Emerald & Gold Stage Jacket · Live Concert', '에메랄드 & 골드 스테이지 · 라이브', 'エメラルド＆ゴールド · ライブ舞台'],
+    quote: ['Heavy bass and roaring arena cheers ignite pure passion right at center stage!', '가슴을 울리는 비트와 함성이 무대 위 열정을 최고조로 끌어올립니다!', '重低音のビートと会場の歓声が、ステージ中央の情熱を最高潮へと引き上げる！'],
+  },
+  SP_CAMPUS_K14: {
+    edition: ['Academy Spring · Sakura Courtyard', '아카데미의 봄 · 벚꽃 정원', 'アカデミーの春 · 桜の中庭'],
+    uniformName: ['K-Group Navy & Silver Uniform · Golden Hour', 'K-그룹 네이비 & 실버 교복 · 골든 아워', 'K-Group ネイビー＆シルバー · 春の光'],
+    quote: ['Springtime blossoms at the academy courtyard where all our biggest dreams began.', '우리의 가장 큰 꿈이 처음 싹트기 시작한 아카데미 벚꽃 정원의 봄날.', '私たちの大きな夢が芽生えたアカデミーの桜並木、始まりの春の記憶。'],
+  },
+  SP_FANCON_G12: {
+    edition: ['Global Fancon · Lightstick Ocean', '글로벌 팬콘 · 응원봉의 바다', 'グローバルファンコン · ペンライトの海'],
+    uniformName: ['Emerald Velvet & Gold Crest · Encore Wave', '에메랄드 벨벳 & 골드 · 앙코르 인사', 'エメラルドベルベット · アンコール'],
+    quote: ['Looking out at a sea of purple and gold lightsticks from stage is a true miracle.', '무대 위에서 바라본 보라빛과 금빛 응원봉의 바다는 평생 잊지 못할 기적입니다.', 'ステージから見渡す紫と金色のペンライトの海は、一生忘れられない奇跡。'],
+  },
 };
 
 export function localizeFullBodyCard<T extends { id: string; edition: string; uniformName: string; quote: string }>(card: T, lang = getLang()): T {

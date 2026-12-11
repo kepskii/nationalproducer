@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTraineeId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 10 && id.matches('^[KJG][0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isDeveloper() {
+      return isVerified() && (
+        request.auth.token.email == 'kevinsetyawanvevo@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTraineeStat(data) {
+      return data.keys().hasAll(['traineeId', 'name', 'cat', 'pickCount', 'debutCount', 'centerCount', 'updatedAt'])
+        && data.keys().hasOnly(['traineeId', 'name', 'cat', 'pickCount', 'debutCount', 'centerCount', 'updatedAt'])
+        && isValidTraineeId(data.traineeId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.cat is string && data.cat in ['K', 'J', 'G']
+        && data.pickCount is int && data.pickCount >= 0 && data.pickCount <= 10000000
+        && data.debutCount is int && data.debutCount >= 0 && data.debutCount <= 10000000
+        && data.centerCount is int && data.centerCount >= 0 && data.centerCount <= 10000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'producerName', 'mode', 'difficulty',
+          'biasId', 'biasName', 'debutName', 'fandomName',
+          'score', 'rankOrAcc', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'producerName', 'mode', 'difficulty',
+          'biasId', 'biasName', 'debutName', 'fandomName',
+          'score', 'rankOrAcc', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 40
+        && data.mode is string && data.mode in ['SEASON', 'ARCADE']
+        && data.difficulty is string && data.difficulty in ['NORMAL', 'HARD', 'NIGHTMARE']
+        && data.biasId is string && data.biasId.size() >= 1 && data.biasId.size() <= 32
+        && data.biasName is string && data.biasName.size() >= 1 && data.biasName.size() <= 60
+        && data.debutName is string && data.debutName.size() >= 1 && data.debutName.size() <= 40
+        && data.fandomName is string && data.fandomName.size() <= 30
+        && data.score is int && data.score >= 0 && data.score <= 50000000
+        && data.rankOrAcc is int && data.rankOrAcc >= 0 && data.rankOrAcc <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStringArray(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 32));
+    }
+
+    function isValidProducerProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'favoriteBiasId', 'seasonsCompleted', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'favoriteBiasId', 'seasonsCompleted',
+          'unlockedCollectorIds', 'unlockedBadgeIds', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && isValidTraineeId(data.favoriteBiasId)
+        && data.seasonsCompleted is int && data.seasonsCompleted >= 0 && data.seasonsCompleted <= 10000
+        && (!data.keys().hasAny(['unlockedCollectorIds']) || isValidStringArray(data.unlockedCollectorIds, 40))
+        && (!data.keys().hasAny(['unlockedBadgeIds']) || isValidStringArray(data.unlockedBadgeIds, 30))
+        && data.updatedAt is timestamp;
+    }
+
+    match /traineeStats/{traineeId} {
+      allow get: if isValidTraineeId(traineeId);
+      allow list: if resource.data.pickCount >= 0;
+
+      allow create: if isVerified()
+        && isValidTraineeId(traineeId)
+        && isValidTraineeStat(incoming())
+        && incoming().traineeId == traineeId
+        && incoming().pickCount <= 1
+        && incoming().debutCount <= 1
+        && incoming().centerCount <= 1
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidTraineeId(traineeId)
+        && isValidTraineeStat(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pickCount', 'debutCount', 'centerCount', 'updatedAt'])
+        && incoming().traineeId == existing().traineeId
+        && incoming().name == existing().name
+        && incoming().cat == existing().cat
+        && incoming().pickCount >= existing().pickCount
+        && incoming().pickCount <= existing().pickCount + 1
+        && incoming().debutCount >= existing().debutCount
+        && incoming().debutCount <= existing().debutCount + 1
+        && incoming().centerCount >= existing().centerCount
+        && incoming().centerCount <= existing().centerCount + 1
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if resource.data.score >= 0;
+
+      allow create: if isVerified()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(existing().ownerId)
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'producerName', 'biasId', 'biasName', 'debutName', 'fandomName',
+          'score', 'rankOrAcc', 'difficulty', 'updatedAt'
+        ])
+        && incoming().ownerId == existing().ownerId
+        && incoming().mode == existing().mode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if (isOwner(existing().ownerId) || isDeveloper()) && isValidId(entryId);
+    }
+
+    match /producerProfiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isVerified() && resource.data.userId == request.auth.uid;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidProducerProfile(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidProducerProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'favoriteBiasId', 'seasonsCompleted',
+          'unlockedCollectorIds', 'unlockedBadgeIds', 'updatedAt'
+        ])
+        && incoming().userId == existing().userId
+        && ((incoming().seasonsCompleted >= existing().seasonsCompleted && incoming().seasonsCompleted <= existing().seasonsCompleted + 1) || isDeveloper())
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId) && isValidId(adminId);
+      allow list, create, update, delete: if false;
+    }
+  }
+}

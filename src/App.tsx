@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Home, MessageCircle, Volume2, VolumeX } from 'lucide-react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { Home, MessageCircle, Shield, Volume2, VolumeX } from 'lucide-react';
+import { auth, signOutProducer } from './firebase';
 import { EP2_SONGS, EP4_CONCEPTS } from './data/episodes';
 import { createInitialTrainees } from './data/roster';
 import {
@@ -33,7 +35,16 @@ import {
 import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
 import { applyPreEval, EvalKind, RiskOutcome, withRisk } from './game/risk';
-import { Album, loadAlbum, saveAlbum, unlockTop11 } from './game/photocards';
+import {
+  Album,
+  COLLECTOR_PHOTOCARDS,
+  grantCollectorCards,
+  loadAlbum,
+  loadUnlockedCollectorIds,
+  saveAlbum,
+  saveUnlockedCollectorIds,
+  unlockTop11,
+} from './game/photocards';
 import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
 import { Teaser, TEASERS } from './components/Teaser';
@@ -47,7 +58,7 @@ import {
   saveProducerRecords,
   unlockBadges,
 } from './game/achievements';
-import { Difficulty, EpisodePhase, GameState, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
+import { Difficulty, EpisodePhase, GameState, PortalHeadline, PortalHeadlineTag, PositionCategory, ScreenId, StoryLine, Trainee } from './types/game';
 import { soundEngine } from './utils/audio';
 import { AssetLoaderScreen } from './components/AssetLoaderScreen';
 import { BiasSelectScreen } from './components/BiasSelectScreen';
@@ -56,13 +67,32 @@ import { CharacterPortrait } from './components/CharacterPortrait';
 import { ConceptSelectScreen } from './components/ConceptSelectScreen';
 import { FinalDebutScreen } from './components/FinalDebutScreen';
 import { FinalSelectScreen } from './components/FinalSelectScreen';
-import { FreePlayScreen } from './components/FreePlayScreen';
+import { FREE_PLAY_TRACKS, FreePlayScreen } from './components/FreePlayScreen';
 import { GradeRevealScreen } from './components/GradeRevealScreen';
 import { HallOfFameModal } from './components/HallOfFameModal';
+import { HeadlineModal } from './components/HeadlineModal';
 import { ChallengeModal } from './components/ChallengeModal';
 import { DifficultyModal } from './components/DifficultyModal';
 import { KennyTvPrologue } from './components/KennyTvPrologue';
+import { AuthGate } from './components/AuthGate';
+import { DeveloperPanelModal } from './components/DeveloperPanelModal';
 import { applyChallengeResults, challengeById, ChallengeDef } from './game/challenges';
+import {
+  buildDevStageJump,
+  getAllCollectorCardIds,
+  isDeveloperUser,
+  isDevAutoUnlockOptedOut,
+  setDevAutoUnlockOptOut,
+  unlockAllBadgesInRecords,
+} from './game/developer';
+import {
+  fetchProducerCloudProfile,
+  recordArcadeGlobal,
+  recordBiasPickGlobal,
+  recordDebutGlobal,
+  syncProducerUnlocksCloud,
+} from './game/globalStats';
+import { buildHeadlineForTag } from './game/headlines';
 import { IntroVideoScreen } from './components/IntroVideoScreen';
 import { KepsdevSplashScreen } from './components/KepsdevSplashScreen';
 import { NetizenForumModal } from './components/NetizenForumModal';
@@ -109,10 +139,15 @@ export default function App() {
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
+  const [hallOfFameTab, setHallOfFameTab] = useState<'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL'>('BADGES');
   const [forumOpen, setForumOpen] = useState(false);
+  const [pendingHeadline, setPendingHeadline] = useState<PortalHeadline | null>(null);
   const [album, setAlbum] = useState<Album>(() => loadAlbum());
   const [albumOpen, setAlbumOpen] = useState(false);
-  const [newCards, setNewCards] = useState(0);
+  const [unlockedCollectorIds, setUnlockedCollectorIds] = useState<string[]>(() =>
+    loadUnlockedCollectorIds(loadProducerRecords().debutGroups.length)
+  );
+  const [newCardNames, setNewCardNames] = useState<string[]>([]);
   const [teaserEp, setTeaserEp] = useState<number | null>(null);
   const [pending, setPending] = useState<{ kind: EvalKind; state: GameState } | null>(null);
   const screenRef = React.useRef<ScreenId>('KEPSDEV');
@@ -121,9 +156,80 @@ export default function App() {
   const [challengeResult, setChallengeResult] = useState<{ def: ChallengeDef; success: boolean } | null>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [difficultyOpen, setDifficultyOpen] = useState(false);
+  const [devPanelOpen, setDevPanelOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [hasSavedGame, setHasSavedGame] = useState(false);
+  const isDeveloper = useMemo(() => isDeveloperUser(authUser), [authUser]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setDevPanelOpen(false);
+        return;
+      }
+
+      const dev = isDeveloperUser(user);
+      void (async () => {
+        let switchedAccount = false;
+        try {
+          const prevUid = localStorage.getItem('npxi_last_uid_v1');
+          if (prevUid && prevUid !== user.uid) {
+            switchedAccount = true;
+          }
+          localStorage.setItem('npxi_last_uid_v1', user.uid);
+        } catch {
+          // ignore storage access issues
+        }
+
+        let mergedCards = switchedAccount
+          ? []
+          : loadUnlockedCollectorIds(loadProducerRecords().debutGroups.length);
+        let mergedRecords = switchedAccount
+          ? { debutGroups: [], unlockedBadges: {}, arcadeScores: {} }
+          : loadProducerRecords();
+
+        try {
+          const cloud = await fetchProducerCloudProfile(user.uid);
+          if (cloud) {
+            mergedCards = Array.from(new Set([...mergedCards, ...cloud.unlockedCollectorIds]));
+            if (cloud.unlockedBadgeIds.length > 0) {
+              mergedRecords = unlockBadges(mergedRecords, cloud.unlockedBadgeIds as BadgeId[]).next;
+            }
+          }
+        } catch {
+          // ignore offline cloud fetch issues cleanly
+        }
+
+        if (dev && !isDevAutoUnlockOptedOut()) {
+          mergedCards = getAllCollectorCardIds();
+          mergedRecords = unlockAllBadgesInRecords(mergedRecords);
+        }
+
+        saveUnlockedCollectorIds(mergedCards);
+        setUnlockedCollectorIds(mergedCards);
+        saveProducerRecords(mergedRecords);
+        setRecords(mergedRecords);
+
+        if (user.emailVerified) {
+          void syncProducerUnlocksCloud({
+            uid: user.uid,
+            displayName: user.displayName,
+            favoriteBiasId: state.biasId,
+            seasonsCompleted: mergedRecords.debutGroups.length,
+            unlockedCollectorIds: mergedCards,
+            unlockedBadgeIds: Object.keys(mergedRecords.unlockedBadges),
+          }).catch(() => {});
+        }
+      })();
+    });
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Kartu "Episode N" saat pertama kali masuk fase episode baru
   useEffect(() => {
@@ -353,6 +459,7 @@ export default function App() {
   const handleConfirmBias = () => {
     if (!bias) return;
     soundEngine.playTone(587.33, 0.1);
+    void recordBiasPickGlobal(bias).catch(() => {});
     const ep1AuditionIds = drawEp1AuditionGroup(trainees, bias.id);
     const auditionMates = trainees.filter(
       (t) => t.id !== bias.id && ep1AuditionIds.includes(t.id)
@@ -670,9 +777,36 @@ export default function App() {
     if (!ch) return;
     soundEngine.playTone(659.25, 0.1);
     const patch = ch.action(state);
-    const merged = { ...state, ...patch };
+    let portalTag: PortalHeadlineTag | undefined;
+    if (patch.ep3EvilEdit) portalTag = 'EVIL_EDIT';
+    else if (patch.ep3AngelEdit || patch.ep5HeartfeltSpeech) portalTag = 'ANGEL_EDIT';
+    else if (patch.ep2BiasSpotlight || patch.ep4BiasSpotlight || patch.ep5BiasCenter) portalTag = 'PD_PICK';
+    else if (patch.ep2UnderdogViral || patch.ep4ViralClip) portalTag = 'VIRAL_FANCAM';
+
+    let headlinePatch: Partial<GameState> = {};
+    if (portalTag && bias) {
+      const hl = buildHeadlineForTag(portalTag, bias, state.episode);
+      headlinePatch = {
+        portalTag,
+        headlineLog: [hl, ...(state.headlineLog ?? [])].slice(0, 12),
+      };
+      setPendingHeadline(hl);
+    }
+
+    const merged = { ...state, ...patch, ...headlinePatch };
     setState(merged);
     advanceStory(merged);
+  };
+
+  const handleStorySkipToDecision = () => {
+    const nextChoiceIdx = storyQueue.findIndex(
+      (l, idx) => idx > storyIdx && l.choices && l.choices.length > 0
+    );
+    if (nextChoiceIdx !== -1) {
+      setStoryIdx(nextChoiceIdx);
+    } else if (storyQueue.length > 0) {
+      setStoryIdx(storyQueue.length - 1);
+    }
   };
 
   const handleRhythmFinish = (rScore: number, acc: number, maxCombo = 0) => {
@@ -777,7 +911,21 @@ export default function App() {
     if (!pending || !bias) return;
     const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value);
     const spent = Object.values(tickets).reduce((a, n) => a + n, 0);
-    const base = { ...pending.state, riskPick: undefined, ticketsSpent: (pending.state.ticketsSpent ?? 0) + spent };
+    let riskHeadlinePatch: Partial<GameState> = {};
+    if (outcome?.picked === 'bold') {
+      const tag: PortalHeadlineTag = outcome.success ? 'VIRAL_FANCAM' : 'EVIL_EDIT';
+      const hl = buildHeadlineForTag(tag, bias, pending.state.episode);
+      riskHeadlinePatch = {
+        portalTag: tag,
+        headlineLog: [hl, ...(pending.state.headlineLog ?? [])].slice(0, 12),
+      };
+    }
+    const base = {
+      ...pending.state,
+      ...riskHeadlinePatch,
+      riskPick: undefined,
+      ticketsSpent: (pending.state.ticketsSpent ?? 0) + spent,
+    };
     setPending(null);
     if (pending.kind !== 'FINAL') {
       const calc =
@@ -802,6 +950,36 @@ export default function App() {
     saveProducerRecords(ch.next);
     setFinaleBadges([...hof.newlyUnlocked, ...ch.newlyUnlocked]);
     setChallengeResult(ch.run ?? null);
+
+    const drop = grantCollectorCards(unlockedCollectorIds, 3);
+    const nextCardIds = drop.newlyUnlocked.length > 0 ? drop.next : unlockedCollectorIds;
+    if (drop.newlyUnlocked.length > 0) {
+      setUnlockedCollectorIds(nextCardIds);
+      saveUnlockedCollectorIds(nextCardIds);
+      setNewCardNames(drop.newlyUnlocked.map((c) => c.name));
+      setTimeout(() => setNewCardNames([]), 5500);
+    }
+
+    if (authUser?.emailVerified) {
+      void syncProducerUnlocksCloud({
+        uid: authUser.uid,
+        displayName: authUser.displayName,
+        favoriteBiasId: res.state.biasId,
+        seasonsCompleted: ch.next.debutGroups.length,
+        unlockedCollectorIds: nextCardIds,
+        unlockedBadgeIds: Object.keys(ch.next.unlockedBadges),
+      }).catch(() => {});
+    }
+
+    const finalBiasRank = res.trainees.findIndex((t) => t.id === res.state.biasId) + 1;
+    void recordDebutGlobal({
+      bias,
+      biasRank: finalBiasRank > 0 ? finalBiasRank : 96,
+      debutName: res.state.ep5DebutName,
+      fandomName: res.state.ep7FandomName,
+      difficulty: res.state.difficulty ?? 'NORMAL',
+      centerScore: res.trainees[0]?.points ?? 0,
+    }).catch(() => {});
 
     soundEngine.playFanfare();
     soundEngine.playCrowdCheer(0.85);
@@ -865,16 +1043,14 @@ export default function App() {
     return () => document.removeEventListener('pointerdown', onDown);
   }, []);
 
-  // Buka photocard Top 11 tiap hasil episode keluar.
+  // Catat Best Rank Top 11 di latar belakang untuk info profil di Galeri 96 Peserta.
   useEffect(() => {
     if (screen !== 'RANKING' && screen !== 'FINAL_DEBUT') return;
     const r = unlockTop11(album, trainees, screen === 'FINAL_DEBUT');
-    if (r.fresh.length === 0) return;
-    setAlbum(r.next);
-    saveAlbum(r.next);
-    setNewCards(r.fresh.length);
-    const id = setTimeout(() => setNewCards(0), 4200);
-    return () => clearTimeout(id);
+    if (r.fresh.length > 0) {
+      setAlbum(r.next);
+      saveAlbum(r.next);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
 
@@ -942,7 +1118,82 @@ export default function App() {
     setScreen('INTRO');
   }, []);
 
+  const handleDevUnlockEverything = () => {
+    setDevAutoUnlockOptOut(false);
+    const allCards = getAllCollectorCardIds();
+    const allRecords = unlockAllBadgesInRecords(records);
+    setUnlockedCollectorIds(allCards);
+    saveUnlockedCollectorIds(allCards);
+    setRecords(allRecords);
+    saveProducerRecords(allRecords);
+    if (authUser?.emailVerified) {
+      void syncProducerUnlocksCloud({
+        uid: authUser.uid,
+        displayName: authUser.displayName,
+        favoriteBiasId: state.biasId,
+        seasonsCompleted: allRecords.debutGroups.length,
+        unlockedCollectorIds: allCards,
+        unlockedBadgeIds: Object.keys(allRecords.unlockedBadges),
+      }).catch(() => {});
+    }
+    setNewCardNames([tr('Semua 33 Kartu & 16 Lencana', 'All 33 Cards & 16 Badges', '전체 카드 33종 & 배지 16종', '全33種カード・16バッジ')]);
+    setTimeout(() => setNewCardNames([]), 3800);
+  };
+
+  const handleDevResetUnlocks = () => {
+    setDevAutoUnlockOptOut(true);
+    const resetRecs: ProducerRecords = {
+      ...records,
+      unlockedBadges: {},
+    };
+    setUnlockedCollectorIds([]);
+    saveUnlockedCollectorIds([]);
+    setRecords(resetRecs);
+    saveProducerRecords(resetRecs);
+    if (authUser?.emailVerified) {
+      void syncProducerUnlocksCloud({
+        uid: authUser.uid,
+        displayName: authUser.displayName,
+        favoriteBiasId: state.biasId,
+        seasonsCompleted: resetRecs.debutGroups.length,
+        unlockedCollectorIds: [],
+        unlockedBadgeIds: [],
+      }).catch(() => {});
+    }
+  };
+
+  const handleDevJumpEpisode = (ep: 1 | 2 | 3 | 4 | 5 | 6 | 7) => {
+    soundEngine.init();
+    const jumped = buildDevStageJump(ep, trainees, state);
+    setTrainees(jumped.trainees);
+    setState(jumped.state);
+    persistProgress(jumped.trainees, jumped.state);
+    setPending(null);
+    setBonus(null);
+    setDevPanelOpen(false);
+    if (ep === 1) setScreen('BIAS');
+    else if (ep === 2) setScreen('RE_EVAL');
+    else if (ep === 6) setScreen('SECOND_CHANCE');
+    else if (ep === 7) setScreen('SONG');
+    else setScreen('SUPPORT');
+  };
+
+  const handleDevBoostBiasVotes = () => {
+    const activeId = state.biasId ?? trainees[0]?.id ?? 'K01';
+    const nextTrainees = trainees.map((t) =>
+      t.id === activeId ? { ...t, points: t.points + 50000, eliminated: false } : t
+    );
+    setTrainees(nextTrainees);
+    if (!state.biasId) {
+      setState((prev) => ({ ...prev, biasId: activeId }));
+    }
+    setDevPanelOpen(false);
+  };
+
+  const needsAuthGate = !['KEPSDEV', 'LOADING'].includes(screen) && (!authReady || !authUser);
+
   const showGlobalTopBar =
+    !needsAuthGate &&
     screen !== 'KEPSDEV' &&
     screen !== 'LOADING' &&
     screen !== 'INTRO' &&
@@ -957,6 +1208,10 @@ export default function App() {
         .filter((t): t is Trainee => Boolean(t)),
     [trainees, state.ep1AuditionIds]
   );
+
+  if (needsAuthGate) {
+    return <AuthGate loadingAuth={!authReady} />;
+  }
 
   return (
     <div className="np-root flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
@@ -977,6 +1232,18 @@ export default function App() {
 
             <div className="flex shrink-0 items-center gap-1.5">
               <LanguageSwitcher variant="topbar" />
+
+              {isDeveloper && (
+                <button
+                  type="button"
+                  aria-label={tr('Panel Developer', 'Developer Panel', '개발자 패널', '開発者パネル')}
+                  onClick={() => setDevPanelOpen(true)}
+                  className="game-btn-pearl inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold whitespace-nowrap"
+                >
+                  <Shield className="h-3.5 w-3.5 text-amber-600" />
+                  <span>Dev</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1050,7 +1317,7 @@ export default function App() {
           hasSavedGame={hasSavedGame}
           muted={muted}
           badgeCount={Object.keys(records.unlockedBadges).length}
-          challengeUnlocked={records.debutGroups.length > 0}
+          challengeUnlocked={isDeveloper || records.debutGroups.length > 0}
           activeChallenge={challengeById(records.activeChallenge)}
           onOpenChallenge={() => setChallengeOpen(true)}
           onContinue={handleContinueSaved}
@@ -1060,9 +1327,19 @@ export default function App() {
             setFreePlayUrl(null);
             setScreen('FREE_PLAY');
           }}
-          onOpenHallOfFame={() => setHallOfFameOpen(true)}
+          onOpenHallOfFame={() => {
+            setHallOfFameTab('BADGES');
+            setHallOfFameOpen(true);
+          }}
           onOpenAlbum={() => setAlbumOpen(true)}
-          albumCount={Object.keys(album).length}
+          albumCount={unlockedCollectorIds.length}
+          collectorTotal={COLLECTOR_PHOTOCARDS.length}
+          producerName={authUser?.displayName || authUser?.email || null}
+          isDeveloper={isDeveloper}
+          onOpenDevPanel={() => setDevPanelOpen(true)}
+          onSignOut={() => {
+            void signOutProducer();
+          }}
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
@@ -1094,6 +1371,14 @@ export default function App() {
             );
             setRecords(outcome.next);
             saveProducerRecords(outcome.next);
+            const trackTitle = FREE_PLAY_TRACKS.find((t) => t.id === trackId)?.title ?? trackId;
+            void recordArcadeGlobal({
+              trackId,
+              trackTitle,
+              score,
+              accuracy: acc,
+              difficulty: diff,
+            }).catch(() => {});
             return {
               newlyUnlocked: outcome.newlyUnlocked,
               isNewHighScore: outcome.isNewHighScore,
@@ -1260,11 +1545,15 @@ export default function App() {
           bias={bias}
           songId={state.ep5SongId}
           debutName={state.ep5DebutName}
+          fandomName={state.ep7FandomName}
           onSelectSong={(id) =>
             setState((prev) => ({ ...prev, ep5SongId: id }))
           }
           onChangeDebutName={(name) =>
             setState((prev) => ({ ...prev, ep5DebutName: name }))
+          }
+          onChangeFandomName={(name) =>
+            setState((prev) => ({ ...prev, ep7FandomName: name }))
           }
           onConfirm={() => {
             setState((prev) => ({ ...prev, episode: 7, supportIds: [] }));
@@ -1316,6 +1605,8 @@ export default function App() {
           finalButtonLabel={storyMeta.finalLabel}
           onChoose={handleStoryChoose}
           onNext={() => advanceStory(state)}
+          onSkipToEnd={handleStorySkipToDecision}
+          modalPaused={Boolean(pendingHeadline)}
         />
       )}
 
@@ -1424,6 +1715,17 @@ export default function App() {
           state={state}
           unlockedBadges={finaleBadges}
           challengeResult={challengeResult}
+          onChangeFandomName={(name) => {
+            setState((prev) => {
+              const next = { ...prev, ep7FandomName: name };
+              persistProgress(trainees, next);
+              return next;
+            });
+          }}
+          onOpenGlobalLeaderboard={() => {
+            setHallOfFameTab('GLOBAL');
+            setHallOfFameOpen(true);
+          }}
           onViewFullRanking={() => setScreen('RANKING')}
           onResetGame={handleResetGame}
         />
@@ -1452,7 +1754,15 @@ export default function App() {
         />
       )}
 
-      {galleryOpen && <PhotocardAlbum mode="gallery" album={album} trainees={trainees} onClose={() => setGalleryOpen(false)} />}
+      {galleryOpen && (
+        <PhotocardAlbum
+          mode="gallery"
+          album={album}
+          trainees={trainees}
+          unlockedCollectorIds={unlockedCollectorIds}
+          onClose={() => setGalleryOpen(false)}
+        />
+      )}
 
       {screen === 'TICKETS' && pending && (
         <TicketScreen
@@ -1476,11 +1786,23 @@ export default function App() {
         />
       )}
 
-      {albumOpen && <PhotocardAlbum album={album} trainees={trainees} onClose={() => setAlbumOpen(false)} />}
+      {albumOpen && (
+        <PhotocardAlbum
+          album={album}
+          trainees={trainees}
+          unlockedCollectorIds={unlockedCollectorIds}
+          onClose={() => setAlbumOpen(false)}
+        />
+      )}
 
-      {newCards > 0 && (
-        <div role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 95, background: '#ffd54a', color: '#3a1452', fontWeight: 900, fontSize: 13, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 18px #0008' }}>
-          {tr(`🃏 ${newCards} photocard baru terbuka!`, `🃏 ${newCards} new photocard(s) unlocked!`, `🃏 새 포토카드 ${newCards}장 잠금 해제!`, `🃏 新しいフォトカード ${newCards}枚を獲得！`)}
+      {newCardNames.length > 0 && (
+        <div role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 95, maxWidth: '92vw', textAlign: 'center', background: '#ffd54a', color: '#3a1452', fontWeight: 900, fontSize: 13, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 18px #0008' }}>
+          {tr(
+            `🎁 +${newCardNames.length} Photocard Kolektor terbuka: ${newCardNames.join(', ')}!`,
+            `🎁 +${newCardNames.length} Collector Photocards unlocked: ${newCardNames.join(', ')}!`,
+            `🎁 컬렉터 포토카드 +${newCardNames.length}장 획득: ${newCardNames.join(', ')}!`,
+            `🎁 コレクターフォトカード+${newCardNames.length}枚獲得: ${newCardNames.join('、')}！`
+          )}
         </div>
       )}
 
@@ -1488,6 +1810,8 @@ export default function App() {
         open={hallOfFameOpen}
         onClose={() => setHallOfFameOpen(false)}
         records={records}
+        trainees={trainees}
+        initialTab={hallOfFameTab}
       />
 
       <NetizenForumModal
@@ -1499,7 +1823,32 @@ export default function App() {
         dramaEvents={state.dramaEvents}
         angelEdit={state.ep3AngelEdit}
         evilEdit={Boolean(state.ep3EvilEdit)}
+        portalTag={state.portalTag}
+        headlineLog={state.headlineLog}
       />
+
+      {pendingHeadline && (
+        <HeadlineModal
+          headline={pendingHeadline}
+          onClose={() => setPendingHeadline(null)}
+        />
+      )}
+
+      {isDeveloper && (
+        <DeveloperPanelModal
+          open={devPanelOpen}
+          onClose={() => setDevPanelOpen(false)}
+          email={authUser?.email ?? ''}
+          unlockedCardsCount={unlockedCollectorIds.length}
+          unlockedBadgesCount={Object.keys(records.unlockedBadges).length}
+          inActiveSeason={screen !== 'TITLE' && Boolean(state.biasId)}
+          currentEpisode={state.episode}
+          onUnlockEverything={handleDevUnlockEverything}
+          onResetUnlocks={handleDevResetUnlocks}
+          onJumpEpisode={handleDevJumpEpisode}
+          onBoostBiasVotes={handleDevBoostBiasVotes}
+        />
+      )}
     </div>
   );
 }

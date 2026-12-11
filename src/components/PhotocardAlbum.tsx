@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { RotateCw, Sparkles, X } from 'lucide-react';
+import { Lock, RotateCw, Sparkles, X } from 'lucide-react';
 import {
   Album,
-  defaultRarityFor,
+  COLLECTOR_PHOTOCARDS,
+  DEBUT_NIGHT_PHOTOCARDS,
   FULL_BODY_UNIFORM_CARDS,
   FullBodyUniformCard,
+  GROUP_PHOTOCARDS,
   photocardImageUrl,
   Rarity,
+  SPECIAL_EDITION_PHOTOCARDS,
   UNIFORM_BY_REGION,
 } from '../game/photocards';
 import { RegionCode, Trainee } from '../types/game';
@@ -23,8 +26,8 @@ import {
 const LABEL: Record<Rarity, string> = { N: 'N', R: 'R', SR: 'SR', SSR: 'SSR', UR: 'UR ★' };
 
 type MainTab = 'UNIFORM' | 'ROSTER';
-type ViewMode = 'fullbody' | 'closeup';
-type FilterMode = 'ALL' | 'UNLOCKED' | RegionCode;
+type FilterMode = 'ALL' | RegionCode;
+type CollectorFilter = 'ALL' | 'SPECIAL' | 'GROUP' | 'DEBUT_NIGHT' | 'UNIFORM';
 
 type InspectModalData =
   | {
@@ -40,170 +43,299 @@ export const PhotocardAlbum: React.FC<{
   album: Album;
   trainees: Trainee[];
   onClose: () => void;
-  /** album: hanya 6 seragam full body. gallery: 96 peserta (tampilan close-up). */
+  unlockedCollectorIds?: string[];
+  /** album: koleksi photocard kolektor (+3 kartu tiap tamat debut). gallery: 96 peserta terbuka penuh. */
   mode?: 'album' | 'gallery';
-}> = ({ album, trainees, onClose, mode = 'album' }) => {
+}> = ({ album, trainees, onClose, unlockedCollectorIds = [], mode = 'album' }) => {
   const { lang, tr } = useLanguage();
   const isGallery = mode === 'gallery';
-  const [mainTab, setMainTab] = useState<MainTab>(isGallery ? 'ROSTER' : 'UNIFORM');
-  const [viewMode] = useState<ViewMode>('closeup');
+  const mainTab: MainTab = isGallery ? 'ROSTER' : 'UNIFORM';
+  const [collectorFilter, setCollectorFilter] = useState<CollectorFilter>('ALL');
   const [filter, setFilter] = useState<FilterMode>('ALL');
   const [inspectItem, setInspectItem] = useState<InspectModalData | null>(null);
-  const [inspectView] = useState<ViewMode>('closeup');
   const [flipped, setFlipped] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const [lockedHint, setLockedHint] = useState(false);
   const [fallbackIds, setFallbackIds] = useState<Record<string, boolean>>({});
 
-  const count = Object.keys(album).length;
+  const unlockedSet = useMemo(() => new Set(unlockedCollectorIds), [unlockedCollectorIds]);
+  const unlockedCollectorCount = unlockedSet.size;
+
+  const filteredCollectorCards = useMemo(() => {
+    const ordered = [
+      ...SPECIAL_EDITION_PHOTOCARDS,
+      ...GROUP_PHOTOCARDS,
+      ...DEBUT_NIGHT_PHOTOCARDS,
+      ...FULL_BODY_UNIFORM_CARDS,
+    ];
+    if (collectorFilter === 'SPECIAL') return SPECIAL_EDITION_PHOTOCARDS;
+    if (collectorFilter === 'GROUP') return GROUP_PHOTOCARDS;
+    if (collectorFilter === 'DEBUT_NIGHT') return DEBUT_NIGHT_PHOTOCARDS;
+    if (collectorFilter === 'UNIFORM') return FULL_BODY_UNIFORM_CARDS;
+    return ordered;
+  }, [collectorFilter]);
 
   const filteredTrainees = useMemo(() => {
     if (filter === 'ALL') return trainees;
-    if (filter === 'UNLOCKED') return trainees.filter((t) => Boolean(album[t.id]));
     return trainees.filter((t) => t.cat === filter);
-  }, [trainees, filter, album]);
+  }, [trainees, filter]);
 
   const openUniformCard = (card: FullBodyUniformCard) => {
+    if (!unlockedSet.has(card.id)) {
+      soundEngine.playTone(260, 0.08, 'triangle', 0.08);
+      setLockedHint(true);
+      setTimeout(() => setLockedHint(false), 2600);
+      return;
+    }
     soundEngine.playTone(783.99, 0.09);
     setFlipped(false);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
     setInspectItem({ type: 'uniform', card });
   };
 
   const openTraineeCard = (t: Trainee) => {
     soundEngine.playTone(783.99, 0.09);
     setFlipped(false);
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
     setInspectItem({ type: 'trainee', trainee: t });
   };
 
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const ry = (px - 0.5) * 26;
-    const rx = (0.5 - py) * 26;
-    setTilt({ rx, ry, gx: px * 100, gy: py * 100, active: true });
-  };
-
-  const resetTilt = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  };
-
-  const cardTransform = `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${(
-    tilt.ry + (flipped ? 180 : 0)
-  ).toFixed(2)}deg)`;
-
   const localizedInspectUniform =
     inspectItem?.type === 'uniform' ? localizeFullBodyCard(inspectItem.card, lang) : null;
+
+  const inspectKey =
+    inspectItem?.type === 'uniform'
+      ? inspectItem.card.id
+      : inspectItem?.type === 'trainee'
+      ? inspectItem.trainee.id
+      : '';
 
   return (
     <div
       className="fixed inset-0 z-80 overflow-y-auto bg-gradient-to-b from-[#1c0633] via-[#0f021c] to-[#07010f] p-4 text-white sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')}
+      aria-label={
+        isGallery
+          ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー')
+          : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')
+      }
     >
       <div className="mx-auto max-w-4xl pb-16">
-        {/* Header matching the published application */}
         <div className="sticky top-0 z-10 -mx-4 mb-1 flex items-center justify-between gap-3 bg-[#1c0633]/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
           <h1 className="min-w-0 truncate font-display text-xl sm:text-3xl font-black text-white tracking-wide">
-            {isGallery ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー') : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')}
+            {isGallery
+              ? tr('Galeri 96 Peserta', '96-Trainee Gallery', '96명 참가자 갤러리', '96名練習生ギャラリー')
+              : tr('Koleksi Photocard', 'Photocard Collection', '포토카드 컬렉션', 'フォトカードコレクション')}
           </h1>
           <button
             type="button"
             onClick={onClose}
             aria-label={tr('Tutup', 'Close', '닫기', '閉じる')}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-white hover:bg-white/20"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-white hover:bg-white/20 cursor-pointer"
           >
             <X className="h-4 w-4" />
             <span>{tr('Tutup', 'Close', '닫기', '閉じる')}</span>
           </button>
         </div>
+
         <p className="mt-1 text-center text-xs sm:text-sm font-semibold text-purple-200">
           {isGallery
             ? tr(
-                `${count}/${trainees.length} photocard terbuka · Ketuk kartu untuk efek Hologram 3D`,
-                `${count}/${trainees.length} photocards unlocked · Tap a card for 3D Hologram`,
-                `${count}/${trainees.length} 포토카드 잠금 해제 · 카드를 터치해 3D 홀로그램 보기`,
-                `${count}/${trainees.length} フォトカード解放済 · タップして3Dホログラム表示`,
+                `${trainees.length} Peserta Resmi NP:XI · Terbuka semua agar kamu bisa mengenal setiap trainee`,
+                `All ${trainees.length} Official NP:XI Trainees · Unlocked for everyone to explore their profiles`,
+                `NP:XI 공식 참가자 ${trainees.length}명 전원 공개 · 카드를 눌러 각 연습생 프로필을 확인하세요`,
+                `NP:XI 公式練習生${trainees.length}名全員公開 · タップしてプロフィールをチェック`
+              )
+            : unlockedCollectorCount >= COLLECTOR_PHOTOCARDS.length
+            ? tr(
+                `${COLLECTOR_PHOTOCARDS.length}/${COLLECTOR_PHOTOCARDS.length} Photocard Kolektor Terbuka Lengkap! Ketuk kartu untuk melihat detail`,
+                `${COLLECTOR_PHOTOCARDS.length}/${COLLECTOR_PHOTOCARDS.length} All Collector Photocards Unlocked! Tap any card to inspect`,
+                `컬렉터 포토카드 ${COLLECTOR_PHOTOCARDS.length}/${COLLECTOR_PHOTOCARDS.length} 전체 수집 완료! 카드를 터치해 상세 보기`,
+                `コレクターフォトカード ${COLLECTOR_PHOTOCARDS.length}/${COLLECTOR_PHOTOCARDS.length} 全種コンプリート！`
               )
             : tr(
-                '6 Seragam Full Body NP:XI · Ketuk kartu untuk efek Hologram 3D',
-                '6 NP:XI Full-Body Uniforms · Tap a card for 3D Hologram',
-                'NP:XI 전신 유니폼 6종 · 카드를 터치해 3D 홀로그램 보기',
-                'NP:XI 全身制服6種 · タップして3Dホログラム表示',
+                `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} Photocard Kolektor Terbuka · Dapat +3 kartu acak tiap selesai Malam Debut`,
+                `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} Collector Photocards Unlocked · Earn +3 random cards per Debut Night finish`,
+                `컬렉터 포토카드 ${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} 보유 · 데뷔 나이트 완료 시 랜덤 3장 획득`,
+                `コレクターフォトカード ${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} 獲得 · デビュー達成ごとに3枚解放`
               )}
         </p>
 
-        {/* Navigasi tab dihilangkan: album = 6 seragam, galeri = 96 peserta */}
-        <div className="hidden mx-auto my-4 flex w-full max-w-xs flex-col items-stretch gap-2.5 sm:max-w-md">
-          <button
-            type="button"
-            onClick={() => setMainTab('UNIFORM')}
-            className={`w-full rounded-2xl py-2.5 px-5 text-center text-xs sm:text-sm font-black transition-all ${
-              mainTab === 'UNIFORM'
-                ? 'bg-[#db2777] text-white border-2 border-pink-300 shadow-[0_4px_18px_rgba(219,39,119,0.55)]'
-                : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
-            }`}
-          >
-            {tr('Seragam Full Body NP:XI (6)', 'NP:XI Full-Body Uniforms (6)', 'NP:XI 전신 유니폼 (6)')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMainTab('ROSTER')}
-            className={`w-full rounded-2xl py-2.5 px-5 text-center text-xs sm:text-sm font-black transition-all ${
-              mainTab === 'ROSTER'
-                ? 'bg-[#db2777] text-white border-2 border-pink-300 shadow-[0_4px_18px_rgba(219,39,119,0.55)]'
-                : 'bg-[#21093b]/90 text-purple-200 border border-white/20 hover:bg-white/10'
-            }`}
-          >
-            {tr(`Koleksi 96 Peserta (${count}/${trainees.length})`, `96-Trainee Collection (${count}/${trainees.length})`, `96명 컬렉션 (${count}/${trainees.length})`)}
-          </button>
-        </div>
-
-        {/* Tab 1: 6 Seragam Full Body NP:XI */}
+        {/* Collector Photocards */}
         {mainTab === 'UNIFORM' && (
-          <div className="mx-auto mt-4 max-w-md sm:max-w-xl">
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-4.5">
-              {FULL_BODY_UNIFORM_CARDS.map((rawCard) => {
+          <div className="mx-auto mt-4 max-w-3xl">
+            {unlockedCollectorCount < COLLECTOR_PHOTOCARDS.length && (
+              <div
+                role="status"
+                className={`mb-4 flex items-center justify-center gap-2.5 rounded-2xl border px-4 py-3 text-center text-xs sm:text-sm font-bold transition-colors ${
+                  lockedHint
+                    ? 'border-amber-300 bg-amber-500/20 text-amber-100'
+                    : 'border-white/20 bg-white/8 text-purple-100'
+                }`}
+              >
+                <Lock className="h-4 w-4 shrink-0 text-amber-300" />
+                <span>
+                  {unlockedCollectorCount === 0
+                    ? tr(
+                        `Selesaikan Malam Debut (Episode 7) untuk membuka 3 Photocard Kolektor pertama! Main lagi di musim baru untuk membuka +3 kartu berikutnya.`,
+                        `Complete Debut Night (Episode 7) to unlock your first 3 Collector Photocards! Play another season to unlock +3 more cards each run.`,
+                        `파이널 데뷔(7화)를 완료하면 첫 컬렉터 포토카드 3장이 열립니다! 새 시즌을 플레이할 때마다 +3장씩 추가 획득할 수 있어요.`,
+                        `デビューナイト(第7話)完了で最初の3枚が解放！新シーズンをクリアするたびに+3枚ずつ解放されます。`
+                      )
+                    : tr(
+                        `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} terbuka. Selesaikan Malam Debut lagi untuk membuka +3 kartu yang masih blur!`,
+                        `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} unlocked. Finish Debut Night again to unlock +3 more blurred cards!`,
+                        `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length} 수집 완료. 다시 플레이해 데뷔에 도달하면 블러 처리된 카드 3장이 추가로 열립니다!`,
+                        `${unlockedCollectorCount}/${COLLECTOR_PHOTOCARDS.length}解放済。もう一度デビューを達成して、さらに3枚のカードを開放しよう！`
+                      )}
+                </span>
+              </div>
+            )}
+
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+              {(
+                [
+                  [
+                    'ALL',
+                    tr(
+                      `Semua (${COLLECTOR_PHOTOCARDS.length})`,
+                      `All (${COLLECTOR_PHOTOCARDS.length})`,
+                      `전체 (${COLLECTOR_PHOTOCARDS.length})`,
+                      `すべて (${COLLECTOR_PHOTOCARDS.length})`
+                    ),
+                  ],
+                  [
+                    'SPECIAL',
+                    tr(
+                      `Spesial (${SPECIAL_EDITION_PHOTOCARDS.length})`,
+                      `Special (${SPECIAL_EDITION_PHOTOCARDS.length})`,
+                      `스페셜 (${SPECIAL_EDITION_PHOTOCARDS.length})`,
+                      `スペシャル (${SPECIAL_EDITION_PHOTOCARDS.length})`
+                    ),
+                  ],
+                  [
+                    'GROUP',
+                    tr(
+                      `Grup K/J/G (${GROUP_PHOTOCARDS.length})`,
+                      `K/J/G Groups (${GROUP_PHOTOCARDS.length})`,
+                      `K/J/G 단체 (${GROUP_PHOTOCARDS.length})`,
+                      `K/J/G グループ (${GROUP_PHOTOCARDS.length})`
+                    ),
+                  ],
+                  [
+                    'DEBUT_NIGHT',
+                    tr(
+                      `Debut Night (${DEBUT_NIGHT_PHOTOCARDS.length})`,
+                      `Debut Night (${DEBUT_NIGHT_PHOTOCARDS.length})`,
+                      `데뷔 나이트 (${DEBUT_NIGHT_PHOTOCARDS.length})`,
+                      `デビューナイト (${DEBUT_NIGHT_PHOTOCARDS.length})`
+                    ),
+                  ],
+                  [
+                    'UNIFORM',
+                    tr(
+                      `Seragam Resmi (${FULL_BODY_UNIFORM_CARDS.length})`,
+                      `Official Uniform (${FULL_BODY_UNIFORM_CARDS.length})`,
+                      `공식 교복 (${FULL_BODY_UNIFORM_CARDS.length})`,
+                      `公式制服 (${FULL_BODY_UNIFORM_CARDS.length})`
+                    ),
+                  ],
+                ] as [CollectorFilter, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playTone(659.25, 0.06);
+                    setCollectorFilter(key);
+                  }}
+                  className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition-colors cursor-pointer ${
+                    collectorFilter === key
+                      ? 'border border-amber-300/80 bg-gradient-to-r from-fuchsia-600 to-purple-700 text-white shadow-[0_4px_14px_rgba(217,70,239,0.35)]'
+                      : 'border border-white/20 bg-white/10 text-purple-200 hover:bg-white/15'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4.5">
+              {filteredCollectorCards.map((rawCard) => {
                 const card = localizeFullBodyCard(rawCard, lang);
+                const isCardUnlocked = unlockedSet.has(rawCard.id);
                 const isUr = card.rarity === 'UR';
-                const borderColor = isUr
+                const isSsr = card.rarity === 'SSR';
+                const borderColor = !isCardUnlocked
+                  ? 'border-white/20 opacity-85'
+                  : isUr
                   ? 'border-[#ffd54a] shadow-[0_0_14px_rgba(255,213,74,0.32)]'
+                  : isSsr
+                  ? 'border-[#e9a6ff] shadow-[0_0_14px_rgba(233,166,255,0.32)]'
                   : 'border-[#7fe3ff] shadow-[0_0_14px_rgba(127,227,255,0.32)]';
+                const isBroken = Boolean(fallbackIds[card.id]);
 
                 return (
                   <button
                     key={card.id}
                     type="button"
                     onClick={() => openUniformCard(rawCard)}
-                    className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
+                    className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-transform duration-200 hover:-translate-y-1 text-center overflow-hidden`}
                   >
-                    {/* Badge top-left */}
                     <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
-                      {LABEL[card.rarity]}
+                      {isCardUnlocked ? LABEL[card.rarity] : tr('Terkunci', 'Locked', '잠김', '未開放')}
                     </span>
 
-                    {/* Image */}
-                    <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
-                      <img
-                        src={card.image}
-                        alt={`${card.name} - ${card.edition}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                      />
+                    <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
+                      {isBroken ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-purple-950 via-fuchsia-950 to-slate-950 p-3 text-center">
+                          <Sparkles className="mb-2 h-7 w-7 text-amber-300" />
+                          <span className="font-display text-xs font-black text-white">{card.name}</span>
+                          <span className="mt-1 text-[10px] text-purple-200">{card.edition}</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={card.image}
+                          alt={`${card.name} - ${card.edition}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() => setFallbackIds((prev) => ({ ...prev, [card.id]: true }))}
+                          className={`h-full w-full object-cover object-top transition-transform duration-300 ${
+                            isCardUnlocked
+                              ? 'group-hover:scale-105'
+                              : 'blur-lg brightness-40 saturate-50 scale-110'
+                          }`}
+                        />
+                      )}
+
+                      {!isCardUnlocked && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 p-3 text-center">
+                          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/60 bg-black/70 text-amber-300">
+                            <Lock className="h-5 w-5" />
+                          </div>
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-200">
+                            {tr('Main & Debut Lagi', 'Play & Debut', '다시 데뷔하기', '再デビューで解放')}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Captions matching screenshot */}
                     <div className="mt-2 flex flex-col items-center px-1 pb-1">
                       <div className="truncate w-full font-display text-xs sm:text-sm font-black text-white">
-                        {card.name}
+                        {isCardUnlocked ? card.name : card.edition}
                       </div>
                       <div className="truncate w-full text-[10px] sm:text-xs font-semibold text-purple-200 mt-0.5">
-                        {card.edition}
+                        {isCardUnlocked
+                          ? card.edition
+                          : tr('Tamat Debut (+3/main)', 'Debut Drop (+3/run)', '데뷔 보상 (+3/회)', 'デビュー報酬 (+3/回)')}
                       </div>
                       <div className="w-full text-center font-mono-num text-[9.5px] sm:text-[11px] font-extrabold text-amber-300 mt-0.5 tracking-tight whitespace-nowrap">
-                        {card.serial} · {tr('Full Body', 'Full Body', '전신')}
+                        {card.serial} ·{' '}
+                        {card.category === 'GROUP'
+                          ? tr('All Member', 'All Members', '올 멤버', '全員集合')
+                          : card.category === 'DEBUT_NIGHT'
+                          ? tr('Debut Night', 'Debut Night', '데뷔 나이트', 'デビューナイト')
+                          : card.category === 'SPECIAL'
+                          ? tr('Spesial', 'Special', '스페셜', 'スペシャル')
+                          : tr('Full Body', 'Full Body', '전신', '全身')}
                       </div>
                     </div>
                   </button>
@@ -213,25 +345,23 @@ export const PhotocardAlbum: React.FC<{
           </div>
         )}
 
-        {/* Tab 2: Koleksi 96 Peserta */}
+        {/* Tab 2: Galeri 96 Peserta (Terbuka Semua) */}
         {mainTab === 'ROSTER' && (
           <div className="mt-3">
-            {/* View Mode & Filter Sub-bar */}
             <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
               {(
                 [
-                  ['ALL', tr(`Semua (${trainees.length})`, `All (${trainees.length})`, `전체 (${trainees.length})`)],
-                  ['UNLOCKED', tr(`Terbuka (${count})`, `Unlocked (${count})`, `획득 (${count})`)],
-                  ['K', tr('K-Group', 'K-Group', 'K-그룹')],
-                  ['J', tr('J-Group', 'J-Group', 'J-그룹')],
-                  ['G', tr('G-Group', 'G-Group', 'G-그룹')],
+                  ['ALL', tr(`Semua (${trainees.length})`, `All (${trainees.length})`, `전체 (${trainees.length})`, `すべて (${trainees.length})`)],
+                  ['K', tr('K-Group (32)', 'K-Group (32)', 'K-그룹 (32)', 'K-Group (32)')],
+                  ['J', tr('J-Group (32)', 'J-Group (32)', 'J-그룹 (32)', 'J-Group (32)')],
+                  ['G', tr('G-Group (32)', 'G-Group (32)', 'G-그룹 (32)', 'G-Group (32)')],
                 ] as [FilterMode, string][]
               ).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setFilter(key)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                     filter === key
                       ? 'border border-purple-300 bg-purple-700 text-white'
                       : 'border border-white/20 bg-white/10 text-purple-200 hover:bg-white/15'
@@ -242,54 +372,38 @@ export const PhotocardAlbum: React.FC<{
               ))}
             </div>
 
-            {filteredTrainees.length === 0 ? (
-              <div className="mx-auto my-8 max-w-md rounded-2xl border border-white/15 bg-white/5 p-6 text-center text-sm text-purple-200">
-                <Sparkles className="mx-auto mb-2 h-6 w-6 text-amber-300" />
-                {tr(
-                  `Belum ada kartu Top 11 terbuka di filter ini. Selesaikan episode untuk membuka photocard peserta, atau pilih filter Semua (${trainees.length})!`,
-                  `No Top 11 cards unlocked under this filter yet. Finish episodes to unlock photocards, or select All (${trainees.length})!`,
-                  `이 필터에는 아직 잠금 해제된 Top 11 카드가 없습니다. 에피소드를 완료해 포토카드를 획득하거나 전체 (${trainees.length}) 필터를 선택해 보세요!`
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
-                {filteredTrainees.map((t) => {
-                  const unlocked = album[t.id];
-                  const regionSpec = UNIFORM_BY_REGION[t.cat];
-                  const regionUniformName = localizeRegionUniformName(t.cat, regionSpec.uniformName, lang);
-                  const cardSrc = photocardImageUrl(t.id, 'closeup');
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+              {filteredTrainees.map((t) => {
+                const record = album[t.id];
+                const regionSpec = UNIFORM_BY_REGION[t.cat];
+                const regionUniformName = localizeRegionUniformName(t.cat, regionSpec.uniformName, lang);
+                const cardSrc = photocardImageUrl(t.id, 'closeup');
+                const isBroken = Boolean(fallbackIds[t.id]);
 
-                  const isUr = unlocked?.rarity === 'UR';
-                  const isSsr = unlocked?.rarity === 'SSR';
-                  const isSr = unlocked?.rarity === 'SR';
-                  const borderColor = unlocked
-                    ? isUr
-                      ? 'border-[#ffd54a] shadow-[0_0_12px_rgba(255,213,74,0.3)]'
-                      : isSsr
-                      ? 'border-[#e9a6ff] shadow-[0_0_12px_rgba(233,166,255,0.3)]'
-                      : isSr
-                      ? 'border-[#7fe3ff] shadow-[0_0_12px_rgba(127,227,255,0.3)]'
-                      : 'border-[#9dffb0]'
-                    : 'border-white/15 opacity-80';
-
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => openTraineeCard(t)}
-                      className={`group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 ${borderColor} cursor-pointer transition-all duration-200 hover:-translate-y-1 text-center overflow-hidden`}
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => openTraineeCard(t)}
+                    className="group relative flex flex-col rounded-2xl bg-[#19062d] p-1.5 sm:p-2 border-2 border-white/25 hover:border-amber-300/70 cursor-pointer transition-transform duration-200 hover:-translate-y-1 text-center overflow-hidden"
+                  >
+                    <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
+                      {tr(`Kelas ${t.grade}`, `Grade ${t.grade}`, `${t.grade}반`, `${t.grade}クラス`)}
+                    </span>
+                    <span
+                      className="absolute top-2.5 right-2.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black text-white border border-white/40"
+                      style={{ background: regionSpec.accentColor }}
                     >
-                      <span className="absolute top-2.5 left-2.5 z-10 rounded-md bg-[#090412]/85 border border-white/40 px-2 py-0.5 text-[10px] font-black tracking-wider text-white backdrop-blur-sm">
-                        {unlocked ? LABEL[unlocked.rarity] : tr(`Kelas ${t.grade}`, `Grade ${t.grade}`, `${t.grade}반`)}
-                      </span>
-                      <span
-                        className="absolute top-2.5 right-2.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black text-white border border-white/40"
-                        style={{ background: regionSpec.accentColor }}
-                      >
-                        {t.id}
-                      </span>
+                      {t.id}
+                    </span>
 
-                      <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
+                    <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#120620]">
+                      {isBroken ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 p-3 text-center">
+                          <span className="font-display text-sm font-black text-white">{t.name}</span>
+                          <span className="mt-1 text-[10px] text-purple-200">{regionSpec.label}</span>
+                        </div>
+                      ) : (
                         <img
                           src={cardSrc}
                           alt={`${t.name} - ${regionUniformName}`}
@@ -298,40 +412,41 @@ export const PhotocardAlbum: React.FC<{
                           onError={() => setFallbackIds((prev) => ({ ...prev, [t.id]: true }))}
                           className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                         />
-                      </div>
+                      )}
+                    </div>
 
-                      <div className="mt-2 flex flex-col items-center px-1 pb-1">
-                        <div className="truncate w-full font-display text-xs sm:text-sm font-black text-white">
-                          {t.name}
-                        </div>
-                        <div className="truncate w-full text-[10px] font-semibold text-purple-200 mt-0.5">
-                          {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
-                        </div>
-                        <div className="truncate w-full font-mono-num text-[10px] font-extrabold text-amber-300 mt-0.5 tracking-wider">
-                          {unlocked
-                            ? tr(
-                                `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`,
-                                `Best #${unlocked.bestRank}${unlocked.debut ? ' · Debut' : ''}`,
-                                `최고 ${unlocked.bestRank}위${unlocked.debut ? ' · 데뷔' : ''}`
-                              )
-                            : tr('Full Body · Koleksi', 'Full Body · Collection', '전신 · 컬렉션')}
-                        </div>
+                    <div className="mt-2 flex flex-col items-center px-1 pb-1">
+                      <div className="truncate w-full font-display text-xs sm:text-sm font-black text-white">
+                        {t.name}
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                      <div className="truncate w-full text-[10px] font-semibold text-purple-200 mt-0.5">
+                        {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
+                      </div>
+                      <div className="truncate w-full font-mono-num text-[10px] font-extrabold text-amber-300 mt-0.5 tracking-wider">
+                        {record
+                          ? tr(
+                              `Best #${record.bestRank}${record.debut ? ' · Debut' : ''}`,
+                              `Best #${record.bestRank}${record.debut ? ' · Debut' : ''}`,
+                              `최고 ${record.bestRank}위${record.debut ? ' · 데뷔' : ''}`,
+                              `最高 ${record.bestRank}位${record.debut ? ' · デビュー' : ''}`
+                            )
+                          : tr(`${t.age} th · Profil Resmi`, `Age ${t.age} · Official Profile`, `${t.age}세 · 공식 프로필`, `${t.age}歳 · 公式プロフィール`)}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Interactive 3D Hologram Photocard Modal */}
+      {/* Clean Card Inspector Modal (No 3D Hologram Effect) */}
       {inspectItem && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={tr('Inspeksi Hologram Photocard', '3D Hologram Photocard Inspector', '3D 홀로그램 포토카드 보기', '3Dホログラムカードビューア')}
+          aria-label={tr('Detail Kartu Photocard', 'Photocard Detail', '포토카드 상세 보기', 'フォトカード詳細')}
           className="fixed inset-0 z-90 flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           onClick={() => setInspectItem(null)}
         >
@@ -354,89 +469,63 @@ export const PhotocardAlbum: React.FC<{
               <button
                 type="button"
                 onClick={() => setInspectItem(null)}
-                aria-label={tr('Tutup kartu hologram', 'Close hologram card', '홀로그램 카드 닫기', 'ホログラムカードを閉じる')}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                aria-label={tr('Tutup detail kartu', 'Close card detail', '카드 닫기', 'カードを閉じる')}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div
-              className="cursor-grab active:cursor-grabbing touch-none"
-              style={{ perspective: '1100px', width: 'min(82vw, 320px)', aspectRatio: '3/4' }}
-              onPointerMove={handleCardPointerMove}
-              onPointerLeave={resetTilt}
-              onPointerCancel={resetTilt}
-            >
-              <div
-                className={`relative w-full h-full ${tilt.active ? 'transition-none' : 'transition-transform duration-500'}`}
-                style={{
-                  transformStyle: 'preserve-3d',
-                  transform: cardTransform,
-                }}
-              >
-                {/* Front Face */}
+            <div style={{ width: 'min(82vw, 320px)', aspectRatio: '3/4' }}>
+              {!flipped ? (
                 <div
-                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 bg-[#140724] shadow-2xl"
+                  className="relative w-full h-full rounded-2xl overflow-hidden border-2 bg-[#140724] shadow-2xl"
                   style={{
-                    backfaceVisibility: 'hidden',
                     borderColor:
                       inspectItem.type === 'uniform'
                         ? inspectItem.card.rarity === 'UR'
                           ? '#ffd54a'
                           : '#7fe3ff'
-                        : album[inspectItem.trainee.id]?.rarity === 'UR'
-                        ? '#ffd54a'
-                        : '#7fe3ff',
+                        : '#e9a6ff',
                   }}
                 >
-                  <img
-                    src={
-                      inspectItem.type === 'uniform'
-                        ? inspectItem.card.image
-                        : photocardImageUrl(inspectItem.trainee.id, 'closeup')
-                    }
-                    alt={inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
-                    referrerPolicy="no-referrer"
-                    onError={() => {
-                      if (inspectItem.type === 'trainee') {
-                        setFallbackIds((prev) => ({ ...prev, [inspectItem.trainee.id]: true }));
+                  {fallbackIds[inspectKey] ? (
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-purple-950 via-fuchsia-950 to-slate-950 p-5 text-center">
+                      <Sparkles className="mb-3 h-10 w-10 text-amber-300" />
+                      <div className="font-display text-lg font-black text-white">
+                        {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src={
+                        inspectItem.type === 'uniform'
+                          ? inspectItem.card.image
+                          : photocardImageUrl(inspectItem.trainee.id, 'closeup')
                       }
-                    }}
-                    className="h-full w-full object-cover object-top"
-                  />
+                      alt={inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
+                      referrerPolicy="no-referrer"
+                      onError={() => {
+                        if (inspectKey) {
+                          setFallbackIds((prev) => ({ ...prev, [inspectKey]: true }));
+                        }
+                      }}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  )}
 
-                  {/* Dynamic Hologram Prism Overlay */}
-                  <div
-                    className="pointer-events-none absolute inset-0 mix-blend-color-dodge opacity-65"
-                    style={{
-                      background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.7), rgba(244,114,182,0.3) 28%, rgba(56,189,248,0.28) 55%, rgba(250,204,21,0.2) 78%, transparent 100%)`,
-                    }}
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-35"
-                    style={{
-                      background: `linear-gradient(${110 + tilt.ry * 2}deg, transparent 20%, rgba(255,255,255,0.45) 48%, rgba(232,121,249,0.35) 56%, transparent 78%)`,
-                    }}
-                  />
-
-                  {/* Top-left Badge */}
                   <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-white/40 bg-black/65 px-2 py-0.5 text-xs font-black text-amber-300 backdrop-blur-sm">
                     {inspectItem.type === 'uniform'
                       ? LABEL[inspectItem.card.rarity]
-                      : album[inspectItem.trainee.id]
-                      ? LABEL[album[inspectItem.trainee.id].rarity]
-                      : tr(`Kelas ${inspectItem.trainee.grade}`, `Grade ${inspectItem.trainee.grade}`, `${inspectItem.trainee.grade}반`)}
+                      : tr(`Kelas ${inspectItem.trainee.grade}`, `Grade ${inspectItem.trainee.grade}`, `${inspectItem.trainee.grade}반`, `${inspectItem.trainee.grade}クラス`)}
                   </div>
 
-                  {/* Top-right serial/category tag */}
                   <div className="pointer-events-none absolute right-3 top-3 rounded-md border border-white/40 bg-purple-900/80 px-2 py-0.5 text-xs font-black text-white">
                     {inspectItem.type === 'uniform'
                       ? inspectItem.card.serial
                       : `${inspectItem.trainee.id} · ${UNIFORM_BY_REGION[inspectItem.trainee.cat].label}`}
                   </div>
 
-                  {/* Bottom Text Panel */}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent p-3.5 text-left">
                     <div className="font-display text-lg font-black text-white">
                       {inspectItem.type === 'uniform' ? inspectItem.card.name : inspectItem.trainee.name}
@@ -454,20 +543,21 @@ export const PhotocardAlbum: React.FC<{
                     </div>
                     <div className="mt-0.5 font-mono-num text-[10px] font-bold text-amber-300 tracking-wider">
                       {inspectItem.type === 'uniform'
-                        ? `${inspectItem.card.serial} · FULL BODY · NATIONAL PRODUCER : XI`
-                        : `NPXI-${inspectItem.trainee.id} · ${inspectView.toUpperCase()} · NATIONAL PRODUCER : XI`}
+                        ? `${inspectItem.card.serial} · ${
+                            inspectItem.card.category === 'GROUP'
+                              ? 'ALL MEMBERS'
+                              : inspectItem.card.category === 'DEBUT_NIGHT'
+                              ? 'DEBUT NIGHT STAGE'
+                              : inspectItem.card.category === 'SPECIAL'
+                              ? 'SPECIAL EDITION'
+                              : 'FULL BODY'
+                          } · NATIONAL PRODUCER : XI`
+                        : `NPXI-${inspectItem.trainee.id} · ${localizeCountry(inspectItem.trainee.country, lang)} · NATIONAL PRODUCER : XI`}
                     </div>
                   </div>
                 </div>
-
-                {/* Back Face */}
-                <div
-                  className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-purple-400/40 bg-gradient-to-br from-[#240a3e] via-[#4a1568] to-[#19062b] p-5 text-center flex flex-col items-center justify-between shadow-2xl"
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)',
-                  }}
-                >
+              ) : (
+                <div className="w-full h-full rounded-2xl overflow-hidden border-2 border-purple-400/40 bg-gradient-to-br from-[#240a3e] via-[#4a1568] to-[#19062b] p-5 text-center flex flex-col items-center justify-between shadow-2xl">
                   <div className="text-[10px] font-extrabold tracking-[0.2em] text-amber-300 uppercase">
                     Official Collector Card
                   </div>
@@ -507,10 +597,9 @@ export const PhotocardAlbum: React.FC<{
                       : ''}
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Interaction Buttons below modal */}
             <div className="flex flex-wrap items-center justify-center gap-2.5 mt-2">
               <button
                 type="button"
@@ -518,20 +607,16 @@ export const PhotocardAlbum: React.FC<{
                   soundEngine.playTone(987.77, 0.08);
                   setFlipped((v) => !v);
                 }}
-                className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold"
+                className="game-btn-pink inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold cursor-pointer"
               >
                 <RotateCw className="h-4 w-4" />
-                <span>{flipped ? tr('Lihat Sisi Depan', 'View Front', '앞면 보기', '表面を見る') : tr('Putar Kartu', 'Flip Card', '카드 뒤집기', 'カードを裏返す')}</span>
+                <span>
+                  {flipped
+                    ? tr('Lihat Sisi Depan', 'View Front', '앞면 보기', '表面を見る')
+                    : tr('Putar Kartu', 'Flip Card', '카드 뒤집기', 'カードを裏返す')}
+                </span>
               </button>
             </div>
-            <p className="text-[11px] font-medium text-white/65">
-              {tr(
-                'Gerakkan kursor atau usap kartu untuk melihat pantulan hologram 3D.',
-                'Move your cursor or swipe the card to inspect the 3D hologram shine.',
-                '커서를 움직이거나 카드를 문질러 3D 홀로그램 빛반사를 감상하세요.',
-                'カーソルを動かすかカードをスワイプして3Dホログラムの輝きをご覧ください。',
-              )}
-            </p>
           </div>
         </div>
       )}

@@ -241,4 +241,42 @@ test('full 7-episode progression covers Ep1 audition, Ep2 PICK THE XI +1000, Ep3
   assert.equal(state.ep5Teams.filter((tm) => tm.wonFinal).length, 1);
   const winner = state.ep5Teams.find((tm) => tm.wonFinal)!;
   assert.equal(winner.liveBoard!.rank, 1);
+
+  // Verify realistic high rhythm scores don't create runaway blowouts and rivals can still win
+  const totals = boards.map((b) => b.total);
+  const ratio = Math.max(...totals) / Math.min(...totals);
+  assert.ok(ratio < 1.6, `Final song scores too far apart: ${ratio}`);
+});
+
+test('Ep 7 debut song evaluation remains competitive even with high rhythm scores', () => {
+  const baseTrainees = createInitialTrainees().map((t, idx) => ({
+    ...t,
+    eliminated: idx >= 24,
+    points: 90000 - idx * 800,
+  }));
+  const biasId = baseTrainees[0].id;
+  const draw7 = generateEp5TeamsAndBracket(
+    baseTrainees,
+    biasId,
+    [baseTrainees[1].id, baseTrainees[2].id],
+    0,
+    'AURORA XI',
+    makeSeededRng(99)
+  );
+  let rivalWins = 0;
+  for (let s = 1; s <= 15; s++) {
+    const st = createDefaultState(7);
+    st.phase = 'FINAL';
+    st.biasId = biasId;
+    st.ep5SupportIds = [baseTrainees[1].id, baseTrainees[2].id];
+    st.ep5Teams = draw7.teams;
+    st.ep5RhythmScore = 18000;
+    st.ep5RhythmAcc = 0.88;
+    st.ep5OsuScore = 2200;
+    const res = calculateEpisode7FinalResults(baseTrainees, st, makeSeededRng(s));
+    const totals = res.state.ep5Teams.map((tm) => tm.liveBoard!.total);
+    assert.ok(Math.max(...totals) / Math.min(...totals) < 1.65);
+    if (!res.state.ep5Summary?.myWonFinal) rivalWins++;
+  }
+  assert.ok(rivalWins > 0, 'Expected rival teams to win at least once across 15 realistic runs');
 });

@@ -115,6 +115,42 @@ const TOPICS: Topic[] = [
     a: () => tr('Baca satu surat itu keras-keras', 'Celebrate that special letter aloud', '소중한 한 통을 함께 읽으며 응원하기'),
     z: () => tr('Simpan dulu, hibur diam-diam', 'Comfort her quietly afterwards', '조용히 다가가 따뜻하게 위로하기'),
   },
+  {
+    speaker: () => tr('Suara Serak Mendadak', 'Sudden Voice Strain', '갑작스러운 목 상태 악화'),
+    text: (b, m) => tr(`Tepat 2 jam sebelum syuting, suara ${m} serak parah dan terancam harus memotong part menyanyinya.`, `Just 2 hours before taping, ${m}'s voice cracks badly and she risks losing her vocal lines.`, `녹화 불과 2시간 전, ${m}님의 목이 심하게 잠겨 보컬 파트를 넘겨야 할 위기에 처했습니다.`),
+    a: () => tr('Bantu atur ulang harmoni biar aman', 'Rearrange harmonies together to cover', '함께 화음을 재조정해 파트 지켜주기'),
+    z: () => tr('Latihan pemanasan intensif berdua', 'Coach warm-up drills together backstage', '대기실에서 1:1 목 풀기 집중 돕기'),
+  },
+  {
+    speaker: () => tr('Konflik Posisi Center', 'Center Spotlight Clash', '센터 파트 갈등'),
+    text: (b, m) => tr(`Saat gladi bersih, ${m} merasa gerakan ${b} terlalu menutupi posisinya di kamera depan.`, `During camera rehearsal, ${m} snaps that ${b}'s blocking steals her center spotlight frame.`, `카메라 리허설 도중 ${m}님이 ${b}님의 동선이 자신의 원샷을 가린다며 예민하게 반응합니다.`),
+    a: () => tr('Tukar sudut kamera demi keseimbangan', 'Adjust camera angles for balance', '동선을 조율해 모두가 돋보이게 하기'),
+    z: () => tr('Diskusi terbuka sebelum naik panggung', 'Have an honest heart-to-heart talk', '무대 전 솔직한 대화로 앙금 풀기'),
+  },
+  {
+    speaker: () => tr('Intipan Tim Rival', 'Rival Unit Spying', '라이벌 팀의 염탐'),
+    text: (b, m) => tr(`${m} memergoki anggota tim lawan merekam diam-diam koreografi rahasia tim kalian di luar kaca studio.`, `${m} catches a rival unit member peeking and recording your secret choreography outside the glass door.`, `${m}님이 연습실 유리문 밖에서 몰래 안무를 지켜보는 라이벌 팀원을 발견했습니다.`),
+    a: () => tr('Tutup tirai & fokus sempurnakan tim', 'Draw the blinds and lock in practice', '커튼을 치고 우리 팀 완성도에 집중하기'),
+    z: () => tr('Tantang adu dance langsung di koridor', 'Challenge them to an impromptu dance battle', '복도에서 즉석 댄스 배틀로 기선 제압하기'),
+  },
+  {
+    speaker: () => tr('Telepon Keluarga', 'Surprise Family Call', '깜짝 가족 전화'),
+    text: (b, m) => tr(`Staf Kenny TV memberi kejutan telepon keluarga di ruang tunggu. ${m} langsung menangis tersedu mendengar suara ibunya.`, `Kenny TV staff surprises the dorm with a family call. ${m} breaks down sobbing upon hearing her mother's voice.`, `KENNY TV 제작진이 대기실 깜짝 가족 통화를 연결하자 ${m}님이 어머니 목소리에 오열합니다.`),
+    a: () => tr('Peluk erat & siapkan tisu bersama', 'Hug her warmly and pass tissues', '다 함께 따뜻하게 안아주며 응원하기'),
+    z: () => tr('Ubah rasa rindu jadi tekad panggung', 'Turn homesickness into stage fire', '그리움을 무대 위 에너지로 바꾸자고 격려하기'),
+  },
+  {
+    speaker: () => tr('Krisis Mikrofon', 'Live Mic Glitch', '인이어·마이크 돌발 상황'),
+    text: (b, m) => tr(`In-ear monitor ${m} putus sinyal di tengah latihan panggung utama, membuat temponya berantakan.`, `${m}'s in-ear monitor cuts out mid-rehearsal on the main stage, throwing off her tempo.`, `메인 무대 리허설 중 ${m}님의 인이어 신호가 끊겨 박자가 크게 어긋났습니다.`),
+    a: () => tr('Beri kode ketukan tangan saat menari', 'Signal beat cues discretely mid-dance', '안무 중 손짓과 눈빛으로 박자 신호 주기'),
+    z: () => tr('Minta teknisi cek ulang soundcheck', 'Demand an immediate stage soundcheck', '음향 팀에 즉시 재점검 요청하기'),
+  },
+  {
+    speaker: () => tr('Janji Atap Asrama', 'Rooftop Midnight Pact', '합숙소 옥상의 약속'),
+    text: (b, m) => tr(`Malam sebelum eliminasi, ${b} dan ${m} menatap lampu kota dari atap asrama Kenny TV.`, `On the eve of elimination, ${b} and ${m} gaze out at the city skyline from the Kenny TV dorm rooftop.`, `탈락 발표 전날 밤, ${b}님과 ${m}님이 합숙소 옥상에서 함께 야경을 바라봅니다.`),
+    a: () => tr('Berjanji debut di panggung yang sama', 'Vow to debut together on the same stage', '꼭 같은 무대에서 함께 데뷔하자고 약속하기'),
+    z: () => tr('Saling semangati apa pun hasil besok', 'Promise to cheer no matter tomorrow’s rank', '어떤 결과가 나와도 끝까지 응원하기로 다짐하기'),
+  },
 ];
 
 let deck: Topic[] = [];

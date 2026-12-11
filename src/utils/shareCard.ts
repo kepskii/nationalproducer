@@ -87,6 +87,35 @@ export interface ShareExtras {
   /** label tantangan, mis. "🎟️ Tanpa Tiket" */
   challengeLabel?: string;
   challengeSuccess?: boolean;
+  /** nama fandom resmi pilihan National Producer */
+  fandomName?: string;
+}
+
+export function buildSocialCaption(params: {
+  debutName: string;
+  fandomName?: string;
+  biasName: string;
+  biasRank: number;
+  songTitle?: string;
+}): string {
+  const { debutName, fandomName, biasName, biasRank, songTitle } = params;
+  const fandomText = fandomName?.trim() ? fandomName.trim().toUpperCase() : 'STARLIGHT';
+  const cleanGroupTag = debutName.replace(/[^a-zA-Z0-9]/g, '') || 'TheFinalXI';
+  const debuted = biasRank <= 11;
+  const intro = debuted
+    ? tr(
+        `👑 Resmi debut bareng ${debutName.toUpperCase()} (Fandom: ${fandomText})! 1-Pick aku ${biasName} berhasil amankan peringkat #${biasRank} lewat lagu "${songTitle ?? 'Final XI'}"!`,
+        `👑 Official Debut Lineup: ${debutName.toUpperCase()} (Fandom: ${fandomText})! My 1-Pick ${biasName} locked Rank #${biasRank} on "${songTitle ?? 'Final XI'}"!`,
+        `👑 ${debutName.toUpperCase()} (팬덤명: ${fandomText}) 정식 데뷔 확정! 내 원픽 ${biasName} 파이널 ${biasRank}위로 데뷔 성공!`,
+        `👑 ${debutName.toUpperCase()}（ファンダム名：${fandomText}）正式デビュー！私の1pick ${biasName} が最終${biasRank}位でデビュー確定！`
+      )
+    : tr(
+        `✨ Malam Final ${debutName.toUpperCase()} di Kenny TV! 1-Pick aku ${biasName} finis di peringkat #${biasRank}. Siap dukung debut berikutnya!`,
+        `✨ ${debutName.toUpperCase()} Finale Night on Kenny TV! My 1-Pick ${biasName} finished at #${biasRank}. Supporting them no matter what!`,
+        `✨ KENNY TV ${debutName.toUpperCase()} 파이널 밤! 내 원픽 ${biasName} 최종 ${biasRank}위, 언제까지나 응원할게!`,
+        `✨ KENNY TV ${debutName.toUpperCase()} ファイナル！私の1pick ${biasName} は最終${biasRank}位！これからもずっと応援するよ！`
+      );
+  return `${intro}\n\n#PICKTHEXI #KennyTV #NationalProducerXI #${cleanGroupTag} #${fandomText}\n${GAME_PUBLIC_URL}`;
 }
 
 /** Perjalanan kelas bias, mis. "D › B › A". */
@@ -183,15 +212,23 @@ export async function drawResultCard(
   c.fillText(debutName.toUpperCase(), 540, 338, 940);
   c.restore();
 
-  if (extras.songTitle) {
+  const cleanFandom = extras.fandomName?.trim();
+  const metaSubtitle = [
+    extras.songTitle ? `♪ ${extras.songTitle} ♪` : null,
+    cleanFandom ? `✦ FANDOM: ${cleanFandom.toUpperCase()}` : null,
+  ]
+    .filter(Boolean)
+    .join('   ·   ');
+
+  if (metaSubtitle) {
     c.fillStyle = '#FFE9A8';
-    c.font = '700 27px "Cinzel", "Plus Jakarta Sans", serif';
-    c.fillText(`♪ ${extras.songTitle} ♪`, 540, 382, 940);
+    c.font = '700 24px "Cinzel", "Plus Jakarta Sans", serif';
+    c.fillText(metaSubtitle, 540, 382, 940);
   }
   if (tagline) {
     c.fillStyle = '#E9C6FF';
     c.font = '800 22px "Plus Jakarta Sans", sans-serif';
-    c.fillText(tagline, 540, extras.songTitle ? 414 : 392, 940);
+    c.fillText(tagline, 540, metaSubtitle ? 416 : 392, 940);
   }
 
   // Top 11 Pyramid (1 - 4 - 6)

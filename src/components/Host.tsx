@@ -45,13 +45,16 @@ export const Host: React.FC<{ speaker: string; talking: boolean; size?: number }
   );
 };
 
-/** Teks muncul seperti diketik. */
-export function useTypewriter(text: string): [string, boolean] {
+/** Teks muncul seperti diketik dengan opsi kecepatan. */
+export function useTypewriter(text: string, speed: 1 | 2 = 1): [string, boolean, () => void] {
   const [n, setN] = useState(0);
   useEffect(() => {
     setN(0);
-    const id = setInterval(() => setN((v) => (v >= text.length ? v : v + 2)), 30);
+    const step = speed === 2 ? 8 : 2;
+    const ms = speed === 2 ? 16 : 30;
+    const id = setInterval(() => setN((v) => (v >= text.length ? v : v + step)), ms);
     return () => clearInterval(id);
-  }, [text]);
-  return [text.slice(0, n), n < text.length];
+  }, [text, speed]);
+  const completeNow = () => setN(text.length);
+  return [text.slice(0, n), n < text.length, completeNow];
 }

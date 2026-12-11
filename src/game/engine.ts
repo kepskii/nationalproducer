@@ -84,6 +84,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep4OsuScore: 0,
     ep5SongId: null,
     ep5DebutName: 'AURORA XI',
+    ep7FandomName: 'STARLIGHT',
     ep5Teams: [],
     ep5Chem: 65,
     ep5StageBonus: 0,
@@ -93,6 +94,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep5RhythmAcc: 1,
     ep5OsuScore: 0,
     finalFinished: false,
+    headlineLog: [],
     comebackDone: false,
     twists: [],
     dramaEvents: [],
@@ -1612,12 +1614,19 @@ export function calculateEpisode7FinalResults(
   });
 
   const b = surv.find((t) => t.id === state.biasId)!;
-  let raw =
-    state.ep5RhythmScore +
-    state.ep5OsuScore +
-    state.ep5StageBonus +
-    Math.round(state.ep5Chem * 8);
-  if (state.ep5HeartfeltSpeech) raw += 480;
+  const rhythmPerf = Math.min(
+    1550,
+    Math.round(Math.sqrt(Math.max(0, state.ep5RhythmScore)) * 7.5 + state.ep5RhythmAcc * 520)
+  );
+  const osuPerf = Math.min(480, Math.round(state.ep5OsuScore * 0.14));
+  const stagePerf = Math.min(420, Math.round(state.ep5StageBonus * 0.55));
+  const raw =
+    1550 +
+    rhythmPerf +
+    osuPerf +
+    stagePerf +
+    Math.round(state.ep5Chem * 4) +
+    (state.ep5HeartfeltSpeech ? 200 : 0);
 
   let myWonFinal = false;
   let rivalTotal = 0;
@@ -1626,7 +1635,7 @@ export function calculateEpisode7FinalResults(
     if (copy.isPlayer) copy.score = raw;
     else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 950 + rivalBonus(state);
+      copy.score = r.score + 1350 + Math.round(rng() * 650) + rivalBonus(state);
       copy.note = r.note;
       rivalTotal = copy.score;
     }
@@ -1665,10 +1674,10 @@ export function calculateEpisode7FinalResults(
   // Tiap lagu: vote penonton studio + streaming + vote online. Peringkat 1 lagu: +20.000 untuk tiap penampil.
   // Member dengan vote tertinggi di tiap lagu: +5.000.
   nextTeams.forEach((tm) => {
-    const k = Math.max(800, tm.score);
-    const audience = Math.round(k * (13 + rng() * 5));
-    const streaming = Math.round(k * (21 + rng() * 9));
-    const online = Math.round(k * (29 + rng() * 12));
+    const k = Math.max(2200, tm.score);
+    const audience = Math.round(k * (14.5 + rng() * 2.5));
+    const streaming = Math.round(k * (22 + rng() * 4));
+    const online = Math.round(k * (30 + rng() * 5));
     let topId = tm.members[0];
     let topV = -1;
     tm.members.forEach((id) => {

@@ -96,6 +96,17 @@ export interface Trainee {
   appearance: TraineeAppearance;
 }
 
+export type PortalHeadlineTag = 'PD_PICK' | 'EVIL_EDIT' | 'ANGEL_EDIT' | 'VIRAL_FANCAM';
+
+export interface PortalHeadline {
+  id: string;
+  tag: PortalHeadlineTag;
+  outlet: string;
+  headline: string;
+  subtext: string;
+  episode: number;
+}
+
 export interface DramaEvent {
   id: string;
   title: string;
@@ -219,12 +230,14 @@ export interface Ep5Team {
 export interface StoryChoice {
   label: string;
   effectHint: string;
+  isRisky?: boolean;
   action: (state: GameState) => Partial<GameState>;
 }
 
 export interface StoryLine {
   speaker: string;
   text: string;
+  isGamble?: boolean;
   choices?: StoryChoice[];
 }
 
@@ -324,6 +337,7 @@ export interface GameState {
   ep4OsuScore: number;
   ep5SongId: number | null;
   ep5DebutName: string;
+  ep7FandomName?: string;
   ep5Teams: Ep5Team[];
   ep5Chem: number;
   ep5StageBonus: number;
@@ -333,6 +347,8 @@ export interface GameState {
   ep5RhythmAcc: number;
   ep5OsuScore: number;
   finalFinished: boolean;
+  portalTag?: PortalHeadlineTag;
+  headlineLog?: PortalHeadline[];
   /** tantangan aktif untuk musim ini (Mode Tantangan) */
   challengeId?: string;
   /** tingkat kesulitan musim ini (default NORMAL) */

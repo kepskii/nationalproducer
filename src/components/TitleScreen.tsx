@@ -60,6 +60,11 @@ interface TitleScreenProps {
   onOpenGallery: () => void;
   onOpenAlbum?: () => void;
   albumCount?: number;
+  collectorTotal?: number;
+  producerName?: string | null;
+  isDeveloper?: boolean;
+  onOpenDevPanel?: () => void;
+  onSignOut?: () => void;
   onToggleMute?: () => void;
   onResetGame?: () => void;
 }
@@ -78,6 +83,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenGallery,
   onOpenAlbum,
   albumCount = 0,
+  collectorTotal,
+  producerName,
+  isDeveloper = false,
+  onOpenDevPanel,
+  onSignOut,
   onToggleMute,
   onResetGame,
 }) => {
@@ -170,10 +180,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </button>
           {onOpenAlbum && (
             <button type="button" className="lp-glass" onClick={onOpenAlbum}>
-              {tr('Photocard', 'Photocards', '포토카드', 'フォトカード')} {albumCount}
+              {tr('Photocard', 'Photocards', '포토카드', 'フォトカード')}{' '}
+              {collectorTotal ? `${albumCount}/${collectorTotal}` : albumCount}
             </button>
           )}
         </div>
+        {isDeveloper && onOpenDevPanel && (
+          <button
+            type="button"
+            className="lp-glass lp-in"
+            style={{ ...d(2), fontSize: 13, borderColor: '#ffd54a', color: '#ffe9a8' }}
+            onClick={onOpenDevPanel}
+          >
+            {tr('🛡️ Panel Developer · Unlock & Loncat Episode', '🛡️ Developer Panel · Unlocks & Stage Jump', '🛡️ 개발자 패널 · 전체 해제 및 이동', '🛡️ 開発者パネル · 全解放・ジャンプ')}
+          </button>
+        )}
         {hasSavedGame && onResetGame && (
           <button
             type="button"
@@ -197,6 +218,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 )
               : tr('Reset akun game', 'Reset save data', '저장 데이터 초기화', 'セーブデータ初期化')}
           </button>
+        )}
+        {producerName && onSignOut && (
+          <div className="lp-in" style={{ ...d(3), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 11.5, color: '#e9d5ff' }}>
+            <span>
+              {isDeveloper ? 'Developer · ' : ''}
+              {producerName}
+            </span>
+            <span aria-hidden="true">·</span>
+            <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onSignOut}>
+              {tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}
+            </button>
+          </div>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>
       </div>
