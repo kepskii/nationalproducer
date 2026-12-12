@@ -60,6 +60,8 @@ import { BiasEliminated } from './components/BiasEliminated';
 import { savePassesLeft } from './game/difficulty';
 import { ThemeStageInfo } from './components/ThemeStageInfo';
 import { Tutorial, hasSeenTutorial } from './components/Tutorial';
+import { WhatsNewModal } from './components/WhatsNewModal';
+import { hasUnseenRelease, markReleaseSeen } from './data/changelog';
 import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
@@ -209,6 +211,8 @@ export default function App() {
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const checkedWhatsNewRef = React.useRef(false);
   const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
   const [nameTick, setNameTick] = useState(0);
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
@@ -414,6 +418,22 @@ export default function App() {
     if (screen === 'BIAS' && !hasSeenTutorial()) setTutorialOpen(true);
   }, [screen]);
 
+  // Info Update otomatis sekali tiap rilis baru saat pemain berada di halaman utama
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') return;
+    if (
+      screen === 'TITLE' &&
+      !checkedWhatsNewRef.current &&
+      !nameModal &&
+      !tutorialOpen &&
+      hasUnseenRelease()
+    ) {
+      checkedWhatsNewRef.current = true;
+      setWhatsNewOpen(true);
+    }
+  }, [screen, nameModal, tutorialOpen]);
+
   const startNewGame = useCallback((difficulty: Difficulty = 'NORMAL') => {
     soundEngine.init();
     resetTopics();
@@ -445,7 +465,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (galleryOpen || hallOfFameOpen || forumOpen || albumOpen) return;
+      if (galleryOpen || hallOfFameOpen || forumOpen || albumOpen || whatsNewOpen || tutorialOpen || difficultyOpen || nameModal) return;
       if (screen === 'TITLE' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         startNewGame();
@@ -463,7 +483,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, galleryOpen, hallOfFameOpen, forumOpen, albumOpen, freePlayUrl, startNewGame]);
+  }, [screen, galleryOpen, hallOfFameOpen, forumOpen, albumOpen, whatsNewOpen, tutorialOpen, difficultyOpen, nameModal, freePlayUrl, startNewGame]);
 
   const handleContinueSaved = () => {
     try {
@@ -1469,6 +1489,7 @@ export default function App() {
           }}
           onOpenGallery={() => setGalleryOpen(true)}
           onOpenTutorial={() => setTutorialOpen(true)}
+          onOpenWhatsNew={() => setWhatsNewOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
           records={records}
@@ -2016,6 +2037,14 @@ export default function App() {
       )}
 
       {tutorialOpen && <Tutorial onClose={() => setTutorialOpen(false)} />}
+
+      <WhatsNewModal
+        open={whatsNewOpen}
+        onClose={() => {
+          markReleaseSeen();
+          setWhatsNewOpen(false);
+        }}
+      />
 
       {nameModal && authUser && (
         <ProducerNameModal

@@ -66,88 +66,337 @@ const Fancam: React.FC<Play> = ({ bias, long, onEnd }) => {
   );
 };
 
-const DIRS = ['⬆', '⬅', '⬇', '➡'];
+const TARGET_CENTER = 80;
+const PERFECT_MIN = 73;
+const PERFECT_MAX = 87;
+const GREAT_MIN = 64;
+const GREAT_MAX = 96;
+const OK_MIN = 50;
+const OVER_LIMIT = 106;
 
-const Koreo: React.FC<Play> = ({ bias, long, onEnd }) => {
+type DropJudge = {
+  kind: 'PERFECT' | 'GREAT' | 'OK' | 'EARLY' | 'OVER';
+  label: string;
+  color: string;
+};
+
+const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
   const { tr } = useLanguage();
-  const total = long ? 24 : 14;
-  const [move, setMove] = useState({ n: 0, dir: 0 });
-  const [score, setScore] = useState(0);
-  const [pressedDir, setPressedDir] = useState<number | null>(null);
-  const answered = useRef(false);
+  const total = long ? 6 : 4;
+  const [round, setRound] = useState(1);
+  const [charge, setCharge] = useState(0);
+  const [holding, setHolding] = useState(false);
+  const [judge, setJudge] = useState<DropJudge | null>(null);
+  const [hits, setHits] = useState(0);
+  const [streak, setStreak] = useState(0);
+
+  const rafRef = useRef(0);
+  const holdingRef = useRef(false);
+  const lockedRef = useRef(false);
+  const chargeRef = useRef(0);
+  const pointsRef = useRef(0);
+  const roundRef = useRef(1);
+  const cueRef = useRef({ mid: false, gold: false });
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+
+  const stopChargeLoop = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+  };
+
+  const resolveDrop = (val: number) => {
+    if (lockedRef.current) return;
+    lockedRef.current = true;
+    holdingRef.current = false;
+    setHolding(false);
+    stopChargeLoop();
+
+    let gain = 0;
+    let res: DropJudge;
+    if (val >= PERFECT_MIN && val <= PERFECT_MAX) {
+      gain = 1;
+      res = { kind: 'PERFECT', label: tr('✨ PERFECT DROP!', '✨ PERFECT DROP!', '✨ 퍼펙트 드롭!', '✨ パーフェクト！'), color: '#ffd54a' };
+      setHits((h) => h + 1);
+      setStreak((s) => s + 1);
+      soundEngine.playTone(587.33, 0.09, 'triangle', 0.16);
+      setTimeout(() => soundEngine.playTone(783.99, 0.12, 'triangle', 0.16), 60);
+      setTimeout(() => soundEngine.playTone(1046.5, 0.18, 'triangle', 0.18), 120);
+    } else if (val >= GREAT_MIN && val <= GREAT_MAX) {
+      gain = 0.7;
+      res = { kind: 'GREAT', label: tr('🔥 GREAT!', '🔥 GREAT!', '🔥 그레이트!', '🔥 グレート！'), color: '#6dffa8' };
+      setHits((h) => h + 1);
+      setStreak((s) => s + 1);
+      soundEngine.playTone(659.25, 0.12, 'triangle', 0.15);
+      setTimeout(() => soundEngine.playTone(880, 0.14, 'triangle', 0.15), 70);
+    } else if (val >= OK_MIN && val < OVER_LIMIT) {
+      gain = 0.35;
+      res = { kind: 'OK', label: tr('👍 LUMAYAN', '👍 GOOD', '👍 좋아요', '👍 まあまあ'), color: '#9be7ff' };
+      setStreak(0);
+      soundEngine.playTone(523.25, 0.12, 'sine', 0.13);
+    } else if (val >= OVER_LIMIT) {
+      res = { kind: 'OVER', label: tr('💥 LEWAT BEAT!', '💥 OVERCHARGED!', '💥 타이밍 초과!', '💥 オーバー！'), color: '#ff5a6e' };
+      setStreak(0);
+      soundEngine.playTone(196, 0.16, 'sawtooth', 0.11);
+    } else {
+      res = { kind: 'EARLY', label: tr('⚡ TERLALU CEPAT!', '⚡ TOO EARLY!', '⚡ 너무 빨라요!', '⚡ 早すぎ！'), color: '#fda4af' };
+      setStreak(0);
+      soundEngine.playTone(220, 0.14, 'sawtooth', 0.1);
+    }
+
+    pointsRef.current += gain;
+    setJudge(res);
+
+    advanceTimerRef.current = setTimeout(() => {
+      if (roundRef.current >= total) {
+        onEndRef.current(Math.min(1, pointsRef.current / (total * 0.85)));
+        return;
+      }
+      roundRef.current += 1;
+      setRound(roundRef.current);
+      chargeRef.current = 0;
+      setCharge(0);
+      setJudge(null);
+      cueRef.current = { mid: false, gold: false };
+      lockedRef.current = false;
+    }, 680);
+  };
+
+  const startHold = () => {
+    if (lockedRef.current || holdingRef.current) return;
+    holdingRef.current = true;
+    setHolding(true);
+    cueRef.current = { mid: false, gold: false };
+    soundEngine.playTone(349.23, 0.08, 'sine', 0.12);
+
+    const speedPerSec = 52 + (roundRef.current - 1) * 9;
+    let lastTs = performance.now();
+    const tick = (now: number) => {
+      if (!holdingRef.current || lockedRef.current) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const next = chargeRef.current + speedPerSec * dt;
+      chargeRef.current = next;
+      setCharge(next);
+
+      if (!cueRef.current.mid && next >= 42) {
+        cueRef.current.mid = true;
+        soundEngine.playTone(440, 0.06, 'sine', 0.1);
+      }
+      if (!cueRef.current.gold && next >= PERFECT_MIN) {
+        cueRef.current.gold = true;
+        soundEngine.playTone(659.25, 0.07, 'triangle', 0.12);
+      }
+      if (next >= OVER_LIMIT) {
+        resolveDrop(next);
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const releaseHold = () => {
+    if (!holdingRef.current || lockedRef.current) return;
+    resolveDrop(chargeRef.current);
+  };
+
   useEffect(() => {
-    if (!move.n) {
-      setMove({ n: 1, dir: Math.floor(Math.random() * 4) });
-      return;
-    }
-    answered.current = false;
-    const id = setTimeout(() => {
-      if (move.n >= total) onEnd(Math.min(1, score / (total * 0.85)));
-      else setMove({ n: move.n + 1, dir: Math.floor(Math.random() * 4) });
-    }, Math.max(750, 1400 - move.n * 35));
-    return () => clearTimeout(id);
-  }, [move.n, total, score, onEnd]);
-  const tap = (d: number) => {
-    setPressedDir(d);
-    setTimeout(() => setPressedDir(null), 150);
-    if (answered.current) return;
-    answered.current = true;
-    if (d === move.dir) {
-      setScore((s) => s + 1);
-      soundEngine.playTone(440 + d * 110, 0.12);
-    }
-  };
-  const lean = [[0, -24], [-34, 0], [0, 12], [34, 0]][move.dir];
-  const dirLabels = [
-    tr('Atas', 'Up', '위'),
-    tr('Kiri', 'Left', '왼쪽'),
-    tr('Bawah', 'Down', '아래'),
-    tr('Kanan', 'Right', '오른쪽'),
-  ];
-  const btn = (d: number) => {
-    const isPressed = pressedDir === d;
-    return (
-      <button
-        type="button"
-        className="bg-opt"
-        aria-label={dirLabels[d]}
-        style={{
-          fontSize: 28,
-          width: 72,
-          height: 58,
-          backgroundColor: isPressed ? '#ffd54a' : undefined,
-          color: isPressed ? '#1c0828' : undefined,
-          transform: isPressed ? 'scale(0.88)' : 'scale(1)',
-          boxShadow: isPressed ? '0 0 16px #ffd54a' : undefined,
-          border: isPressed ? '2px solid #fff' : undefined,
-          transition: 'all 0.08s ease',
-        }}
-        onPointerDown={() => tap(d)}
-      >
-        {DIRS[d]}
-      </button>
-    );
-  };
+    const onPointerRelease = () => releaseHold();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
+        e.preventDefault();
+        startHold();
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        releaseHold();
+      }
+    };
+    window.addEventListener('pointerup', onPointerRelease);
+    window.addEventListener('pointercancel', onPointerRelease);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('pointerup', onPointerRelease);
+      window.removeEventListener('pointercancel', onPointerRelease);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      stopChargeLoop();
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    };
+  });
+
+  const inPerfect = charge >= PERFECT_MIN && charge <= PERFECT_MAX;
+  const inDanger = charge > GREAT_MAX;
+  const ringColor = inDanger ? '#ff5a6e' : inPerfect ? '#ffd54a' : '#e879f9';
+  const stageSize = 212;
+  const targetPx = (stageSize * TARGET_CENTER) / 100;
+  const chargePx = Math.max(24, (stageSize * Math.min(charge, OVER_LIMIT)) / 100);
+
+  const chibiTransform = judge
+    ? judge.kind === 'PERFECT' || judge.kind === 'GREAT'
+      ? 'translate(-50%, -18px) scale(1.16) rotate(-4deg)'
+      : judge.kind === 'OK'
+      ? 'translate(-50%, -6px) scale(1.04)'
+      : 'translate(-50%, 4px) rotate(8deg)'
+    : holding
+    ? `translate(-50%, 6px) scale(1.06, 0.92) rotate(${Math.sin(charge * 0.25) * 4}deg)`
+    : 'translate(-50%, 0)';
+
   return (
     <>
       <b>
         {tr(
-          `Gerakan ${move.n}/${total} · Tepat ${score}`,
-          `Move ${move.n}/${total} · Hits ${score}`,
-          `동작 ${move.n}/${total} · 성공 ${score}`
+          `Drop ${round}/${total} · Sukses ${hits}${streak >= 2 ? ` · 🔥 ${streak}x` : ''}`,
+          `Drop ${round}/${total} · Hits ${hits}${streak >= 2 ? ` · 🔥 ${streak}x` : ''}`,
+          `드롭 ${round}/${total} · 성공 ${hits}${streak >= 2 ? ` · 🔥 ${streak}x` : ''}`,
+          `ドロップ ${round}/${total} · 成功 ${hits}${streak >= 2 ? ` · 🔥 ${streak}x` : ''}`
         )}
       </b>
-      <div className="bg-stage" style={{ height: 240 }}>
-        <GrandStage title="DANCE BREAK" confetti={false} />
-        <div style={{ position: 'absolute', bottom: 12, left: '50%', transform: `translate(calc(-50% + ${lean[0]}px), ${lean[1]}px)`, transition: 'transform .18s' }}>
-          <Chibi t={bias} size={92} />
+
+      <div
+        className="bg-stage"
+        style={{ height: 268, cursor: 'pointer' }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          startHold();
+        }}
+      >
+        <GrandStage title="DANCE DROP" confetti={judge?.kind === 'PERFECT'} />
+
+        {/* Lingkaran target emas & energi charge di tengah panggung */}
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '56%',
+            width: stageSize,
+            height: stageSize,
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {/* Batas maksimal (overcharge) */}
+          <div
+            style={{
+              position: 'absolute',
+              width: stageSize,
+              height: stageSize,
+              borderRadius: '50%',
+              border: '2px dashed rgba(255,255,255,0.28)',
+            }}
+          />
+          {/* Zona Target Emas */}
+          <div
+            style={{
+              position: 'absolute',
+              width: targetPx,
+              height: targetPx,
+              borderRadius: '50%',
+              border: `10px solid ${inPerfect ? 'rgba(255, 213, 74, 0.72)' : 'rgba(255, 213, 74, 0.36)'}`,
+              boxShadow: inPerfect ? '0 0 26px rgba(255, 213, 74, 0.85)' : '0 0 12px rgba(255, 213, 74, 0.3)',
+              transition: 'border-color 0.08s, box-shadow 0.08s',
+            }}
+          />
+          {/* Lingkaran Charge yang membesar saat ditahan */}
+          {charge > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                width: chargePx,
+                height: chargePx,
+                borderRadius: '50%',
+                border: `4px solid ${ringColor}`,
+                background: inPerfect ? 'rgba(255, 213, 74, 0.16)' : 'rgba(232, 121, 249, 0.1)',
+                boxShadow: `0 0 18px ${ringColor}`,
+              }}
+            />
+          )}
         </div>
-        <div key={move.n} aria-live="polite" style={{ position: 'absolute', top: 14, right: 14, fontSize: 52, background: '#fff', color: '#471c62', borderRadius: 16, padding: '0 14px' }}>
-          {DIRS[move.dir]}
+
+        {/* Chibi Idol di pusat */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 30,
+            left: '50%',
+            transform: chibiTransform,
+            transition: holding ? 'none' : 'transform 0.18s cubic-bezier(.2,.8,.2,1)',
+            pointerEvents: 'none',
+          }}
+        >
+          <Chibi t={bias} size={94} />
+        </div>
+
+        {/* Indikator status / hasil drop */}
+        <div
+          aria-live="polite"
+          style={{
+            position: 'absolute',
+            top: 12,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '5px 14px',
+            borderRadius: 999,
+            background: 'rgba(20, 6, 36, 0.82)',
+            border: `1px solid ${judge ? judge.color : inPerfect ? '#ffd54a' : 'rgba(255,255,255,0.28)'}`,
+            color: judge ? judge.color : inPerfect ? '#ffd54a' : '#fff',
+            fontSize: 13,
+            fontWeight: 900,
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+          }}
+        >
+          {judge
+            ? judge.label
+            : holding
+            ? inPerfect
+              ? tr('✨ LEPAS SEKARANG!', '✨ RELEASE NOW!', '✨ 지금 떼세요!', '✨ 今すぐ離して！')
+              : tr('⚡ Mengisi energi…', '⚡ Charging drop…', '⚡ 에너지 모으는 중…', '⚡ チャージ中…')
+            : tr('👇 Tahan & lepas di garis emas', '👇 Hold & release on gold ring', '👇 꾹 눌렀다 골드 링에서 떼세요', '👇 長押しして金色で離そう')}
         </div>
       </div>
-      <div>{btn(0)}</div>
-      <div style={{ display: 'flex', gap: 8 }}>{btn(1)}{btn(2)}{btn(3)}</div>
+
+      <button
+        type="button"
+        className="bg-cta"
+        style={{
+          width: '100%',
+          maxWidth: 340,
+          padding: '15px 24px',
+          fontSize: 16,
+          background: holding
+            ? inPerfect
+              ? 'linear-gradient(135deg, #fff4b8, #ffd54a)'
+              : 'linear-gradient(135deg, #f0abfc, #c084fc)'
+            : '#fff',
+          color: '#2b0f45',
+          transform: holding ? 'scale(0.96)' : 'scale(1)',
+          boxShadow: holding && inPerfect ? '0 0 24px #ffd54a' : '0 6px 18px rgba(0,0,0,0.35)',
+          transition: 'transform 0.1s, box-shadow 0.1s',
+          touchAction: 'none',
+          userSelect: 'none',
+        }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          startHold();
+        }}
+      >
+        {holding
+          ? inPerfect
+            ? tr('✨ LEPAS SEKARANG!', '✨ RELEASE NOW!', '✨ 지금 떼세요!', '✨ 今すぐ離して！')
+            : tr('⏳ TAHAN… TUNGGU EMAS', '⏳ HOLD… WAIT FOR GOLD', '⏳ 유지… 골드 대기', '⏳ そのまま…金色まで待機')
+          : tr('💃 TAHAN UNTUK DANCE DROP', '💃 HOLD FOR DANCE DROP', '💃 꾹 눌러서 댄스 드롭', '💃 長押しでダンスドロップ')}
+      </button>
     </>
   );
 };
@@ -250,7 +499,7 @@ export const BonusGame: React.FC<{ kind: BonusKind; bias: Trainee; long?: boolea
   const [started, setStarted] = useState(false);
   const [ratio, setRatio] = useState<number | null>(null);
   const bonus = Math.round((ratio ?? 0) * (long ? 900 : 500));
-  const Game = { fancam: Fancam, koreo: Koreo, stylist: Stylist }[kind];
+  const Game = { fancam: Fancam, koreo: DanceDrop, stylist: Stylist }[kind];
 
   const info: Record<BonusKind, [string, string]> = {
     fancam: [
@@ -262,11 +511,12 @@ export const BonusGame: React.FC<{ kind: BonusKind; bias: Trainee; long?: boolea
       ),
     ],
     koreo: [
-      tr('Ikuti Koreografi', 'Follow the Choreo', '안무 따라잡기'),
+      tr('Dance Drop', 'Dance Drop', '댄스 드롭', 'ダンスドロップ'),
       tr(
-        'Tekan arah yang sama dengan panah sebelum waktunya habis.',
-        'Tap the matching arrow direction before time runs out.',
-        '시간이 끝나기 전에 화살표와 같은 방향을 누르세요.'
+        'Tahan tombol saat energi naik, lalu lepas tepat di lingkaran emas untuk pose killing part!',
+        'Hold to build energy, then release right on the gold ring to hit the killing part!',
+        '버튼을 꾹 눌러 에너지를 모았다가 골드 링에 딱 맞춰 떼세요!',
+        '長押しでエネルギーを溜め、ゴールドリングに重なる瞬間に離してキリングパートを決めよう！'
       ),
     ],
     stylist: [

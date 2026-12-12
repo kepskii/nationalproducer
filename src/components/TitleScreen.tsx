@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Sparkles, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
+import { LATEST_RELEASE } from '../data/changelog';
 import { Trainee } from '../types/game';
 import { createInitialTrainees } from '../data/roster';
 import { GlobalDebutModal } from './GlobalDebutModal';
@@ -28,9 +29,18 @@ const SPARKS: [number, number, number, number][] = [
 ];
 
 const CSS = `
-.lp{--w:max(min(100vw,560px,calc((100dvh - 205px) * .63)),min(100vw,380px));min-height:100dvh;display:flex;flex-direction:column;align-items:center;color:#f6e7bd;
+.lp{--w:max(min(100vw,560px,calc((100dvh - 255px) * .63)),min(100vw,380px));min-height:100dvh;display:flex;flex-direction:column;align-items:center;color:#f6e7bd;
  background:#12061f;position:relative;overflow-x:clip;font-family:var(--font-sans)}
 .lp-bgblur{position:fixed;inset:-30px;background:url(/assets/landing-bg.webp) center/cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0}
+.lp-authbar{box-sizing:border-box;width:100%;padding:9px 12px;display:flex;flex-direction:column;gap:6px;border-radius:14px;
+ background:linear-gradient(180deg,#2d124fe6,#190831eb);border:1px solid #e2b55677;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px #0006,inset 0 1px 0 #ffffff1c}
+.lp-authrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.lp-authmeta{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.lp-authmeta strong{font-size:11.5px;font-weight:800;color:#ffe9a8;letter-spacing:.02em}
+.lp-authmeta span{font-size:10.5px;color:#d9c8f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-signout{border:1px solid #e2b55666;border-radius:999px;background:#ffffff10;color:#f6e7bd;font-size:11px;font-weight:700;padding:5px 11px;white-space:nowrap}
+.lp-signout:hover{background:#e2b55622;border-color:#ffe6a0}
+.lp-autherr{border-radius:8px;border:1px solid #fda4af66;background:#4c051988;padding:6px 10px;font-size:11px;font-weight:600;color:#ffe4e6}
 .lp-stage{position:relative;z-index:1;width:var(--w);aspect-ratio:1449/2576;overflow:hidden;flex:none;box-shadow:0 0 60px #000a}
 .lp-art{position:absolute;inset:0;background:url(/assets/landing-bg.webp) center/100% 100%;transform-origin:50% 35%;animation:lp-drift 18s ease-in-out infinite alternate}
 .lp-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#221c32 100%),radial-gradient(ellipse at center,transparent 55%,#0008 100%)}
@@ -88,6 +98,7 @@ interface TitleScreenProps {
   onOpenHallOfFame: () => void;
   onOpenGallery: () => void;
   onOpenTutorial?: () => void;
+  onOpenWhatsNew?: () => void;
   onOpenAlbum?: () => void;
   albumCount?: number;
   collectorTotal?: number;
@@ -121,6 +132,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   producerName,
   onEditProducerName,
   onOpenTutorial,
+  onOpenWhatsNew,
   isGuest = false,
   isDeveloper = false,
   onOpenDevPanel,
@@ -137,6 +149,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [globalDebutTab, setGlobalDebutTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>('CENTERS');
   const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
   const [cloudLeaderboard, setCloudLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -231,8 +244,64 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       <div className="lp-panel">
+        {((producerName && onSignOut) || (!producerName && isGuest)) && (
+          <div className="lp-authbar lp-in" style={d(0)}>
+            {producerName && onSignOut ? (
+              <div className="lp-authrow">
+                <div className="lp-authmeta">
+                  <strong>
+                    {isDeveloper
+                      ? 'Developer'
+                      : tr('Produser Terhubung', 'Signed-in Producer', '로그인된 프로듀서', 'ログイン済み')}
+                  </strong>
+                  <span>
+                    {onEditProducerName ? (
+                      <button
+                        type="button"
+                        className="lp-link"
+                        style={{ opacity: 1, fontSize: 12, padding: 0, textAlign: 'left', color: '#fff3c4', fontWeight: 700 }}
+                        onClick={onEditProducerName}
+                        title="Ganti nama produser"
+                      >
+                        {producerName} ✎
+                      </button>
+                    ) : (
+                      producerName
+                    )}
+                  </span>
+                </div>
+                <button type="button" className="lp-signout" onClick={onSignOut}>
+                  {tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="lp-authrow">
+                  <div className="lp-authmeta">
+                    <strong>{tr('Mode Tamu', 'Guest Mode', '게스트 모드', 'ゲストモード')}</strong>
+                    <span>
+                      {tr(
+                        'Masuk agar progres & skor tersimpan',
+                        'Sign in to save progress & scores',
+                        '진행도와 점수를 저장하려면 로그인',
+                        '進行状況とスコアを保存'
+                      )}
+                    </span>
+                  </div>
+                  <GoogleSignInButton variant="header" onError={setAuthError} />
+                </div>
+                {authError && (
+                  <div role="alert" className="lp-autherr">
+                    {authError}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
         {/* CTA utama: satu tombol emas besar */}
-        <div className="lp-in" style={{ ...d(0), display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="lp-in" style={{ ...d(0.4), display: 'flex', flexDirection: 'column', gap: 8 }}>
           {hasSavedGame ? (
             <>
               <button type="button" className="lp-gold" onClick={onContinue}>
@@ -345,35 +414,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               : tr('Reset akun game', 'Reset save data', '저장 데이터 초기화', 'セーブデータ初期化')}
           </button>
         )}
-        {producerName && onSignOut && (
-          <div className="lp-in" style={{ ...d(3), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 11.5, color: '#e9d5ff' }}>
-            <span>
-              {isDeveloper ? 'Developer · ' : ''}
-              {onEditProducerName ? (
-                <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onEditProducerName} title="Ganti nama produser">
-                  {producerName} ✎
-                </button>
-              ) : (
-                producerName
-              )}
-            </span>
-            <span aria-hidden="true">·</span>
-            <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onSignOut}>
-              {tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}
+        {onOpenWhatsNew && (
+          <div className="lp-in" style={{ ...d(3.5), display: 'flex', justifyContent: 'center' }}>
+            <button
+              type="button"
+              onClick={onOpenWhatsNew}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e2b556]/45 bg-[#2d124f]/70 px-3.5 py-1.5 text-[11.5px] font-bold text-[#ffe9a8] transition hover:border-[#ffe6a0] hover:bg-[#3a1766]"
+            >
+              <Sparkles size={13} />
+              <span>
+                {LATEST_RELEASE.version} · {tr('Info Update Terbaru', "What's New", '업데이트 정보', 'アップデート情報')}
+              </span>
             </button>
-          </div>
-        )}
-        {!producerName && isGuest && (
-          <div className="lp-in" style={{ ...d(3), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#e9d5ff', textAlign: 'center' }}>
-            <span>
-              {tr(
-                'Main sebagai tamu. Masuk agar progres, lencana, dan koleksi tersimpan.',
-                'Playing as guest. Sign in to keep your progress, badges and collection.',
-                '게스트로 플레이 중입니다. 로그인하면 진행도와 배지가 저장됩니다.',
-                'ゲストでプレイ中。サインインすると進行状況やバッジが保存されます。'
-              )}
-            </span>
-            <GoogleSignInButton variant="chip" />
           </div>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>

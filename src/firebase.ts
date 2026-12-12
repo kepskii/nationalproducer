@@ -13,16 +13,15 @@ const app = initializeApp(firebaseConfig);
 
 function createFirestoreDb() {
   if (typeof window === 'undefined') {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    return getFirestore(app);
   }
   try {
     return initializeFirestore(
       app,
-      { experimentalForceLongPolling: true },
-      firebaseConfig.firestoreDatabaseId
+      { experimentalForceLongPolling: true }
     );
   } catch {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    return getFirestore(app);
   }
 }
 
