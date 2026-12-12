@@ -74,7 +74,6 @@ import { HeadlineModal } from './components/HeadlineModal';
 import { ChallengeModal } from './components/ChallengeModal';
 import { DifficultyModal } from './components/DifficultyModal';
 import { KennyTvPrologue } from './components/KennyTvPrologue';
-import { AuthGate } from './components/AuthGate';
 import { DeveloperPanelModal } from './components/DeveloperPanelModal';
 import { applyChallengeResults, challengeById, ChallengeDef } from './game/challenges';
 import {
@@ -1190,10 +1189,7 @@ export default function App() {
     setDevPanelOpen(false);
   };
 
-  const needsAuthGate = !['KEPSDEV', 'LOADING'].includes(screen) && (!authReady || !authUser);
-
   const showGlobalTopBar =
-    !needsAuthGate &&
     screen !== 'KEPSDEV' &&
     screen !== 'LOADING' &&
     screen !== 'INTRO' &&
@@ -1208,10 +1204,6 @@ export default function App() {
         .filter((t): t is Trainee => Boolean(t)),
     [trainees, state.ep1AuditionIds]
   );
-
-  if (needsAuthGate) {
-    return <AuthGate loadingAuth={!authReady} />;
-  }
 
   return (
     <div className="np-root flex min-h-dvh flex-col bg-[#160928] text-[#24103A]">
@@ -1335,6 +1327,7 @@ export default function App() {
           albumCount={unlockedCollectorIds.length}
           collectorTotal={COLLECTOR_PHOTOCARDS.length}
           producerName={authUser?.displayName || authUser?.email || null}
+          isGuest={authReady && !authUser}
           isDeveloper={isDeveloper}
           onOpenDevPanel={() => setDevPanelOpen(true)}
           onSignOut={() => {
@@ -1715,6 +1708,7 @@ export default function App() {
           state={state}
           unlockedBadges={finaleBadges}
           challengeResult={challengeResult}
+          isGuest={authReady && !authUser}
           onChangeFandomName={(name) => {
             setState((prev) => {
               const next = { ...prev, ep7FandomName: name };

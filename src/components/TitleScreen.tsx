@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
 import { Maximize, Volume2, VolumeX } from 'lucide-react';
@@ -62,6 +63,7 @@ interface TitleScreenProps {
   albumCount?: number;
   collectorTotal?: number;
   producerName?: string | null;
+  isGuest?: boolean;
   isDeveloper?: boolean;
   onOpenDevPanel?: () => void;
   onSignOut?: () => void;
@@ -85,6 +87,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   albumCount = 0,
   collectorTotal,
   producerName,
+  isGuest = false,
   isDeveloper = false,
   onOpenDevPanel,
   onSignOut,
@@ -229,6 +232,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onSignOut}>
               {tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}
             </button>
+          </div>
+        )}
+        {!producerName && isGuest && (
+          <div className="lp-in" style={{ ...d(3), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#e9d5ff', textAlign: 'center' }}>
+            <span>
+              {tr(
+                'Main sebagai tamu. Masuk agar progres, lencana, dan koleksi tersimpan.',
+                'Playing as guest. Sign in to keep your progress, badges and collection.',
+                '게스트로 플레이 중입니다. 로그인하면 진행도와 배지가 저장됩니다.',
+                'ゲストでプレイ中。サインインすると進行状況やバッジが保存されます。'
+              )}
+            </span>
+            <GoogleSignInButton variant="chip" />
           </div>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>
