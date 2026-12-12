@@ -6,7 +6,6 @@
 export const FINAL_SONG_TRACKS: Record<number, string> = {
   0: '/music/rhythm-final-starlight.mp3',
   1: '/music/rhythm-final.mp3', // Crown Ignition
-  // 2 = Moonlit Promise: belum punya file sendiri (rhythm-final-moonlit.mp3 belum ada) -> otomatis pakai cadangan
   2: '/music/rhythm-final-moonlit.mp3',
 };
 
