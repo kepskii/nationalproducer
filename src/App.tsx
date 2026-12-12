@@ -1076,6 +1076,7 @@ export default function App() {
       fandomName: res.state.ep7FandomName,
       difficulty: res.state.difficulty ?? 'NORMAL',
       centerScore: res.trainees[0]?.points ?? 0,
+      lineupIds: res.trainees.slice(0, 11).map((t) => t.id),
     }).catch(() => {});
 
     soundEngine.playFanfare();

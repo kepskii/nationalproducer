@@ -81,3 +81,12 @@ test('buildRecentDebutGroups: grup lokal dan cloud yang sama (nama+skor) tidak m
   assert.equal(groups.length, 1);
   assert.equal(groups[0].isLocal, true);
 });
+
+test('buildRecentDebutGroups: entri cloud dengan lineup menampilkan 11 member, center = #1', () => {
+  const roster = createInitialTrainees();
+  const ids = roster.slice(0, 11).map((t) => t.id);
+  const cloud: any = [{ id: 'c1', mode: 'SEASON', debutName: 'X', producerName: 'P', biasName: roster[5].name, biasId: roster[5].id, score: 1, rankOrAcc: 6, lineup: ids }];
+  const g = buildRecentDebutGroups(cloud, undefined, roster)[0];
+  assert.equal(g.members.length, 11);
+  assert.equal(g.centerId, ids[0]);
+});
