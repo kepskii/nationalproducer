@@ -35,6 +35,8 @@ import {
 } from './game/stories';
 import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
+import { ProducerNameModal } from './components/ProducerNameModal';
+import { producerNameFor, getProducerName, setProducerName } from './game/producerName';
 import { withDrama } from './game/dramaEvents';
 import { applyPreEval, EvalKind, RiskOutcome, withRisk } from './game/risk';
 import {
@@ -159,6 +161,8 @@ export default function App() {
   const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
+  const [nameTick, setNameTick] = useState(0);
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -168,6 +172,7 @@ export default function App() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
+      if (user && !getProducerName(user.uid)) setNameModal('first');
       setAuthReady(true);
       if (!user) {
         setDevPanelOpen(false);
@@ -219,7 +224,7 @@ export default function App() {
         if (user.emailVerified) {
           void syncProducerUnlocksCloud({
             uid: user.uid,
-            displayName: user.displayName,
+            displayName: producerNameFor(user),
             favoriteBiasId: state.biasId,
             seasonsCompleted: mergedRecords.debutGroups.length,
             unlockedCollectorIds: mergedCards,
@@ -968,7 +973,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: res.state.biasId,
         seasonsCompleted: ch.next.debutGroups.length,
         unlockedCollectorIds: nextCardIds,
@@ -1134,7 +1139,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: state.biasId,
         seasonsCompleted: allRecords.debutGroups.length,
         unlockedCollectorIds: allCards,
@@ -1158,7 +1163,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: state.biasId,
         seasonsCompleted: resetRecs.debutGroups.length,
         unlockedCollectorIds: [],
@@ -1332,7 +1337,8 @@ export default function App() {
           onOpenAlbum={() => setAlbumOpen(true)}
           albumCount={unlockedCollectorIds.length}
           collectorTotal={COLLECTOR_PHOTOCARDS.length}
-          producerName={authUser?.displayName || authUser?.email || null}
+          producerName={authUser ? (nameTick >= 0 ? producerNameFor(authUser) : null) : null}
+          onEditProducerName={authUser ? () => setNameModal('edit') : undefined}
           isGuest={authReady && !authUser}
           isDeveloper={isDeveloper}
           onOpenDevPanel={() => setDevPanelOpen(true)}
@@ -1824,7 +1830,7 @@ export default function App() {
           if (authUser) {
             void syncProducerUnlocksCloud({
               uid: authUser.uid,
-              displayName: authUser.displayName,
+              displayName: producerNameFor(authUser),
               favoriteBiasId: state.biasId,
               seasonsCompleted: nextRecords.debutGroups.length,
               unlockedCollectorIds,
@@ -1851,6 +1857,29 @@ export default function App() {
         <HeadlineModal
           headline={pendingHeadline}
           onClose={() => setPendingHeadline(null)}
+        />
+      )}
+
+      {nameModal && authUser && (
+        <ProducerNameModal
+          initial={getProducerName(authUser.uid) ?? ''}
+          canSkip={nameModal === 'edit'}
+          onClose={() => setNameModal(null)}
+          onSave={(name) => {
+            setProducerName(authUser.uid, name);
+            setNameTick((n) => n + 1);
+            setNameModal(null);
+            if (authUser.emailVerified) {
+              void syncProducerUnlocksCloud({
+                uid: authUser.uid,
+                displayName: producerNameFor(authUser),
+                favoriteBiasId: state.biasId,
+                seasonsCompleted: records.debutGroups.length,
+                unlockedCollectorIds,
+                unlockedBadgeIds: Object.keys(records.unlockedBadges),
+              }).catch(() => {});
+            }
+          }}
         />
       )}
 

@@ -1,3 +1,4 @@
+import { producerNameFor } from '../game/producerName';
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
@@ -358,10 +359,10 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                     <div className="truncate text-xs font-black text-[#24103A] sm:text-sm">
                       {cloudUser
                         ? tr(
-                            `Terhubung: ${cloudUser.displayName || 'National Producer'}`,
-                            `Synced: ${cloudUser.displayName || 'National Producer'}`,
-                            `연동됨: ${cloudUser.displayName || '국민 프로듀서'}`,
-                            `連携中: ${cloudUser.displayName || '国民プロデューサー'}`
+                            `Terhubung: ${producerNameFor(cloudUser) || 'National Producer'}`,
+                            `Synced: ${producerNameFor(cloudUser) || 'National Producer'}`,
+                            `연동됨: ${producerNameFor(cloudUser) || '국민 프로듀서'}`,
+                            `連携中: ${producerNameFor(cloudUser) || '国民プロデューサー'}`
                           )
                         : tr(
                             'Sinkronisasi Produser Global (Opsional)',

@@ -78,6 +78,7 @@ interface TitleScreenProps {
   albumCount?: number;
   collectorTotal?: number;
   producerName?: string | null;
+  onEditProducerName?: () => void;
   isGuest?: boolean;
   isDeveloper?: boolean;
   onOpenDevPanel?: () => void;
@@ -104,6 +105,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   albumCount = 0,
   collectorTotal,
   producerName,
+  onEditProducerName,
   isGuest = false,
   isDeveloper = false,
   onOpenDevPanel,
@@ -249,46 +251,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Akses Cepat Global Debut Tracker & Top Center */}
-        <button
-          type="button"
-          className="lp-glass lp-in"
-          style={{ ...d(2.2), fontSize: 13.5, borderColor: '#f3ba4b', color: '#fff0b8' }}
-          onClick={() => {
-            setGlobalDebutTab('CENTERS');
-            setGlobalDebutOpen(true);
-          }}
-        >
-          {tr('🌐 Cek Debut Global · Top 5 Center & Grup Baru', '🌐 Global Debut Tracker · Top 5 Centers & New Groups', '🌐 글로벌 데뷔 트래커 · Top 5 센터 및 신규 그룹')}
-        </button>
-
-        {/* Live Global Debut Showcase Widget */}
-        <div className="lp-in" style={d(2.4)}>
-          <GlobalDebutShowcase
-            topCenters={topCenters}
-            recentGroups={recentGroups}
-            debutRankings={debutRankings}
-            onOpenDetail={(targetTab) => {
-              setGlobalDebutTab(targetTab);
-              setGlobalDebutOpen(true);
-            }}
-          />
-        </div>
-
-        {/* Akses Cepat Global Debut Tracker & Top Center */}
-        <button
-          type="button"
-          className="lp-glass lp-in"
-          style={{ ...d(2.2), fontSize: 13.5, borderColor: '#f3ba4b', color: '#fff0b8' }}
-          onClick={() => {
-            setGlobalDebutTab('CENTERS');
-            setGlobalDebutOpen(true);
-          }}
-        >
-          {tr('🌐 Cek Debut Global · Top 5 Center & Grup Baru', '🌐 Global Debut Tracker · Top 5 Centers & New Groups', '🌐 글로벌 데뷔 트래커 · Top 5 센터 및 신규 그룹')}
-        </button>
-
-        {/* Live Global Debut Showcase Widget */}
+        {/* Satu widget global: ringkasan + tombol lihat lengkap */}
         <div className="lp-in" style={d(2.4)}>
           <GlobalDebutShowcase
             topCenters={topCenters}
@@ -338,7 +301,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="lp-in" style={{ ...d(3), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 11.5, color: '#e9d5ff' }}>
             <span>
               {isDeveloper ? 'Developer · ' : ''}
-              {producerName}
+              {onEditProducerName ? (
+                <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onEditProducerName} title="Ganti nama produser">
+                  {producerName} ✎
+                </button>
+              ) : (
+                producerName
+              )}
             </span>
             <span aria-hidden="true">·</span>
             <button type="button" className="lp-link" style={{ opacity: 1, fontSize: 11.5 }} onClick={onSignOut}>
