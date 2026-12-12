@@ -48,6 +48,7 @@ import {
 } from './game/photocards';
 import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
+import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
   BadgeDef,
@@ -1022,7 +1023,7 @@ export default function App() {
       setTrainees(wc.trainees);
       setState(nextState);
       persistProgress(wc.trainees, nextState);
-      setScreen('SECOND_CHANCE');
+      setScreen('HOMECOMING');
     }
   };
 
@@ -1565,6 +1566,27 @@ export default function App() {
         <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto">
           <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
         </div>
+      )}
+
+      {screen === 'HOMECOMING' && bias && (
+        <Homecoming
+          bias={bias}
+          friend={
+            [...trainees]
+              .filter((t) => t.id !== bias.id && t.eliminated)
+              .sort((a, b) => (b.eliminatedEp ?? 0) - (a.eliminatedEp ?? 0))[0] ?? null
+          }
+          onDone={(r) => {
+            const nextTrainees = trainees.map((t) =>
+              t.id === bias.id && r.delta !== 0 ? { ...t, points: Math.max(0, t.points + r.delta) } : t
+            );
+            const nextState: GameState = { ...state, homecomingMemory: r.memory };
+            setTrainees(nextTrainees);
+            setState(nextState);
+            persistProgress(nextTrainees, nextState);
+            setScreen('SECOND_CHANCE');
+          }}
+        />
       )}
 
       {screen === 'SECOND_CHANCE' && (

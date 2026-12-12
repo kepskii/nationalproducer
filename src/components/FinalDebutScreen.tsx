@@ -144,7 +144,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           bias={bias}
           rank={biasRank}
           debutName={state.ep5DebutName}
-          extra={relationEpilogue(trainees, state)}
+          extra={[...(state.homecomingMemory ? [state.homecomingMemory] : []), ...relationEpilogue(trainees, state)]}
           onDone={() => setEnding(false)}
         />
       )}

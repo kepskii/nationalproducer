@@ -31,6 +31,7 @@ export type ScreenId =
   | 'KENNY_PROLOGUE'
   | 'FREE_PLAY'
   | 'SECOND_CHANCE'
+  | 'HOMECOMING'
   | 'TICKETS'
   | 'CAMPUS'
   | 'BIAS'
@@ -276,6 +277,8 @@ export interface Ep5Summary {
 
 export interface GameState {
   riskPick?: 'safe' | 'bold';
+  /** kenangan dari interlude Pulang Kampung, dipanggil di epilog */
+  homecomingMemory?: string;
   dramaResult?: { id: string; good: boolean; title: string; text: string; delta: number; heavy?: boolean };
   episode: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   selectedRegion: RegionCode | null;
