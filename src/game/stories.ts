@@ -17,6 +17,25 @@ export function buildAuditionStory(
 
   return [
     {
+      scene: 'practice',
+      speaker: bias.name,
+      text: tr(
+        'Hari pertama sebagai trainee... Banyak sekali orang berbakat dan cantik di sini.',
+        'First day as an idol trainee... There are so many talented and good looking people here.',
+        '연습생으로서의 첫날... 여기엔 재능 있고 예쁜 사람이 정말 많아.'
+      ),
+    },
+    {
+      scene: 'practice',
+      speaker: bias.name,
+      text: tr(
+        'Aku terlihat biasa saja dibanding mereka... Apa aku bisa bertahan?',
+        'I look so mediocre compared to them... Will I be able to survive?',
+        '그들에 비하면 난 너무 평범해 보여... 나, 살아남을 수 있을까?'
+      ),
+    },
+    {
+      scene: 'stage',
       speaker: 'MC Kenny',
       text: tr(
         `Selamat datang di National Producer : XI! Malam ini kita membuka audisi perdana. Kamu memilih mendukung ${groupLabel} dengan Bias pilihanmu: ${bias.name}!`,

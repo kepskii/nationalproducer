@@ -134,6 +134,7 @@ export function withDrama(
   const u = unitOf(state, episode);
   const mk = (kind: 'safe' | 'bold') => (): Partial<GameState> => ({ dramaResult: rollDrama(d, kind, bias.name, u, rng) });
   const line: StoryLine = {
+    scene: d.id as StoryLine['scene'],
     speaker: tr('🎭 DRAMA · Kejadian Tak Terduga', '🎭 DRAMA · Unexpected Event', '🎭 드라마 · 예기치 못한 사건'),
     text: d.q(bias.name, rivalName),
     isGamble: true,

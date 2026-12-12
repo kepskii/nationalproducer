@@ -238,6 +238,8 @@ export interface StoryChoice {
 }
 
 export interface StoryLine {
+  /** adegan sinematik (latar + potret bias); tanpa ini ditampilkan ruang diskusi biasa */
+  scene?: import('../components/SceneStage').SceneKind;
   speaker: string;
   text: string;
   isGamble?: boolean;
