@@ -34,6 +34,7 @@ import {
 } from './game/stories';
 import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
+import { withDrama } from './game/dramaEvents';
 import { applyPreEval, EvalKind, RiskOutcome, withRisk } from './game/risk';
 import {
   Album,
@@ -695,7 +696,7 @@ export default function App() {
     if (state.episode === 3) {
       const { lines, initPatch } = buildEp3BattleDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state), 3));
+      setStoryQueue(withDrama(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep2Chem', state.ep2SupportIds), 3, bias, trainees, state), 3), 3, bias, [...trainees].filter((t) => t.id !== bias.id && !t.eliminated).sort((a, b) => b.points - a.points)[0]?.name ?? 'Rival', state));
       setStoryIdx(0);
       setStoryMeta({
         title: tr(`Episode 3 · ${state.ep2GroupName}`, `Episode 3 · ${state.ep2GroupName}`, `3화 · ${state.ep2GroupName}`, `第3話 · ${state.ep2GroupName}`),
@@ -706,7 +707,7 @@ export default function App() {
     } else if (state.episode === 4) {
       const { lines, initPatch } = buildEp4PositionDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state), 4));
+      setStoryQueue(withDrama(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep3Chem', state.ep3SupportIds), 4, bias, trainees, state), 4), 4, bias, [...trainees].filter((t) => t.id !== bias.id && !t.eliminated).sort((a, b) => b.points - a.points)[0]?.name ?? 'Rival', state));
       setStoryIdx(0);
       setStoryMeta({
         title: tr(`Episode 4 · ${state.ep3GroupName}`, `Episode 4 · ${state.ep3GroupName}`, `4화 · ${state.ep3GroupName}`, `第4話 · ${state.ep3GroupName}`),
@@ -717,7 +718,7 @@ export default function App() {
     } else if (state.episode === 5) {
       const { lines, initPatch } = buildEp5ConceptDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state), 5));
+      setStoryQueue(withDrama(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep4Chem', state.ep4SupportIds), 5, bias, trainees, state), 5), 5, bias, [...trainees].filter((t) => t.id !== bias.id && !t.eliminated).sort((a, b) => b.points - a.points)[0]?.name ?? 'Rival', state));
       setStoryIdx(0);
       setStoryMeta({
         title: tr(`Episode 5 · ${state.ep4GroupName}`, `Episode 5 · ${state.ep4GroupName}`, `5화 · ${state.ep4GroupName}`, `第5話 · ${state.ep4GroupName}`),
@@ -728,7 +729,7 @@ export default function App() {
     } else {
       const { lines, initPatch } = buildEp7FinalDrama(bias, trainees, state);
       setState((prev) => ({ ...prev, ...initPatch }));
-      setStoryQueue(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state), 7));
+      setStoryQueue(withDrama(withRisk(withRelation(withTopic(lines, bias, trainees, 'ep5Chem', state.ep5SupportIds), 7, bias, trainees, state), 7), 7, bias, [...trainees].filter((t) => t.id !== bias.id && !t.eliminated).sort((a, b) => b.points - a.points)[0]?.name ?? 'Rival', state));
       setStoryIdx(0);
       setStoryMeta({
         title: tr(`Episode 7 Final · ${state.ep5DebutName}`, `Episode 7 Finale · ${state.ep5DebutName}`, `7화 파이널 · ${state.ep5DebutName}`, `第7話 ファイナル · ${state.ep5DebutName}`),
@@ -908,7 +909,10 @@ export default function App() {
 
   const runPendingEvaluation = (tickets: Record<string, number>, outcome: RiskOutcome | null, value: number) => {
     if (!pending || !bias) return;
-    const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value);
+    const dr = pending.state.dramaResult;
+    const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value).map((t) =>
+      dr && dr.delta !== 0 && t.id === bias.id ? { ...t, points: Math.max(0, t.points + dr.delta) } : t
+    );
     const spent = Object.values(tickets).reduce((a, n) => a + n, 0);
     let riskHeadlinePatch: Partial<GameState> = {};
     if (outcome?.picked === 'bold') {
@@ -923,6 +927,7 @@ export default function App() {
       ...pending.state,
       ...riskHeadlinePatch,
       riskPick: undefined,
+      dramaResult: undefined,
       ticketsSpent: (pending.state.ticketsSpent ?? 0) + spent,
     };
     setPending(null);
