@@ -18,7 +18,7 @@ import {
   PositionCategory,
   Trainee,
 } from '../types/game';
-import { biasMult, finalBonus, indBonus, rivalBonus } from './difficulty';
+import { biasMult, difficultyOf, finalBonus, indBonus, rivalBonus } from './difficulty';
 import { getLang, localeOf, tr } from '../i18n';
 
 export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
@@ -1837,6 +1837,40 @@ export function calculateEpisode7FinalResults(
       },
     },
   };
+}
+
+/**
+ * "Vote upset": kejutan khas survival show — bias yang aman bisa tersingkir mendadak
+ * (suara terbelah, fandom bocor, editan jahat). Peluang tergantung kesulitan.
+ */
+export function maybeUpsetBias(
+  trainees: Trainee[],
+  state: GameState,
+  cutoff: number,
+  rng: () => number = Math.random
+): { trainees: Trainee[]; state: GameState; upset: boolean } {
+  const list = cloneTrainees(trainees);
+  const b = list.find((t) => t.id === state.biasId);
+  // peserta tersingkir dengan poin tertinggi (tepat di bawah garis)
+  const first = list.filter((t) => t.eliminated).sort((a, c) => c.points - a.points)[0];
+  void cutoff;
+  if (!b || b.eliminated || !first) return { trainees, state, upset: false };
+  if (rng() >= difficultyOf(state.difficulty).upsetChance) return { trainees, state, upset: false };
+  const slot = Math.max(0, Math.min(3, state.episode - 3));
+  const bh = [...(b.history ?? [])];
+  const fh = [...(first.history ?? [])];
+  [bh[slot], fh[slot]] = [fh[slot], bh[slot]];
+  b.history = bh;
+  first.history = fh;
+  first.eliminated = false;
+  first.eliminatedEp = undefined;
+  b.eliminated = true;
+  b.eliminatedEp = state.episode;
+  b.points = first.points - 25;
+  b.lastEvent = tr('VOTE UPSET! Suara terbelah di menit terakhir', 'VOTE UPSET! Votes split at the last minute', '반전 투표! 막판에 표가 갈렸습니다');
+  list.sort((a, c) => c.points - a.points);
+  const eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
+  return { trainees: list, state: { ...state, eliminatedIds }, upset: true };
 }
 
 export function promoteBiasByWildcard(

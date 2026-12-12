@@ -23,6 +23,7 @@ import {
   getEp2QuotaStatus,
   performReEvaluation,
   promoteBiasByWildcard,
+  maybeUpsetBias,
   drawSystemAB,
   isLowClassBias,
 } from './game/engine';
@@ -1025,7 +1026,10 @@ export default function App() {
         pending.kind === 'BATTLE' ? calculateEpisode3BattleResults
         : pending.kind === 'POSITION' ? calculateEpisode4PositionResults
         : calculateEpisode5ConceptResults;
-      const res = calc(boosted, base);
+      let res = calc(boosted, base);
+      const cut = pending.kind === 'BATTLE' ? 66 : pending.kind === 'POSITION' ? 33 : 22;
+      const up = maybeUpsetBias(res.trainees, res.state, cut);
+      if (up.upset) res = { ...res, trainees: up.trainees, state: up.state };
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
