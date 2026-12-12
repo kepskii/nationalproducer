@@ -13,7 +13,6 @@ const CSS = `
 export const TEASERS: Record<number, { title: string; lines: string[] }> = {
   3: { title: 'Episode 4', lines: ['Mentor baru turun tangan.', 'Kelas akan diacak ulang. Siapa yang jatuh?', 'Satu kategori akan dapat 100.000 vote.'] },
   4: { title: 'Episode 5', lines: ['33 peserta tersisa.', 'Konsep baru, tim baru, dan satu tim akan mengantongi 130.000 vote.', 'Tidak ada yang aman.'] },
-  5: { title: 'Episode 6', lines: ['22 finalis sudah ditetapkan.', 'Tapi pintu belum sepenuhnya tertutup.', 'Dua orang akan kembali.'] },
 };
 
 const TEASER_LOC: Record<number, { en: { title: string; lines: string[] }; ko: { title: string; lines: string[] }; ja: { title: string; lines: string[] } }> = {

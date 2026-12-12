@@ -1027,8 +1027,8 @@ export default function App() {
   };
 
   const goNextFromRanking = () => {
-    if (TEASERS[state.episode]) setTeaserEp(state.episode);
-    else handleNextEpisodeFromRanking();
+    // Teaser layar hitam dihapus: kartu Episode sudah menampilkan info yang sama.
+    handleNextEpisodeFromRanking();
   };
 
   useEffect(() => {
