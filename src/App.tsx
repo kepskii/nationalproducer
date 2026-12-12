@@ -43,6 +43,8 @@ import {
   Album,
   COLLECTOR_PHOTOCARDS,
   grantCollectorCards,
+  ALBUM_KEY,
+  COLLECTOR_CARDS_KEY,
   loadAlbum,
   loadUnlockedCollectorIds,
   saveAlbum,
@@ -57,6 +59,7 @@ import {
   BadgeDef,
   BadgeId,
   loadProducerRecords,
+  RECORDS_STORAGE_KEY,
   ProducerRecords,
   recordArcadeResult,
   recordDebutFinish,
@@ -120,6 +123,42 @@ import { StudioGame } from './components/minigames/StudioGame';
 import { LanguageSwitcher, useLanguage } from './i18n';
 
 const SAVE_KEY = 'npxi_save_v070';
+const LAST_UID_KEY = 'npxi_last_uid_v1';
+
+const PROFILE_KEYS = [SAVE_KEY, ALBUM_KEY, COLLECTOR_CARDS_KEY, RECORDS_STORAGE_KEY];
+const stashKey = (uid: string) => `npxi_profile_stash_${uid}`;
+
+/** Simpan data lokal milik satu akun (agar bisa dipulihkan saat akun itu login lagi), lalu kosongkan. */
+const stashAndWipeLocalProfile = (uid: string | null) => {
+  try {
+    if (uid) {
+      const snap: Record<string, string> = {};
+      PROFILE_KEYS.forEach((k) => {
+        const v = localStorage.getItem(k);
+        if (v !== null) snap[k] = v;
+      });
+      localStorage.setItem(stashKey(uid), JSON.stringify(snap));
+    }
+    [...PROFILE_KEYS, LAST_UID_KEY].forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // abaikan jika penyimpanan diblokir
+  }
+};
+
+/** Pulihkan data lokal yang pernah disimpan untuk akun ini. */
+const restoreLocalProfile = (uid: string) => {
+  try {
+    const raw = localStorage.getItem(stashKey(uid));
+    if (!raw) return;
+    const snap = JSON.parse(raw) as Record<string, string>;
+    PROFILE_KEYS.forEach((k) => {
+      if (typeof snap[k] === 'string') localStorage.setItem(k, snap[k]);
+    });
+    localStorage.removeItem(stashKey(uid));
+  } catch {
+    // abaikan
+  }
+};
 
 export default function App() {
   const { tr } = useLanguage();
@@ -187,8 +226,21 @@ export default function App() {
           const prevUid = localStorage.getItem('npxi_last_uid_v1');
           if (prevUid && prevUid !== user.uid) {
             switchedAccount = true;
+            // Akun berbeda: bersihkan data akun sebelumnya lalu muat ulang dari nol (+ data cloud akun ini).
+            stashAndWipeLocalProfile(prevUid);
+            restoreLocalProfile(user.uid);
+            localStorage.setItem(LAST_UID_KEY, user.uid);
+            window.location.reload();
+            return;
           }
-          localStorage.setItem('npxi_last_uid_v1', user.uid);
+          if (!prevUid && localStorage.getItem(stashKey(user.uid))) {
+            // Akun ini pernah login di perangkat ini: pulihkan datanya.
+            restoreLocalProfile(user.uid);
+            localStorage.setItem(LAST_UID_KEY, user.uid);
+            window.location.reload();
+            return;
+          }
+          localStorage.setItem(LAST_UID_KEY, user.uid);
         } catch {
           // ignore storage access issues
         }
@@ -1344,7 +1396,11 @@ export default function App() {
           isDeveloper={isDeveloper}
           onOpenDevPanel={() => setDevPanelOpen(true)}
           onSignOut={() => {
-            void signOutProducer();
+            const uid = authUser?.uid ?? null;
+            void signOutProducer().finally(() => {
+              stashAndWipeLocalProfile(uid);
+              window.location.reload();
+            });
           }}
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
