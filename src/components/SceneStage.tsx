@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trainee } from '../types/game';
 
 /** Jenis suasana adegan sinematik (latar + efek + perlakuan potret). */
@@ -56,12 +56,24 @@ const CSS = `
 /** Latar sinematik: gradasi, cahaya, partikel & siluet dibuat dengan CSS (tanpa file gambar). */
 export const SceneBackdrop: React.FC<{ kind: SceneKind }> = ({ kind }) => {
   const look = LOOKS[kind];
+  // Opsional: taruh gambar sendiri di public/scenes/<kind>.jpg untuk menggantikan latar CSS
+  const [custom, setCustom] = useState(false);
+  useEffect(() => {
+    setCustom(false);
+    const img = new Image();
+    img.onload = () => setCustom(true);
+    img.src = `/scenes/${kind}.jpg`;
+  }, [kind]);
   return (
-    <div className="sc" aria-hidden="true" style={{ background: look.bg }}>
+    <div
+      className="sc"
+      aria-hidden="true"
+      style={custom ? { background: `#000 url(/scenes/${kind}.jpg) center / cover no-repeat` } : { background: look.bg }}
+    >
       <style>{CSS}</style>
-      <div className="sc-glow" style={{ background: look.glow }} />
-      {kind === 'rival' && <div className="sc-sil" style={{ right: '8%' }} />}
-      {kind === 'friend' && <div className="sc-sil" style={{ left: '10%', width: '18%' }} />}
+      {!custom && <div className="sc-glow" style={{ background: look.glow }} />}
+      {!custom && kind === 'rival' && <div className="sc-sil" style={{ right: '8%' }} />}
+      {!custom && kind === 'friend' && <div className="sc-sil" style={{ left: '10%', width: '18%' }} />}
       {look.chips?.map((c, i) => (
         <span key={c} className="sc-chip" style={{ left: `${10 + ((i * 23) % 70)}%`, top: `${8 + ((i * 17) % 30)}%`, animationDelay: `${i * 0.9}s` }}>
           {c}
