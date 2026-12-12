@@ -35,6 +35,8 @@ export interface GlobalLeaderboardEntry {
   fandomName: string;
   score: number;
   rankOrAcc: number;
+  /** id 11 member debut (urut peringkat, #1 = center); kosong untuk entri lama */
+  lineup?: string[];
   updatedAtMs?: number;
 }
 
@@ -102,6 +104,7 @@ export async function fetchGlobalLeaderboard(
         fandomName: String(data.fandomName ?? ''),
         score: Number(data.score ?? 0),
         rankOrAcc: Number(data.rankOrAcc ?? 0),
+        lineup: Array.isArray(data.lineup) ? data.lineup.filter((x: unknown) => typeof x === 'string').slice(0, 11) : undefined,
         updatedAtMs: typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : undefined,
       };
     });
@@ -178,11 +181,13 @@ export async function recordDebutGlobal(params: {
   fandomName?: string;
   difficulty?: Difficulty;
   centerScore: number;
+  lineupIds?: string[];
 }): Promise<boolean> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return false;
 
-  const { bias, biasRank, debutName, fandomName = '', difficulty = 'NORMAL', centerScore } = params;
+  const { bias, biasRank, debutName, fandomName = '', difficulty = 'NORMAL', centerScore, lineupIds } = params;
+  const lineup = (lineupIds ?? []).filter((id) => /^[KJG][0-9]{2}$/.test(id)).slice(0, 11);
   const debuted = biasRank <= 11;
   const isCenter = biasRank === 1;
 
@@ -236,6 +241,7 @@ export async function recordDebutGlobal(params: {
         fandomName: fandomName.trim().slice(0, 30),
         score: cleanScore,
         rankOrAcc: cleanRank,
+        ...(lineup.length ? { lineup } : {}),
         updatedAt: serverTimestamp(),
       };
       if (!snap.exists()) {

@@ -63,8 +63,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'ownerId', 'producerName', 'mode', 'difficulty',
           'biasId', 'biasName', 'debutName', 'fandomName',
-          'score', 'rankOrAcc', 'createdAt', 'updatedAt'
+          'score', 'rankOrAcc', 'createdAt', 'updatedAt', 'lineup'
         ])
+        && (!('lineup' in data) || (data.lineup is list && data.lineup.size() <= 11))
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.ownerId == request.auth.uid
         && data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 40
@@ -147,7 +148,7 @@ service cloud.firestore {
         && isValidLeaderboardEntry(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'producerName', 'biasId', 'biasName', 'debutName', 'fandomName',
-          'score', 'rankOrAcc', 'difficulty', 'updatedAt'
+          'score', 'rankOrAcc', 'difficulty', 'updatedAt', 'lineup'
         ])
         && incoming().ownerId == existing().ownerId
         && incoming().mode == existing().mode

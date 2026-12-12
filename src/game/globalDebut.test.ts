@@ -72,3 +72,21 @@ test('buildRecentDebutGroups hanya berisi grup lokal dan cloud (tanpa seed palsu
   assert.equal(groups[0].isLocal, true);
   assert.equal(buildRecentDebutGroups([], undefined, roster).length, 0);
 });
+
+test('buildRecentDebutGroups: grup lokal dan cloud yang sama (nama+skor) tidak muncul dobel', () => {
+  const roster = createInitialTrainees();
+  const local: any = { debutGroups: [{ id: 'local-1', debutName: 'GLOBALDOM', centerName: 'A', centerId: roster[0].id, biasName: 'B', biasId: roster[1].id, biasRank: 1, totalVotes: 180992, createdAt: '2026-12-12', members: [] }] };
+  const cloud: any = [{ id: 'cloud-9', mode: 'SEASON', debutName: 'GLOBALDOM', producerName: 'X', biasName: 'B', biasId: roster[1].id, score: 180992, rankOrAcc: 1 }];
+  const groups = buildRecentDebutGroups(cloud, local, roster);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].isLocal, true);
+});
+
+test('buildRecentDebutGroups: entri cloud dengan lineup menampilkan 11 member, center = #1', () => {
+  const roster = createInitialTrainees();
+  const ids = roster.slice(0, 11).map((t) => t.id);
+  const cloud: any = [{ id: 'c1', mode: 'SEASON', debutName: 'X', producerName: 'P', biasName: roster[5].name, biasId: roster[5].id, score: 1, rankOrAcc: 6, lineup: ids }];
+  const g = buildRecentDebutGroups(cloud, undefined, roster)[0];
+  assert.equal(g.members.length, 11);
+  assert.equal(g.centerId, ids[0]);
+});

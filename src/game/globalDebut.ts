@@ -134,12 +134,16 @@ export function buildRecentDebutGroups(
   const rosterMap = new Map(roster.map((t) => [t.id, t]));
   const list: RecentDebutGroup[] = [];
   const seenIds = new Set<string>();
+  // Grup yang sama bisa punya id berbeda di lokal vs cloud: samakan lewat nama grup + skor
+  const seenKeys = new Set<string>();
+  const keyOf = (name: string, score: number) => `${name.trim().toLowerCase()}|${score}`;
 
   // 1. Tambahkan grup lokal pemain terlebih dahulu (karena baru saja selesai dimainkan pemain)
   if (localRecords?.debutGroups) {
     for (const g of localRecords.debutGroups) {
       if (!seenIds.has(g.id)) {
         seenIds.add(g.id);
+        seenKeys.add(keyOf(g.debutName, g.totalVotes));
         list.push({
           id: g.id,
           debutName: g.debutName,
@@ -161,21 +165,28 @@ export function buildRecentDebutGroups(
   // 2. Tambahkan entri dari cloud leaderboard mode SEASON
   const seasonRuns = leaderboard.filter((e) => e.mode === 'SEASON');
   for (const entry of seasonRuns) {
-    if (!seenIds.has(entry.id) && entry.debutName) {
+    if (!seenIds.has(entry.id) && entry.debutName && !seenKeys.has(keyOf(entry.debutName, entry.score))) {
       seenIds.add(entry.id);
-      const centerTrainee = rosterMap.get(entry.biasId);
+      seenKeys.add(keyOf(entry.debutName, entry.score));
+      const lineup = (entry.lineup ?? []).map((id) => rosterMap.get(id)).filter((t): t is Trainee => Boolean(t));
+      const biasTrainee = rosterMap.get(entry.biasId);
+      const centerTrainee = lineup[0] ?? biasTrainee;
       list.push({
         id: entry.id,
         debutName: entry.debutName,
         producerName: entry.producerName || 'National Producer',
-        centerName: entry.biasName,
-        centerId: entry.biasId,
+        centerName: centerTrainee?.name ?? entry.biasName,
+        centerId: centerTrainee?.id ?? entry.biasId,
         biasName: entry.biasName,
         biasId: entry.biasId,
         biasRank: entry.rankOrAcc || 1,
         score: entry.score,
         createdAt: entry.updatedAtMs ? new Date(entry.updatedAtMs).toISOString() : '',
-        members: centerTrainee ? [{ id: centerTrainee.id, name: centerTrainee.name, grade: centerTrainee.grade }] : [],
+        members: lineup.length
+          ? lineup.map((t) => ({ id: t.id, name: t.name, grade: t.grade }))
+          : biasTrainee
+            ? [{ id: biasTrainee.id, name: biasTrainee.name, grade: biasTrainee.grade }]
+            : [],
         isLocal: false,
       });
     }
