@@ -35,12 +35,16 @@ import {
 } from './game/stories';
 import { resetTopics, withTopic } from './game/drama';
 import { pickRelations, withRelation } from './game/relations';
+import { ProducerNameModal } from './components/ProducerNameModal';
+import { producerNameFor, getProducerName, setProducerName } from './game/producerName';
 import { withDrama } from './game/dramaEvents';
 import { applyPreEval, EvalKind, RiskOutcome, withRisk } from './game/risk';
 import {
   Album,
   COLLECTOR_PHOTOCARDS,
   grantCollectorCards,
+  ALBUM_KEY,
+  COLLECTOR_CARDS_KEY,
   loadAlbum,
   loadUnlockedCollectorIds,
   saveAlbum,
@@ -49,11 +53,13 @@ import {
 } from './game/photocards';
 import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
+import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
   BadgeDef,
   BadgeId,
   loadProducerRecords,
+  RECORDS_STORAGE_KEY,
   ProducerRecords,
   recordArcadeResult,
   recordDebutFinish,
@@ -117,6 +123,42 @@ import { StudioGame } from './components/minigames/StudioGame';
 import { LanguageSwitcher, useLanguage } from './i18n';
 
 const SAVE_KEY = 'npxi_save_v070';
+const LAST_UID_KEY = 'npxi_last_uid_v1';
+
+const PROFILE_KEYS = [SAVE_KEY, ALBUM_KEY, COLLECTOR_CARDS_KEY, RECORDS_STORAGE_KEY];
+const stashKey = (uid: string) => `npxi_profile_stash_${uid}`;
+
+/** Simpan data lokal milik satu akun (agar bisa dipulihkan saat akun itu login lagi), lalu kosongkan. */
+const stashAndWipeLocalProfile = (uid: string | null) => {
+  try {
+    if (uid) {
+      const snap: Record<string, string> = {};
+      PROFILE_KEYS.forEach((k) => {
+        const v = localStorage.getItem(k);
+        if (v !== null) snap[k] = v;
+      });
+      localStorage.setItem(stashKey(uid), JSON.stringify(snap));
+    }
+    [...PROFILE_KEYS, LAST_UID_KEY].forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // abaikan jika penyimpanan diblokir
+  }
+};
+
+/** Pulihkan data lokal yang pernah disimpan untuk akun ini. */
+const restoreLocalProfile = (uid: string) => {
+  try {
+    const raw = localStorage.getItem(stashKey(uid));
+    if (!raw) return;
+    const snap = JSON.parse(raw) as Record<string, string>;
+    PROFILE_KEYS.forEach((k) => {
+      if (typeof snap[k] === 'string') localStorage.setItem(k, snap[k]);
+    });
+    localStorage.removeItem(stashKey(uid));
+  } catch {
+    // abaikan
+  }
+};
 
 export default function App() {
   const { tr } = useLanguage();
@@ -159,6 +201,8 @@ export default function App() {
   const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
+  const [nameTick, setNameTick] = useState(0);
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -168,6 +212,7 @@ export default function App() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
+      if (user && !getProducerName(user.uid)) setNameModal('first');
       setAuthReady(true);
       if (!user) {
         setDevPanelOpen(false);
@@ -181,8 +226,21 @@ export default function App() {
           const prevUid = localStorage.getItem('npxi_last_uid_v1');
           if (prevUid && prevUid !== user.uid) {
             switchedAccount = true;
+            // Akun berbeda: bersihkan data akun sebelumnya lalu muat ulang dari nol (+ data cloud akun ini).
+            stashAndWipeLocalProfile(prevUid);
+            restoreLocalProfile(user.uid);
+            localStorage.setItem(LAST_UID_KEY, user.uid);
+            window.location.reload();
+            return;
           }
-          localStorage.setItem('npxi_last_uid_v1', user.uid);
+          if (!prevUid && localStorage.getItem(stashKey(user.uid))) {
+            // Akun ini pernah login di perangkat ini: pulihkan datanya.
+            restoreLocalProfile(user.uid);
+            localStorage.setItem(LAST_UID_KEY, user.uid);
+            window.location.reload();
+            return;
+          }
+          localStorage.setItem(LAST_UID_KEY, user.uid);
         } catch {
           // ignore storage access issues
         }
@@ -219,7 +277,7 @@ export default function App() {
         if (user.emailVerified) {
           void syncProducerUnlocksCloud({
             uid: user.uid,
-            displayName: user.displayName,
+            displayName: producerNameFor(user),
             favoriteBiasId: state.biasId,
             seasonsCompleted: mergedRecords.debutGroups.length,
             unlockedCollectorIds: mergedCards,
@@ -968,7 +1026,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: res.state.biasId,
         seasonsCompleted: ch.next.debutGroups.length,
         unlockedCollectorIds: nextCardIds,
@@ -1023,7 +1081,7 @@ export default function App() {
       setTrainees(wc.trainees);
       setState(nextState);
       persistProgress(wc.trainees, nextState);
-      setScreen('SECOND_CHANCE');
+      setScreen('HOMECOMING');
     }
   };
 
@@ -1134,7 +1192,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: state.biasId,
         seasonsCompleted: allRecords.debutGroups.length,
         unlockedCollectorIds: allCards,
@@ -1158,7 +1216,7 @@ export default function App() {
     if (authUser?.emailVerified) {
       void syncProducerUnlocksCloud({
         uid: authUser.uid,
-        displayName: authUser.displayName,
+        displayName: producerNameFor(authUser),
         favoriteBiasId: state.biasId,
         seasonsCompleted: resetRecs.debutGroups.length,
         unlockedCollectorIds: [],
@@ -1332,12 +1390,17 @@ export default function App() {
           onOpenAlbum={() => setAlbumOpen(true)}
           albumCount={unlockedCollectorIds.length}
           collectorTotal={COLLECTOR_PHOTOCARDS.length}
-          producerName={authUser?.displayName || authUser?.email || null}
+          producerName={authUser ? (nameTick >= 0 ? producerNameFor(authUser) : null) : null}
+          onEditProducerName={authUser ? () => setNameModal('edit') : undefined}
           isGuest={authReady && !authUser}
           isDeveloper={isDeveloper}
           onOpenDevPanel={() => setDevPanelOpen(true)}
           onSignOut={() => {
-            void signOutProducer();
+            const uid = authUser?.uid ?? null;
+            void signOutProducer().finally(() => {
+              stashAndWipeLocalProfile(uid);
+              window.location.reload();
+            });
           }}
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
@@ -1568,6 +1631,27 @@ export default function App() {
         <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto">
           <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
         </div>
+      )}
+
+      {screen === 'HOMECOMING' && bias && (
+        <Homecoming
+          bias={bias}
+          friend={
+            [...trainees]
+              .filter((t) => t.id !== bias.id && t.eliminated)
+              .sort((a, b) => (b.eliminatedEp ?? 0) - (a.eliminatedEp ?? 0))[0] ?? null
+          }
+          onDone={(r) => {
+            const nextTrainees = trainees.map((t) =>
+              t.id === bias.id && r.delta !== 0 ? { ...t, points: Math.max(0, t.points + r.delta) } : t
+            );
+            const nextState: GameState = { ...state, homecomingMemory: r.memory };
+            setTrainees(nextTrainees);
+            setState(nextState);
+            persistProgress(nextTrainees, nextState);
+            setScreen('SECOND_CHANCE');
+          }}
+        />
       )}
 
       {screen === 'SECOND_CHANCE' && (
@@ -1824,7 +1908,7 @@ export default function App() {
           if (authUser) {
             void syncProducerUnlocksCloud({
               uid: authUser.uid,
-              displayName: authUser.displayName,
+              displayName: producerNameFor(authUser),
               favoriteBiasId: state.biasId,
               seasonsCompleted: nextRecords.debutGroups.length,
               unlockedCollectorIds,
@@ -1851,6 +1935,29 @@ export default function App() {
         <HeadlineModal
           headline={pendingHeadline}
           onClose={() => setPendingHeadline(null)}
+        />
+      )}
+
+      {nameModal && authUser && (
+        <ProducerNameModal
+          initial={getProducerName(authUser.uid) ?? ''}
+          canSkip={nameModal === 'edit'}
+          onClose={() => setNameModal(null)}
+          onSave={(name) => {
+            setProducerName(authUser.uid, name);
+            setNameTick((n) => n + 1);
+            setNameModal(null);
+            if (authUser.emailVerified) {
+              void syncProducerUnlocksCloud({
+                uid: authUser.uid,
+                displayName: producerNameFor(authUser),
+                favoriteBiasId: state.biasId,
+                seasonsCompleted: records.debutGroups.length,
+                unlockedCollectorIds,
+                unlockedBadgeIds: Object.keys(records.unlockedBadges),
+              }).catch(() => {});
+            }
+          }}
         />
       )}
 

@@ -39,101 +39,6 @@ export interface RecentDebutGroup {
   isLocal: boolean;
 }
 
-// Baseline mock seeds jika database Firestore masih kosong
-const SEED_CENTERS: Record<string, { centers: number; debuts: number }> = {
-  K01: { centers: 18, debuts: 42 }, // Kang Ri-an
-  G01: { centers: 15, debuts: 39 }, // Carissa Dewi
-  J01: { centers: 14, debuts: 38 }, // Minyak Wangi Sakura
-  J02: { centers: 12, debuts: 35 }, // Kuroda Rin
-  K02: { centers: 11, debuts: 37 }, // Kim Min Ji
-  K03: { centers: 9, debuts: 33 },  // Park Ji-woo
-  K04: { centers: 8, debuts: 31 },  // Choi Yoo-na
-  G02: { centers: 8, debuts: 29 },  // Praewa Sirin
-  J04: { centers: 7, debuts: 28 },  // Hanazono Yuzu
-  G03: { centers: 7, debuts: 26 },  // Pyona Pyo
-};
-
-const SEED_DEBUT_GROUPS: RecentDebutGroup[] = [
-  {
-    id: 'seed_aurora',
-    debutName: 'AURORA XI',
-    producerName: 'Starlight Producer',
-    centerName: 'Kang Ri-an',
-    centerId: 'K01',
-    biasName: 'Kang Ri-an',
-    biasId: 'K01',
-    biasRank: 1,
-    score: 864200,
-    createdAt: '2026-12-11T12:00:00.000Z',
-    members: [
-      { id: 'K01', name: 'Kang Ri-an', grade: 'A' },
-      { id: 'G01', name: 'Carissa Dewi', grade: 'A' },
-      { id: 'J01', name: 'Minyak Wangi Sakura', grade: 'A' },
-      { id: 'K02', name: 'Kim Min Ji', grade: 'A' },
-      { id: 'J02', name: 'Kuroda Rin', grade: 'A' },
-      { id: 'K03', name: 'Park Ji-woo', grade: 'A' },
-      { id: 'K04', name: 'Choi Yoo-na', grade: 'A' },
-      { id: 'G02', name: 'Praewa Sirin', grade: 'A' },
-      { id: 'J04', name: 'Hanazono Yuzu', grade: 'A' },
-      { id: 'G03', name: 'Pyona Pyo', grade: 'A' },
-      { id: 'G06', name: 'Maya Jenkins', grade: 'A' },
-    ],
-    isLocal: false,
-  },
-  {
-    id: 'seed_stellar',
-    debutName: 'STELLAR XI',
-    producerName: 'Cosmo XI',
-    centerName: 'Carissa Dewi',
-    centerId: 'G01',
-    biasName: 'Carissa Dewi',
-    biasId: 'G01',
-    biasRank: 1,
-    score: 825100,
-    createdAt: '2026-12-10T18:30:00.000Z',
-    members: [
-      { id: 'G01', name: 'Carissa Dewi', grade: 'A' },
-      { id: 'K01', name: 'Kang Ri-an', grade: 'A' },
-      { id: 'J02', name: 'Kuroda Rin', grade: 'A' },
-      { id: 'K04', name: 'Choi Yoo-na', grade: 'A' },
-      { id: 'J01', name: 'Minyak Wangi Sakura', grade: 'A' },
-      { id: 'G06', name: 'Maya Jenkins', grade: 'A' },
-      { id: 'K05', name: 'Jung Ye-jin', grade: 'A' },
-      { id: 'J03', name: 'Tsukino Mio', grade: 'A' },
-      { id: 'G10', name: 'Maeng Laengthea', grade: 'B' },
-      { id: 'K07', name: 'Kim Min-seo', grade: 'B' },
-      { id: 'J05', name: 'Ueno Ritsuki', grade: 'C' },
-    ],
-    isLocal: false,
-  },
-  {
-    id: 'seed_lumina',
-    debutName: 'LUMINA XI',
-    producerName: 'Nova Producer',
-    centerName: 'Minyak Wangi Sakura',
-    centerId: 'J01',
-    biasName: 'Minyak Wangi Sakura',
-    biasId: 'J01',
-    biasRank: 1,
-    score: 798400,
-    createdAt: '2026-12-09T21:15:00.000Z',
-    members: [
-      { id: 'J01', name: 'Minyak Wangi Sakura', grade: 'A' },
-      { id: 'K02', name: 'Kim Min Ji', grade: 'A' },
-      { id: 'G01', name: 'Carissa Dewi', grade: 'A' },
-      { id: 'K01', name: 'Kang Ri-an', grade: 'A' },
-      { id: 'K03', name: 'Park Ji-woo', grade: 'A' },
-      { id: 'J04', name: 'Hanazono Yuzu', grade: 'A' },
-      { id: 'G02', name: 'Praewa Sirin', grade: 'A' },
-      { id: 'K09', name: 'Jang Ha-rin', grade: 'B' },
-      { id: 'J07', name: 'Nakamura Sora', grade: 'B' },
-      { id: 'G04', name: 'Lin Xiao-mei', grade: 'B' },
-      { id: 'K14', name: 'Baek Su-jin', grade: 'B' },
-    ],
-    isLocal: false,
-  },
-];
-
 /**
  * Bangun daftar Top 5 Member yang paling sering menjadi Center #1 di seluruh dunia.
  */
@@ -148,11 +53,8 @@ export function buildTopCenterMembers(
 
   const items = roster.map((t) => {
     const s = statMap.get(t.id);
-    const seed = SEED_CENTERS[t.id];
-    const liveCenters = Number(s?.centerCount ?? 0);
-    const liveDebuts = Number(s?.debutCount ?? 0);
-    const centerCount = liveCenters > 0 ? liveCenters : seed?.centers ?? 0;
-    const debutCount = liveDebuts > 0 ? liveDebuts : Math.max(centerCount, seed?.debuts ?? 0);
+    const centerCount = Number(s?.centerCount ?? 0);
+    const debutCount = Number(s?.debutCount ?? 0);
 
     return {
       traineeId: t.id,
@@ -171,7 +73,7 @@ export function buildTopCenterMembers(
     return a.traineeId.localeCompare(b.traineeId);
   });
 
-  return items.slice(0, 5).map((item, idx) => ({
+  return items.filter((i) => i.centerCount > 0).slice(0, 5).map((item, idx) => ({
     ...item,
     rank: idx + 1,
   }));
@@ -194,11 +96,8 @@ export function buildGlobalDebutRankings(
 
   const items = filteredRoster.map((t) => {
     const s = statMap.get(t.id);
-    const seed = SEED_CENTERS[t.id];
-    const liveDebuts = Number(s?.debutCount ?? 0);
-    const liveCenters = Number(s?.centerCount ?? 0);
-    const debutCount = liveDebuts > 0 ? liveDebuts : seed?.debuts ?? (t.grade === 'A' ? 12 : t.grade === 'B' ? 6 : t.grade === 'C' ? 3 : 1);
-    const centerCount = liveCenters > 0 ? liveCenters : seed?.centers ?? (t.grade === 'A' ? 2 : 0);
+    const debutCount = Number(s?.debutCount ?? 0);
+    const centerCount = Number(s?.centerCount ?? 0);
 
     return {
       traineeId: t.id,
@@ -217,7 +116,8 @@ export function buildGlobalDebutRankings(
     return a.traineeId.localeCompare(b.traineeId);
   });
 
-  return items.map((item, idx) => ({
+  // Hanya member yang benar-benar pernah debut di data global
+  return items.filter((i) => i.debutCount > 0).map((item, idx) => ({
     ...item,
     rank: idx + 1,
   }));
@@ -274,18 +174,10 @@ export function buildRecentDebutGroups(
         biasId: entry.biasId,
         biasRank: entry.rankOrAcc || 1,
         score: entry.score,
-        createdAt: new Date().toISOString(),
+        createdAt: entry.updatedAtMs ? new Date(entry.updatedAtMs).toISOString() : '',
         members: centerTrainee ? [{ id: centerTrainee.id, name: centerTrainee.name, grade: centerTrainee.grade }] : [],
         isLocal: false,
       });
-    }
-  }
-
-  // 3. Jika masih kurang dari 3 grup, gabungkan seed grup default
-  for (const seed of SEED_DEBUT_GROUPS) {
-    if (!seenIds.has(seed.id)) {
-      seenIds.add(seed.id);
-      list.push(seed);
     }
   }
 
