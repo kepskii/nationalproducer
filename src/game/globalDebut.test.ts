@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildTopCenterMembers,
   buildGlobalDebutRankings,
+  buildGlobalPickRankings,
   buildRecentDebutGroups,
 } from './globalDebut';
 import { createInitialTrainees } from '../data/roster';
@@ -90,3 +91,31 @@ test('buildRecentDebutGroups: entri cloud dengan lineup menampilkan 11 member, c
   assert.equal(g.members.length, 11);
   assert.equal(g.centerId, ids[0]);
 });
+
+test('buildGlobalPickRankings mengurutkan berdasarkan pickCount dan menyertakan trainee yang belum debut', () => {
+  const roster = createInitialTrainees();
+  const stats: TraineeGlobalStat[] = [
+    { traineeId: 'K02', name: 'Kim Min Ji', cat: 'K', pickCount: 15, debutCount: 0, centerCount: 0 },
+    { traineeId: 'G01', name: 'Nelli Mutaf', cat: 'G', pickCount: 8, debutCount: 2, centerCount: 1 },
+    { traineeId: 'J01', name: 'J', cat: 'J', pickCount: 0, debutCount: 3, centerCount: 0 },
+  ];
+  const pickRanks = buildGlobalPickRankings(stats, roster, 'ALL');
+  assert.equal(pickRanks.length, 2);
+  assert.equal(pickRanks[0].traineeId, 'K02');
+  assert.equal(pickRanks[0].rank, 1);
+  assert.equal(pickRanks[0].pickCount, 15);
+  assert.equal(pickRanks[0].debutCount, 0);
+  assert.equal(pickRanks[1].traineeId, 'G01');
+  assert.equal(pickRanks[1].rank, 2);
+});
+
+test('buildRecentDebutGroups: entri cloud lama tanpa lineup dan biasRank > 1 tidak melabeli bias sebagai Center #1', () => {
+  const roster = createInitialTrainees();
+  const cloud: any = [{ id: 'c2', mode: 'SEASON', debutName: 'GLOBALDOM', producerName: 'Starship', biasName: roster[3].name, biasId: roster[3].id, score: 180992, rankOrAcc: 4 }];
+  const g = buildRecentDebutGroups(cloud, undefined, roster)[0];
+  assert.equal(g.members.length, 1);
+  assert.equal(g.centerName, '');
+  assert.equal(g.biasRank, 4);
+});
+
+

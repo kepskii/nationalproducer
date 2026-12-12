@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Flame, Globe2, Search, Sparkles } from 'lucide-react'
 import { useLanguage } from '../i18n';
 import { localizeArch, localizeCountry, localizePos } from '../i18n/gameData';
 import { fetchGlobalTraineeStats, TraineeGlobalStat } from '../game/globalStats';
+import { buildGlobalDebutRankings, buildGlobalPickRankings } from '../game/globalDebut';
 import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
@@ -28,18 +29,14 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
 }) => {
   const { lang, tr, numLocale } = useLanguage();
   const [query, setQuery] = useState('');
-  const [globalRankMap, setGlobalRankMap] = useState<Record<string, { rank: number; stat: TraineeGlobalStat }>>({});
+  const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
 
   useEffect(() => {
     let alive = true;
     fetchGlobalTraineeStats()
       .then((rows) => {
         if (!alive) return;
-        const next: Record<string, { rank: number; stat: TraineeGlobalStat }> = {};
-        rows.forEach((stat, idx) => {
-          next[stat.traineeId] = { rank: idx + 1, stat };
-        });
-        setGlobalRankMap(next);
+        setCloudStats(rows);
       })
       .catch(() => {
         // offline or unavailable gracefully ignored on local bias picker
@@ -48,6 +45,20 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
       alive = false;
     };
   }, []);
+
+  const { debutRankMap, pickRankMap } = useMemo(() => {
+    const debutRows = buildGlobalDebutRankings(cloudStats, trainees, 'ALL');
+    const pickRows = buildGlobalPickRankings(cloudStats, trainees, 'ALL');
+    const dMap: Record<string, { rank: number; count: number }> = {};
+    const pMap: Record<string, { rank: number; count: number }> = {};
+    debutRows.forEach((r) => {
+      dMap[r.traineeId] = { rank: r.rank, count: r.debutCount };
+    });
+    pickRows.forEach((r) => {
+      pMap[r.traineeId] = { rank: r.rank, count: r.pickCount };
+    });
+    return { debutRankMap: dMap, pickRankMap: pMap };
+  }, [cloudStats, trainees]);
 
   const regionMeta = useMemo(
     () => [
@@ -245,10 +256,15 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-[#24103A]">
                 <span>{selectedBias.name} ({localizeCountry(selectedBias.country, lang)})</span>
-                {globalRankMap[selectedBias.id] && (
+                {debutRankMap[selectedBias.id] && (
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
+                    👑 {tr(`Debut #${debutRankMap[selectedBias.id].rank}`, `Debut #${debutRankMap[selectedBias.id].rank}`, `데뷔 #${debutRankMap[selectedBias.id].rank}`)} ({debutRankMap[selectedBias.id].count.toLocaleString(numLocale)}x)
+                  </span>
+                )}
+                {pickRankMap[selectedBias.id] && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-black text-pink-800">
                     <Flame className="h-3 w-3 text-pink-600" />
-                    Global #{globalRankMap[selectedBias.id].rank} ({globalRankMap[selectedBias.id].stat.pickCount.toLocaleString(numLocale)})
+                    {tr(`1-Pick #${pickRankMap[selectedBias.id].rank}`, `1-Pick #${pickRankMap[selectedBias.id].rank}`, `원픽 #${pickRankMap[selectedBias.id].rank}`)} ({pickRankMap[selectedBias.id].count.toLocaleString(numLocale)})
                   </span>
                 )}
               </div>
@@ -317,7 +333,8 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
       <div className="grid max-h-[54dvh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
         {filtered.map((t) => {
           const isSel = t.id === biasId;
-          const gRank = globalRankMap[t.id];
+          const dRank = debutRankMap[t.id];
+          const pRank = pickRankMap[t.id];
           return (
             <button
               key={t.id}
@@ -329,11 +346,15 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                   : 'border-purple-100 bg-white hover:border-pink-300 hover:bg-pink-50/40'
               }`}
             >
-              {gRank && gRank.rank <= 11 && (
-                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
-                  🌐 #{gRank.rank}
+              {dRank && dRank.rank <= 11 ? (
+                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-1.5 py-0.5 text-[9px] font-black text-[#250d42] shadow-sm">
+                  👑 Debut #{dRank.rank}
                 </span>
-              )}
+              ) : pRank && pRank.rank <= 11 ? (
+                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
+                  ❤️ Pick #{pRank.rank}
+                </span>
+              ) : null}
               <CharacterPortrait trainee={t} size="md" showCrown={isSel} />
               <div className="mt-2 flex w-full items-center justify-center gap-1">
                 <span className="truncate text-xs font-extrabold text-[#24103A] sm:text-sm">

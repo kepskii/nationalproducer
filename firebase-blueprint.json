@@ -108,6 +108,10 @@
           "type": "integer",
           "description": "Bias rank (1..96) for Season mode or accuracy percentage (0..100) for Arcade"
         },
+        "lineup": {
+          "type": "array",
+          "description": "Optional list of up to 11 debuted trainee IDs in rank order (#1 is Center)"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -164,7 +168,7 @@
         },
         "unlockedCollectorIds": {
           "type": "array",
-          "description": "List of unlocked collector photocard IDs (max 40)"
+          "description": "List of unlocked collector photocard IDs (max 60)"
         },
         "unlockedBadgeIds": {
           "type": "array",

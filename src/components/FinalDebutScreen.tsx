@@ -95,6 +95,10 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   };
 
   const handleSyncGlobal = async () => {
+    if (syncedGlobal) {
+      onOpenGlobalLeaderboard?.();
+      return;
+    }
     setSyncingGlobal(true);
     try {
       if (!auth.currentUser) {
@@ -108,6 +112,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           fandomName,
           difficulty: state.difficulty ?? 'NORMAL',
           centerScore: centerMember?.points ?? 0,
+          lineupIds: trainees.slice(0, 11).map((t) => t.id),
         });
         setSyncedGlobal(true);
       }

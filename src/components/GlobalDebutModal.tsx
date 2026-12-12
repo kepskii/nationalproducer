@@ -21,6 +21,7 @@ import {
 } from '../game/globalStats';
 import {
   buildGlobalDebutRankings,
+  buildGlobalPickRankings,
   buildRecentDebutGroups,
   buildTopCenterMembers,
   GlobalDebutTraineeEntry,
@@ -54,7 +55,9 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   const { tr, numLocale } = useLanguage();
   const [tab, setTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>(initialTab);
   const [regionFilter, setRegionFilter] = useState<'ALL' | 'K' | 'J' | 'G'>('ALL');
+  const [memberMetric, setMemberMetric] = useState<'DEBUT' | 'PICK'>('DEBUT');
   const [loading, setLoading] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
   const [traineeStats, setTraineeStats] = useState<TraineeGlobalStat[]>([]);
   const [leaderboard, setLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
 
@@ -64,19 +67,27 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
 
   const loadCloudStats = useCallback(async () => {
     setLoading(true);
+    setCloudError(null);
     try {
       const [stats, lb] = await Promise.all([
-        fetchGlobalTraineeStats().catch(() => []),
-        fetchGlobalLeaderboard('SEASON').catch(() => []),
+        fetchGlobalTraineeStats(),
+        fetchGlobalLeaderboard('SEASON'),
       ]);
       setTraineeStats(stats || []);
       setLeaderboard(lb || []);
     } catch {
-      // jika offline gunakan seed
+      setCloudError(
+        tr(
+          'Gagal memuat data global dari server. Coba tekan Perbarui.',
+          'Failed to load global data from server. Try tapping Refresh.',
+          '서버에서 글로벌 데이터를 불러오지 못했습니다. 새로고침을 눌러 주세요.',
+          'サーバーからグローバルデータを読み込めませんでした。更新を押してください。'
+        )
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => {
     if (open) {
@@ -90,8 +101,11 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   );
 
   const debutRankings = useMemo(
-    () => buildGlobalDebutRankings(traineeStats, roster, regionFilter),
-    [traineeStats, roster, regionFilter]
+    () =>
+      memberMetric === 'PICK'
+        ? buildGlobalPickRankings(traineeStats, roster, regionFilter)
+        : buildGlobalDebutRankings(traineeStats, roster, regionFilter),
+    [traineeStats, roster, regionFilter, memberMetric]
   );
 
   const recentGroups = useMemo(
@@ -108,7 +122,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
       aria-modal="true"
       aria-label={tr('Statistik Global Debut & Top Center', 'Global Debut & Top Center Tracker', '글로벌 데뷔 및 센터 순위')}
     >
-      <div className="game-panel flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-amber-300/40 bg-gradient-to-b from-[#1e0e33] via-[#150926] to-[#0e0419] text-[#fbf5e6] shadow-[0_0_40px_rgba(226,181,86,0.25)] sm:rounded-3xl">
+      <div className="flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-amber-300/40 bg-gradient-to-b from-[#1e0e33] via-[#150926] to-[#0e0419] text-[#fbf5e6] shadow-[0_0_40px_rgba(226,181,86,0.25)] sm:rounded-3xl">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-amber-300/20 bg-[#25123d]/80 px-4 py-3 sm:px-6 sm:py-4">
           <div className="min-w-0">
@@ -175,6 +189,25 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
 
         {/* Tab Contents */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {cloudError && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-400/50 bg-rose-950/60 px-4 py-3 text-xs font-semibold text-rose-100">
+              <span>{cloudError}</span>
+              <button
+                type="button"
+                onClick={() => void loadCloudStats()}
+                className="shrink-0 rounded-lg border border-rose-300/50 bg-rose-800/60 px-3 py-1 font-bold text-white hover:bg-rose-700/70"
+              >
+                {tr('Coba lagi', 'Retry', '재시도', '再試行')}
+              </button>
+            </div>
+          )}
+
+          {loading && traineeStats.length === 0 && leaderboard.length === 0 && (
+            <div className="rounded-2xl border border-amber-300/20 bg-purple-950/40 py-10 text-center text-xs font-bold text-amber-200">
+              {tr('Memuat data global…', 'Loading global data…', '글로벌 데이터 불러오는 중…', 'グローバルデータを読み込み中…')}
+            </div>
+          )}
+
           {/* TAB 1: TOP 5 CENTER MEMBER */}
           {tab === 'CENTERS' && (
             <div className="space-y-4">
@@ -249,60 +282,71 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
               )}
 
               {/* Full Top 5 List */}
-              <div className="space-y-2 mt-4">
-                {topCenters.map((item) => {
-                  const reg = REGION_BADGES[item.cat];
-                  return (
-                    <div
-                      key={item.traineeId}
-                      className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition-all ${
-                        item.rank === 1
-                          ? 'border-amber-300/60 bg-gradient-to-r from-amber-400/15 via-purple-900/30 to-purple-950/40'
-                          : 'border-purple-800/40 bg-purple-950/40'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
-                            item.rank === 1
-                              ? 'bg-amber-300 text-[#250d42]'
-                              : item.rank === 2
-                              ? 'bg-slate-300 text-[#1a0f2e]'
-                              : item.rank === 3
-                              ? 'bg-amber-700 text-amber-100'
-                              : 'bg-purple-900/80 text-purple-200'
-                          }`}
-                        >
-                          #{item.rank}
-                        </span>
-                        <CharacterPortrait trainee={item.trainee} size="sm" showCrown={item.rank === 1} />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-amber-100 truncate">
-                              {item.name}
-                            </span>
-                            <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
-                              {item.cat}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-purple-300/80">
-                            {item.country} · {item.debutCount}x {tr('Debut Total', 'Total Debuts', '총 데뷔')}
+              {!loading && topCenters.length === 0 ? (
+                <div className="rounded-2xl border border-purple-800/50 bg-purple-950/40 px-4 py-8 text-center text-xs text-purple-200/80">
+                  {tr(
+                    'Belum ada data Center #1 global. Selesaikan musim sambil masuk Google agar datamu muncul di sini.',
+                    'No global #1 Center records yet. Finish a season while signed in with Google to appear here.',
+                    '아직 글로벌 센터 1위 기록이 없습니다. Google 로그인 상태로 시즌을 완료해 보세요.',
+                    'まだグローバルセンター1位の記録がありません。Googleログイン状態でシーズンを完走すると表示されます。'
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2 mt-4">
+                  {topCenters.map((item) => {
+                    const reg = REGION_BADGES[item.cat];
+                    return (
+                      <div
+                        key={item.traineeId}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition-all ${
+                          item.rank === 1
+                            ? 'border-amber-300/60 bg-gradient-to-r from-amber-400/15 via-purple-900/30 to-purple-950/40'
+                            : 'border-purple-800/40 bg-purple-950/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                              item.rank === 1
+                                ? 'bg-amber-300 text-[#250d42]'
+                                : item.rank === 2
+                                ? 'bg-slate-300 text-[#1a0f2e]'
+                                : item.rank === 3
+                                ? 'bg-amber-700 text-amber-100'
+                                : 'bg-purple-900/80 text-purple-200'
+                            }`}
+                          >
+                            #{item.rank}
+                          </span>
+                          <CharacterPortrait trainee={item.trainee} size="sm" showCrown={item.rank === 1} />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-extrabold text-sm text-amber-100 truncate">
+                                {item.name}
+                              </span>
+                              <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
+                                {item.cat}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-purple-300/80">
+                              {item.country} · {item.debutCount}x {tr('Debut Total', 'Total Debuts', '총 데뷔')}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="text-right shrink-0">
-                        <div className="font-mono-num text-sm font-black text-amber-300">
-                          {item.centerCount}x 👑
-                        </div>
-                        <div className="text-[10px] font-semibold text-purple-300/70">
-                          {tr('Menang Center #1', 'Center #1 Wins', '센터 1위 달성')}
+                        <div className="text-right shrink-0">
+                          <div className="font-mono-num text-sm font-black text-amber-300">
+                            {item.centerCount}x 👑
+                          </div>
+                          <div className="text-[10px] font-semibold text-purple-300/70">
+                            {tr('Menang Center #1', 'Center #1 Wins', '센터 1위 달성')}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -342,7 +386,10 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                         )}
                       </div>
                       <p className="text-xs text-purple-200/80 mt-0.5">
-                        {tr('Produser', 'Producer', '프로듀서')}: <b className="text-amber-100">{g.producerName}</b> · Center #1: <b className="text-amber-300">{g.centerName}</b>
+                        {tr('Produser', 'Producer', '프로듀서')}: <b className="text-amber-100">{g.producerName}</b>
+                        {g.centerName ? (
+                          <> · Center #1: <b className="text-amber-300">{g.centerName}</b></>
+                        ) : null}
                       </p>
                     </div>
 
@@ -358,23 +405,69 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
 
                   {g.members && g.members.length > 0 && (
                     <div className="mt-3">
-                      <div className="text-[11px] font-bold text-purple-300/80 mb-1.5">
-                        {tr('Lineup 11 Member Debut:', '11 Debut Member Lineup:', '11인 데뷔 멤버 라인업:')}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {g.members.map((m, idx) => (
-                          <span
-                            key={m.id || idx}
-                            className={`rounded-lg px-2 py-1 text-[11px] font-bold flex items-center gap-1 ${
-                              idx === 0
-                                ? 'bg-amber-400 text-[#250d42]'
-                                : 'bg-purple-900/60 text-purple-100 border border-purple-700/40'
-                            }`}
-                          >
-                            {idx === 0 ? '👑' : `#${idx + 1}`} {m.name}
-                          </span>
-                        ))}
-                      </div>
+                      {g.members.length > 1 ? (
+                        <>
+                          <div className="text-[11px] font-bold text-purple-300/80 mb-1.5">
+                            {tr(
+                              `Lineup ${g.members.length} Member Debut:`,
+                              `${g.members.length} Debut Member Lineup:`,
+                              `${g.members.length}인 데뷔 멤버 라인업:`,
+                              `${g.members.length}人デビューメンバーラインナップ:`
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {g.members.map((m, idx) => {
+                              const isCenter = idx === 0;
+                              const isBias = m.id === g.biasId;
+                              return (
+                                <span
+                                  key={m.id || idx}
+                                  className={`rounded-lg px-2 py-1 text-[11px] font-bold flex items-center gap-1 ${
+                                    isCenter
+                                      ? 'bg-amber-400 text-[#250d42]'
+                                      : isBias
+                                      ? 'bg-pink-900/70 text-pink-100 border border-pink-400/70'
+                                      : 'bg-purple-900/60 text-purple-100 border border-purple-700/40'
+                                  }`}
+                                >
+                                  {isCenter ? '👑' : `#${idx + 1}`} {m.name}
+                                  {!isCenter && isBias ? ' ❤️' : ''}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-[11px] font-bold text-purple-300/80 mb-1.5">
+                            {tr(
+                              'Member Terdata (Arsip Lama):',
+                              'Recorded Member (Legacy Entry):',
+                              '기록된 멤버 (이전 기록):',
+                              '記録済みメンバー（旧記録）:'
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold flex items-center gap-1 ${
+                                g.biasRank === 1
+                                  ? 'bg-amber-400 text-[#250d42]'
+                                  : 'bg-pink-900/70 text-pink-100 border border-pink-400/70'
+                              }`}
+                            >
+                              {g.biasRank === 1 ? '👑' : `#${g.biasRank}`} {g.members[0].name}
+                            </span>
+                            <span className="text-[10px] leading-snug text-purple-300/70">
+                              {tr(
+                                '10 member lain belum tersimpan di arsip lama ini. Grup baru yang debut otomatis menampilkan lengkap 11 member.',
+                                'Other 10 members were not saved in this older record. Newly debuted groups display all 11 members.',
+                                '이 이전 기록에는 나머지 10명이 저장되지 않았습니다. 새로 데뷔하는 그룹은 11명 전원이 표시됩니다.',
+                                'この旧記録には他10名が保存されていません。今後のデビュー組は11人全員が表示されます。'
+                              )}
+                            </span>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -385,85 +478,145 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
           {/* TAB 3: GLOBAL MEMBER DEBUT RANKING */}
           {tab === 'MEMBERS' && (
             <div className="space-y-3">
-              {/* Filter Wilayah */}
-              <div className="flex items-center justify-between gap-2 border-b border-purple-800/40 pb-2">
-                <span className="text-xs font-bold text-purple-200">
-                  {tr('Filter Wilayah:', 'Filter Region:', '지역 필터:')}
-                </span>
-                <div className="flex gap-1.5">
-                  {(
-                    [
-                      ['ALL', tr('Semua (96)', 'All (96)', '전체 (96)')],
-                      ['K', 'K-Group (32)'],
-                      ['J', 'J-Group (32)'],
-                      ['G', 'G-Group (32)'],
-                    ] as const
-                  ).map(([catKey, label]) => (
-                    <button
-                      key={catKey}
-                      type="button"
-                      onClick={() => setRegionFilter(catKey)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                        regionFilter === catKey
-                          ? 'bg-amber-300 text-[#250d42]'
-                          : 'bg-purple-950/60 text-purple-200 border border-purple-800/40 hover:bg-purple-900/40'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
+              {/* Filter Metrik & Wilayah */}
+              <div className="flex flex-col gap-2.5 border-b border-purple-800/40 pb-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberMetric('DEBUT')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                      memberMetric === 'DEBUT'
+                        ? 'bg-amber-300 text-[#250d42]'
+                        : 'border border-purple-700/50 bg-purple-950/60 text-purple-200 hover:bg-purple-900/50'
+                    }`}
+                  >
+                    👑 {tr('Terbanyak Debut', 'Most Debuts', '최다 데뷔', '最多デビュー')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMemberMetric('PICK')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                      memberMetric === 'PICK'
+                        ? 'bg-pink-500 text-white'
+                        : 'border border-purple-700/50 bg-purple-950/60 text-purple-200 hover:bg-purple-900/50'
+                    }`}
+                  >
+                    ❤️ {tr('1-Pick Terpopuler', 'Top 1-Pick Bias', '인기 원픽 순위', '人気1pickランキング')}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-purple-200">
+                    {tr('Filter Wilayah:', 'Filter Region:', '지역 필터:')}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        ['ALL', tr('Semua (96)', 'All (96)', '전체 (96)')],
+                        ['K', 'K-Group (32)'],
+                        ['J', 'J-Group (32)'],
+                        ['G', 'G-Group (32)'],
+                      ] as const
+                    ).map(([catKey, label]) => (
+                      <button
+                        key={catKey}
+                        type="button"
+                        onClick={() => setRegionFilter(catKey)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                          regionFilter === catKey
+                            ? 'bg-amber-300 text-[#250d42]'
+                            : 'bg-purple-950/60 text-purple-200 border border-purple-800/40 hover:bg-purple-900/40'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               {/* Trainee List */}
-              <div className="space-y-2">
-                {debutRankings.map((t) => {
-                  const reg = REGION_BADGES[t.cat];
-                  return (
-                    <div
-                      key={t.traineeId}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-purple-800/40 bg-purple-950/40 p-2.5 sm:p-3 hover:border-amber-300/40 transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
-                            t.rank <= 3
-                              ? 'bg-amber-400 text-[#250d42]'
-                              : t.rank <= 11
-                              ? 'bg-purple-800 text-amber-200'
-                              : 'bg-purple-950 text-purple-400'
-                          }`}
-                        >
-                          #{t.rank}
-                        </span>
-                        <CharacterPortrait trainee={t.trainee} size="sm" showCrown={t.rank === 1} />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-amber-100 truncate">
-                              {t.name}
-                            </span>
-                            <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
-                              {t.cat}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-purple-300/70">
-                            {t.country} · Kelas {t.trainee.grade}
+              {!loading && debutRankings.length === 0 ? (
+                <div className="rounded-2xl border border-purple-800/50 bg-purple-950/40 px-4 py-8 text-center text-xs text-purple-200/80">
+                  {memberMetric === 'PICK'
+                    ? tr(
+                        'Belum ada trainee yang dipilih sebagai 1-Pick di wilayah ini.',
+                        'No 1-Pick bias records in this region yet.',
+                        '이 지역에서 기록된 원픽이 아직 없습니다.',
+                        'この地域の1pick記録はまだありません。'
+                      )
+                    : tr(
+                        'Belum ada trainee yang tercatat debut di wilayah ini.',
+                        'No trainee debut records in this region yet.',
+                        '이 지역에서 기록된 데뷔 연습생이 아직 없습니다.',
+                        'この地域のデビュー記録はまだありません。'
+                      )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {debutRankings.map((t) => {
+                    const reg = REGION_BADGES[t.cat];
+                    return (
+                      <div
+                        key={t.traineeId}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-purple-800/40 bg-purple-950/40 p-2.5 sm:p-3 hover:border-amber-300/40 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                              t.rank <= 3
+                                ? 'bg-amber-400 text-[#250d42]'
+                                : t.rank <= 11
+                                ? 'bg-purple-800 text-amber-200'
+                                : 'bg-purple-950 text-purple-400'
+                            }`}
+                          >
+                            #{t.rank}
+                          </span>
+                          <CharacterPortrait trainee={t.trainee} size="sm" showCrown={t.rank === 1} />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-sm text-amber-100 truncate">
+                                {t.name}
+                              </span>
+                              <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
+                                {t.cat}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-purple-300/70">
+                              {t.country} · Kelas {t.trainee.grade}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="text-right shrink-0">
-                        <div className="font-mono-num text-sm font-black text-amber-200">
-                          {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
-                        </div>
-                        <div className="text-[10px] text-purple-300/60">
-                          {t.centerCount > 0 ? `👑 ${t.centerCount}x Center` : 'Top 11 Lineup'}
+                        <div className="text-right shrink-0">
+                          {memberMetric === 'PICK' ? (
+                            <>
+                              <div className="font-mono-num text-sm font-black text-pink-300">
+                                {t.pickCount}x {tr('1-Pick', '1-Pick', '원픽')}
+                              </div>
+                              <div className="text-[10px] text-purple-300/70">
+                                {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
+                                {t.centerCount > 0 ? ` · 👑 ${t.centerCount}x` : ''}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="font-mono-num text-sm font-black text-amber-200">
+                                {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
+                              </div>
+                              <div className="text-[10px] text-purple-300/70">
+                                {t.centerCount > 0 ? `👑 ${t.centerCount}x Center · ` : ''}
+                                {t.pickCount}x 1-Pick
+                              </div>
+                            </>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

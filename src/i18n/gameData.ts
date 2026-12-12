@@ -510,6 +510,26 @@ const FULLBODY_EN_KO: Record<string, { edition: [string, string, string]; unifor
     uniformName: ['Emerald Green & Gold Crest · G-Group Lineup III', '에메랄드 그린 & 골드 · G-그룹 III', 'エメラルドグリーン＆ゴールド · G-Group III'],
     quote: ['Completing all 32 G-Group members—five continents united under one debut dream!', '32명의 G-그룹 전원을 완성하는 세 번째 단체 포토—하나의 꿈으로 모인 글로벌 스타들!', '32名のG-Group全員が揃う第3弾—ひとつの夢で結ばれたグローバルの星たち！'],
   },
+  GRP_K_ALL32: {
+    edition: ['Official Group Photo · All 32 K-Group Trainees', '공식 단체 포토 · K-그룹 32인 전원', '公式グループフォト · K-Group 全32名'],
+    uniformName: ['Royal Navy & White Piping · All 32 K-Group Trainees', '로열 네이비 & 화이트 파이핑 · K-그룹 32인', 'ロイヤルネイビー · K-Group 全32名'],
+    quote: ['All 32 K-Group trainees united in the official National Producer : XI pyramid frame.', 'National Producer : XI 공식 피라미드 프레임 속에 함께 선 32명의 K-그룹 연습생 전원.', 'National Producer : XIの公式ピラミッドに集結したK-Group練習生32名全員。'],
+  },
+  GRP_J_ALL32: {
+    edition: ['Official Group Photo · All 32 J-Group Trainees', '공식 단체 포토 · J-그룹 32인 전원', '公式グループフォト · J-Group 全32名'],
+    uniformName: ['Burgundy & Gold Crest · All 32 J-Group Trainees', '버건디 & 골드 크레스트 · J-그룹 32인', 'バーガンディ＆ゴールド · J-Group 全32名'],
+    quote: ['All 32 J-Group trainees shining together in signature maroon uniforms.', '아이코닉한 버건디 교복을 입고 하나로 뭉친 32명의 J-그룹 연습생 전원.', '象徴的なマルーン制服に身を包み、ひとつになったJ-Group練習生32名全員。'],
+  },
+  GRP_G_ALL32: {
+    edition: ['Official Group Photo · All 32 G-Group Trainees', '공식 단체 포토 · G-그룹 32인 전원', '公式グループフォト · G-Group 全32名'],
+    uniformName: ['Emerald Green & Gold Crest · All 32 G-Group Trainees', '에메랄드 그린 & 골드 · G-그룹 32인', 'エメラルドグリーン＆ゴールド · G-Group 全32名'],
+    quote: ['All 32 G-Group trainees from around the world ready to shine on the global stage.', '전 세계 각국에서 모여 글로벌 무대를 빛낼 32명의 G-그룹 연습생 전원.', '世界各地から集い、グローバルステージで輝くG-Group練習生32名全員。'],
+  },
+  GRP_ALL_96: {
+    edition: ['Grand Stage Photo · All 96 Trainees of XI', '그랜드 단체 포토 · 전체 96인 연습생', 'グランド集合フォト · 全96名の練習生'],
+    uniformName: ['Grand Stage Pyramid · K, J & G-Group (96 Trainees)', '그랜드 스테이지 피라미드 · K·J·G 96인', 'グランドステージピラミッド · 96名全員'],
+    quote: ['96 dreams from Korea, Japan, and across the globe standing together on one grand stage!', '한국·일본·글로벌 96명의 꿈이 하나의 거대한 무대 위에서 만났습니다!', '韓国・日本・世界から集まった96の夢が、ひとつの壮大なステージに立つ瞬間！'],
+  },
   SP_BACKSTAGE_K05: {
     edition: ['Backstage · Waiting Room', '백스테이지 · 대기실', 'バックステージ · 控室'],
     uniformName: ['K-Group Navy Blazer · Backstage Cue Card', 'K-그룹 네이비 블레이저 · 큐카드 에디션', 'K-Group ネイビー · キューカード'],

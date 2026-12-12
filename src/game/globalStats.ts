@@ -56,7 +56,7 @@ export async function fetchGlobalTraineeStats(): Promise<TraineeGlobalStat[]> {
       collection(db, path),
       where('pickCount', '>=', 0),
       orderBy('pickCount', 'desc'),
-      limit(60)
+      limit(100)
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => {
@@ -361,7 +361,7 @@ export async function fetchProducerCloudProfile(
     const data = snap.data();
     return {
       unlockedCollectorIds: Array.isArray(data.unlockedCollectorIds)
-        ? data.unlockedCollectorIds.filter((x): x is string => typeof x === 'string').slice(0, 40)
+        ? data.unlockedCollectorIds.filter((x): x is string => typeof x === 'string').slice(0, 60)
         : [],
       unlockedBadgeIds: Array.isArray(data.unlockedBadgeIds)
         ? data.unlockedBadgeIds.filter((x): x is string => typeof x === 'string').slice(0, 30)
@@ -390,7 +390,7 @@ export async function syncProducerUnlocksCloud(params: {
         .map((id) => id.trim().slice(0, 32))
         .filter((id) => id.length >= 1)
     )
-  ).slice(0, 40);
+  ).slice(0, 60);
   const cleanBadges = Array.from(
     new Set(
       params.unlockedBadgeIds

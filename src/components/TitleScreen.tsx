@@ -22,6 +22,12 @@ import {
   TraineeGlobalStat,
 } from '../game/globalStats';
 
+// Poster halaman utama yang berganti tiap 5 detik
+const LANDING_POSTERS = [
+  { src: '/assets/landing-bg.webp', alt: 'National Producer XI' },
+  { src: '/assets/aistudio/1797101139290_4e14c4ab.jpg', alt: 'National Producer : XI — 96 Trainees Grand Showcase' },
+] as const;
+
 // Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]
 const SPARKS: [number, number, number, number][] = [
   [8, 6, 6, 0], [92, 9, 5, 1.2], [20, 20, 4, 2.1], [80, 24, 6, 0.6], [50, 3, 5, 1.7], [12, 38, 5, 2.8],
@@ -31,7 +37,7 @@ const SPARKS: [number, number, number, number][] = [
 const CSS = `
 .lp{--w:max(min(100vw,560px,calc((100dvh - 255px) * .63)),min(100vw,380px));min-height:100dvh;display:flex;flex-direction:column;align-items:center;color:#f6e7bd;
  background:#12061f;position:relative;overflow-x:clip;font-family:var(--font-sans)}
-.lp-bgblur{position:fixed;inset:-30px;background:url(/assets/landing-bg.webp) center/cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0}
+.lp-bgblur{position:fixed;inset:-30px;background-position:center;background-size:cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0;transition:opacity .9s ease-in-out}
 .lp-authbar{box-sizing:border-box;width:100%;padding:9px 12px;display:flex;flex-direction:column;gap:6px;border-radius:14px;
  background:linear-gradient(180deg,#2d124fe6,#190831eb);border:1px solid #e2b55677;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px #0006,inset 0 1px 0 #ffffff1c}
 .lp-authrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
@@ -42,7 +48,7 @@ const CSS = `
 .lp-signout:hover{background:#e2b55622;border-color:#ffe6a0}
 .lp-autherr{border-radius:8px;border:1px solid #fda4af66;background:#4c051988;padding:6px 10px;font-size:11px;font-weight:600;color:#ffe4e6}
 .lp-stage{position:relative;z-index:1;width:var(--w);aspect-ratio:1449/2576;overflow:hidden;flex:none;box-shadow:0 0 60px #000a}
-.lp-art{position:absolute;inset:0;background:url(/assets/landing-bg.webp) center/100% 100%;transform-origin:50% 35%;animation:lp-drift 18s ease-in-out infinite alternate}
+.lp-art{position:absolute;inset:0;background-position:center;background-size:100% 100%;transform-origin:50% 35%;animation:lp-drift 18s ease-in-out infinite alternate;transition:opacity .9s ease-in-out}
 .lp-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#221c32 100%),radial-gradient(ellipse at center,transparent 55%,#0008 100%)}
 .lp-glint{position:absolute;left:-30%;top:4%;width:160%;height:34%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
  background:linear-gradient(100deg,transparent 40%,#fff6d8aa 50%,transparent 60%);background-size:260% 100%;animation:lp-glint 7s ease-in-out 1.2s infinite}
@@ -82,7 +88,7 @@ const CSS = `
 @keyframes lp-drift{from{transform:scale(1)}to{transform:scale(1.035) translateY(-.6%)}}
 @keyframes lp-glint{0%,55%{background-position:140% 0}100%{background-position:-60% 0}}
 @keyframes lp-tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.lp-art,.lp-glint,.lp-spark,.lp-in{animation:none}}
+@media (prefers-reduced-motion:reduce){.lp-art,.lp-glint,.lp-spark,.lp-in{animation:none}.lp-art,.lp-bgblur{transition:none}}
 `;
 
 interface TitleScreenProps {
@@ -150,6 +156,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
   const [cloudLeaderboard, setCloudLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [posterIdx, setPosterIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPosterIdx((prev) => (prev + 1) % LANDING_POSTERS.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -166,7 +180,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [globalOpen]);
 
   const rosterList = useMemo(
     () => (trainees && trainees.length >= 96 ? trainees : createInitialTrainees()),
@@ -206,10 +220,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div className="lp">
       <style>{CSS}</style>
-      <div className="lp-bgblur" aria-hidden="true" />
+      {LANDING_POSTERS.map((p, idx) => (
+        <div
+          key={`blur-${p.src}`}
+          className="lp-bgblur"
+          aria-hidden="true"
+          style={{
+            backgroundImage: `url(${p.src})`,
+            opacity: posterIdx === idx ? 1 : 0,
+          }}
+        />
+      ))}
 
       <div className="lp-stage">
-        <div className="lp-art" role="img" aria-label="National Producer XI" />
+        {LANDING_POSTERS.map((p, idx) => (
+          <div
+            key={p.src}
+            className="lp-art"
+            role={posterIdx === idx ? 'img' : undefined}
+            aria-label={posterIdx === idx ? p.alt : undefined}
+            aria-hidden={posterIdx !== idx}
+            style={{
+              backgroundImage: `url(${p.src})`,
+              opacity: posterIdx === idx ? 1 : 0,
+            }}
+          />
+        ))}
         <div className="lp-glint" aria-hidden="true" />
         {SPARKS.map(([x, y, sz, dl], i) => (
           <span key={i} className="lp-spark" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: sz, height: sz, animationDelay: `${dl}s` }} />

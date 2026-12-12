@@ -28,6 +28,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-12-v1.9',
+    version: 'v1.9',
+    date: '12 Des 2026',
+    titleId: '4 Photocard Grup Baru & Perbaikan Debut Global',
+    titleEn: '4 New Group Photocards & Global Debut Fixes',
+    titleKo: '신규 그룹 포토카드 4종 & 글로벌 데뷔 개선',
+    titleJa: '新グループフォトカード4種＆グローバル改善',
+    summaryId: 'Tambahan 4 Photocard Kolektor formasi penuh serta kejelasan peringkat Debut & 1-Pick global.',
+    summaryEn: 'Added 4 full-lineup Collector Photocards plus clearer global Debut vs 1-Pick rankings.',
+    summaryKo: '전체 라인업 컬렉터 포토카드 4종 추가 및 글로벌 데뷔·원픽 순위 구분 개선.',
+    summaryJa: 'フルラインナップのコレクターカード4種追加とグローバル順位表示を改善。',
+    items: [
+      {
+        kind: 'NEW',
+        id: '4 Photocard Kolektor baru hadir (total 51 kartu): 32 Trainees K-Group, J-Group, G-Group, dan Foto Kolosal 96 Trainees!',
+        en: '4 new Collector Photocards added (51 total): 32 Trainees of K-Group, J-Group, G-Group, and All 96 Trainees!',
+        ko: '새 컬렉터 포토카드 4종 추가(총 51장): K/J/G-그룹 32인 전원 및 96인 전체 단체 포토!',
+        ja: '新コレクターカード4種追加（全51枚）：K/J/G-Group全32名＆96名集合フォト！',
+      },
+      {
+        kind: 'NEW',
+        id: 'Halaman utama kini bergantian menampilkan 2 poster resmi National Producer : XI setiap 5 detik.',
+        en: 'The landing page now rotates between 2 official National Producer : XI posters every 5 seconds.',
+        ko: '메인 화면이 5초마다 2종의 공식 National Producer : XI 포스터를 번갈아 표시합니다.',
+        ja: 'ホーム画面が5秒ごとに2種類の公式ポスターを切り替えて表示します。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Pemilihan Bias dan Global Debut Hub kini membedakan lencana 👑 Debut vs ❤️ 1-Pick serta memiliki tab filter 1-Pick Terpopuler.',
+        en: 'Bias Select and Global Debut Hub now distinguish 👑 Debut vs ❤️ 1-Pick badges and add a Top 1-Pick filter tab.',
+        ko: '최애 선택과 글로벌 허브에서 👑 데뷔 순위와 ❤️ 원픽 순위를 명확히 구분하고 인기 원픽 탭을 추가했습니다.',
+        ja: '推し選択とグローバルハブで👑デビュー順位と❤️1pick順位を明確に区別し、人気1pickタブを追加。',
+      },
+      {
+        kind: 'FIX',
+        id: 'Perbaikan tampilan lineup 11 member grup debut pemain lain agar seluruh member tersimpan dan muncul di Global Debut Hub.',
+        en: 'Fixed saving and displaying all 11 debuted group members from other producers in Global Debut Hub.',
+        ko: '다른 프로듀서가 데뷔시킨 11인 그룹 멤버 전체가 글로벌 데뷔 허브에 저장·표시되도록 수정했습니다.',
+        ja: '他プロデューサーのデビュー組11名全員が保存・表示されるよう修正しました。',
+      },
+    ],
+  },
+  {
     id: '2026-12-12-v1.8',
     version: 'v1.8',
     date: '12 Des 2026',

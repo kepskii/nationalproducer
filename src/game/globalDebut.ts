@@ -21,6 +21,7 @@ export interface GlobalDebutTraineeEntry {
   country: string;
   debutCount: number;
   centerCount: number;
+  pickCount: number;
   trainee: Trainee;
 }
 
@@ -98,6 +99,7 @@ export function buildGlobalDebutRankings(
     const s = statMap.get(t.id);
     const debutCount = Number(s?.debutCount ?? 0);
     const centerCount = Number(s?.centerCount ?? 0);
+    const pickCount = Number(s?.pickCount ?? 0);
 
     return {
       traineeId: t.id,
@@ -106,6 +108,7 @@ export function buildGlobalDebutRankings(
       country: t.country,
       debutCount,
       centerCount,
+      pickCount,
       trainee: t,
     };
   });
@@ -113,11 +116,57 @@ export function buildGlobalDebutRankings(
   items.sort((a, b) => {
     if (b.debutCount !== a.debutCount) return b.debutCount - a.debutCount;
     if (b.centerCount !== a.centerCount) return b.centerCount - a.centerCount;
+    if (b.pickCount !== a.pickCount) return b.pickCount - a.pickCount;
     return a.traineeId.localeCompare(b.traineeId);
   });
 
   // Hanya member yang benar-benar pernah debut di data global
   return items.filter((i) => i.debutCount > 0).map((item, idx) => ({
+    ...item,
+    rank: idx + 1,
+  }));
+}
+
+/**
+ * Bangun peringkat global berdasarkan frekuensi dipilih sebagai 1-Pick (Episode 1).
+ */
+export function buildGlobalPickRankings(
+  traineeStats: TraineeGlobalStat[],
+  roster: Trainee[],
+  catFilter: 'ALL' | 'K' | 'J' | 'G' = 'ALL'
+): GlobalDebutTraineeEntry[] {
+  const statMap = new Map<string, TraineeGlobalStat>();
+  for (const s of traineeStats) {
+    statMap.set(s.traineeId, s);
+  }
+
+  const filteredRoster = catFilter === 'ALL' ? roster : roster.filter((t) => t.cat === catFilter);
+
+  const items = filteredRoster.map((t) => {
+    const s = statMap.get(t.id);
+    const pickCount = Number(s?.pickCount ?? 0);
+    const debutCount = Number(s?.debutCount ?? 0);
+    const centerCount = Number(s?.centerCount ?? 0);
+
+    return {
+      traineeId: t.id,
+      name: t.name,
+      cat: t.cat,
+      country: t.country,
+      debutCount,
+      centerCount,
+      pickCount,
+      trainee: t,
+    };
+  });
+
+  items.sort((a, b) => {
+    if (b.pickCount !== a.pickCount) return b.pickCount - a.pickCount;
+    if (b.debutCount !== a.debutCount) return b.debutCount - a.debutCount;
+    return a.traineeId.localeCompare(b.traineeId);
+  });
+
+  return items.filter((i) => i.pickCount > 0).map((item, idx) => ({
     ...item,
     rank: idx + 1,
   }));
@@ -170,16 +219,17 @@ export function buildRecentDebutGroups(
       seenKeys.add(keyOf(entry.debutName, entry.score));
       const lineup = (entry.lineup ?? []).map((id) => rosterMap.get(id)).filter((t): t is Trainee => Boolean(t));
       const biasTrainee = rosterMap.get(entry.biasId);
-      const centerTrainee = lineup[0] ?? biasTrainee;
+      const biasRank = entry.rankOrAcc || 1;
+      const centerTrainee = lineup[0] ?? (biasRank === 1 ? biasTrainee : undefined);
       list.push({
         id: entry.id,
         debutName: entry.debutName,
         producerName: entry.producerName || 'National Producer',
-        centerName: centerTrainee?.name ?? entry.biasName,
-        centerId: centerTrainee?.id ?? entry.biasId,
+        centerName: centerTrainee?.name ?? (biasRank === 1 ? entry.biasName : ''),
+        centerId: centerTrainee?.id ?? (biasRank === 1 ? entry.biasId : ''),
         biasName: entry.biasName,
         biasId: entry.biasId,
-        biasRank: entry.rankOrAcc || 1,
+        biasRank,
         score: entry.score,
         createdAt: entry.updatedAtMs ? new Date(entry.updatedAtMs).toISOString() : '',
         members: lineup.length
