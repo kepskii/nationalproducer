@@ -144,7 +144,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           bias={bias}
           rank={biasRank}
           debutName={state.ep5DebutName}
-          extra={[...(state.homecomingMemory ? [state.homecomingMemory] : []), ...relationEpilogue(trainees, state)]}
+          extra={[...((state.lostBiases ?? []).map((l) => tr(`Kamu sempat mendukung ${l.name}, yang tersingkir di Episode ${l.ep}. Namanya tetap kamu ingat.`, `You once backed ${l.name}, who fell in Episode ${l.ep}. You never forgot her name.`, `에피소드 ${l.ep}에서 탈락한 ${l.name}님을 응원했던 기억은 잊지 않습니다.`))), ...(state.homecomingMemory ? [state.homecomingMemory] : []), ...relationEpilogue(trainees, state)]}
           onDone={() => setEnding(false)}
         />
       )}
