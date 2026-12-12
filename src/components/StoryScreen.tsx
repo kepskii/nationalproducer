@@ -3,6 +3,7 @@ import { ChevronRight, FastForward, Pause, Play, SkipForward } from 'lucide-reac
 import { useLanguage } from '../i18n';
 import { GameState, StoryLine, Trainee } from '../types/game';
 import { RoomScene } from './RoomScene';
+import { SceneStage } from './SceneStage';
 import { Host, useTypewriter } from './Host';
 import { TitleStageBackdrop } from './SceneArt';
 
@@ -191,12 +192,16 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
 
       {/* Ruang diskusi dengan karakter */}
       <main className="relative z-10 mx-auto my-auto w-full max-w-5xl py-3">
-        <RoomScene
-          bias={bias}
-          mates={mates}
-          stage={state.phase === 'FINAL' ? state.ep5DebutName : undefined}
-          caption={caption}
-        />
+        {line.scene ? (
+          <SceneStage kind={line.scene} bias={bias} caption={caption} />
+        ) : (
+          <RoomScene
+            bias={bias}
+            mates={mates}
+            stage={state.phase === 'FINAL' ? state.ep5DebutName : undefined}
+            caption={caption}
+          />
+        )}
       </main>
 
       {/* Bottom Visual Novel Checkered Dialogue Box */}

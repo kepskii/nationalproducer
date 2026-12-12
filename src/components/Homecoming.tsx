@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Trainee } from '../types/game';
 import { useLanguage } from '../i18n';
+import { SceneBackdrop } from './SceneStage';
 
 export interface HomecomingResult {
   /** perubahan poin bias (positif/negatif) */
@@ -10,7 +11,7 @@ export interface HomecomingResult {
 }
 
 const CSS = `
-.hc{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 35%,#3b1a5e,#120622 65%,#07010d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;overflow:auto;animation:hc-in .6s both}
+.hc{position:fixed;inset:0;z-index:90;isolation:isolate;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;overflow:auto;animation:hc-in .6s both}
 @keyframes hc-in{from{opacity:0}to{opacity:1}}
 @keyframes hc-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hc small{letter-spacing:6px;font-size:12px;color:#ffd54a}
@@ -144,6 +145,7 @@ export const Homecoming: React.FC<{ bias: Trainee; friend: Trainee | null; onDon
   return (
     <div className="hc" role="dialog" aria-modal="true">
       <style>{CSS}</style>
+      <div style={{ position: 'fixed', inset: 0, zIndex: -1 }}><SceneBackdrop kind={i === 0 ? 'home' : i === 2 ? 'friend' : 'dorm'} /></div>
       <small>{tr('PULANG KAMPUNG', 'HOMECOMING', '고향으로')}</small>
       <img src={`/portraits/${bias.id}.jpg`} alt="" />
       <h2>{scene.title}</h2>

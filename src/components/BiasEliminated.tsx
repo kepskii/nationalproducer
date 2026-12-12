@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Trainee } from '../types/game';
 import { useLanguage } from '../i18n';
+import { SceneBackdrop } from './SceneStage';
 
 const CSS = `
-.bo{position:fixed;inset:0;z-index:95;background:radial-gradient(ellipse at 50% 30%,#2a2438,#0c0a12 70%);color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 20px;overflow:auto;animation:bo-in .8s both}
+.bo{position:fixed;inset:0;z-index:95;isolation:isolate;color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 20px;overflow:auto;animation:bo-in .8s both}
 @keyframes bo-in{from{opacity:0}to{opacity:1}}
 @keyframes bo-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .bo small{letter-spacing:5px;font-size:11px;color:#ffd54a;margin-top:8vh}
@@ -31,6 +32,7 @@ export const BiasEliminated: React.FC<{
   return (
     <div className="bo" role="dialog" aria-modal="true">
       <style>{CSS}</style>
+      <div style={{ position: 'fixed', inset: 0, zIndex: -1 }}><SceneBackdrop kind="eliminated" /></div>
       <small>{tr('TERSINGKIR', 'ELIMINATED', '탈락')}</small>
       <img className="pic" src={`/portraits/${bias.id}.jpg`} alt="" />
       <h2>{bias.name}</h2>
