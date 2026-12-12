@@ -276,6 +276,7 @@ export interface Ep5Summary {
 
 export interface GameState {
   riskPick?: 'safe' | 'bold';
+  dramaResult?: { id: string; good: boolean; title: string; text: string; delta: number; heavy?: boolean };
   episode: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   selectedRegion: RegionCode | null;
   biasId: string | null;

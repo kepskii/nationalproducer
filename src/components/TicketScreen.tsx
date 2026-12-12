@@ -86,6 +86,19 @@ export const TicketScreen: React.FC<Props> = ({ trainees, state, kind, onConfirm
         )}
       </p>
 
+      {state.dramaResult && (
+        <div className="tk-box tk-risk">
+          <b>{state.dramaResult.good ? '🎭 ' : '💔 '}{state.dramaResult.title}</b>
+          <div style={{ fontSize: 13, marginTop: 4 }}>{state.dramaResult.text}</div>
+          {state.dramaResult.delta !== 0 && (
+            <div style={{ fontWeight: 900, marginTop: 4 }} className={state.dramaResult.delta > 0 ? '' : 'tk-danger'}>
+              {state.dramaResult.delta > 0 ? '+' : ''}
+              {state.dramaResult.delta.toLocaleString(numLocale)} {tr('vote', 'votes', '표', '票')}
+            </div>
+          )}
+        </div>
+      )}
+
       {outcome && outcome.picked === 'bold' && (
         <div className="tk-box tk-risk">
           <b>
