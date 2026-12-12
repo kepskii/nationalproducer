@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { Globe, Maximize, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
 import { Trainee } from '../types/game';
@@ -42,6 +42,19 @@ const CSS = `
 .lp-panel{box-sizing:border-box;position:relative;z-index:2;width:var(--w);margin-top:calc(var(--w) * -.19);padding:0 clamp(14px,5vw,30px) 22px;display:flex;flex-direction:column;gap:9px;
  background:linear-gradient(180deg,transparent,#221c32 22px)}
 .lp-row{display:grid;gap:8px}
+.lp-outline{border:1px solid #e2b55699;border-radius:12px;background:transparent;color:#f6e7bd;font-weight:700;font-size:13px;padding:10px;letter-spacing:.03em}
+.lp-outline:hover{background:#e2b55618;border-color:#ffe6a0}
+.lp-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lp-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid #e2b55666;border-radius:14px;padding:11px 12px;color:#f6e7bd;
+ background:linear-gradient(180deg,#3a1766cc,#1c0a38cc);box-shadow:0 4px 14px #0005,inset 0 1px 0 #ffffff1c}
+.lp-tile svg{color:#ffd54a;margin-bottom:4px}
+.lp-tile b{font-size:13.5px;font-weight:800;letter-spacing:.02em}
+.lp-tile small{font-size:11px;color:#cdb8ee}
+.lp-tile:hover{transform:translateY(-2px);border-color:#ffe6a0}
+.lp-tile-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}
+.lp-tile-wide svg{margin:0}
+.lp-tile-wide small{margin-left:auto}
+.lp-global{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #e2b55666;border-radius:12px;padding:11px 14px;color:#fff0b8;font-weight:800;font-size:13px;background:linear-gradient(180deg,#2c1250cc,#180a30cc)}
 .lp button{font-family:inherit;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s,background-position .6s;-webkit-tap-highlight-color:transparent}
 .lp-gold{border:1px solid #fff0b8;border-radius:14px;color:#2b0f45;font-weight:900;letter-spacing:.06em;font-size:16px;padding:14px 12px;text-transform:uppercase;
  background:linear-gradient(115deg,#f9e7a6 0%,#e2b556 38%,#fff1b8 52%,#d29a38 70%,#b9852b 100%);background-size:240% 100%;background-position:0 0;
@@ -116,6 +129,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   trainees = [],
 }) => {
   const { tr } = useLanguage();
+  const [globalOpen, setGlobalOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [globalDebutOpen, setGlobalDebutOpen] = useState(false);
   const [globalDebutTab, setGlobalDebutTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>('CENTERS');
@@ -210,58 +224,85 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       <div className="lp-panel">
-        <div className="lp-row lp-in" style={{ ...d(0), gridTemplateColumns: hasSavedGame ? '1fr 1fr' : '1fr' }}>
-          {hasSavedGame && (
-            <button type="button" className="lp-gold" onClick={onContinue}>
-              {tr('Lanjutkan', 'Continue', '이어하기', '続ける')}
-            </button>
-          )}
-          <button
-            type="button"
-            data-start="true"
-            className={hasSavedGame ? 'lp-glass' : 'lp-gold'}
-            style={hasSavedGame ? { fontSize: 13.5, fontWeight: 900, letterSpacing: '.04em', textTransform: 'uppercase', whiteSpace: 'nowrap' } : undefined}
-            onClick={onStartNewGame}
-          >
-            {tr('▶ Mulai Baru', '▶ New Season', '▶ 새 시즌 시작', '▶ 新シーズン開始')}
-          </button>
-        </div>
-        <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 14 }} onClick={onOpenFreePlay}>
-          {tr('♪ Panggung Bebas (Arcade)', '♪ Free Stage (Arcade)', '♪ 프리 스테이지 (아케이드)', '♪ フリーステージ (アーケード)')}
-        </button>
-        {challengeUnlocked && onOpenChallenge && (
-          <button type="button" className="lp-glass lp-in" style={{ ...d(1), fontSize: 13.5 }} onClick={onOpenChallenge}>
-            {locChallenge
-              ? `${locChallenge.icon} ${tr('Tantangan aktif', 'Active challenge', '진행 중인 챌린지', '挑戦中のチャレンジ')}: ${locChallenge.title}`
-              : tr('🏅 Mode Tantangan (New Game+)', '🏅 Challenge Mode (New Game+)', '🏅 챌린지 모드 (뉴 게임+)', '🏅 チャレンジモード (ニューゲーム+)')}
-          </button>
-        )}
-        <div className="lp-row lp-in" style={{ ...d(2), gridTemplateColumns: onOpenAlbum ? '1fr 1fr 1fr' : '1fr 1fr' }}>
-          <button type="button" className="lp-glass" onClick={onOpenGallery}>
-            {tr('Galeri', 'Gallery', '갤러리', 'ギャラリー')}
-          </button>
-          <button type="button" className="lp-glass" onClick={onOpenHallOfFame}>
-            {tr('Hall of Fame', 'Hall of Fame', '명예의 전당', '名誉の殿堂')} {badgeCount}/{BADGE_CATALOG.length}
-          </button>
-          {onOpenAlbum && (
-            <button type="button" className="lp-glass" onClick={onOpenAlbum}>
-              {tr('Photocard', 'Photocards', '포토카드', 'フォトカード')}{' '}
-              {collectorTotal ? `${albumCount}/${collectorTotal}` : albumCount}
+        {/* CTA utama: satu tombol emas besar */}
+        <div className="lp-in" style={{ ...d(0), display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {hasSavedGame ? (
+            <>
+              <button type="button" className="lp-gold" onClick={onContinue}>
+                {tr('▶ Lanjutkan', '▶ Continue', '▶ 이어하기', '▶ 続ける')}
+              </button>
+              <button type="button" data-start="true" className="lp-outline" onClick={onStartNewGame}>
+                {tr('Mulai musim baru', 'Start a new season', '새 시즌 시작', '新シーズンを始める')}
+              </button>
+            </>
+          ) : (
+            <button type="button" data-start="true" className="lp-gold" onClick={onStartNewGame}>
+              {tr('▶ Mulai Baru', '▶ New Season', '▶ 새 시즌 시작', '▶ 新シーズン開始')}
             </button>
           )}
         </div>
 
-        {/* Satu widget global: ringkasan + tombol lihat lengkap */}
-        <div className="lp-in" style={d(2.4)}>
-          <GlobalDebutShowcase
-            topCenters={topCenters}
-            recentGroups={recentGroups}
-            debutRankings={debutRankings}
-            onOpenDetail={(targetTab) => {
-              setGlobalDebutTab(targetTab);
-              setGlobalDebutOpen(true);
-            }}
-          />
+        {/* Menu: kisi ubin ikon yang rapi */}
+        <div className="lp-tiles lp-in" style={d(1.4)}>
+          <button type="button" className="lp-tile" onClick={onOpenFreePlay}>
+            <Music size={20} />
+            <b>{tr('Arcade', 'Arcade', '아케이드', 'アーケード')}</b>
+            <small>{tr('Panggung bebas', 'Free stage', '프리 스테이지', 'フリーステージ')}</small>
+          </button>
+          <button type="button" className="lp-tile" onClick={onOpenGallery}>
+            <ImageIcon size={20} />
+            <b>{tr('Galeri', 'Gallery', '갤러리', 'ギャラリー')}</b>
+            <small>{tr('Foto & lagu', 'Photos & songs', '사진·노래', '写真・曲')}</small>
+          </button>
+          {onOpenAlbum && (
+            <button type="button" className="lp-tile" onClick={onOpenAlbum}>
+              <Layers size={20} />
+              <b>{tr('Photocard', 'Photocards', '포토카드', 'フォトカード')}</b>
+              <small>{collectorTotal ? `${albumCount}/${collectorTotal}` : albumCount}</small>
+            </button>
+          )}
+          <button type="button" className="lp-tile" onClick={onOpenHallOfFame}>
+            <Trophy size={20} />
+            <b>Hall of Fame</b>
+            <small>{badgeCount}/{BADGE_CATALOG.length}</small>
+          </button>
+          {challengeUnlocked && onOpenChallenge && (
+            <button type="button" className="lp-tile lp-tile-wide" onClick={onOpenChallenge}>
+              <Medal size={20} />
+              <b>
+                {locChallenge
+                  ? `${locChallenge.icon} ${locChallenge.title}`
+                  : tr('Mode Tantangan', 'Challenge Mode', '챌린지 모드', 'チャレンジモード')}
+              </b>
+              <small>
+                {locChallenge
+                  ? tr('Tantangan aktif', 'Active challenge', '진행 중', '挑戦中')
+                  : 'New Game+'}
+              </small>
+            </button>
+          )}
+        </div>
+
+        {/* Debut global: ringkas dulu, buka saat dibutuhkan */}
+        <div className="lp-in" style={d(2)}>
+          <button type="button" className="lp-global" aria-expanded={globalOpen} onClick={() => setGlobalOpen((v) => !v)}>
+            <Globe size={16} />
+            <span>{tr('Debut Global', 'Global Debuts', '글로벌 데뷔', 'グローバルデビュー')}</span>
+            <ChevronDown size={16} style={{ marginLeft: 'auto', transform: globalOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+          </button>
+          {globalOpen && (
+            <div style={{ marginTop: 8 }}>
+              <GlobalDebutShowcase
+                topCenters={topCenters}
+                recentGroups={recentGroups}
+                debutRankings={debutRankings}
+                onOpenDetail={(targetTab) => {
+                  setGlobalDebutTab(targetTab);
+                  setGlobalDebutOpen(true);
+                }}
+              />
+            </div>
+          )}
         </div>
         {isDeveloper && onOpenDevPanel && (
           <button
