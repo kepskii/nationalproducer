@@ -10,19 +10,35 @@ export type BonusKind = 'fancam' | 'koreo' | 'stylist';
 const CSS = `
 .bg{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:#1c0828;color:#fff;text-align:center}
 .bg button{border:0;border-radius:14px;font-weight:900;cursor:pointer;touch-action:manipulation}
+.bg .bg-hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bg-cta{background:#fff;color:#471c62;padding:12px 28px;font-size:16px}
-.bg-stage{position:relative;width:100%;max-width:420px;height:300px;border-radius:18px;overflow:hidden;border:3px solid #fff;touch-action:none;user-select:none}
+.bg-stage{position:relative;width:100%;max-width:420px;height:300px;border-radius:18px;overflow:hidden;border:3px solid #fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bg-opt{padding:10px 14px;background:#ffffff1f;color:#fff;border:2px solid transparent!important}
 `;
 
-type Play = { bias: Trainee; long: boolean; onEnd: (ratio: number) => void };
+type Play = { bias: Trainee; performers?: Trainee[]; long: boolean; onEnd: (ratio: number) => void };
 
-/** Kamera mengikuti bias yang bergerak di panggung. */
-const Fancam: React.FC<Play> = ({ bias, long, onEnd }) => {
+const getMates = (bias: Trainee, performers?: Trainee[]) =>
+  (performers ?? []).filter((p) => p.id !== bias.id).slice(0, 4);
+
+const MATE_SLOTS: Record<number, number[]> = {
+  1: [24],
+  2: [22, 78],
+  3: [18, 33, 80],
+  4: [15, 29, 71, 85],
+};
+
+/** Kamera mengikuti bias yang bergerak di panggung bersama rekan segrup. */
+const Fancam: React.FC<Play> = ({ bias, performers, long, onEnd }) => {
   const { tr } = useLanguage();
+  const mates = getMates(bias, performers);
+  const mateSlots = MATE_SLOTS[mates.length] ?? [];
   const total = long ? 25 : 15;
-  const [view, setView] = useState({ idol: 50, cam: 50, left: total, pct: 0 });
+  const [view, setView] = useState({ idol: 50, cam: 50, left: total, pct: 0, tick: 0 });
   const cam = useRef(50);
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+
   useEffect(() => {
     let raf = 0;
     let start = 0;
@@ -34,13 +50,14 @@ const Fancam: React.FC<Play> = ({ bias, long, onEnd }) => {
       const idol = 50 + Math.sin(s * 1.5) * 24 + Math.sin(s * 3.1) * 12;
       frames++;
       if (Math.abs(idol - cam.current) < 13) inside++;
-      setView({ idol, cam: cam.current, left: Math.max(0, Math.ceil(total - s)), pct: Math.round((inside / frames) * 100) });
-      if (s >= total) return onEnd(Math.min(1, inside / frames / 0.85));
+      setView({ idol, cam: cam.current, left: Math.max(0, Math.ceil(total - s)), pct: Math.round((inside / frames) * 100), tick: s });
+      if (s >= total) return onEndRef.current(Math.min(1, inside / frames / 0.85));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [total, onEnd]);
+  }, [total]);
+
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     cam.current = ((e.clientX - box.left) / box.width) * 100;
@@ -55,24 +72,44 @@ const Fancam: React.FC<Play> = ({ bias, long, onEnd }) => {
           `● REC · ${view.left}초 · 포커스 ${view.pct}%`
         )}
       </b>
-      <div className="bg-stage" onPointerDown={move} onPointerMove={move}>
+      <div
+        className="bg-stage"
+        onPointerDown={move}
+        onPointerMove={move}
+        onContextMenu={(e) => e.preventDefault()}
+      >
         <GrandStage title="FANCAM" />
-        <div style={{ position: 'absolute', bottom: 16, left: `${view.idol}%`, transform: 'translateX(-50%)' }}>
+        {mates.map((mate, idx) => (
+          <div
+            key={mate.id}
+            style={{
+              position: 'absolute',
+              bottom: 34,
+              left: `${mateSlots[idx] + Math.sin(view.tick * 2.4 + idx) * 4}%`,
+              transform: `translateX(-50%) translateY(${Math.sin(view.tick * 5 + idx) * 3}px)`,
+              opacity: 0.9,
+              pointerEvents: 'none',
+            }}
+          >
+            <Chibi t={mate} size={58} />
+          </div>
+        ))}
+        <div style={{ position: 'absolute', bottom: 16, left: `${view.idol}%`, transform: 'translateX(-50%)', pointerEvents: 'none' }}>
           <Chibi t={bias} size={84} />
         </div>
-        <div style={{ position: 'absolute', bottom: 8, left: `${view.cam}%`, transform: 'translateX(-50%)', width: '30%', height: 150, border: `4px solid ${ok ? '#6dffa8' : '#ff5a6e'}`, borderRadius: 10 }} />
+        <div style={{ position: 'absolute', bottom: 8, left: `${view.cam}%`, transform: 'translateX(-50%)', width: '30%', height: 150, border: `4px solid ${ok ? '#6dffa8' : '#ff5a6e'}`, borderRadius: 10, pointerEvents: 'none' }} />
       </div>
     </>
   );
 };
 
 const TARGET_CENTER = 80;
-const PERFECT_MIN = 73;
-const PERFECT_MAX = 87;
-const GREAT_MIN = 64;
-const GREAT_MAX = 96;
-const OK_MIN = 50;
-const OVER_LIMIT = 106;
+const PERFECT_MIN = 71;
+const PERFECT_MAX = 89;
+const GREAT_MIN = 62;
+const GREAT_MAX = 97;
+const OK_MIN = 48;
+const OVER_LIMIT = 107;
 
 type DropJudge = {
   kind: 'PERFECT' | 'GREAT' | 'OK' | 'EARLY' | 'OVER';
@@ -80,8 +117,10 @@ type DropJudge = {
   color: string;
 };
 
-const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
+const DanceDrop: React.FC<Play> = ({ bias, performers, long, onEnd }) => {
   const { tr } = useLanguage();
+  const mates = getMates(bias, performers);
+  const mateSlots = MATE_SLOTS[mates.length] ?? [];
   const total = long ? 6 : 4;
   const [round, setRound] = useState(1);
   const [charge, setCharge] = useState(0);
@@ -96,6 +135,7 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
   const chargeRef = useRef(0);
   const pointsRef = useRef(0);
   const roundRef = useRef(1);
+  const activePointerIdRef = useRef<number | null>(null);
   const cueRef = useRef({ mid: false, gold: false });
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onEndRef = useRef(onEnd);
@@ -112,6 +152,7 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
     if (lockedRef.current) return;
     lockedRef.current = true;
     holdingRef.current = false;
+    activePointerIdRef.current = null;
     setHolding(false);
     stopChargeLoop();
 
@@ -150,6 +191,7 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
     pointsRef.current += gain;
     setJudge(res);
 
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     advanceTimerRef.current = setTimeout(() => {
       if (roundRef.current >= total) {
         onEndRef.current(Math.min(1, pointsRef.current / (total * 0.85)));
@@ -165,18 +207,19 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
     }, 680);
   };
 
-  const startHold = () => {
+  const startHold = (pointerId?: number) => {
     if (lockedRef.current || holdingRef.current) return;
     holdingRef.current = true;
+    activePointerIdRef.current = pointerId ?? null;
     setHolding(true);
     cueRef.current = { mid: false, gold: false };
     soundEngine.playTone(349.23, 0.08, 'sine', 0.12);
 
-    const speedPerSec = 52 + (roundRef.current - 1) * 9;
+    const speedPerSec = 46 + (roundRef.current - 1) * 7;
     let lastTs = performance.now();
     const tick = (now: number) => {
       if (!holdingRef.current || lockedRef.current) return;
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
       lastTs = now;
       const next = chargeRef.current + speedPerSec * dt;
       chargeRef.current = next;
@@ -199,55 +242,89 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
     rafRef.current = requestAnimationFrame(tick);
   };
 
-  const releaseHold = () => {
+  const releaseHold = (pointerId?: number) => {
     if (!holdingRef.current || lockedRef.current) return;
+    if (pointerId !== undefined && activePointerIdRef.current !== null && pointerId !== activePointerIdRef.current) {
+      return;
+    }
     resolveDrop(chargeRef.current);
   };
 
+  const startHoldRef = useRef(startHold);
+  startHoldRef.current = startHold;
+  const releaseHoldRef = useRef(releaseHold);
+  releaseHoldRef.current = releaseHold;
+
   useEffect(() => {
-    const onPointerRelease = () => releaseHold();
+    const onPointerRelease = (e: PointerEvent) => releaseHoldRef.current(e.pointerId);
+    const onBlur = () => releaseHoldRef.current();
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
         e.preventDefault();
-        startHold();
+        startHoldRef.current();
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
-        releaseHold();
+        releaseHoldRef.current();
       }
     };
     window.addEventListener('pointerup', onPointerRelease);
     window.addEventListener('pointercancel', onPointerRelease);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     return () => {
       window.removeEventListener('pointerup', onPointerRelease);
       window.removeEventListener('pointercancel', onPointerRelease);
+      window.removeEventListener('blur', onBlur);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       stopChargeLoop();
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     };
-  });
+  }, []);
 
   const inPerfect = charge >= PERFECT_MIN && charge <= PERFECT_MAX;
+  const inWarmup = charge >= GREAT_MIN && charge < PERFECT_MIN;
+  const inGreatHigh = charge > PERFECT_MAX && charge <= GREAT_MAX;
   const inDanger = charge > GREAT_MAX;
-  const ringColor = inDanger ? '#ff5a6e' : inPerfect ? '#ffd54a' : '#e879f9';
-  const stageSize = 212;
+  const ringColor = inDanger
+    ? '#ff5a6e'
+    : inPerfect
+    ? '#ffd54a'
+    : inGreatHigh
+    ? '#6dffa8'
+    : inWarmup
+    ? '#fbbf24'
+    : '#e879f9';
+  const stageSize = 188;
   const targetPx = (stageSize * TARGET_CENTER) / 100;
-  const chargePx = Math.max(24, (stageSize * Math.min(charge, OVER_LIMIT)) / 100);
+  const chargePx = Math.max(28, (stageSize * Math.min(charge, OVER_LIMIT)) / 100);
 
   const chibiTransform = judge
     ? judge.kind === 'PERFECT' || judge.kind === 'GREAT'
-      ? 'translate(-50%, -18px) scale(1.16) rotate(-4deg)'
+      ? 'translate(-50%, -16px) scale(1.14) rotate(-4deg)'
       : judge.kind === 'OK'
       ? 'translate(-50%, -6px) scale(1.04)'
       : 'translate(-50%, 4px) rotate(8deg)'
     : holding
-    ? `translate(-50%, 6px) scale(1.06, 0.92) rotate(${Math.sin(charge * 0.25) * 4}deg)`
+    ? `translate(-50%, 5px) scale(${inPerfect ? 1.08 : 1.04}, ${inPerfect ? 0.94 : 0.93}) rotate(${Math.sin(charge * 0.25) * 4}deg)`
     : 'translate(-50%, 0)';
+
+  const mateTransform = (idx: number) => {
+    const dir = idx % 2 === 0 ? -1 : 1;
+    if (judge) {
+      return judge.kind === 'PERFECT' || judge.kind === 'GREAT'
+        ? `translate(-50%, -12px) scale(1.1) rotate(${dir * 4}deg)`
+        : 'translate(-50%, 0)';
+    }
+    if (holding) {
+      return `translate(-50%, 4px) scale(1.04, 0.94) rotate(${Math.sin(charge * 0.25 + idx) * 3.5}deg)`;
+    }
+    return 'translate(-50%, 0)';
+  };
 
   return (
     <>
@@ -260,12 +337,38 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
         )}
       </b>
 
+      {/* Indikator status / hasil drop ditempatkan di luar marquee panggung agar tidak menutupi tulisan DANCE DROP */}
       <div
-        className="bg-stage"
-        style={{ height: 268, cursor: 'pointer' }}
+        aria-live="polite"
+        style={{
+          padding: '6px 16px',
+          borderRadius: 999,
+          background: inPerfect && holding ? 'rgba(255, 213, 74, 0.2)' : 'rgba(20, 6, 36, 0.9)',
+          border: `1.5px solid ${judge ? judge.color : inPerfect ? '#ffd54a' : 'rgba(255,255,255,0.28)'}`,
+          color: judge ? judge.color : inPerfect ? '#ffd54a' : '#fff',
+          fontSize: 13,
+          fontWeight: 900,
+          whiteSpace: 'nowrap',
+          boxShadow: inPerfect && holding ? '0 0 18px rgba(255, 213, 74, 0.55)' : 'none',
+        }}
+      >
+        {judge
+          ? judge.label
+          : holding
+          ? inPerfect
+            ? tr('✨ EMAS! LEPAS SEKARANG!', '✨ GOLD RING! RELEASE NOW!', '✨ 골드! 지금 떼세요!', '✨ ゴールド！今すぐ離して！')
+            : tr('⚡ Mengisi energi… tunggu emas', '⚡ Charging drop… wait for gold', '⚡ 에너지 모으는 중… 골드 대기', '⚡ チャージ中…金色まで待機')
+          : tr('👇 Tahan tombol & lepas di ring emas', '👇 Hold & release on gold ring', '👇 꾹 눌렀다 골드 링에서 떼세요', '👇 長押しして金色リングで離そう')}
+      </div>
+
+      <div
+        className="bg-stage bg-hold"
+        style={{ height: 274, cursor: 'pointer' }}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
-          startHold();
+          startHold(e.pointerId);
         }}
       >
         <GrandStage title="DANCE DROP" confetti={judge?.kind === 'PERFECT'} />
@@ -275,7 +378,7 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
           style={{
             position: 'absolute',
             left: '50%',
-            top: '56%',
+            top: '59%',
             width: stageSize,
             height: stageSize,
             transform: 'translate(-50%, -50%)',
@@ -302,9 +405,12 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
               width: targetPx,
               height: targetPx,
               borderRadius: '50%',
-              border: `10px solid ${inPerfect ? 'rgba(255, 213, 74, 0.72)' : 'rgba(255, 213, 74, 0.36)'}`,
-              boxShadow: inPerfect ? '0 0 26px rgba(255, 213, 74, 0.85)' : '0 0 12px rgba(255, 213, 74, 0.3)',
-              transition: 'border-color 0.08s, box-shadow 0.08s',
+              border: `10px solid ${inPerfect ? '#ffd54a' : 'rgba(255, 213, 74, 0.45)'}`,
+              background: inPerfect ? 'rgba(255, 213, 74, 0.22)' : 'transparent',
+              boxShadow: inPerfect
+                ? '0 0 32px rgba(255, 213, 74, 0.95), inset 0 0 22px rgba(255, 213, 74, 0.4)'
+                : '0 0 14px rgba(255, 213, 74, 0.35)',
+              transition: 'border-color 0.06s, box-shadow 0.06s, background 0.06s',
             }}
           />
           {/* Lingkaran Charge yang membesar saat ditahan */}
@@ -315,60 +421,50 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
                 width: chargePx,
                 height: chargePx,
                 borderRadius: '50%',
-                border: `4px solid ${ringColor}`,
-                background: inPerfect ? 'rgba(255, 213, 74, 0.16)' : 'rgba(232, 121, 249, 0.1)',
-                boxShadow: `0 0 18px ${ringColor}`,
+                border: `${inPerfect ? 6 : 4}px solid ${ringColor}`,
+                background: inPerfect ? 'rgba(255, 213, 74, 0.24)' : 'rgba(232, 121, 249, 0.12)',
+                boxShadow: `0 0 ${inPerfect ? 26 : 16}px ${ringColor}`,
               }}
             />
           )}
         </div>
 
-        {/* Chibi Idol di pusat */}
+        {/* Rekan unit di kiri & kanan panggung agar tidak tampil sendirian */}
+        {mates.map((mate, idx) => (
+          <div
+            key={mate.id}
+            style={{
+              position: 'absolute',
+              bottom: 36,
+              left: `${mateSlots[idx]}%`,
+              transform: mateTransform(idx),
+              transition: holding ? 'none' : 'transform 0.18s cubic-bezier(.2,.8,.2,1)',
+              pointerEvents: 'none',
+            }}
+          >
+            <Chibi t={mate} size={64} />
+          </div>
+        ))}
+
+        {/* Chibi Bias di pusat */}
         <div
           style={{
             position: 'absolute',
-            bottom: 30,
+            bottom: 24,
             left: '50%',
             transform: chibiTransform,
             transition: holding ? 'none' : 'transform 0.18s cubic-bezier(.2,.8,.2,1)',
             pointerEvents: 'none',
+            filter: inPerfect && holding ? 'drop-shadow(0 0 14px rgba(255, 213, 74, 0.95))' : 'none',
           }}
         >
-          <Chibi t={bias} size={94} />
-        </div>
-
-        {/* Indikator status / hasil drop */}
-        <div
-          aria-live="polite"
-          style={{
-            position: 'absolute',
-            top: 12,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            padding: '5px 14px',
-            borderRadius: 999,
-            background: 'rgba(20, 6, 36, 0.82)',
-            border: `1px solid ${judge ? judge.color : inPerfect ? '#ffd54a' : 'rgba(255,255,255,0.28)'}`,
-            color: judge ? judge.color : inPerfect ? '#ffd54a' : '#fff',
-            fontSize: 13,
-            fontWeight: 900,
-            whiteSpace: 'nowrap',
-            pointerEvents: 'none',
-          }}
-        >
-          {judge
-            ? judge.label
-            : holding
-            ? inPerfect
-              ? tr('✨ LEPAS SEKARANG!', '✨ RELEASE NOW!', '✨ 지금 떼세요!', '✨ 今すぐ離して！')
-              : tr('⚡ Mengisi energi…', '⚡ Charging drop…', '⚡ 에너지 모으는 중…', '⚡ チャージ中…')
-            : tr('👇 Tahan & lepas di garis emas', '👇 Hold & release on gold ring', '👇 꾹 눌렀다 골드 링에서 떼세요', '👇 長押しして金色で離そう')}
+          <Chibi t={bias} size={90} />
         </div>
       </div>
 
       <button
         type="button"
-        className="bg-cta"
+        className="bg-cta bg-hold"
         style={{
           width: '100%',
           maxWidth: 340,
@@ -383,12 +479,12 @@ const DanceDrop: React.FC<Play> = ({ bias, long, onEnd }) => {
           transform: holding ? 'scale(0.96)' : 'scale(1)',
           boxShadow: holding && inPerfect ? '0 0 24px #ffd54a' : '0 6px 18px rgba(0,0,0,0.35)',
           transition: 'transform 0.1s, box-shadow 0.1s',
-          touchAction: 'none',
-          userSelect: 'none',
         }}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
-          startHold();
+          startHold(e.pointerId);
         }}
       >
         {holding
@@ -421,8 +517,9 @@ const ITEMS: [string, string, string, string][] = [
 ];
 const rand = () => Math.floor(Math.random() * 4);
 
-const Stylist: React.FC<Play> = ({ bias, long, onEnd }) => {
+const Stylist: React.FC<Play> = ({ bias, performers, long, onEnd }) => {
   const { tr } = useLanguage();
+  const mates = getMates(bias, performers);
   const rounds = long ? 5 : 3;
   const [round, setRound] = useState(0);
   const [want, setWant] = useState(() => [rand(), rand(), rand()]);
@@ -467,9 +564,21 @@ const Stylist: React.FC<Play> = ({ bias, long, onEnd }) => {
           `${OUTFITS[want[0]][2]} 의상 · ${HAIRS[want[1]][2]} 헤어 · ${ITEMS[want[2]][2]}`
         )}
       </div>
-      <div style={{ position: 'relative' }}>
-        <Chibi t={dressed} size={110} />
-        <div style={{ position: 'absolute', top: -8, left: 36, fontSize: 34 }}>{pick[2] >= 0 ? ITEMS[pick[2]][3] : ''}</div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10 }}>
+        {mates.slice(0, 2).map((m) => (
+          <div key={m.id} style={{ opacity: 0.85 }}>
+            <Chibi t={m} size={60} />
+          </div>
+        ))}
+        <div style={{ position: 'relative' }}>
+          <Chibi t={dressed} size={110} />
+          <div style={{ position: 'absolute', top: -8, left: 36, fontSize: 34 }}>{pick[2] >= 0 ? ITEMS[pick[2]][3] : ''}</div>
+        </div>
+        {mates.slice(2, 4).map((m) => (
+          <div key={m.id} style={{ opacity: 0.85 }}>
+            <Chibi t={m} size={60} />
+          </div>
+        ))}
       </div>
       {[OUTFITS, HAIRS, ITEMS].map((list, row) => (
         <div key={row} style={{ display: 'flex', gap: 6 }}>
@@ -494,10 +603,45 @@ const Stylist: React.FC<Play> = ({ bias, long, onEnd }) => {
   );
 };
 
-export const BonusGame: React.FC<{ kind: BonusKind; bias: Trainee; long?: boolean; onFinish: (bonus: number) => void }> = ({ kind, bias, long = false, onFinish }) => {
+const UnitLineup: React.FC<{ bias: Trainee; mates: Trainee[] }> = ({ bias, mates }) => {
+  if (mates.length === 0) return <Chibi t={bias} size={110} />;
+  const leftMates = mates.slice(0, Math.ceil(mates.length / 2));
+  const rightMates = mates.slice(Math.ceil(mates.length / 2));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 8 }}>
+        {leftMates.map((m) => (
+          <div key={m.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Chibi t={m} size={68} />
+          </div>
+        ))}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Chibi t={bias} size={102} />
+        </div>
+        {rightMates.map((m) => (
+          <div key={m.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Chibi t={m} size={68} />
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize: 12, fontWeight: 800, color: '#f5d0fe', maxWidth: 340 }}>
+        {[bias.name, ...mates.map((m) => m.name)].join(' · ')}
+      </div>
+    </div>
+  );
+};
+
+export const BonusGame: React.FC<{
+  kind: BonusKind;
+  bias: Trainee;
+  performers?: Trainee[];
+  long?: boolean;
+  onFinish: (bonus: number) => void;
+}> = ({ kind, bias, performers, long = false, onFinish }) => {
   const { tr } = useLanguage();
   const [started, setStarted] = useState(false);
   const [ratio, setRatio] = useState<number | null>(null);
+  const mates = getMates(bias, performers);
   const bonus = Math.round((ratio ?? 0) * (long ? 900 : 500));
   const Game = { fancam: Fancam, koreo: DanceDrop, stylist: Stylist }[kind];
 
@@ -541,7 +685,7 @@ export const BonusGame: React.FC<{ kind: BonusKind; bias: Trainee; long?: boolea
       </div>
       {ratio !== null ? (
         <>
-          <Chibi t={bias} size={110} />
+          <UnitLineup bias={bias} mates={mates} />
           <b style={{ fontSize: 22 }}>
             {tr(`Bonus +${bonus}`, `Bonus +${bonus}`, `보너스 +${bonus}`)}
           </b>
@@ -550,10 +694,10 @@ export const BonusGame: React.FC<{ kind: BonusKind; bias: Trainee; long?: boolea
           </button>
         </>
       ) : started ? (
-        <Game bias={bias} long={long} onEnd={setRatio} />
+        <Game bias={bias} performers={performers} long={long} onEnd={setRatio} />
       ) : (
         <>
-          <Chibi t={bias} size={110} />
+          <UnitLineup bias={bias} mates={mates} />
           <button type="button" className="bg-cta" onClick={() => setStarted(true)}>
             {tr('Mulai', 'Start', '시작')}
           </button>

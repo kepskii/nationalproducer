@@ -1710,7 +1710,7 @@ export default function App() {
 
       {finalMission && bias && (
         <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto">
-          <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
+          <BonusGame kind="fancam" bias={bias} performers={activePerformers} long onFinish={finishFinal} />
         </div>
       )}
 
@@ -1879,7 +1879,7 @@ export default function App() {
         />
       )}
 
-      {bonus && <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} bias={bias!} onFinish={handleBonusFinish} /></div>}
+      {bonus && <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto"><BonusGame key={state.episode} kind={bonus.kind} bias={bias!} performers={activePerformers} onFinish={handleBonusFinish} /></div>}
 
       {screen === 'RANKING' && (
         <RankingScreen
