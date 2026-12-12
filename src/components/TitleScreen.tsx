@@ -1,10 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
-import { BADGE_CATALOG } from '../game/achievements';
+import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { Maximize, Volume2, VolumeX } from 'lucide-react';
+import { Globe, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
+import { Trainee } from '../types/game';
+import { createInitialTrainees } from '../data/roster';
+import { GlobalDebutModal } from './GlobalDebutModal';
+import { GlobalDebutShowcase } from './GlobalDebutShowcase';
+import {
+  buildTopCenterMembers,
+  buildGlobalDebutRankings,
+  buildRecentDebutGroups,
+} from '../game/globalDebut';
+import {
+  fetchGlobalLeaderboard,
+  fetchGlobalTraineeStats,
+  GlobalLeaderboardEntry,
+  TraineeGlobalStat,
+} from '../game/globalStats';
 
 // Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]
 const SPARKS: [number, number, number, number][] = [
@@ -69,6 +84,8 @@ interface TitleScreenProps {
   onSignOut?: () => void;
   onToggleMute?: () => void;
   onResetGame?: () => void;
+  records?: ProducerRecords;
+  trainees?: Trainee[];
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -93,9 +110,52 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onSignOut,
   onToggleMute,
   onResetGame,
+  records,
+  trainees = [],
 }) => {
   const { tr } = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [globalDebutOpen, setGlobalDebutOpen] = useState(false);
+  const [globalDebutTab, setGlobalDebutTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>('CENTERS');
+  const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
+  const [cloudLeaderboard, setCloudLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    void fetchGlobalTraineeStats()
+      .then((s) => {
+        if (mounted && s) setCloudStats(s);
+      })
+      .catch(() => {});
+    void fetchGlobalLeaderboard('SEASON')
+      .then((lb) => {
+        if (mounted && lb) setCloudLeaderboard(lb);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const rosterList = useMemo(
+    () => (trainees && trainees.length >= 96 ? trainees : createInitialTrainees()),
+    [trainees]
+  );
+
+  const topCenters = useMemo(
+    () => buildTopCenterMembers(cloudStats, rosterList),
+    [cloudStats, rosterList]
+  );
+
+  const recentGroups = useMemo(
+    () => buildRecentDebutGroups(cloudLeaderboard, records, rosterList),
+    [cloudLeaderboard, records, rosterList]
+  );
+
+  const debutRankings = useMemo(
+    () => buildGlobalDebutRankings(cloudStats, rosterList, 'ALL'),
+    [cloudStats, rosterList]
+  );
 
   const toggleFullscreen = () => {
     try {
@@ -188,6 +248,58 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </button>
           )}
         </div>
+
+        {/* Akses Cepat Global Debut Tracker & Top Center */}
+        <button
+          type="button"
+          className="lp-glass lp-in"
+          style={{ ...d(2.2), fontSize: 13.5, borderColor: '#f3ba4b', color: '#fff0b8' }}
+          onClick={() => {
+            setGlobalDebutTab('CENTERS');
+            setGlobalDebutOpen(true);
+          }}
+        >
+          {tr('🌐 Cek Debut Global · Top 5 Center & Grup Baru', '🌐 Global Debut Tracker · Top 5 Centers & New Groups', '🌐 글로벌 데뷔 트래커 · Top 5 센터 및 신규 그룹')}
+        </button>
+
+        {/* Live Global Debut Showcase Widget */}
+        <div className="lp-in" style={d(2.4)}>
+          <GlobalDebutShowcase
+            topCenters={topCenters}
+            recentGroups={recentGroups}
+            debutRankings={debutRankings}
+            onOpenDetail={(targetTab) => {
+              setGlobalDebutTab(targetTab);
+              setGlobalDebutOpen(true);
+            }}
+          />
+        </div>
+
+        {/* Akses Cepat Global Debut Tracker & Top Center */}
+        <button
+          type="button"
+          className="lp-glass lp-in"
+          style={{ ...d(2.2), fontSize: 13.5, borderColor: '#f3ba4b', color: '#fff0b8' }}
+          onClick={() => {
+            setGlobalDebutTab('CENTERS');
+            setGlobalDebutOpen(true);
+          }}
+        >
+          {tr('🌐 Cek Debut Global · Top 5 Center & Grup Baru', '🌐 Global Debut Tracker · Top 5 Centers & New Groups', '🌐 글로벌 데뷔 트래커 · Top 5 센터 및 신규 그룹')}
+        </button>
+
+        {/* Live Global Debut Showcase Widget */}
+        <div className="lp-in" style={d(2.4)}>
+          <GlobalDebutShowcase
+            topCenters={topCenters}
+            recentGroups={recentGroups}
+            debutRankings={debutRankings}
+            onOpenDetail={(targetTab) => {
+              setGlobalDebutTab(targetTab);
+              setGlobalDebutOpen(true);
+            }}
+          />
+        </div>
         {isDeveloper && onOpenDevPanel && (
           <button
             type="button"
@@ -249,6 +361,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>
       </div>
+
+      <GlobalDebutModal
+        open={globalDebutOpen}
+        onClose={() => setGlobalDebutOpen(false)}
+        roster={rosterList}
+        records={records}
+        initialTab={globalDebutTab}
+      />
     </div>
   );
 };

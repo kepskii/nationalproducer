@@ -69,8 +69,8 @@ test('photocard: kartu terbuka untuk Top 11 dan tidak turun rarity', () => {
   assert.equal(r3.fresh.length, 0);
 });
 
-test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dan DEBUT_NIGHT_PHOTOCARDS berisi 6 kartu Debut Night (total 12)', () => {
-  assert.equal(FULL_BODY_UNIFORM_CARDS.length, 6);
+test('Koleksi photocard lengkap mencakup seragam resmi, debut night, grup, dan edisi spesial', () => {
+  assert.equal(FULL_BODY_UNIFORM_CARDS.length, 9);
   assert.equal(FULL_BODY_UNIFORM_CARDS[0].serial, 'NPXI-FB-001');
   assert.equal(FULL_BODY_UNIFORM_CARDS[0].name, 'Kang Ri-an');
   assert.equal(FULL_BODY_UNIFORM_CARDS[1].serial, 'NPXI-FB-002');
@@ -92,10 +92,10 @@ test('FULL_BODY_UNIFORM_CARDS berisi 6 kartu seragam resmi dan DEBUT_NIGHT_PHOTO
   assert.equal(GROUP_PHOTOCARDS[6].serial, 'NPXI-GRP-G');
   assert.equal(GROUP_PHOTOCARDS[7].serial, 'NPXI-GRP-G2');
   assert.equal(GROUP_PHOTOCARDS[8].serial, 'NPXI-GRP-G3');
-  assert.equal(SPECIAL_EDITION_PHOTOCARDS.length, 12);
+  assert.equal(SPECIAL_EDITION_PHOTOCARDS.length, 23);
   assert.equal(SPECIAL_EDITION_PHOTOCARDS[0].serial, 'NPXI-SP-001');
   assert.equal(SPECIAL_EDITION_PHOTOCARDS[11].serial, 'NPXI-SP-012');
-  assert.equal(COLLECTOR_PHOTOCARDS.length, 33);
+  assert.equal(COLLECTOR_PHOTOCARDS.length, 47);
   const run1 = grantCollectorCards([], 3, () => 0.25);
   assert.equal(run1.newlyUnlocked.length, 3);
   assert.equal(run1.next.length, 3);

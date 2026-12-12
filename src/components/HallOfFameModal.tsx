@@ -32,6 +32,7 @@ interface HallOfFameModalProps {
   records: ProducerRecords;
   trainees?: Trainee[];
   initialTab?: 'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL';
+  onDeleteDebutGroup?: (entryId: string) => void;
 }
 
 export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
@@ -40,6 +41,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
   records,
   trainees = [],
   initialTab = 'BADGES',
+  onDeleteDebutGroup,
 }) => {
   const { lang, tr, numLocale } = useLanguage();
   const [tab, setTab] = useState<'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL'>(initialTab);
@@ -264,8 +266,20 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                             )}
                           </p>
                         </div>
-                        <div className="font-mono-num text-right text-xs font-extrabold text-purple-800">
-                          {g.totalVotes.toLocaleString(numLocale)} pts
+                        <div className="flex items-center gap-3">
+                          <div className="font-mono-num text-right text-xs font-extrabold text-purple-800">
+                            {g.totalVotes.toLocaleString(numLocale)} pts
+                          </div>
+                          {onDeleteDebutGroup && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteDebutGroup(g.id)}
+                              className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-extrabold text-rose-700 hover:bg-rose-200 transition-colors"
+                              title="Hapus grup debut ini"
+                            >
+                              🗑️ {tr('Hapus', 'Delete', '삭제', '削除')}
+                            </button>
+                          )}
                         </div>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">

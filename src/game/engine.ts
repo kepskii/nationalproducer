@@ -614,6 +614,24 @@ export function generateEp4TeamsAndBracket(
   return { randomIds, ep4SupportIds, teams, cleanGroupName };
 }
 
+const PROFANITY_WORDS = [
+  'anjing', 'babi', 'kontol', 'memek', 'ngentot', 'anjg', 'bangsat', 'asu', 'bajingan',
+  'fuck', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'asshole', 'bastard', 'pussy'
+];
+
+export function sanitizeDebutName(raw: string, fallback = 'AURORA XI'): string {
+  if (!raw || typeof raw !== 'string') return fallback;
+  let cleaned = raw.trim();
+  const lower = cleaned.toLowerCase();
+  for (const p of PROFANITY_WORDS) {
+    if (lower.includes(p)) {
+      const regex = new RegExp(p, 'gi');
+      cleaned = cleaned.replace(regex, '***');
+    }
+  }
+  return cleaned.toUpperCase() || fallback;
+}
+
 export function generateEp5TeamsAndBracket(
   trainees: Trainee[],
   biasId: string,
@@ -622,7 +640,7 @@ export function generateEp5TeamsAndBracket(
   debutName: string,
   rng: () => number = Math.random
 ): { teams: Ep5Team[]; cleanDebutName: string } {
-  const cleanDebutName = debutName.trim().toUpperCase() || 'AURORA XI';
+  const cleanDebutName = sanitizeDebutName(debutName);
   const myPicked = new Set([biasId, ...ep5SupportIds]);
   const remaining = shuffleWithRng(
     trainees.filter((t) => !t.eliminated && !myPicked.has(t.id)),

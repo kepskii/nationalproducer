@@ -19,6 +19,7 @@ import {
   generateEp2Bracket,
   generateEp4TeamsAndBracket,
   generateEp5TeamsAndBracket,
+  sanitizeDebutName,
   getEp2QuotaStatus,
   performReEvaluation,
   promoteBiasByWildcard,
@@ -1341,6 +1342,8 @@ export default function App() {
           onOpenGallery={() => setGalleryOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
+          records={records}
+          trainees={trainees}
         />
       )}
 
@@ -1548,7 +1551,7 @@ export default function App() {
             setState((prev) => ({ ...prev, ep5SongId: id }))
           }
           onChangeDebutName={(name) =>
-            setState((prev) => ({ ...prev, ep5DebutName: name }))
+            setState((prev) => ({ ...prev, ep5DebutName: sanitizeDebutName(name) }))
           }
           onChangeFandomName={(name) =>
             setState((prev) => ({ ...prev, ep7FandomName: name }))
@@ -1811,6 +1814,24 @@ export default function App() {
         records={records}
         trainees={trainees}
         initialTab={hallOfFameTab}
+        onDeleteDebutGroup={(entryId) => {
+          const nextRecords = {
+            ...records,
+            debutGroups: records.debutGroups.filter((g) => g.id !== entryId),
+          };
+          setRecords(nextRecords);
+          saveProducerRecords(nextRecords);
+          if (authUser) {
+            void syncProducerUnlocksCloud({
+              uid: authUser.uid,
+              displayName: authUser.displayName,
+              favoriteBiasId: state.biasId,
+              seasonsCompleted: nextRecords.debutGroups.length,
+              unlockedCollectorIds,
+              unlockedBadgeIds: Object.keys(nextRecords.unlockedBadges),
+            }).catch(() => {});
+          }
+        }}
       />
 
       <NetizenForumModal

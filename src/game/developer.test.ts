@@ -30,7 +30,7 @@ test('isDeveloperUser hanya mengizinkan email developer yang terverifikasi', () 
 
 test('unlockAllBadgesInRecords dan getAllCollectorCardIds membuka seluruh koleksi & lencana', () => {
   const allCards = getAllCollectorCardIds();
-  assert.equal(allCards.length, 33);
+  assert.equal(allCards.length, 47);
   const allBadges = getAllBadgeIds();
   assert.equal(allBadges.length, 16);
   const unlocked = unlockAllBadgesInRecords(createEmptyRecords(), '2026-12-11T00:00:00.000Z');

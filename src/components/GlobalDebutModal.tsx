@@ -1,0 +1,473 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Crown,
+  Sparkles,
+  Trophy,
+  Users,
+  X,
+  RefreshCw,
+  Flame,
+  Award,
+  Globe,
+  ChevronRight,
+} from 'lucide-react';
+import { Trainee, RegionCode } from '../types/game';
+import { ProducerRecords } from '../game/achievements';
+import {
+  fetchGlobalLeaderboard,
+  fetchGlobalTraineeStats,
+  GlobalLeaderboardEntry,
+  TraineeGlobalStat,
+} from '../game/globalStats';
+import {
+  buildGlobalDebutRankings,
+  buildRecentDebutGroups,
+  buildTopCenterMembers,
+  GlobalDebutTraineeEntry,
+  RecentDebutGroup,
+  TopCenterEntry,
+} from '../game/globalDebut';
+import { CharacterPortrait } from './CharacterPortrait';
+import { useLanguage } from '../i18n';
+
+interface GlobalDebutModalProps {
+  open: boolean;
+  onClose: () => void;
+  roster: Trainee[];
+  records?: ProducerRecords;
+  initialTab?: 'CENTERS' | 'GROUPS' | 'MEMBERS';
+}
+
+const REGION_BADGES: Record<RegionCode, { label: string; bg: string; text: string }> = {
+  K: { label: 'K-Group', bg: 'bg-blue-900/60 border-blue-400/50', text: 'text-blue-200' },
+  J: { label: 'J-Group', bg: 'bg-rose-900/60 border-rose-400/50', text: 'text-rose-200' },
+  G: { label: 'G-Group', bg: 'bg-emerald-900/60 border-emerald-400/50', text: 'text-emerald-200' },
+};
+
+export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
+  open,
+  onClose,
+  roster,
+  records,
+  initialTab = 'CENTERS',
+}) => {
+  const { tr, numLocale } = useLanguage();
+  const [tab, setTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>(initialTab);
+  const [regionFilter, setRegionFilter] = useState<'ALL' | 'K' | 'J' | 'G'>('ALL');
+  const [loading, setLoading] = useState(false);
+  const [traineeStats, setTraineeStats] = useState<TraineeGlobalStat[]>([]);
+  const [leaderboard, setLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+
+  useEffect(() => {
+    if (open) setTab(initialTab);
+  }, [open, initialTab]);
+
+  const loadCloudStats = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [stats, lb] = await Promise.all([
+        fetchGlobalTraineeStats().catch(() => []),
+        fetchGlobalLeaderboard('SEASON').catch(() => []),
+      ]);
+      setTraineeStats(stats || []);
+      setLeaderboard(lb || []);
+    } catch {
+      // jika offline gunakan seed
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      void loadCloudStats();
+    }
+  }, [open, loadCloudStats]);
+
+  const topCenters = useMemo(
+    () => buildTopCenterMembers(traineeStats, roster),
+    [traineeStats, roster]
+  );
+
+  const debutRankings = useMemo(
+    () => buildGlobalDebutRankings(traineeStats, roster, regionFilter),
+    [traineeStats, roster, regionFilter]
+  );
+
+  const recentGroups = useMemo(
+    () => buildRecentDebutGroups(leaderboard, records, roster),
+    [leaderboard, records, roster]
+  );
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0417]/85 p-2 backdrop-blur-md sm:p-4 md:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={tr('Statistik Global Debut & Top Center', 'Global Debut & Top Center Tracker', '글로벌 데뷔 및 센터 순위')}
+    >
+      <div className="game-panel flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-amber-300/40 bg-gradient-to-b from-[#1e0e33] via-[#150926] to-[#0e0419] text-[#fbf5e6] shadow-[0_0_40px_rgba(226,181,86,0.25)] sm:rounded-3xl">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-amber-300/20 bg-[#25123d]/80 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <Globe className="h-5 w-5 text-amber-300 animate-pulse" />
+              <h2 className="truncate font-display text-lg font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 sm:text-2xl">
+                {tr('Global Debut Hub', 'Global Debut Hub', '글로벌 데뷔 허브')}
+              </h2>
+            </div>
+            <p className="truncate text-xs font-semibold text-purple-200/80">
+              {tr(
+                'Top 5 Center #1 · Grup Debut Terbaru · Peringkat Debut Trainee',
+                'Top 5 #1 Centers · Newly Debuted Groups · Trainee Debut Frequency',
+                'Top 5 센터 · 최신 데뷔 그룹 · 연습생 글로벌 데뷔 순위'
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadCloudStats()}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/40 bg-purple-950/70 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-purple-900/80 disabled:opacity-50 transition-colors"
+              title={tr('Perbarui Data', 'Refresh Data', '새로고침')}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-amber-300' : ''}`} />
+              <span className="hidden sm:inline">{tr('Perbarui', 'Refresh', '새로고침')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={tr('Tutup', 'Close', '닫기')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/30 bg-purple-950/80 text-amber-200 hover:bg-rose-900/50 hover:text-rose-100 transition-colors"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2 overflow-x-auto border-b border-amber-300/15 bg-[#170a2b]/90 px-4 py-2.5 sm:px-6 no-scrollbar">
+          {(
+            [
+              ['CENTERS', `👑 ${tr('Top 5 Center Member', 'Top 5 Center Members', 'Top 5 센터 멤버')}`],
+              ['GROUPS', `🌟 ${tr(`Grup Debut Baru (${recentGroups.length})`, `New Debut Groups (${recentGroups.length})`, `신규 데뷔 그룹 (${recentGroups.length})`)}`],
+              ['MEMBERS', `💎 ${tr('Global Member Debut', 'Global Trainee Debuts', '글로벌 연습생 데뷔 순위')}`],
+            ] as const
+          ).map(([tId, label]) => (
+            <button
+              key={tId}
+              type="button"
+              onClick={() => setTab(tId)}
+              className={`rounded-xl px-4 py-2 text-xs font-extrabold whitespace-nowrap transition-all ${
+                tab === tId
+                  ? 'border border-amber-300/60 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 text-[#250d42] shadow-[0_0_15px_rgba(245,197,66,0.35)]'
+                  : 'border border-purple-800/40 bg-purple-950/40 text-purple-200 hover:bg-purple-900/40'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Contents */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {/* TAB 1: TOP 5 CENTER MEMBER */}
+          {tab === 'CENTERS' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-amber-300/30 bg-gradient-to-r from-amber-500/10 via-purple-900/20 to-purple-950/30 p-3.5 text-xs text-amber-100 flex items-center gap-3">
+                <Crown className="h-6 w-6 shrink-0 text-amber-300" />
+                <div>
+                  <b className="text-amber-200">{tr('Tahta Puncak Piramida Debut', 'The Summit of Debut Pyramid', '데뷔 피라미드 정상')}</b>
+                  <p className="text-purple-200/80 mt-0.5">
+                    {tr(
+                      '5 Trainee paling dominan yang paling sering dinobatkan sebagai Center #1 pilihan para produser di seluruh dunia.',
+                      'The 5 most dominant trainees who crowned Center #1 by producers worldwide.',
+                      '전 세계 프로듀서들에게 가장 많이 센터(1위)로 선택된 상위 5명의 연습생입니다.'
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              {/* Podium Visual: #1 in center, #2 left, #3 right */}
+              {topCenters.length >= 3 && (
+                <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-4 pb-2">
+                  {/* #2 */}
+                  <div className="flex flex-col items-center rounded-2xl border border-slate-300/40 bg-[#1f1136]/90 p-3 text-center shadow-lg order-1">
+                    <div className="relative">
+                      <CharacterPortrait trainee={topCenters[1].trainee} size="md" />
+                      <span className="absolute -top-2 -left-2 flex h-6 w-6 items-center justify-center rounded-full bg-slate-300 font-black text-[#1a0f2e] text-xs shadow">
+                        #2
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xs font-black text-slate-100 truncate w-full">
+                      {topCenters[1].name}
+                    </div>
+                    <span className="mt-1 rounded-md border border-slate-400/40 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                      {topCenters[1].centerCount}x {tr('Center #1', 'Center #1', '센터 #1')}
+                    </span>
+                  </div>
+
+                  {/* #1 Center King / Queen */}
+                  <div className="flex flex-col items-center rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-[#381a5c] via-[#240e3b] to-[#160729] p-4 text-center shadow-[0_0_30px_rgba(245,197,66,0.35)] order-2 scale-105">
+                    <div className="relative">
+                      <CharacterPortrait trainee={topCenters[0].trainee} size="lg" showCrown />
+                      <span className="absolute -top-3 -right-3 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 font-black text-[#250d42] text-sm shadow-md animate-bounce">
+                        👑
+                      </span>
+                    </div>
+                    <div className="mt-2 text-sm font-black text-amber-200 truncate w-full">
+                      {topCenters[0].name}
+                    </div>
+                    <div className="text-[11px] font-bold text-amber-300/90">
+                      {topCenters[0].country} · {topCenters[0].cat}-Group
+                    </div>
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-400/20 border border-amber-300/60 px-3 py-0.5 text-xs font-black text-amber-200">
+                      🏆 {topCenters[0].centerCount}x {tr('Center Nasional', 'National Center', '국민 센터')}
+                    </span>
+                  </div>
+
+                  {/* #3 */}
+                  <div className="flex flex-col items-center rounded-2xl border border-amber-700/50 bg-[#1f1136]/90 p-3 text-center shadow-lg order-3">
+                    <div className="relative">
+                      <CharacterPortrait trainee={topCenters[2].trainee} size="md" />
+                      <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-amber-700 font-black text-amber-100 text-xs shadow">
+                        #3
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xs font-black text-amber-200 truncate w-full">
+                      {topCenters[2].name}
+                    </div>
+                    <span className="mt-1 rounded-md border border-amber-700/50 px-2 py-0.5 text-[10px] font-bold text-amber-300/90">
+                      {topCenters[2].centerCount}x {tr('Center #1', 'Center #1', '센터 #1')}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Full Top 5 List */}
+              <div className="space-y-2 mt-4">
+                {topCenters.map((item) => {
+                  const reg = REGION_BADGES[item.cat];
+                  return (
+                    <div
+                      key={item.traineeId}
+                      className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition-all ${
+                        item.rank === 1
+                          ? 'border-amber-300/60 bg-gradient-to-r from-amber-400/15 via-purple-900/30 to-purple-950/40'
+                          : 'border-purple-800/40 bg-purple-950/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
+                            item.rank === 1
+                              ? 'bg-amber-300 text-[#250d42]'
+                              : item.rank === 2
+                              ? 'bg-slate-300 text-[#1a0f2e]'
+                              : item.rank === 3
+                              ? 'bg-amber-700 text-amber-100'
+                              : 'bg-purple-900/80 text-purple-200'
+                          }`}
+                        >
+                          #{item.rank}
+                        </span>
+                        <CharacterPortrait trainee={item.trainee} size="sm" showCrown={item.rank === 1} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-sm text-amber-100 truncate">
+                              {item.name}
+                            </span>
+                            <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
+                              {item.cat}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-purple-300/80">
+                            {item.country} · {item.debutCount}x {tr('Debut Total', 'Total Debuts', '총 데뷔')}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="font-mono-num text-sm font-black text-amber-300">
+                          {item.centerCount}x 👑
+                        </div>
+                        <div className="text-[10px] font-semibold text-purple-300/70">
+                          {tr('Menang Center #1', 'Center #1 Wins', '센터 1위 달성')}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: GRUP DEBUT BARU */}
+          {tab === 'GROUPS' && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-amber-300/30 bg-purple-950/40 p-3 text-xs text-amber-100 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  <span>{tr('Feed langsung grup yang sukses debut dari seluruh produser:', 'Live feed of freshly debuted groups by producers:', '프로듀서들이 성공적으로 데뷔시킨 그룹 목록:')}</span>
+                </span>
+                <span className="text-[11px] font-bold text-amber-200/80">
+                  {recentGroups.length} {tr('Grup Terdata', 'Groups Recorded', '그룹 기록됨')}
+                </span>
+              </div>
+
+              {recentGroups.map((g) => (
+                <div
+                  key={g.id}
+                  className={`rounded-2xl border p-4 transition-all shadow-md ${
+                    g.isLocal
+                      ? 'border-amber-300/70 bg-gradient-to-br from-[#3b1a59] via-[#260f3d] to-[#1a082b]'
+                      : 'border-purple-800/50 bg-[#1c0c32]/80'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-800/40 pb-2.5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Award className="h-5 w-5 text-amber-300" />
+                        <h3 className="font-display text-lg font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-400">
+                          {g.debutName}
+                        </h3>
+                        {g.isLocal && (
+                          <span className="rounded-full bg-amber-400/20 border border-amber-300/60 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                            ⭐ {tr('Grupmu', 'Your Group', '내 그룹')}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-purple-200/80 mt-0.5">
+                        {tr('Produser', 'Producer', '프로듀서')}: <b className="text-amber-100">{g.producerName}</b> · Center #1: <b className="text-amber-300">{g.centerName}</b>
+                      </p>
+                    </div>
+
+                    <div className="text-right font-mono-num text-xs">
+                      <div className="font-extrabold text-amber-300">
+                        {g.score.toLocaleString(numLocale)} pts
+                      </div>
+                      <div className="text-[10px] text-purple-300/60">
+                        Bias #{g.biasRank}: {g.biasName}
+                      </div>
+                    </div>
+                  </div>
+
+                  {g.members && g.members.length > 0 && (
+                    <div className="mt-3">
+                      <div className="text-[11px] font-bold text-purple-300/80 mb-1.5">
+                        {tr('Lineup 11 Member Debut:', '11 Debut Member Lineup:', '11인 데뷔 멤버 라인업:')}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {g.members.map((m, idx) => (
+                          <span
+                            key={m.id || idx}
+                            className={`rounded-lg px-2 py-1 text-[11px] font-bold flex items-center gap-1 ${
+                              idx === 0
+                                ? 'bg-amber-400 text-[#250d42]'
+                                : 'bg-purple-900/60 text-purple-100 border border-purple-700/40'
+                            }`}
+                          >
+                            {idx === 0 ? '👑' : `#${idx + 1}`} {m.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 3: GLOBAL MEMBER DEBUT RANKING */}
+          {tab === 'MEMBERS' && (
+            <div className="space-y-3">
+              {/* Filter Wilayah */}
+              <div className="flex items-center justify-between gap-2 border-b border-purple-800/40 pb-2">
+                <span className="text-xs font-bold text-purple-200">
+                  {tr('Filter Wilayah:', 'Filter Region:', '지역 필터:')}
+                </span>
+                <div className="flex gap-1.5">
+                  {(
+                    [
+                      ['ALL', tr('Semua (96)', 'All (96)', '전체 (96)')],
+                      ['K', 'K-Group (32)'],
+                      ['J', 'J-Group (32)'],
+                      ['G', 'G-Group (32)'],
+                    ] as const
+                  ).map(([catKey, label]) => (
+                    <button
+                      key={catKey}
+                      type="button"
+                      onClick={() => setRegionFilter(catKey)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                        regionFilter === catKey
+                          ? 'bg-amber-300 text-[#250d42]'
+                          : 'bg-purple-950/60 text-purple-200 border border-purple-800/40 hover:bg-purple-900/40'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Trainee List */}
+              <div className="space-y-2">
+                {debutRankings.map((t) => {
+                  const reg = REGION_BADGES[t.cat];
+                  return (
+                    <div
+                      key={t.traineeId}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-purple-800/40 bg-purple-950/40 p-2.5 sm:p-3 hover:border-amber-300/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                            t.rank <= 3
+                              ? 'bg-amber-400 text-[#250d42]'
+                              : t.rank <= 11
+                              ? 'bg-purple-800 text-amber-200'
+                              : 'bg-purple-950 text-purple-400'
+                          }`}
+                        >
+                          #{t.rank}
+                        </span>
+                        <CharacterPortrait trainee={t.trainee} size="sm" showCrown={t.rank === 1} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-amber-100 truncate">
+                              {t.name}
+                            </span>
+                            <span className={`rounded-md border px-1.5 py-0.2 text-[10px] font-bold ${reg.bg} ${reg.text}`}>
+                              {t.cat}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-purple-300/70">
+                            {t.country} · Kelas {t.trainee.grade}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="font-mono-num text-sm font-black text-amber-200">
+                          {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
+                        </div>
+                        <div className="text-[10px] text-purple-300/60">
+                          {t.centerCount > 0 ? `👑 ${t.centerCount}x Center` : 'Top 11 Lineup'}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
