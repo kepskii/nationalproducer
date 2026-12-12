@@ -32,6 +32,7 @@ export type ScreenId =
   | 'FREE_PLAY'
   | 'SECOND_CHANCE'
   | 'HOMECOMING'
+  | 'BIAS_OUT'
   | 'TICKETS'
   | 'CAMPUS'
   | 'BIAS'
@@ -277,6 +278,10 @@ export interface Ep5Summary {
 
 export interface GameState {
   riskPick?: 'safe' | 'bold';
+  /** Planet Pass yang sudah terpakai */
+  savePassesUsed?: number;
+  /** bias-bias yang tersingkir sebelum debut (urut kejadian) */
+  lostBiases?: { id: string; name: string; ep: number }[];
   /** kenangan dari interlude Pulang Kampung, dipanggil di epilog */
   homecomingMemory?: string;
   dramaResult?: { id: string; good: boolean; title: string; text: string; delta: number; heavy?: boolean };

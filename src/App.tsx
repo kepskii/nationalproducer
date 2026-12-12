@@ -53,6 +53,8 @@ import {
 } from './game/photocards';
 import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
+import { BiasEliminated } from './components/BiasEliminated';
+import { savePassesLeft } from './game/difficulty';
 import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
@@ -1050,6 +1052,20 @@ export default function App() {
   };
 
   const handleNextEpisodeFromRanking = () => {
+    const curBias = trainees.find((t) => t.id === state.biasId);
+    if (curBias?.eliminated && state.episode >= 3 && state.episode <= 5) {
+      if (savePassesLeft(state) > 0) {
+        // Planet Pass: engine menyelamatkan bias di transisi berikutnya
+        continueFromRanking(trainees, { ...state, savePassesUsed: (state.savePassesUsed ?? 0) + 1 });
+      } else {
+        setScreen('BIAS_OUT');
+      }
+      return;
+    }
+    continueFromRanking(trainees, state);
+  };
+
+  const continueFromRanking = (trainees: Trainee[], state: GameState) => {
     if (state.episode === 3) {
       const re = performReEvaluation(trainees, state);
       setTrainees(re.trainees);
@@ -1631,6 +1647,23 @@ export default function App() {
         <div className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-auto">
           <BonusGame kind="fancam" bias={bias} long onFinish={finishFinal} />
         </div>
+      )}
+
+      {screen === 'BIAS_OUT' && bias && (
+        <BiasEliminated
+          bias={bias}
+          episode={state.episode}
+          survivors={trainees.filter((t) => !t.eliminated && t.id !== bias.id)}
+          onPick={(nb) => {
+            const nextState: GameState = {
+              ...state,
+              biasId: nb.id,
+              lostBiases: [...(state.lostBiases ?? []), { id: bias.id, name: bias.name, ep: state.episode }],
+            };
+            setState(nextState);
+            continueFromRanking(trainees, nextState);
+          }}
+        />
       )}
 
       {screen === 'HOMECOMING' && bias && (
