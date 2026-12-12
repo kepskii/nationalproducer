@@ -32,17 +32,20 @@ test('buildTopCenterMembers menghasilkan tepat 5 member center teratas', () => {
 
 test('buildGlobalDebutRankings menyaring per kategori dan mengurutkan berdasarkan debutCount', () => {
   const roster = createInitialTrainees();
-  const allRankings = buildGlobalDebutRankings([], roster, 'ALL');
-  assert.equal(allRankings.length, 96);
-  assert.equal(allRankings[0].rank, 1);
-  assert.ok(allRankings[0].debutCount >= allRankings[1].debutCount);
-
-  const kRankings = buildGlobalDebutRankings([], roster, 'K');
-  assert.equal(kRankings.length, 32);
-  assert.ok(kRankings.every((r) => r.cat === 'K'));
+  assert.equal(buildGlobalDebutRankings([], roster, 'ALL').length, 0, 'tanpa data online = kosong, tidak ada angka palsu');
+  const stats: TraineeGlobalStat[] = [
+    { traineeId: 'K01', name: 'Kang Ri-an', cat: 'K', pickCount: 9, debutCount: 5, centerCount: 2 },
+    { traineeId: 'J01', name: 'J', cat: 'J', pickCount: 4, debutCount: 7, centerCount: 0 },
+  ];
+  const all = buildGlobalDebutRankings(stats, roster, 'ALL');
+  assert.equal(all.length, 2);
+  assert.equal(all[0].traineeId, 'J01');
+  const k = buildGlobalDebutRankings(stats, roster, 'K');
+  assert.equal(k.length, 1);
+  assert.ok(k.every((r) => r.cat === 'K'));
 });
 
-test('buildRecentDebutGroups menggabungkan grup debut lokal dan seed dengan urutan yang benar', () => {
+test('buildRecentDebutGroups hanya berisi grup lokal dan cloud (tanpa seed palsu)', () => {
   const roster = createInitialTrainees();
   const localRecords = {
     debutGroups: [
@@ -64,8 +67,8 @@ test('buildRecentDebutGroups menggabungkan grup debut lokal dan seed dengan urut
   };
 
   const groups = buildRecentDebutGroups([], localRecords, roster);
-  assert.ok(groups.length >= 2);
+  assert.equal(groups.length, 1);
   assert.equal(groups[0].debutName, 'SUPER XI');
   assert.equal(groups[0].isLocal, true);
-  assert.equal(groups[1].debutName, 'AURORA XI');
+  assert.equal(buildRecentDebutGroups([], undefined, roster).length, 0);
 });

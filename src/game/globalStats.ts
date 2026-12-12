@@ -11,6 +11,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { producerNameFor } from './producerName';
 import { Difficulty, RegionCode, Trainee } from '../types/game';
 
 export interface TraineeGlobalStat {
@@ -34,6 +35,7 @@ export interface GlobalLeaderboardEntry {
   fandomName: string;
   score: number;
   rankOrAcc: number;
+  updatedAtMs?: number;
 }
 
 function sanitizeDisplayName(raw?: string | null): string {
@@ -100,6 +102,7 @@ export async function fetchGlobalLeaderboard(
         fandomName: String(data.fandomName ?? ''),
         score: Number(data.score ?? 0),
         rankOrAcc: Number(data.rankOrAcc ?? 0),
+        updatedAtMs: typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : undefined,
       };
     });
     return mode ? rows.filter((r) => r.mode === mode) : rows;
@@ -148,14 +151,14 @@ export async function recordBiasPickGlobal(trainee: Trainee): Promise<boolean> {
       if (!snap.exists()) {
         tx.set(ref, {
           userId: user.uid,
-          displayName: sanitizeDisplayName(user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: trainee.id,
           seasonsCompleted: 0,
           updatedAt: serverTimestamp(),
         });
       } else {
         tx.update(ref, {
-          displayName: sanitizeDisplayName(user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: trainee.id,
           updatedAt: serverTimestamp(),
         });
@@ -224,7 +227,7 @@ export async function recordDebutGlobal(params: {
       const snap = await tx.get(ref);
       const payload = {
         ownerId: user.uid,
-        producerName: sanitizeDisplayName(user.displayName),
+        producerName: sanitizeDisplayName(producerNameFor(user)),
         mode: 'SEASON',
         difficulty,
         biasId: bias.id.slice(0, 32),
@@ -260,7 +263,7 @@ export async function recordDebutGlobal(params: {
       if (!snap.exists()) {
         tx.set(ref, {
           userId: user.uid,
-          displayName: sanitizeDisplayName(user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: favId,
           seasonsCompleted: 1,
           updatedAt: serverTimestamp(),
@@ -268,7 +271,7 @@ export async function recordDebutGlobal(params: {
       } else {
         const prevSeasons = Number(snap.data().seasonsCompleted ?? 0);
         tx.update(ref, {
-          displayName: sanitizeDisplayName(user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: favId,
           seasonsCompleted: Math.min(10000, prevSeasons + 1),
           updatedAt: serverTimestamp(),
@@ -304,7 +307,7 @@ export async function recordArcadeGlobal(params: {
       const snap = await tx.get(ref);
       const payload = {
         ownerId: user.uid,
-        producerName: sanitizeDisplayName(user.displayName),
+        producerName: sanitizeDisplayName(producerNameFor(user)),
         mode: 'ARCADE',
         difficulty: params.difficulty,
         biasId: safeTrack.slice(0, 32),
@@ -403,7 +406,7 @@ export async function syncProducerUnlocksCloud(params: {
       if (!snap.exists()) {
         tx.set(ref, {
           userId: user.uid,
-          displayName: sanitizeDisplayName(params.displayName ?? user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: favId,
           seasonsCompleted: cleanSeasons,
           unlockedCollectorIds: cleanCards,
@@ -413,7 +416,7 @@ export async function syncProducerUnlocksCloud(params: {
       } else {
         const existingSeasons = Number(snap.data().seasonsCompleted ?? 0);
         tx.update(ref, {
-          displayName: sanitizeDisplayName(params.displayName ?? user.displayName),
+          displayName: sanitizeDisplayName(producerNameFor(user)),
           favoriteBiasId: favId,
           seasonsCompleted: Math.max(existingSeasons, Math.min(existingSeasons + 1, cleanSeasons)),
           unlockedCollectorIds: cleanCards,
