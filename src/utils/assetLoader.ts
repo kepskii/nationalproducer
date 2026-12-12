@@ -39,6 +39,7 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
     kind: 'video',
   },
   { url: '/music/rhythm-audisi.mp3', label: 'Audio Audisi Ep 1', kind: 'audio' },
+  { url: '/music/rhythm-audisi-2.mp3', label: 'Audio Audisi Ep 1 (v2)', kind: 'audio' },
   { url: '/music/rhythm-themesong.mp3', label: 'Audio Theme Song Ep 2', kind: 'audio' },
   { url: '/music/rhythm-battle.mp3', label: 'Audio Group Battle Ep 3', kind: 'audio' },
   { url: '/music/rhythm-position.mp3', label: 'Audio Position Ep 4', kind: 'audio' },

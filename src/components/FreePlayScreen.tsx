@@ -25,6 +25,13 @@ export const FREE_PLAY_TRACKS: FreePlayTrack[] = [
     phase: 'AUDITION',
   },
   {
+    id: 'audisi2',
+    title: 'Audisi Awal · Versi 2',
+    subtitle: 'Episode 1 · Ritme Pembuka (selang-seling)',
+    url: '/music/rhythm-audisi-2.mp3',
+    phase: 'AUDITION',
+  },
+  {
     id: 'themesong',
     title: 'Theme Song: PICK THE XI',
     subtitle: 'Episode 2 · Durasi 1 Menit',
@@ -61,7 +68,7 @@ export const FREE_PLAY_TRACKS: FreePlayTrack[] = [
   },
   {
     id: 'bonus',
-    title: 'Crown Ignition (Bonus Stage)',
+    title: 'Bonus Stage',
     subtitle: 'Misi Spesial & Encore',
     url: '/music/bonus.mp3',
     phase: 'CONCEPT',

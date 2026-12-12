@@ -124,7 +124,7 @@ import { BonusGame, BonusKind } from './components/minigames/BonusGame';
 import { OsuEndingFairy } from './components/minigames/OsuEndingFairy';
 import { PuzzleGame } from './components/minigames/PuzzleGame';
 import { RhythmGame } from './components/minigames/RhythmGame';
-import { finalTrackCandidates } from './data/finalSongs';
+import { finalTrackCandidates, auditionTrackCandidates } from './data/finalSongs';
 import { SequenceGame } from './components/minigames/SequenceGame';
 import { StudioGame } from './components/minigames/StudioGame';
 import { LanguageSwitcher, useLanguage } from './i18n';
@@ -356,7 +356,7 @@ export default function App() {
       } else if (bonus) {
         candidates = ['/music/bonus.mp3', '/music/rhythm.mp3'];
       } else if (finalMission) {
-        candidates = ['/music/bonus.mp3', '/music/rhythm-final.mp3', '/music/rhythm.mp3'];
+        candidates = ['/music/rhythm-final.mp3', '/music/bonus.mp3', '/music/rhythm.mp3'];
       } else if (screen === 'PUZZLE') {
         candidates = ['/music/puzzle.mp3', '/music/rhythm.mp3'];
       } else if (screen === 'SEQUENCE') {
@@ -378,6 +378,8 @@ export default function App() {
         candidates =
           state.phase === 'FINAL'
             ? finalTrackCandidates(state.ep5Teams.find((t) => t.isPlayer)?.songId)
+            : state.phase === 'AUDITION'
+            ? auditionTrackCandidates()
             : specific ? [specific, '/music/rhythm.mp3'] : ['/music/rhythm.mp3'];
       }
       void soundEngine.playMinigameBgm(candidates);
@@ -1833,6 +1835,8 @@ export default function App() {
           trackCandidates={
             state.phase === 'FINAL'
               ? finalTrackCandidates(state.ep5Teams.find((t) => t.isPlayer)?.songId)
+              : state.phase === 'AUDITION'
+              ? auditionTrackCandidates()
               : undefined
           }
           onFinish={handleRhythmFinish}

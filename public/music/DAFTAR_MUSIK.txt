@@ -2,13 +2,14 @@ Letakkan file musik format .mp3 ke dalam folder public/music/ ini agar otomatis 
 
 1. Mini Game Rhythm (Panggung Utama):
    - rhythm-audisi.mp3      -> Episode 1 (Audisi Awal - Terpasang)
+   - rhythm-audisi-2.mp3    -> Episode 1 versi 2 (selang-seling dengan rhythm-audisi.mp3 tiap sesi)
    - rhythm-themesong.mp3   -> Episode 2 (Theme Song PICK THE XI - Terpasang, chorus mulai detik ke-47, durasi 1:30)
    - rhythm-battle.mp3      -> Episode 3 (Group Battle - Terpasang, cut 25 dtk)
    - rhythm-position.mp3    -> Episode 4 (Position Evaluation - Terpasang, cut 25 dtk)
    - rhythm-concept.mp3     -> Episode 5 (Concept Evaluation - Terpasang, cut 25 dtk)
-   - rhythm-final.mp3       -> Episode 7, lagu XI: Crown Ignition (Terpasang, cut 35 dtk)
+   - rhythm-final.mp3       -> Episode 7, lagu XI: Crown Ignition (Terpasang)
    - rhythm-final-starlight.mp3 -> Episode 7, lagu XI: Starlight Symphony (Terpasang, cut 35 dtk dari chorus akhir)
-   - rhythm-final-moonlit.mp3   -> Episode 7, lagu XI: Moonlit Promise (Terpasang, cut 35 dtk dari chorus akhir)
+   - rhythm-final-moonlit.mp3   -> Episode 7, lagu XI: Moonlit Promise (BELUM ADA, sementara pakai cadangan)
    - rhythm.mp3             -> Lagu umum/cadangan (Terpasang, cut 25 dtk)
 
 2. Mini Game Lainnya:
@@ -16,4 +17,4 @@ Letakkan file musik format .mp3 ke dalam folder public/music/ ini agar otomatis 
    - sequence.mp3           -> Mini Game Beat Sequence 3x3 (Episode 4 - Belum diisi)
    - studio.mp3             -> Mini Game Studio Recording (Episode 5 - Belum diisi)
    - ending-fairy.mp3       -> Mini Game Ending Fairy / Osu! (Episode 3-7 - Belum diisi)
-   - bonus.mp3              -> Mini Game Bonus & Final Fancam (Terpasang, cut 27 dtk)
+   - bonus.mp3              -> Mini Game Bonus (lagu Moonlit, Terpasang)
