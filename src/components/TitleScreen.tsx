@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
 import { Trainee } from '../types/game';
@@ -87,6 +87,7 @@ interface TitleScreenProps {
   onOpenFreePlay: () => void;
   onOpenHallOfFame: () => void;
   onOpenGallery: () => void;
+  onOpenTutorial?: () => void;
   onOpenAlbum?: () => void;
   albumCount?: number;
   collectorTotal?: number;
@@ -119,6 +120,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   collectorTotal,
   producerName,
   onEditProducerName,
+  onOpenTutorial,
   isGuest = false,
   isDeveloper = false,
   onOpenDevPanel,
@@ -215,6 +217,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               }}
             >
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          )}
+          {onOpenTutorial && (
+            <button type="button" className="lp-glass lp-round" aria-label={tr('Cara bermain', 'How to play', '게임 방법', '遊び方')} onClick={onOpenTutorial}>
+              <HelpCircle size={17} />
             </button>
           )}
           <button type="button" className="lp-glass lp-round" aria-label={tr('Layar penuh', 'Fullscreen', '전체 화면', '全画面表示')} onClick={toggleFullscreen}>
