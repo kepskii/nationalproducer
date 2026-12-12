@@ -25,6 +25,8 @@ interface FinalDebutScreenProps {
   state: GameState;
   unlockedBadges?: BadgeDef[];
   challengeResult?: { def: ChallengeDef; success: boolean } | null;
+  /** pemain belum masuk akun (mode tamu) */
+  isGuest?: boolean;
   onChangeFandomName?: (name: string) => void;
   onOpenGlobalLeaderboard?: () => void;
   onViewFullRanking: () => void;
@@ -36,6 +38,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   state,
   unlockedBadges = [],
   challengeResult = null,
+  isGuest = false,
   onChangeFandomName,
   onOpenGlobalLeaderboard,
   onViewFullRanking,
