@@ -23,6 +23,8 @@ import {
   getEp2QuotaStatus,
   performReEvaluation,
   promoteBiasByWildcard,
+  drawSystemAB,
+  isLowClassBias,
 } from './game/engine';
 import { getActiveStagePerformers } from './game/stage';
 import {
@@ -55,6 +57,7 @@ import { TicketScreen } from './components/TicketScreen';
 import { PhotocardAlbum } from './components/PhotocardAlbum';
 import { BiasEliminated } from './components/BiasEliminated';
 import { savePassesLeft } from './game/difficulty';
+import { ThemeStageInfo } from './components/ThemeStageInfo';
 import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
@@ -598,6 +601,20 @@ export default function App() {
       return {};
     }
 
+    if ((ep === 3 || ep === 5 || ep === 7) && isLowClassBias(trainees, state.biasId)) {
+      const tg = trainees.find((t) => t.id === id);
+      if (tg && (tg.grade === 'A' || tg.grade === 'B')) {
+        return {
+          warn: tr(
+            'Biasmu kelas C–F, tidak bisa memilih rekan kelas A/B. Sistem akan mengundi 1 rekan A & 1 rekan B untukmu.',
+            'Your bias is Class C–F and cannot pick Class A/B teammates. The system draws 1 Class A and 1 Class B teammate for you.',
+            '최애가 C–F 클래스라 A/B 클래스 팀원은 직접 고를 수 없습니다. 시스템이 A, B 클래스 각 1명을 추첨합니다.',
+            '推しがC〜Fクラスのため、A/Bクラスの仲間は選べません。システムがAとBを1名ずつ抽選します。'
+          ),
+        };
+      }
+    }
+
     if (ep === 5) {
       if (state.supportIds.length >= 2) {
         return {
@@ -671,9 +688,13 @@ export default function App() {
   const handleConfirmSupport = () => {
     if (!bias) return;
     if (state.episode === 3) {
+      const manual = [...state.supportIds];
+      const sysAB = isLowClassBias(trainees, bias.id)
+        ? drawSystemAB(trainees, bias.id, [...manual, ...state.ep1AuditionIds])
+        : [];
       setState((prev) => ({
         ...prev,
-        ep2SupportIds: [...prev.supportIds],
+        ep2SupportIds: [...manual, ...sysAB],
         ep2SongIdx: null,
       }));
       setScreen('SONG');
@@ -1379,7 +1400,23 @@ export default function App() {
           subtitle={tr('Simulasi Panggung Evaluasi Center · Episode 2', 'Center Evaluation Stage Simulation · Episode 2', '2화 센터 평가 스페셜 무대', 'センター評価スペシャルステージ · 第2話')}
           isStagePerformance={true}
           onContinue={() => {
-            setScreen('RE_EVAL');
+            setScreen('THEME_STAGE_INFO');
+          }}
+        />
+      )}
+
+      {screen === 'THEME_STAGE_INFO' && bias && (
+        <ThemeStageInfo
+          bias={bias}
+          onContinue={() => {
+            setState((prev) => ({
+              ...prev,
+              episode: 3,
+              phase: 'BATTLE',
+              votesRevealed: true,
+              supportIds: [],
+            }));
+            setScreen('SUPPORT');
           }}
         />
       )}
@@ -1550,7 +1587,7 @@ export default function App() {
                 return r.next;
               });
             }
-            setScreen('INTRO_THEME_VIDEO');
+            setScreen('RE_EVAL');
           }}
         />
       )}
@@ -1562,14 +1599,8 @@ export default function App() {
           mode={state.episode === 2 ? 'EP2_THEME' : 'EP4_MENTOR'}
           onProceed={() => {
             if (state.episode === 2) {
-              setState((prev) => ({
-                ...prev,
-                episode: 3,
-                phase: 'BATTLE',
-                votesRevealed: true,
-                supportIds: [],
-              }));
-              setScreen('SUPPORT');
+              // Setelah kelas ditentukan: tonton penampilan PICK THE XI, lalu info posisi tier
+              setScreen('INTRO_THEME_VIDEO');
             } else {
               setState((prev) => ({
                 ...prev,
