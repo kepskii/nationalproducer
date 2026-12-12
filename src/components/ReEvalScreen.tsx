@@ -86,7 +86,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             className="game-btn-pink w-full rounded-2xl px-6 py-3 text-sm font-extrabold sm:w-auto"
           >
             {mode === 'EP2_THEME'
-              ? tr('Lanjut Episode 3 · Group Battle', 'Continue to Episode 3 · Group Battle', '3화로 이동 · 그룹 배틀')
+              ? tr('Lihat Penampilan PICK THE XI', 'Watch the PICK THE XI Stage', 'PICK THE XI 무대 보기')
               : tr('Lanjut Position Evaluation', 'Continue to Position Evaluation', '포지션 평가로 이동')}
           </button>
         </div>

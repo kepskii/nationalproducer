@@ -53,7 +53,8 @@ export type ScreenId =
   | 'REVEAL'
   | 'RANKING'
   | 'FINAL_DEBUT'
-  | 'INTRO_THEME_VIDEO';
+  | 'INTRO_THEME_VIDEO'
+  | 'THEME_STAGE_INFO';
 
 export interface TraineeAppearance {
   skinTone: string;

@@ -363,6 +363,36 @@ export function applyThemeCenter(
   };
 }
 
+/** Bias kelas C–F tidak boleh memilih rekan kelas A/B; sistem menambah 1 A + 1 B secara acak. */
+export const isLowClassGrade = (g?: Grade | null): boolean => g === 'C' || g === 'D' || g === 'F';
+export const isLowClassBias = (trainees: Trainee[], biasId: string | null): boolean =>
+  isLowClassGrade(trainees.find((t) => t.id === biasId)?.grade);
+
+/** Pilih 1 peserta kelas A dan 1 kelas B secara acak (cadangan: sembarang peserta lain). */
+export function drawSystemAB(
+  trainees: Trainee[],
+  biasId: string | null,
+  exclude: string[],
+  rng: () => number = Math.random,
+  onlyAlive = false
+): string[] {
+  const taken = new Set([...(biasId ? [biasId] : []), ...exclude]);
+  const pool = trainees.filter((t) => !taken.has(t.id) && (!onlyAlive || !t.eliminated));
+  const pick = (g: Grade) => shuffleWithRng(pool.filter((t) => t.grade === g && !taken.has(t.id)), rng)[0];
+  const out: Trainee[] = [];
+  const a = pick('A');
+  if (a) { out.push(a); taken.add(a.id); }
+  const b = pick('B');
+  if (b) { out.push(b); taken.add(b.id); }
+  while (out.length < 2) {
+    const f = shuffleWithRng(pool.filter((t) => !taken.has(t.id)), rng)[0];
+    if (!f) break;
+    out.push(f);
+    taken.add(f.id);
+  }
+  return out.map((t) => t.id);
+}
+
 export function getEp2QuotaStatus(
   trainees: Trainee[],
   biasId: string | null,
@@ -372,19 +402,25 @@ export function getEp2QuotaStatus(
   const avail = trainees.filter(
     (t) => t.id !== biasId && !ep1SupportIds.includes(t.id)
   );
-  const reqA = Math.min(2, avail.filter((t) => t.grade === 'A').length);
-  const reqBCD = Math.min(
-    2,
-    avail.filter((t) => ['B', 'C', 'D'].includes(t.grade)).length
-  );
-  const reqF = Math.min(1, avail.filter((t) => t.grade === 'F').length);
+  const lowBias = isLowClassBias(trainees, biasId);
+  const reqA = lowBias ? 0 : Math.min(2, avail.filter((t) => t.grade === 'A').length);
+  const reqBCD = lowBias
+    ? Math.min(3, avail.filter((t) => isLowClassGrade(t.grade)).length)
+    : Math.min(2, avail.filter((t) => ['B', 'C', 'D'].includes(t.grade)).length);
+  const reqF = lowBias ? 0 : Math.min(1, avail.filter((t) => t.grade === 'F').length);
   const sel = trainees.filter((t) => selectedIds.includes(t.id));
   const aCount = sel.filter((t) => t.grade === 'A').length;
-  const bcdCount = sel.filter((t) => ['B', 'C', 'D'].includes(t.grade)).length;
+  const abCount = sel.filter((t) => t.grade === 'A' || t.grade === 'B').length;
+  const bcdCount = lowBias
+    ? sel.filter((t) => isLowClassGrade(t.grade)).length
+    : sel.filter((t) => ['B', 'C', 'D'].includes(t.grade)).length;
   const fCount = sel.filter((t) => t.grade === 'F').length;
 
   return {
-    ok: aCount === reqA && bcdCount === reqBCD && fCount === reqF,
+    ok: lowBias
+      ? bcdCount === reqBCD && abCount === 0
+      : aCount === reqA && bcdCount === reqBCD && fCount === reqF,
+    lowBias,
     aCount,
     bcdCount,
     fCount,
@@ -572,9 +608,11 @@ export function generateEp4TeamsAndBracket(
     (t) => !t.eliminated && t.id !== biasId && !manualIds.includes(t.id)
   );
   // 2 manual + 2 random + 1 bias = 5 anggota agar 50.000 + 4 * 20.000 = 130.000 pas!
-  const randomIds = shuffleWithRng(pool, rng)
-    .slice(0, 2)
-    .map((t) => t.id);
+  const randomIds = isLowClassBias(trainees, biasId)
+    ? drawSystemAB(trainees, biasId, manualIds, rng, true)
+    : shuffleWithRng(pool, rng)
+        .slice(0, 2)
+        .map((t) => t.id);
   const ep4SupportIds = [...manualIds, ...randomIds];
 
   const myIds = new Set([biasId, ...ep4SupportIds]);
@@ -647,8 +685,18 @@ export function generateEp5TeamsAndBracket(
     rng
   );
 
-  const myExtra = remaining.slice(0, 4).map((t) => t.id);
-  const rivals = [remaining.slice(4, 12), remaining.slice(12)].map((g) => g.map((t) => t.id));
+  let extraTrainees = remaining.slice(0, 4);
+  if (isLowClassBias(trainees, biasId)) {
+    // Bias kelas C–F: 1 rekan A + 1 rekan B diundi sistem, sisanya acak
+    const ab = drawSystemAB(trainees, biasId, ep5SupportIds, rng, true);
+    const abSet = new Set(ab);
+    const rest = remaining.filter((t) => !abSet.has(t.id)).slice(0, 4 - ab.length);
+    extraTrainees = [...ab.map((id) => trainees.find((t) => t.id === id)!), ...rest];
+  }
+  const extraSet = new Set(extraTrainees.map((t) => t.id));
+  const myExtra = extraTrainees.map((t) => t.id);
+  const rest2 = remaining.filter((t) => !extraSet.has(t.id));
+  const rivals = [rest2.slice(0, 8), rest2.slice(8)].map((g) => g.map((t) => t.id));
   let nextRival = 0;
   const myFullTeam = [biasId, ...ep5SupportIds, ...myExtra];
 

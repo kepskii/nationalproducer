@@ -100,8 +100,22 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
         ? tr('Episode 5 · Pilih 2 Rekan Konsep', 'Episode 5 · Pick 2 Concept Teammates', '5화 · 콘셉트 팀원 2명 선택')
         : tr('Episode 7 · Pilih 3 Rekan Final', 'Episode 7 · Pick 3 Final Teammates', '7화 · 파이널 팀원 3명 선택');
 
+  const lowNote = qStat.lowBias
+    ? tr(
+        ' · Biasmu kelas C–F: pilih rekan C–F saja. Rekan kelas A & B diundi sistem.',
+        ' · Your bias is Class C–F: pick C–F teammates only. Class A & B teammates are drawn by the system.',
+        ' · 최애가 C–F 클래스: C–F 팀원만 선택 가능. A·B 클래스 팀원은 시스템이 추첨합니다.'
+      )
+    : '';
   const subtitle =
-    ep === 3
+    (ep === 3 && qStat.lowBias
+      ? tr(
+          `Pilih 3 rekan kelas C–F (${qStat.bcdCount}/${qStat.reqBCD}) · +1 rekan A & +1 rekan B diundi sistem`,
+          `Pick 3 Class C–F teammates (${qStat.bcdCount}/${qStat.reqBCD}) · +1 Class A & +1 Class B drawn by the system`,
+          `C–F 클래스 팀원 3명 선택 (${qStat.bcdCount}/${qStat.reqBCD}) · A·B 클래스 각 1명은 시스템 추첨`
+        )
+      : '') ||
+    (ep === 3
       ? tr(
           `Wajib kuota kelas: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`,
           `Required class quota: A (${qStat.aCount}/${qStat.reqA}) · BCD (${qStat.bcdCount}/${qStat.reqBCD}) · F (${qStat.fCount}/${qStat.reqF})`,
@@ -117,7 +131,7 @@ export const SupportSelectScreen: React.FC<SupportSelectScreenProps> = ({
             `Lagu "${finalObj?.title}" · 4 finalis lain otomatis bergabung.`,
             `Song "${finalObj?.title}" · 4 other finalists will join automatically.`,
             `곡 "${finalObj?.title}" · 나머지 파이널리스트 4명은 자동 합류합니다.`
-          );
+          )) + (ep !== 3 ? lowNote : '');
 
   const ctaLabel =
     ep === 3
