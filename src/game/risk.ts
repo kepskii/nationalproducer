@@ -15,6 +15,8 @@ export const ticketValue = (kind: EvalKind): number => (kind === 'FINAL' ? 1000 
 /** Skala hadiah/penalti taruhan tetap (tidak ikut nilai tiket). */
 export const RISK_UNIT = 2000;
 
+const fmt = (n: number) => n.toLocaleString('id-ID');
+
 const getRisks = () => [
   {
     q: tr(
@@ -129,9 +131,9 @@ export function resolveRisk(state: GameState, value: number = RISK_UNIT, rng: ()
         success,
         delta: value * 3,
         text: tr(
-          'Taruhanmu berhasil! Penonton studio histeris dan timmu dapat bonus vote besar.',
-          'Your gamble paid off! The studio erupted and your team earned a huge vote bonus.',
-          '승부수가 적중했습니다! 현장 관객이 열광하며 팀에 대규모 보너스 표가 쏟아졌습니다.'
+          `Taruhanmu berhasil! +${fmt(value * 3)} poin. Penonton studio histeris dan timmu dapat bonus vote besar.`,
+          `Your gamble paid off! +${fmt(value * 3)} pts. The studio erupted and your team earned a huge vote bonus.`,
+          `승부수가 적중했습니다! +${fmt(value * 3)}점. 현장 관객이 열광하며 팀에 대규모 보너스 표가 쏟아졌습니다.`
         ),
       }
     : {
@@ -139,9 +141,9 @@ export function resolveRisk(state: GameState, value: number = RISK_UNIT, rng: ()
         success,
         delta: -value * 2,
         text: tr(
-          'Taruhanmu gagal. Momen itu dibahas netizen dan biasmu kehilangan vote.',
-          'The gamble backfired. Netizens debated the slip and your bias lost votes.',
-          '도전이 역효과를 냈습니다. 네티즌 반응이 엇갈리며 최애가 표를 잃었습니다.'
+          `Taruhanmu gagal. −${fmt(value * 2)} poin. Momen itu dibahas netizen dan biasmu kehilangan vote.`,
+          `The gamble backfired. −${fmt(value * 2)} pts. Netizens debated the slip and your bias lost votes.`,
+          `도전이 역효과를 냈습니다. −${fmt(value * 2)}점. 네티즌 반응이 엇갈리며 최애가 표를 잃었습니다.`
         ),
       };
 }

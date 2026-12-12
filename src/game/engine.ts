@@ -18,7 +18,7 @@ import {
   PositionCategory,
   Trainee,
 } from '../types/game';
-import { biasMult, indBonus, rivalBonus } from './difficulty';
+import { biasMult, finalBonus, indBonus, rivalBonus } from './difficulty';
 import { getLang, localeOf, tr } from '../i18n';
 
 export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
@@ -1635,7 +1635,7 @@ export function calculateEpisode7FinalResults(
     if (copy.isPlayer) copy.score = raw;
     else {
       const r = teamBaseScore(list, copy.members, rng);
-      copy.score = r.score + 1350 + Math.round(rng() * 650) + rivalBonus(state);
+      copy.score = r.score + 1350 + Math.round(rng() * 650) + finalBonus(state);
       copy.note = r.note;
       rivalTotal = copy.score;
     }
