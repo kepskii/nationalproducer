@@ -58,6 +58,7 @@ import { PhotocardAlbum } from './components/PhotocardAlbum';
 import { BiasEliminated } from './components/BiasEliminated';
 import { savePassesLeft } from './game/difficulty';
 import { ThemeStageInfo } from './components/ThemeStageInfo';
+import { Tutorial, hasSeenTutorial } from './components/Tutorial';
 import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
 import {
@@ -206,6 +207,7 @@ export default function App() {
   const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
   const [nameTick, setNameTick] = useState(0);
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
@@ -405,6 +407,11 @@ export default function App() {
       soundEngine.pauseThemeBgm();
     }
   }, [screen, bonus, finalMission, freePlayUrl, state.phase]);
+
+  // Tutorial otomatis sekali, saat pemain baru sampai di pemilihan bias
+  useEffect(() => {
+    if (screen === 'BIAS' && !hasSeenTutorial()) setTutorialOpen(true);
+  }, [screen]);
 
   const startNewGame = useCallback((difficulty: Difficulty = 'NORMAL') => {
     soundEngine.init();
@@ -1456,6 +1463,7 @@ export default function App() {
             });
           }}
           onOpenGallery={() => setGalleryOpen(true)}
+          onOpenTutorial={() => setTutorialOpen(true)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
           records={records}
@@ -2001,6 +2009,8 @@ export default function App() {
           onClose={() => setPendingHeadline(null)}
         />
       )}
+
+      {tutorialOpen && <Tutorial onClose={() => setTutorialOpen(false)} />}
 
       {nameModal && authUser && (
         <ProducerNameModal
