@@ -276,7 +276,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                               type="button"
                               onClick={() => onDeleteDebutGroup(g.id)}
                               className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-extrabold text-rose-700 hover:bg-rose-200 transition-colors"
-                              title="Hapus grup debut ini"
+                              title={tr('Hapus grup debut ini', 'Delete this debut group', '이 데뷔 그룹 삭제', 'このデビューグループを削除')}
                             >
                               🗑️ {tr('Hapus', 'Delete', '삭제', '削除')}
                             </button>

@@ -297,7 +297,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                         className="lp-link"
                         style={{ opacity: 1, fontSize: 12, padding: 0, textAlign: 'left', color: '#fff3c4', fontWeight: 700 }}
                         onClick={onEditProducerName}
-                        title="Ganti nama produser"
+                        title={tr('Ganti nama produser', 'Change producer name', '프로듀서 이름 변경', 'プロデューサー名を変更')}
                       >
                         {producerName} ✎
                       </button>

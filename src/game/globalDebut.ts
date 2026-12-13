@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { Trainee, RegionCode } from '../types/game';
 import { TraineeGlobalStat, GlobalLeaderboardEntry } from './globalStats';
 import { HallOfFameEntry, ProducerRecords } from './achievements';
@@ -196,7 +197,7 @@ export function buildRecentDebutGroups(
         list.push({
           id: g.id,
           debutName: g.debutName,
-          producerName: 'Kamu (Produser)',
+          producerName: tr('Kamu (Produser)', 'You (Producer)', '나 (프로듀서)', 'あなた（プロデューサー）'),
           centerName: g.centerName,
           centerId: g.centerId,
           biasName: g.biasName,
