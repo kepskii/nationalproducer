@@ -1,0 +1,197 @@
+# TERMS OF USE
+## NATIONAL PRODUCER: XI
+
+**Last Updated: December 13, 2026**
+
+Welcome to **NATIONAL PRODUCER: XI**, an interactive idol survival simulation game developed by **Keps Development**.
+
+By accessing or playing this game, you agree to these Terms of Use. Please read them carefully before using the game.
+
+### 1. ABOUT THE GAME
+
+NATIONAL PRODUCER: XI is a fictional idol survival simulation game where players take the role of a National Producer.
+
+Players can participate in various in-game activities, including:
+
+- Supporting and voting for fictional trainees.
+- Participating in in-game missions and challenges.
+- Making storyline decisions that may affect game outcomes.
+- Viewing trainee rankings and leaderboards.
+- Creating their own final debut group consisting of 11 members.
+
+All voting, rankings, missions, storylines, and competition results are part of the game's fictional simulation system.
+
+### 2. ACCOUNT REGISTRATION AND LOGIN
+
+The game uses Google Sign-In through Firebase Authentication to provide account access.
+
+By signing in, you acknowledge that:
+
+- You authorize the game to authenticate your account through Google.
+- Certain account information, such as your email address and Firebase user ID (UID), may be processed and stored through Firebase Authentication.
+- You are responsible for maintaining the security of your Google account.
+- You must not use another person's account without permission.
+
+After signing in, players can create their own in-game **Producer Name**.
+
+Your Producer Name is your chosen identity within the game. It may be different from your Google account name.
+
+Players are responsible for choosing appropriate Producer Names. Names that are offensive, abusive, impersonating others, or otherwise inappropriate may be restricted.
+
+### 3. PLAYER RESPONSIBILITIES
+
+By using NATIONAL PRODUCER: XI, you agree not to:
+
+- Hack, modify, reverse-engineer, or exploit the game to gain unauthorized advantages.
+- Use bots, scripts, or automated tools to manipulate votes, rankings, or game statistics.
+- Attempt to access another player's account or private information.
+- Interfere with the game's servers, database, or normal functionality.
+- Submit abusive, discriminatory, misleading, or inappropriate content.
+- Exploit bugs or technical vulnerabilities for unfair advantages.
+
+Players are expected to use the game fairly and respectfully.
+
+### 4. GAMEPLAY, VOTING, AND COMPETITION
+
+All gameplay mechanics, including voting, rankings, missions, trainee performances, and debut selections, are fictional and intended for entertainment purposes.
+
+Keps Development reserves the right to:
+
+- Adjust gameplay mechanics and voting systems.
+- Modify trainee rankings, missions, and competition formats.
+- Fix errors or inconsistencies in game results.
+- Update or reset certain game data when technically necessary.
+
+Players understand that in-game results do not represent real-world idol competitions, entertainment company decisions, or official voting results.
+
+### 5. LEADERBOARDS AND PLAYER INFORMATION
+
+The game may display certain player information publicly, including:
+
+- In-game Producer Name.
+- Voting activity or contribution statistics.
+- Leaderboard rankings.
+- Other gameplay-related information.
+
+Players should avoid using personal or sensitive information as their Producer Name.
+
+Your Google account email address and Firebase UID are not intended to be displayed publicly on the game's leaderboard.
+
+### 6. INTELLECTUAL PROPERTY
+
+The game interface, original game design, gameplay systems, written storylines, branding, and other materials created specifically for NATIONAL PRODUCER: XI are owned by or used under the responsibility of Keps Development, unless otherwise stated.
+
+Players may not reproduce, redistribute, sell, commercially exploit, or claim ownership of the game's original materials without prior permission.
+
+Third-party names, trademarks, logos, references, or other materials remain the property of their respective owners.
+
+Nothing in these Terms grants players ownership of the game's intellectual property.
+
+### 7. AI-GENERATED CONTENT
+
+NATIONAL PRODUCER: XI contains AI-generated and AI-assisted creative materials, which may include:
+
+- Fictional trainee faces and character visuals.
+- Music and audio elements.
+- Other creative assets used within the game.
+
+Some fictional trainee names may use wordplay, parody, or creative variations inspired by publicly known idol names or entertainment culture.
+
+These creative references are intended for entertainment and do not imply any official connection, endorsement, sponsorship, or affiliation with real idols, agencies, entertainment companies, or other third parties.
+
+All trainees and competition storylines are presented as fictional game elements.
+
+Keps Development does not claim that AI-generated content represents real people or official entertainment content.
+
+### 8. THIRD-PARTY SERVICES
+
+The game may rely on third-party services to operate, including:
+
+- **Google Sign-In:** for account authentication.
+- **Firebase Authentication:** for authentication and account management.
+- **Cloud Firestore:** for storing game-related data, such as player information, rankings, statistics, and gameplay progress.
+
+These services are governed by their respective terms, policies, and conditions.
+
+Keps Development is not responsible for service interruptions, changes, or failures caused by third-party providers beyond its reasonable control.
+
+### 9. GAME AVAILABILITY AND UPDATES
+
+Keps Development may update, modify, suspend, or discontinue any part of the game at any time.
+
+Updates may include:
+
+- New trainees, missions, or competition stages.
+- Gameplay improvements and bug fixes.
+- Changes to the interface or features.
+- Adjustments to game balance and mechanics.
+
+We do not guarantee that the game will always be available without interruptions, errors, or technical issues.
+
+### 10. ACCOUNT SUSPENSION AND TERMINATION
+
+Keps Development reserves the right to restrict, suspend, or terminate access to the game if a player:
+
+- Violates these Terms of Use.
+- Manipulates votes, rankings, or game data.
+- Attempts to compromise the game's security.
+- Engages in abusive or harmful behavior.
+- Uses the game in a way that may negatively affect other players or the service.
+
+Where appropriate, we may take action without prior notice to protect the game and its users.
+
+### 11. DISCLAIMER AND LIMITATION OF LIABILITY
+
+NATIONAL PRODUCER: XI is provided for entertainment purposes.
+
+The game is provided on an "as is" and "as available" basis, without guarantees that it will be error-free, uninterrupted, or compatible with every device.
+
+To the extent permitted by applicable law, Keps Development shall not be liable for losses or damages arising from:
+
+- Temporary service interruptions or technical failures.
+- Loss of gameplay progress or data.
+- Third-party service outages or changes.
+- Unauthorized access resulting from circumstances beyond our reasonable control.
+- The use or inability to use the game.
+
+Nothing in these Terms excludes liability that cannot legally be excluded under applicable law.
+
+### 12. PRIVACY
+
+Your use of the game is also subject to our Privacy Policy.
+
+The Privacy Policy explains how information is collected, processed, stored, and protected when you use NATIONAL PRODUCER: XI.
+
+By using the game, you acknowledge that you have had the opportunity to review the Privacy Policy.
+
+### 13. CHANGES TO THESE TERMS
+
+Keps Development may revise or update these Terms of Use from time to time.
+
+Any revised version will be made available through the game or its designated information page.
+
+The updated date at the top of this document indicates when the Terms were last revised.
+
+Continued use of the game after updated Terms become available constitutes acceptance of the revised Terms, to the extent permitted by applicable law.
+
+### 14. CONTACT INFORMATION
+
+If you have questions, feedback, technical issues, or concerns regarding these Terms of Use, please contact us through:
+
+**Developer:** Keps Development
+
+**Game:** NATIONAL PRODUCER: XI
+
+**Instagram:** @kepsdev
+
+**Email:** Kevinsetyawanvevo@gmail.com
+
+---
+
+**NATIONAL PRODUCER: XI**
+
+Developed by **Keps Development**
+
+*Your Trainees. Your Decisions. Your Legacy.*
+
+© 2026 Keps Development. All rights reserved.

@@ -1,0 +1,147 @@
+# PRIVACY POLICY
+## NATIONAL PRODUCER: XI
+
+**Last Updated: December 13, 2026**
+
+Welcome to NATIONAL PRODUCER: XI!
+
+NATIONAL PRODUCER: XI is an interactive idol survival simulation game where players can support trainees, make decisions, participate in competitions, and create their own debut groups.
+
+We respect the privacy of our players. This Privacy Policy explains how we collect, use, store, and protect information when you access and use NATIONAL PRODUCER: XI.
+
+By using our website and services, you acknowledge that you have read and understood this Privacy Policy.
+
+### 1. Information We Collect
+
+We may collect and process the following categories of information:
+
+**A. Account and Authentication Information**
+
+NATIONAL PRODUCER: XI uses Google Sign-In through Firebase Authentication to allow players to access their accounts.
+
+Information processed may include:
+- Google account email address.
+- Firebase User ID (UID).
+- Authentication and account-related information.
+- Technical information required for authentication and security, such as IP address and browser information.
+
+We do not use players' Google profile names or profile pictures as their in-game Producer identity.
+
+**B. Producer Information**
+
+After signing in, players can create their own Producer name.
+
+This name is used as their identity within the game and may appear in public game features such as leaderboards and community statistics.
+
+**C. Gameplay Information**
+
+We use Firebase Cloud Firestore to store and manage game-related information, which may include:
+- Producer names.
+- Trainee selections and voting preferences.
+- Game scores and progress.
+- Competition results.
+- Debut group information and member selections.
+- Leaderboard rankings and statistics.
+- Other information necessary to operate the game.
+
+### 2. How We Use Information
+
+The information we process is used to:
+- Provide account authentication and access.
+- Recognize returning players.
+- Save gameplay progress.
+- Display leaderboards and community statistics.
+- Manage trainee competitions and debut groups.
+- Maintain, improve, and secure the game.
+- Respond to player support and privacy requests.
+
+### 3. Third-Party Services
+
+NATIONAL PRODUCER: XI uses third-party services to operate its features.
+
+**Google Sign-In and Firebase Authentication**
+
+Used to authenticate players and manage their accounts.
+
+**Google Firebase Cloud Firestore**
+
+Used to store and manage gameplay information.
+
+These services may process information according to their own privacy policies and service terms.
+
+Google Privacy Policy:
+https://policies.google.com/privacy
+
+Firebase Privacy and Security:
+https://firebase.google.com/support/privacy
+
+### 4. Data Storage and Security
+
+We use Google Firebase infrastructure to store and manage account and gameplay information.
+
+Data may be processed and stored on Google infrastructure located in different countries, depending on the services used and their configurations.
+
+We take reasonable measures to protect player information against unauthorized access, alteration, disclosure, or destruction.
+
+However, no internet-based service or electronic storage method can be guaranteed to be completely secure.
+
+### 5. Account and Data Deletion
+
+Players may request the deletion of their accounts and associated personal information.
+
+To submit a deletion request, please contact:
+
+**Email:** Kevinsetyawanvevo@gmail.com
+
+Please include sufficient information to help us identify and verify your account.
+
+After verification, we will review and process the request, including the deletion of associated account and gameplay data where applicable.
+
+Some information may need to be retained where required by law or for legitimate security purposes.
+
+### 6. Cookies and Similar Technologies
+
+Our website and authentication services may use cookies, browser storage, or similar technologies to support login sessions, security, and essential website functionality.
+
+If advertising services are introduced, additional cookies and advertising technologies may be used as described in the updated version of this Privacy Policy.
+
+### 7. Advertising and Third-Party Advertising Services
+
+NATIONAL PRODUCER: XI may introduce third-party advertising services in the future, including Google advertising products.
+
+If advertising services are implemented, third-party vendors may use cookies, web beacons, IP addresses, or similar technologies to serve advertisements, measure advertising performance, and provide relevant advertising.
+
+This section will be updated with the applicable advertising providers and user privacy choices before advertising services are introduced.
+
+### 8. Children's Privacy
+
+NATIONAL PRODUCER: XI does not knowingly collect personal information from children in circumstances where parental consent is required by applicable law without obtaining the required consent.
+
+If we become aware of inappropriate collection of children's personal information, we will take appropriate steps to address it.
+
+### 9. Changes to This Privacy Policy
+
+We may update this Privacy Policy from time to time to reflect changes in our game features, services, technology, or legal requirements.
+
+Any updates will be published on this page with a revised Last Updated date.
+
+### 10. Developer & Contact Information
+
+NATIONAL PRODUCER: XI is developed and maintained by:
+
+**Developer:** Keps Development
+
+**Instagram:** @kepsdev
+
+**Email:** Kevinsetyawanvevo@gmail.com
+
+
+For questions, feedback, technical support, privacy concerns, or account deletion requests, please contact us through the email address above or visit our Instagram account.
+
+---
+
+**NATIONAL PRODUCER: XI**
+
+A game by Keps Development.
+
+*Your Trainees. Your Decisions. Your Legacy.*

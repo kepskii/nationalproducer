@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Layers, Maximize, Medal, Music, Sparkles, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Maximize, Medal, Music, Sparkles, UserCheck, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
 import { LATEST_RELEASE } from '../data/changelog';
@@ -10,6 +10,7 @@ import { Trainee } from '../types/game';
 import { createInitialTrainees } from '../data/roster';
 import { GlobalDebutModal } from './GlobalDebutModal';
 import { GlobalDebutShowcase } from './GlobalDebutShowcase';
+import type { LegalTab } from './LegalModal';
 import {
   buildTopCenterMembers,
   buildGlobalDebutRankings,
@@ -82,6 +83,10 @@ const CSS = `
 .lp button:active{transform:scale(.97)}
 .lp-round{width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .lp-link{background:none;border:0;color:#c9b7e8;font-size:11px;text-decoration:underline;text-underline-offset:3px;opacity:.8;padding:4px}
+.lp-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;margin-top:2px}
+.lp-legal button{background:none;border:0;color:#d6c6f2;font-size:11.5px;font-weight:600;padding:8px 6px;min-height:36px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.lp-legal button:hover{opacity:1;color:#ffe9a8}
+.lp-legal span{color:#b79a5a;font-size:11px;opacity:.7;user-select:none}
 .lp-foot{text-align:center;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#b79a5a;margin:2px 0 0}
 .lp-in{animation:lp-up .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lp-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -101,11 +106,12 @@ interface TitleScreenProps {
   onContinue: () => void;
   onStartNewGame: () => void;
   onOpenFreePlay: () => void;
-  onOpenHallOfFame: () => void;
+  onOpenProfile?: () => void;
+  onOpenHallOfFame?: () => void;
   onOpenGallery: () => void;
   onOpenTutorial?: () => void;
   onOpenWhatsNew?: () => void;
-  onOpenAlbum?: () => void;
+  onOpenLegal?: (tab: LegalTab) => void;
   albumCount?: number;
   collectorTotal?: number;
   producerName?: string | null;
@@ -130,15 +136,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onContinue,
   onStartNewGame,
   onOpenFreePlay,
+  onOpenProfile,
   onOpenHallOfFame,
   onOpenGallery,
-  onOpenAlbum,
   albumCount = 0,
   collectorTotal,
   producerName,
   onEditProducerName,
   onOpenTutorial,
   onOpenWhatsNew,
+  onOpenLegal,
   isGuest = false,
   isDeveloper = false,
   onOpenDevPanel,
@@ -363,23 +370,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </button>
           <button type="button" className="lp-tile" onClick={onOpenGallery}>
             <ImageIcon size={20} />
-            <b>{tr('Galeri', 'Gallery', '갤러리', 'ギャラリー')}</b>
-            <small>{tr('Foto & lagu', 'Photos & songs', '사진·노래', '写真・曲')}</small>
+            <b>{tr('Galeri 96 Trainee', 'Galeri 96 Trainee', '96명 연습생 갤러리', '96名練習生ギャラリー')}</b>
+            <small>Group K - J - G</small>
           </button>
-          {onOpenAlbum && (
-            <button type="button" className="lp-tile" onClick={onOpenAlbum}>
-              <Layers size={20} />
-              <b>{tr('Photocard', 'Photocards', '포토카드', 'フォトカード')}</b>
-              <small>{collectorTotal ? `${albumCount}/${collectorTotal}` : albumCount}</small>
-            </button>
-          )}
-          <button type="button" className="lp-tile" onClick={onOpenHallOfFame}>
-            <Trophy size={20} />
-            <b>Hall of Fame</b>
-            <small>{badgeCount}/{BADGE_CATALOG.length}</small>
+          <button
+            type="button"
+            className={`lp-tile ${!(challengeUnlocked && onOpenChallenge) ? 'lp-tile-wide' : ''}`}
+            onClick={onOpenProfile ?? onOpenHallOfFame}
+          >
+            <UserCheck size={20} />
+            <b>{tr('Profile Producer', 'Producer Profile', '프로듀서 프로필', 'プロデューサープロフィール')}</b>
+            <small className="font-mono-num">
+              {badgeCount}/{BADGE_CATALOG.length} · {collectorTotal ? `${albumCount}/${collectorTotal}` : albumCount}
+            </small>
           </button>
           {challengeUnlocked && onOpenChallenge && (
-            <button type="button" className="lp-tile lp-tile-wide" onClick={onOpenChallenge}>
+            <button type="button" className="lp-tile" onClick={onOpenChallenge}>
               <Medal size={20} />
               <b>
                 {locChallenge
@@ -463,6 +469,25 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
             </button>
           </div>
+        )}
+        {onOpenLegal && (
+          <nav
+            aria-label={tr('Dokumen Legal', 'Legal Documents', '법적 고지', '法的情報')}
+            className="lp-legal lp-in"
+            style={d(3.9)}
+          >
+            <button type="button" onClick={() => onOpenLegal('PRIVACY')}>
+              Privacy Policy
+            </button>
+            <span aria-hidden="true">·</span>
+            <button type="button" onClick={() => onOpenLegal('TERMS')}>
+              Terms of Use
+            </button>
+            <span aria-hidden="true">·</span>
+            <button type="button" onClick={() => onOpenLegal('DISCLAIMER')}>
+              Disclaimer
+            </button>
+          </nav>
         )}
         <p className="lp-foot lp-in" style={d(4)}>Presented by KepsDev ©2027</p>
       </div>

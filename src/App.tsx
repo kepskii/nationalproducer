@@ -61,6 +61,8 @@ import { savePassesLeft } from './game/difficulty';
 import { ThemeStageInfo } from './components/ThemeStageInfo';
 import { Tutorial, hasSeenTutorial } from './components/Tutorial';
 import { WhatsNewModal } from './components/WhatsNewModal';
+import { LegalModal, type LegalTab } from './components/LegalModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import { hasUnseenRelease, markReleaseSeen } from './data/changelog';
 import { Homecoming } from './components/Homecoming';
 import { Teaser, TEASERS } from './components/Teaser';
@@ -86,7 +88,7 @@ import { FinalDebutScreen } from './components/FinalDebutScreen';
 import { FinalSelectScreen } from './components/FinalSelectScreen';
 import { FREE_PLAY_TRACKS, FreePlayScreen } from './components/FreePlayScreen';
 import { GradeRevealScreen } from './components/GradeRevealScreen';
-import { HallOfFameModal } from './components/HallOfFameModal';
+import { ProducerProfilePage, type ProducerProfileTab } from './components/ProducerProfilePage';
 import { HeadlineModal } from './components/HeadlineModal';
 import { ChallengeModal } from './components/ChallengeModal';
 import { DifficultyModal } from './components/DifficultyModal';
@@ -190,12 +192,11 @@ export default function App() {
     finalLabel: '',
   });
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
-  const [hallOfFameTab, setHallOfFameTab] = useState<'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL'>('BADGES');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<ProducerProfileTab>('PHOTOCARD');
   const [forumOpen, setForumOpen] = useState(false);
   const [pendingHeadline, setPendingHeadline] = useState<PortalHeadline | null>(null);
   const [album, setAlbum] = useState<Album>(() => loadAlbum());
-  const [albumOpen, setAlbumOpen] = useState(false);
   const [unlockedCollectorIds, setUnlockedCollectorIds] = useState<string[]>(() =>
     loadUnlockedCollectorIds(loadProducerRecords().debutGroups.length)
   );
@@ -212,6 +213,8 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const checkedWhatsNewRef = React.useRef(false);
   const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
   const [nameTick, setNameTick] = useState(0);
@@ -467,7 +470,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (galleryOpen || hallOfFameOpen || forumOpen || albumOpen || whatsNewOpen || tutorialOpen || difficultyOpen || nameModal) return;
+      if (galleryOpen || profileOpen || forumOpen || whatsNewOpen || legalTab !== null || feedbackOpen || tutorialOpen || difficultyOpen || nameModal) return;
       if (screen === 'TITLE' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         startNewGame();
@@ -485,7 +488,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, galleryOpen, hallOfFameOpen, forumOpen, albumOpen, whatsNewOpen, tutorialOpen, difficultyOpen, nameModal, freePlayUrl, startNewGame]);
+  }, [screen, galleryOpen, profileOpen, forumOpen, whatsNewOpen, legalTab, feedbackOpen, tutorialOpen, difficultyOpen, nameModal, freePlayUrl, startNewGame]);
 
   const handleContinueSaved = () => {
     try {
@@ -1470,11 +1473,10 @@ export default function App() {
             setFreePlayUrl(null);
             setScreen('FREE_PLAY');
           }}
-          onOpenHallOfFame={() => {
-            setHallOfFameTab('BADGES');
-            setHallOfFameOpen(true);
+          onOpenProfile={() => {
+            setProfileTab('PHOTOCARD');
+            setProfileOpen(true);
           }}
-          onOpenAlbum={() => setAlbumOpen(true)}
           albumCount={unlockedCollectorIds.length}
           collectorTotal={COLLECTOR_PHOTOCARDS.length}
           producerName={authUser ? (nameTick >= 0 ? producerNameFor(authUser) : null) : null}
@@ -1492,6 +1494,7 @@ export default function App() {
           onOpenGallery={() => setGalleryOpen(true)}
           onOpenTutorial={() => setTutorialOpen(true)}
           onOpenWhatsNew={() => setWhatsNewOpen(true)}
+          onOpenLegal={(tab) => setLegalTab(tab)}
           onToggleMute={() => setMuted(soundEngine.toggleMute())}
           onResetGame={handleResetGame}
           records={records}
@@ -1911,8 +1914,8 @@ export default function App() {
             });
           }}
           onOpenGlobalLeaderboard={() => {
-            setHallOfFameTab('GLOBAL');
-            setHallOfFameOpen(true);
+            setProfileTab('GLOBAL');
+            setProfileOpen(true);
           }}
           onViewFullRanking={() => setScreen('RANKING')}
           onResetGame={handleResetGame}
@@ -1974,15 +1977,6 @@ export default function App() {
         />
       )}
 
-      {albumOpen && (
-        <PhotocardAlbum
-          album={album}
-          trainees={trainees}
-          unlockedCollectorIds={unlockedCollectorIds}
-          onClose={() => setAlbumOpen(false)}
-        />
-      )}
-
       {newCardNames.length > 0 && (
         <div role="status" style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 95, maxWidth: '92vw', textAlign: 'center', background: '#ffd54a', color: '#3a1452', fontWeight: 900, fontSize: 13, padding: '8px 16px', borderRadius: 999, boxShadow: '0 4px 18px #0008' }}>
           {tr(
@@ -1994,12 +1988,23 @@ export default function App() {
         </div>
       )}
 
-      <HallOfFameModal
-        open={hallOfFameOpen}
-        onClose={() => setHallOfFameOpen(false)}
+      <ProducerProfilePage
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
         records={records}
         trainees={trainees}
-        initialTab={hallOfFameTab}
+        unlockedCollectorIds={unlockedCollectorIds}
+        initialTab={profileTab}
+        producerName={authUser ? (nameTick >= 0 ? producerNameFor(authUser) : null) : null}
+        isDeveloper={isDeveloper}
+        onEditProducerName={authUser ? () => setNameModal('edit') : undefined}
+        onSignOut={() => {
+          const uid = authUser?.uid ?? null;
+          void signOutProducer().finally(() => {
+            stashAndWipeLocalProfile(uid);
+            window.location.reload();
+          });
+        }}
         onDeleteDebutGroup={(entryId) => {
           const nextRecords = {
             ...records,
@@ -2048,6 +2053,22 @@ export default function App() {
           markReleaseSeen();
           setWhatsNewOpen(false);
         }}
+      />
+
+      <LegalModal
+        open={legalTab !== null}
+        initialTab={legalTab ?? 'PRIVACY'}
+        onClose={() => setLegalTab(null)}
+        onOpenFeedback={() => {
+          setLegalTab(null);
+          setFeedbackOpen(true);
+        }}
+      />
+
+      <FeedbackModal
+        open={feedbackOpen}
+        producerName={authUser ? producerNameFor(authUser) : null}
+        onClose={() => setFeedbackOpen(false)}
       />
 
       {nameModal && authUser && (

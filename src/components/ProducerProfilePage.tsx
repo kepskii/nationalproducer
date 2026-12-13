@@ -1,0 +1,732 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  ArrowLeft,
+  Award,
+  Crown,
+  Edit3,
+  Flame,
+  Globe2,
+  Layers,
+  LogIn,
+  LogOut,
+  Music,
+  RefreshCw,
+  Trash2,
+  Trophy,
+  UserCheck,
+} from 'lucide-react';
+import { auth, signInWithGoogle, signOutProducer } from '../firebase';
+import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
+import {
+  fetchGlobalLeaderboard,
+  fetchGlobalTraineeStats,
+  GlobalLeaderboardEntry,
+  TraineeGlobalStat,
+} from '../game/globalStats';
+import { COLLECTOR_PHOTOCARDS } from '../game/photocards';
+import { producerNameFor } from '../game/producerName';
+import { Trainee } from '../types/game';
+import { useLanguage } from '../i18n';
+import { localizeBadge, localizeFreePlayTrack } from '../i18n/gameData';
+import { CharacterPortrait } from './CharacterPortrait';
+import { FREE_PLAY_TRACKS } from './FreePlayScreen';
+import { PhotocardCollectorSection } from './PhotocardAlbum';
+
+export type ProducerProfileTab = 'PHOTOCARD' | 'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL';
+
+interface ProducerProfilePageProps {
+  open: boolean;
+  onClose: () => void;
+  records: ProducerRecords;
+  trainees?: Trainee[];
+  unlockedCollectorIds?: string[];
+  initialTab?: ProducerProfileTab;
+  producerName?: string | null;
+  isDeveloper?: boolean;
+  onEditProducerName?: () => void;
+  onSignOut?: () => void;
+  onDeleteDebutGroup?: (entryId: string) => void;
+}
+
+export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
+  open,
+  onClose,
+  records,
+  trainees = [],
+  unlockedCollectorIds = [],
+  initialTab = 'PHOTOCARD',
+  producerName,
+  isDeveloper = false,
+  onEditProducerName,
+  onSignOut,
+  onDeleteDebutGroup,
+}) => {
+  const { lang, tr, numLocale } = useLanguage();
+  const [tab, setTab] = useState<ProducerProfileTab>(initialTab);
+  const [globalMode, setGlobalMode] = useState<'ONEPICK' | 'SEASON' | 'ARCADE'>('ONEPICK');
+  const [cloudUser, setCloudUser] = useState<User | null>(() => auth.currentUser);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authErr, setAuthErr] = useState<string | null>(null);
+  const [loadingGlobal, setLoadingGlobal] = useState(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+  const [traineeStats, setTraineeStats] = useState<TraineeGlobalStat[]>([]);
+  const [leaderboard, setLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+
+  useEffect(() => {
+    if (open) setTab(initialTab);
+  }, [open, initialTab]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => setCloudUser(u));
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  const loadGlobalData = useCallback(async () => {
+    setLoadingGlobal(true);
+    setGlobalError(null);
+    try {
+      const [stats, lb] = await Promise.all([
+        fetchGlobalTraineeStats(),
+        fetchGlobalLeaderboard(),
+      ]);
+      setTraineeStats(stats);
+      setLeaderboard(lb);
+    } catch {
+      setGlobalError(
+        tr(
+          'Gagal memuat data global. Periksa koneksi internetmu.',
+          'Failed to load global stats. Please check your connection.',
+          '글로벌 데이터를 불러오지 못했습니다. 네트워크를 확인하세요.',
+          'グローバルデータの読み込みに失敗しました。'
+        )
+      );
+    } finally {
+      setLoadingGlobal(false);
+    }
+  }, [tr]);
+
+  useEffect(() => {
+    if (open && tab === 'GLOBAL') {
+      void loadGlobalData();
+    }
+  }, [open, tab, loadGlobalData]);
+
+  if (!open) return null;
+
+  const unlockedBadgesCount = Object.keys(records.unlockedBadges).length;
+  const totalGlobalPicks = traineeStats.reduce((s, t) => s + t.pickCount, 0);
+  const filteredLeaderboard = leaderboard.filter((e) =>
+    globalMode === 'ARCADE' ? e.mode === 'ARCADE' : e.mode === 'SEASON'
+  );
+  const resolvedProducerName =
+    producerName || (cloudUser ? producerNameFor(cloudUser) : null);
+
+  const handleGoogleSignIn = async () => {
+    setAuthBusy(true);
+    setAuthErr(null);
+    try {
+      await signInWithGoogle();
+      await loadGlobalData();
+    } catch {
+      setAuthErr(
+        tr(
+          'Login Google dibatalkan atau popup terblokir.',
+          'Google sign-in was cancelled or blocked.',
+          'Google 로그인이 취소되었거나 팝업이 차단되었습니다.',
+          'Googleログインがキャンセルまたはブロックされました。'
+        )
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOutAction = async () => {
+    if (onSignOut) {
+      onSignOut();
+      return;
+    }
+    await signOutProducer();
+  };
+
+  const tabs: { id: ProducerProfileTab; label: string; icon: React.ReactNode }[] = [
+    {
+      id: 'PHOTOCARD',
+      label: tr(
+        `Photocard (${unlockedCollectorIds.length}/${COLLECTOR_PHOTOCARDS.length})`,
+        `Photocards (${unlockedCollectorIds.length}/${COLLECTOR_PHOTOCARDS.length})`,
+        `포토카드 (${unlockedCollectorIds.length}/${COLLECTOR_PHOTOCARDS.length})`,
+        `フォトカード (${unlockedCollectorIds.length}/${COLLECTOR_PHOTOCARDS.length})`
+      ),
+      icon: <Layers className="h-4 w-4" />,
+    },
+    {
+      id: 'BADGES',
+      label: tr(
+        `Lencana (${unlockedBadgesCount}/${BADGE_CATALOG.length})`,
+        `Badges (${unlockedBadgesCount}/${BADGE_CATALOG.length})`,
+        `배지 (${unlockedBadgesCount}/${BADGE_CATALOG.length})`,
+        `バッジ (${unlockedBadgesCount}/${BADGE_CATALOG.length})`
+      ),
+      icon: <Trophy className="h-4 w-4" />,
+    },
+    {
+      id: 'GROUPS',
+      label: tr(
+        `Grup Debut (${records.debutGroups.length})`,
+        `Debut Groups (${records.debutGroups.length})`,
+        `데뷔 그룹 (${records.debutGroups.length})`,
+        `デビュー組 (${records.debutGroups.length})`
+      ),
+      icon: <Crown className="h-4 w-4" />,
+    },
+    {
+      id: 'ARCADE',
+      label: tr('Rekor Arcade', 'Arcade Records', '아케이드 기록', 'アーケード記録'),
+      icon: <Music className="h-4 w-4" />,
+    },
+    {
+      id: 'GLOBAL',
+      label: tr('Global Ranking', 'Global Ranking', '글로벌 랭킹', '世界ランキング'),
+      icon: <Globe2 className="h-4 w-4" />,
+    },
+  ];
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={tr('Profile Producer', 'Producer Profile', '프로듀서 프로필', 'プロデューサープロフィール')}
+      className="fixed inset-0 z-[75] overflow-y-auto bg-[#12061f] text-[#f6e7bd]"
+    >
+      {/* Subtle Ambient Stage Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(122,43,194,0.34),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(226,181,86,0.12),transparent_55%)]"
+      />
+
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-20 border-b border-[#e2b556]/25 bg-[#190831]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#e2b556]/40 bg-white/5 px-3.5 py-2 text-xs font-extrabold text-[#ffe9a8] transition hover:border-[#ffe6a0] hover:bg-white/10 cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{tr('Kembali', 'Back', '뒤로', '戻る')}</span>
+          </button>
+
+          <h1 className="truncate font-display text-base font-black tracking-wide text-[#fff7dc] sm:text-xl">
+            {tr('Profile Producer', 'Producer Profile', '프로듀서 프로필', 'プロデューサープロフィール')}
+          </h1>
+
+          {cloudUser ? (
+            <button
+              type="button"
+              onClick={() => void handleSignOutAction()}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-300/40 bg-rose-950/50 px-3.5 py-2 text-xs font-extrabold text-rose-100 transition hover:bg-rose-900/60 cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">{tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={() => void handleGoogleSignIn()}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#fff0b8] bg-gradient-to-r from-[#f9e7a6] to-[#e2b556] px-3.5 py-2 text-xs font-black text-[#2b0f45] shadow-sm transition hover:brightness-105 disabled:opacity-50 cursor-pointer"
+            >
+              <LogIn className="h-4 w-4" />
+              <span>{tr('Masuk Google', 'Google Sign-In', 'Google 로그인', 'Googleログイン')}</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="relative z-10 mx-auto max-w-5xl px-4 pt-5 pb-16 sm:px-6">
+        {/* Producer Identity Summary Card */}
+        <section className="rounded-3xl border border-[#e2b556]/40 bg-gradient-to-br from-[#2d124f]/90 via-[#1d0a37]/95 to-[#150628]/95 p-5 shadow-[0_14px_38px_rgba(0,0,0,0.45)] sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#e2b556]/60 bg-gradient-to-br from-[#4b1f82] to-[#240b44] text-amber-300 shadow-inner">
+                <UserCheck className="h-7 w-7" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate font-display text-xl font-black text-white sm:text-2xl">
+                    {resolvedProducerName || tr('National Producer (Tamu)', 'National Producer (Guest)', '국민 프로듀서 (게스트)', '国民プロデューサー (ゲスト)')}
+                  </h2>
+                  {cloudUser && onEditProducerName && (
+                    <button
+                      type="button"
+                      onClick={onEditProducerName}
+                      aria-label={tr('Ubah nama produser', 'Edit producer name', '프로듀서 이름 수정', 'プロデューサー名を編集')}
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#e2b556]/40 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition hover:bg-white/10 cursor-pointer"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>{tr('Ubah Nama', 'Edit Name', '이름 변경', '名前変更')}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 text-xs font-medium text-purple-200/85">
+                  {cloudUser
+                    ? isDeveloper
+                      ? 'Developer Cloud Account · Synced'
+                      : tr(
+                          'Akun Google Terhubung · Progres & Hall of Fame tersinkronisasi',
+                          'Google Account Synced · Progress & Hall of Fame synced',
+                          'Google 계정 연동됨 · 진행도 및 명예의 전당 동기화',
+                          'Googleアカウント連携済み・記録同期中'
+                        )
+                    : tr(
+                        'Mode Tamu · Tersimpan di perangkat ini · Masuk Google untuk leaderboard global',
+                        'Guest Mode · Saved on this device · Sign in with Google for global rankings',
+                        '게스트 모드 · 이 기기에 저장됨 · 글로벌 랭킹을 위해 Google 로그인 가능',
+                        'ゲストモード・この端末に保存・世界ランキングはGoogleログインが必要'
+                      )}
+                </p>
+              </div>
+            </div>
+
+            {/* 3 Tabular Metrics */}
+            <div className="grid grid-cols-3 gap-2.5 border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+              <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center">
+                <div className="font-mono-num text-base font-black text-amber-300 sm:text-lg">
+                  {unlockedBadgesCount}/{BADGE_CATALOG.length}
+                </div>
+                <div className="text-[10.5px] font-semibold text-purple-200/80">
+                  {tr('Lencana', 'Badges', '배지', 'バッジ')}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center">
+                <div className="font-mono-num text-base font-black text-pink-300 sm:text-lg">
+                  {unlockedCollectorIds.length}/{COLLECTOR_PHOTOCARDS.length}
+                </div>
+                <div className="text-[10.5px] font-semibold text-purple-200/80">
+                  {tr('Photocard', 'Photocards', '포토카드', 'フォトカード')}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-2 text-center">
+                <div className="font-mono-num text-base font-black text-white sm:text-lg">
+                  {records.debutGroups.length}
+                </div>
+                <div className="text-[10.5px] font-semibold text-purple-200/80">
+                  {tr('Grup Debut', 'Debut Groups', '데뷔 그룹', 'デビュー組')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {authErr && (
+            <div role="alert" className="mt-3 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3.5 py-2 text-xs font-bold text-rose-100">
+              {authErr}
+            </div>
+          )}
+        </section>
+
+        {/* Navigation Tabs */}
+        <nav
+          aria-label={tr('Menu Profile Producer', 'Producer Profile Navigation', '프로듀서 프로필 메뉴', 'プロデューサーメニュー')}
+          className="mt-5 flex gap-2 overflow-x-auto pb-1 no-scrollbar"
+        >
+          {tabs.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                  active
+                    ? 'border-[#fff0b8] bg-gradient-to-r from-[#f9e7a6] to-[#e2b556] text-[#24103A] shadow-[0_6px_18px_rgba(226,181,86,0.32)]'
+                    : 'border-[#e2b556]/30 bg-[#230e3f]/80 text-purple-100 hover:border-[#e2b556]/60 hover:bg-[#311557]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Tab Panels */}
+        <div className="mt-5">
+          {tab === 'PHOTOCARD' && (
+            <PhotocardCollectorSection unlockedCollectorIds={unlockedCollectorIds} />
+          )}
+
+          {tab === 'BADGES' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {BADGE_CATALOG.map((raw) => {
+                const b = localizeBadge(raw, lang);
+                const earned = Boolean(records.unlockedBadges[b.id]);
+                return (
+                  <div
+                    key={b.id}
+                    className={`flex items-start gap-3.5 rounded-2xl border p-4 transition-opacity ${
+                      earned
+                        ? 'border-[#e2b556]/60 bg-gradient-to-br from-[#35165d] via-[#260e45] to-[#1a0831]'
+                        : 'border-white/10 bg-white/[0.04] opacity-65'
+                    }`}
+                  >
+                    <div
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
+                        earned
+                          ? 'border border-amber-300/50 bg-amber-400/20'
+                          : 'bg-white/10 grayscale'
+                      }`}
+                    >
+                      {b.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="truncate text-sm font-extrabold text-white">
+                          {b.title}
+                        </h3>
+                        <span
+                          className={`shrink-0 text-[11px] font-bold ${
+                            earned ? 'text-emerald-300' : 'text-purple-300/70'
+                          }`}
+                        >
+                          {earned
+                            ? tr('Terbuka', 'Unlocked', '획득', '獲得済')
+                            : tr('Terkunci', 'Locked', '잠김', '未獲得')}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-purple-200/80">
+                        {b.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {tab === 'GROUPS' && (
+            <>
+              {records.debutGroups.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#e2b556]/35 bg-[#1b0933]/70 py-14 px-6 text-center">
+                  <Crown className="mb-3 h-10 w-10 text-amber-300/80" />
+                  <h3 className="font-display text-lg font-black text-white">
+                    {tr(
+                      'Belum Ada Grup Debut Tersimpan',
+                      'No Saved Debut Groups Yet',
+                      '저장된 데뷔 그룹이 아직 없습니다',
+                      '保存されたデビューグループはまだありません'
+                    )}
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-purple-200/80">
+                    {tr(
+                      'Selesaikan perjalanan 7 episode hingga Malam Final Debut agar grup lineup pertamamu tercatat di Hall of Fame.',
+                      'Complete the 7-episode journey to Final Debut Night to archive your debut lineup here.',
+                      '7화 파이널 데뷔 나이트까지 완주하면 첫 데뷔 라인업이 이곳에 기록됩니다.',
+                      '第7話のファイナルデビューナイトまで完走すると、ここに記録されます。'
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3.5">
+                  {records.debutGroups.map((g) => (
+                    <div
+                      key={g.id}
+                      className="rounded-3xl border border-[#e2b556]/40 bg-gradient-to-br from-[#2a104a]/90 to-[#190730]/95 p-4 sm:p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <Award className="h-4 w-4 shrink-0 text-amber-300" />
+                            <h3 className="truncate font-display text-lg font-black text-white">
+                              {g.debutName}
+                            </h3>
+                          </div>
+                          <p className="mt-0.5 text-xs font-semibold text-pink-200">
+                            {tr(
+                              `Center #1: ${g.centerName} · Biasmu: ${g.biasName} (#${g.biasRank})`,
+                              `#1 Center: ${g.centerName} · Your Bias: ${g.biasName} (#${g.biasRank})`,
+                              `1위 센터: ${g.centerName} · 최애: ${g.biasName} (${g.biasRank}위)`,
+                              `1位センター: ${g.centerName} · 推し: ${g.biasName} (${g.biasRank}位)`
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <div className="font-mono-num text-right text-sm font-black text-amber-300">
+                            {g.totalVotes.toLocaleString(numLocale)} pts
+                          </div>
+                          {onDeleteDebutGroup && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteDebutGroup(g.id)}
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-900/70 cursor-pointer"
+                              title={tr('Hapus grup debut ini', 'Delete this debut group', '이 데뷔 그룹 삭제', 'このデビューグループを削除')}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>{tr('Hapus', 'Delete', '삭제', '削除')}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {g.members.map((m, i) => (
+                          <span
+                            key={m.id}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                              i === 0
+                                ? 'border border-amber-300/60 bg-amber-400/20 text-amber-200'
+                                : 'border border-white/10 bg-white/5 text-purple-100'
+                            }`}
+                          >
+                            #{i + 1} {m.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {tab === 'ARCADE' && (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {FREE_PLAY_TRACKS.map((rawTrack) => {
+                const track = localizeFreePlayTrack(rawTrack, lang);
+                const rec = records.arcadeScores[track.id];
+                return (
+                  <div
+                    key={track.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[#e2b556]/30 bg-[#230e3f]/80 px-4 py-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-pink-300/30 bg-pink-500/15 text-pink-300">
+                        <Music className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-extrabold text-white">
+                          {track.title}
+                        </div>
+                        <div className="truncate text-xs text-purple-200/75">
+                          {track.subtitle}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right font-mono-num">
+                      {rec ? (
+                        <>
+                          <div className="text-sm font-black text-amber-300">
+                            {rec.bestScore.toLocaleString(numLocale)} pts
+                          </div>
+                          <div className="text-[11px] font-semibold text-purple-200">
+                            {tr('Akurasi', 'Acc', '정확도', '精度')} {rec.bestAcc}% · {rec.difficulty}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-xs font-medium text-purple-300/60">
+                          {tr('Belum dimainkan', 'Not played', '미플레이', '未プレイ')}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {tab === 'GLOBAL' && (
+            <div className="space-y-4">
+              {/* Sub-mode controls + Refresh */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['ONEPICK', tr('Global 1-Pick Tracker', 'Global 1-Pick Tracker', '글로벌 원픽 순위', '世界1pickランキング')],
+                      ['SEASON', tr('Top Musim Debut', 'Global Debut Runs', '파이널 데뷔 랭킹', 'デビューTOP記録')],
+                      ['ARCADE', tr('Top Arcade', 'Global Arcade Highs', '아케이드 최고점', 'フリープレイ記録')],
+                    ] as const
+                  ).map(([m, label]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setGlobalMode(m)}
+                      className={`min-h-[40px] rounded-xl border px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+                        globalMode === m
+                          ? 'border-amber-300 bg-purple-700 text-amber-200 shadow-sm'
+                          : 'border-white/15 bg-white/5 text-purple-200 hover:bg-white/10'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void loadGlobalData()}
+                  disabled={loadingGlobal}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#e2b556]/40 bg-white/5 px-3.5 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-white/10 disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loadingGlobal ? 'animate-spin' : ''}`} />
+                  <span>{tr('Muat Ulang', 'Refresh', '새로고침', '更新')}</span>
+                </button>
+              </div>
+
+              {globalError && (
+                <div className="rounded-xl border border-rose-400/40 bg-rose-950/60 px-4 py-3 text-xs font-bold text-rose-100">
+                  {globalError}
+                </div>
+              )}
+
+              {loadingGlobal ? (
+                <div className="py-12 text-center text-xs font-bold text-purple-200/75">
+                  {tr('Mengambil data panggung global...', 'Loading global stage records...', '글로벌 데이터를 불러오는 중...', 'グローバル記録を読み込み中...')}
+                </div>
+              ) : globalMode === 'ONEPICK' ? (
+                traineeStats.length === 0 ? (
+                  <div className="rounded-3xl border border-dashed border-[#e2b556]/35 bg-[#1b0933]/70 py-12 px-6 text-center">
+                    <Flame className="mx-auto mb-2.5 h-8 w-8 text-pink-400" />
+                    <p className="text-sm font-extrabold text-white">
+                      {tr(
+                        'Belum ada suara Global 1-Pick tercatat',
+                        'No Global 1-Pick votes recorded yet',
+                        '아직 등록된 글로벌 원픽 투표가 없습니다',
+                        'まだ世界1pick投票がありません'
+                      )}
+                    </p>
+                    <p className="mx-auto mt-1 max-w-md text-xs text-purple-200/75">
+                      {tr(
+                        'Masuk dengan Google lalu pilih bias di Episode 1 untuk menjadi National Producer pertama di grafik global.',
+                        'Sign in with Google and lock your Episode 1 bias to kick off the global 1-Pick chart.',
+                        'Google 로그인 후 1화에서 최애를 확정하면 글로벌 원픽 차트에 반영됩니다.',
+                        'Googleログイン後に第1話で推しを確定すると、ここに世界1pickが集計されます。'
+                      )}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {traineeStats.slice(0, 20).map((st, idx) => {
+                      const tObj = trainees.find((t) => t.id === st.traineeId);
+                      const share =
+                        totalGlobalPicks > 0
+                          ? Math.round((st.pickCount / totalGlobalPicks) * 1000) / 10
+                          : 0;
+                      return (
+                        <div
+                          key={st.traineeId}
+                          className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+                            idx === 0
+                              ? 'border-amber-300/70 bg-gradient-to-r from-[#3a1a60] to-[#240d42]'
+                              : 'border-white/10 bg-[#1f0b38]/85'
+                          }`}
+                        >
+                          <div className="w-8 text-center font-mono-num text-sm font-black text-amber-300">
+                            #{idx + 1}
+                          </div>
+                          {tObj ? (
+                            <CharacterPortrait trainee={tObj} size="xs" showCrown={idx === 0} />
+                          ) : null}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate text-sm font-extrabold text-white">
+                                {st.name}
+                              </span>
+                              <span className="text-[11px] font-bold text-purple-200/80">
+                                {st.cat}-Group
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-pink-500 to-amber-300"
+                                style={{ width: `${Math.max(4, Math.min(100, share * 2.5))}%` }}
+                              />
+                            </div>
+                          </div>
+                          <div className="shrink-0 text-right font-mono-num">
+                            <div className="text-xs font-black text-white">
+                              {st.pickCount.toLocaleString(numLocale)} {tr('1-Pick', '1-Picks', '원픽', '1pick')} ({share}%)
+                            </div>
+                            <div className="text-[11px] font-semibold text-amber-200/85">
+                              {st.debutCount} {tr('Debut', 'Debuts', '데뷔', 'デビュー')} · {st.centerCount} {tr('Center', 'Centers', '센터', 'センター')}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : filteredLeaderboard.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-[#e2b556]/35 bg-[#1b0933]/70 py-12 px-6 text-center">
+                  <Trophy className="mx-auto mb-2.5 h-8 w-8 text-amber-300" />
+                  <p className="text-sm font-extrabold text-white">
+                    {tr('Papan Peringkat Global Masih Kosong', 'Global Leaderboard Is Empty', '글로벌 랭킹 기록이 아직 없습니다', 'グローバルランキングはまだ空です')}
+                  </p>
+                  <p className="mx-auto mt-1 max-w-md text-xs text-purple-200/75">
+                    {tr(
+                      'Tamatkan Episode 7 atau mainkan Free Stage saat login Google untuk mencetak rekor dunia pertamamu.',
+                      'Finish Episode 7 or clear a Free Stage song while signed in with Google to post the first world record.',
+                      'Google 로그인 상태로 7화를 완주하거나 아케이드를 플레이해 첫 글로벌 기록을 세워보세요.',
+                      'Googleログイン中に第7話を完走またはフリーステージをプレイして最初の一位を目指そう。'
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {filteredLeaderboard.slice(0, 25).map((entry, idx) => (
+                    <div
+                      key={entry.id}
+                      className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+                        idx === 0
+                          ? 'border-amber-300/70 bg-gradient-to-r from-[#3a1a60] to-[#240d42]'
+                          : 'border-white/10 bg-[#1f0b38]/85'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="w-8 text-center font-mono-num text-sm font-black text-amber-300">
+                          #{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-sm font-extrabold text-white">
+                              {entry.producerName}
+                            </span>
+                            <span className="text-[11px] font-bold text-amber-200/85">
+                              {entry.difficulty}
+                            </span>
+                          </div>
+                          <div className="truncate text-xs text-purple-200/80">
+                            {entry.mode === 'SEASON'
+                              ? `${entry.debutName}${entry.fandomName ? ` (${entry.fandomName})` : ''} · ${entry.biasName} (#${entry.rankOrAcc})`
+                              : `${entry.biasName} · ${entry.rankOrAcc}% ${tr('Akurasi', 'Acc', '정확도', '精度')}`}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="shrink-0 font-mono-num text-right">
+                        <div className="text-sm font-black text-amber-300">
+                          {entry.score.toLocaleString(numLocale)} pts
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};

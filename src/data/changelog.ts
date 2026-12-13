@@ -28,6 +28,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-13-v1.10',
+    version: 'v1.10',
+    date: '13 Des 2026',
+    titleId: 'Profile Producer, Galeri 96 Trainee & Perbaikan Panggung',
+    titleEn: 'Producer Profile, 96 Trainee Gallery & Stage Fixes',
+    titleKo: '프로듀서 프로필, 96명 연습생 갤러리 & 무대 수정',
+    titleJa: 'プロデューサープロフィール＆練習生ギャラリー更新',
+    summaryId: 'Halaman khusus Profile Producer, tampilan utama lebih bersih, dokumen legal resmi, dan perbaikan minigame Dance Drop.',
+    summaryEn: 'Dedicated Producer Profile hub, cleaner home screen, official legal docs, and Dance Drop stage fixes.',
+    summaryKo: '전용 프로듀서 프로필 허브, 깔끔해진 메인 화면, 공식 약관 및 댄스 드롭 미니게임 수정.',
+    summaryJa: '専用プロフィール画面の追加、ホーム画面の整理、法的文書掲載とダンスドロップ修正。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Halaman khusus Profile Producer kini menyatukan Photocard Kolektor, Lencana Hall of Fame, Grup Debut, Rekor Arcade, dan Global Ranking dalam satu tempat.',
+        en: 'Dedicated Producer Profile page now unites Collector Photocards, Hall of Fame Badges, Debut Groups, Arcade Records, and Global Rankings in one place.',
+        ko: '프로듀서 프로필 전용 페이지에서 포토카드 컬렉션, 명예의 전당 배지, 데뷔 그룹, 아케이드 기록, 글로벌 랭킹을 한곳에서 볼 수 있습니다.',
+        ja: 'プロデューサープロフィール画面でフォトカード、バッジ、デビュー組、アーケード記録、世界ランキングを一元管理できます。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Galeri kini tampil sebagai Galeri 96 Trainee (Group K - J - G), dan halaman utama lebih lega tanpa menu menumpuk.',
+        en: 'Gallery is now titled Galeri 96 Trainee (Group K - J - G), alongside a cleaner, uncluttered landing screen.',
+        ko: '갤러리가 96명 연습생 갤러리(Group K - J - G)로 개편되어 메인 화면이 더욱 깔끔해졌습니다.',
+        ja: 'ギャラリーを「96名練習生ギャラリー（Group K - J - G）」へ改名し、ホーム画面をよりすっきり整理しました。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Dokumen resmi Privacy Policy, Terms of Use, Disclaimer, serta tombol Kirim Masukkan langsung ke email Keps Development kini tersedia di game.',
+        en: 'Official Privacy Policy, Terms of Use, Disclaimer, and direct Feedback submission to Keps Development are now built in.',
+        ko: '공식 개인정보 처리방침, 이용약관, 면책 조항 및 Keps Development 의견 보내기 기능이 추가되었습니다.',
+        ja: '公式プライバシーポリシー・利用規約・免責事項およびKeps Developmentへのフィードバック送信機能を搭載しました。',
+      },
+      {
+        kind: 'FIX',
+        id: 'Perbaikan panggung Evaluasi Theme Song "PICK THE XI" (rekan unit tampil bersama) dan akurasi ring emas pada minigame Dance Drop.',
+        en: 'Fixed Episode 2 "PICK THE XI" Theme Song stage lineup and gold-ring charge timing in the Dance Drop bonus minigame.',
+        ko: '2화 "PICK THE XI" 무대에서 유닛 동료가 함께 표시되도록 수정하고 댄스 드롭 골드 링 판정을 개선했습니다.',
+        ja: '第2話「PICK THE XI」評価でユニット仲間が揃って登場するよう修正し、ダンスドロップの金色リング判定を改善しました。',
+      },
+    ],
+  },
+  {
     id: '2026-12-12-v1.9',
     version: 'v1.9',
     date: '12 Des 2026',
