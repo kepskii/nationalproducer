@@ -36,7 +36,7 @@ import { COLLECTOR_PHOTOCARDS } from '../game/photocards';
 import { producerNameFor } from '../game/producerName';
 import { Trainee } from '../types/game';
 import { useLanguage } from '../i18n';
-import { localizeBadge, localizeFreePlayTrack } from '../i18n/gameData';
+import { localizeBadge, localizeDifficulty, localizeFreePlayTrack } from '../i18n/gameData';
 import { CharacterPortrait } from './CharacterPortrait';
 import { FREE_PLAY_TRACKS } from './FreePlayScreen';
 import { PhotocardCollectorSection } from './PhotocardAlbum';
@@ -851,7 +851,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                             {rec.bestScore.toLocaleString(numLocale)} pts
                           </div>
                           <div className="text-[11px] font-semibold text-purple-200">
-                            {tr('Akurasi', 'Acc', '정확도', '精度')} {rec.bestAcc}% · {rec.difficulty}
+                            {tr('Akurasi', 'Acc', '정확도', '精度')} {rec.bestAcc}% · {localizeDifficulty(rec.difficulty)}
                           </div>
                         </>
                       ) : (
@@ -1055,7 +1055,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                               {entry.producerName}
                             </span>
                             <span className="text-[11px] font-bold text-amber-200/85">
-                              {entry.difficulty}
+                              {localizeDifficulty(entry.difficulty)}
                             </span>
                           </div>
                           <div className="truncate text-xs text-purple-200/80">

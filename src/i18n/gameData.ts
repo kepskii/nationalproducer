@@ -773,3 +773,18 @@ export function localizeRpsMove(move: 'gunting' | 'batu' | 'kertas', lang = getL
   return tr('Kertas', 'Paper', '보', 'パー', lang);
 }
 
+
+const DIFFICULTY_NAMES: Record<string, Quadruplet> = {
+  NORMAL: ['Normal', 'Normal', '보통', 'ノーマル'],
+  HARD: ['Sulit', 'Hard', '어려움', 'ハード'],
+  NIGHTMARE: ['Neraka', 'Nightmare', '지옥', 'ナイトメア'],
+};
+
+/** Satu nama resmi per tingkat kesulitan di seluruh game (ID: Normal/Sulit/Neraka). */
+export function localizeDifficulty(id: string | null | undefined, lang = getLang()): string {
+  const key = (id ?? 'NORMAL').toUpperCase();
+  const q = DIFFICULTY_NAMES[key];
+  if (!q) return id ?? '';
+  const idx = lang === 'id' ? 0 : lang === 'en' ? 1 : lang === 'ko' ? 2 : 3;
+  return q[idx];
+}

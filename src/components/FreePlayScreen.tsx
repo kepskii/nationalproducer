@@ -6,7 +6,7 @@ import { CharacterPortrait } from './CharacterPortrait';
 import { TitleStageBackdrop } from './SceneArt';
 import { RhythmGame } from './minigames/RhythmGame';
 import { LanguageSwitcher, useLanguage } from '../i18n';
-import { localizeBadge, localizeFreePlayTrack } from '../i18n/gameData';
+import { localizeBadge, localizeDifficulty, localizeFreePlayTrack } from '../i18n/gameData';
 
 export interface FreePlayTrack {
   id: string;
@@ -93,7 +93,7 @@ interface FreePlayScreenProps {
     score: number,
     accuracy: number,
     maxCombo: number,
-    difficulty: 'NORMAL' | 'HARD'
+    difficulty: 'NORMAL' | 'HARD' | 'NIGHTMARE'
   ) => { newlyUnlocked: BadgeDef[]; isNewHighScore: boolean };
   onBackHome: () => void;
 }
@@ -109,7 +109,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
 }) => {
   const { lang, tr, numLocale } = useLanguage();
   const [selectedId, setSelectedId] = useState<string>(FREE_PLAY_TRACKS[1].id);
-  const [difficulty, setDifficulty] = useState<'NORMAL' | 'HARD'>('NORMAL');
+  const [difficulty, setDifficulty] = useState<'NORMAL' | 'HARD' | 'NIGHTMARE'>('NORMAL');
   const [centerId, setCenterId] = useState<string>(trainees[0]?.id ?? 'K01');
   const [search, setSearch] = useState('');
   const [result, setResult] = useState<{
@@ -152,7 +152,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
       <div className="flex min-h-dvh w-full flex-col bg-[#160928]">
         <div className="flex items-center justify-between border-b border-pink-400/30 bg-[#1F0B3B] px-4 py-2 text-white">
           <span className="font-display text-xs font-extrabold text-pink-300 sm:text-sm">
-            {tr(`Mode Panggung Bebas · ${difficulty}`, `Free Play Mode · ${difficulty}`, `프리 플레이 모드 · ${difficulty}`)}
+            {tr(`Mode Panggung Bebas · ${localizeDifficulty(difficulty)}`, `Free Play Mode · ${localizeDifficulty(difficulty)}`, `프리 플레이 모드 · ${localizeDifficulty(difficulty)}`, `フリープレイ · ${localizeDifficulty(difficulty)}`)}
           </span>
           <button
             type="button"
@@ -166,11 +166,12 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
         <RhythmGame
           phase={selectedTrack.phase}
           title={selectedTrack.title}
-          banner={tr(`Center ${centerTrainee.name} · ${difficulty}`, `${centerTrainee.name} Center · ${difficulty}`, `센터 ${centerTrainee.name} · ${difficulty}`)}
+          banner={tr(`Center ${centerTrainee.name} · ${localizeDifficulty(difficulty)}`, `${centerTrainee.name} Center · ${difficulty}`, `센터 ${centerTrainee.name} · ${localizeDifficulty(difficulty)}`)}
           performers={performers}
           biasId={centerTrainee.id}
           customTrackUrl={playingUrl}
-          difficulty={difficulty}
+          difficulty={difficulty === 'NORMAL' ? 'NORMAL' : 'HARD'}
+          level={difficulty}
           onFinish={(score, acc, maxCombo) => {
             onStopPlay();
             const accPct = Math.round(acc * 100);
@@ -337,7 +338,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                 <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-900">
                   {tr('2. Tingkat Kesulitan', '2. Difficulty', '2. 난이도')}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setDifficulty('NORMAL')}
@@ -347,7 +348,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                         : 'border-purple-200 bg-white text-[#24103A]'
                     }`}
                   >
-                    {tr('NORMAL (Santai)', 'NORMAL (Relaxed)', 'NORMAL (일반)')}
+                    {tr('NORMAL (Santai)', 'NORMAL (Relaxed)', '보통 (일반)', 'ノーマル（気楽）')}
                   </button>
                   <button
                     type="button"
@@ -359,7 +360,19 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     }`}
                   >
                     <Flame className="h-3.5 w-3.5" />
-                    <span>{tr('HARD (Ketukan Rapat)', 'HARD (Dense Notes)', 'HARD (고밀도 노트)')}</span>
+                    <span>{tr('SULIT (Note Panjang)', 'HARD (Hold Notes)', '어려움 (롱노트)', 'ハード（ロングノーツ）')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDifficulty('NIGHTMARE')}
+                    className={`inline-flex items-center justify-center gap-1 rounded-xl border-2 py-2.5 text-xs font-extrabold ${
+                      difficulty === 'NIGHTMARE'
+                        ? 'border-red-800 bg-red-800 text-white'
+                        : 'border-purple-200 bg-white text-[#24103A]'
+                    }`}
+                  >
+                    <Flame className="h-3.5 w-3.5" />
+                    <span>{tr('NERAKA (Dobel + Cepat)', 'NIGHTMARE (Chords + Fast)', '지옥 (동시치기 + 고속)', 'ナイトメア（同時押し・高速）')}</span>
                   </button>
                 </div>
               </div>

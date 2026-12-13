@@ -7,6 +7,9 @@ import { BeatMap } from '../../utils/beatMap';
 import { getLiveStageComment } from '../../game/netizen';
 import { chatLine } from '../../game/live';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
+import { buildBeatSyncedNotes, NoteItem, Tier, TIER_RULES } from '../../game/rhythmChart';
+
+export type { Tier };
 
 interface RhythmGameProps {
   phase: EpisodePhase;
@@ -18,15 +21,9 @@ interface RhythmGameProps {
   /** daftar lagu berurutan (dipakai Final Debut Night per lagu) */
   trackCandidates?: string[];
   difficulty?: 'NORMAL' | 'HARD';
+  /** Tingkat kesulitan permainan (Normal/Sulit/Neraka). Sulit & Neraka: note panjang, dua tombol sekaligus, jendela tekan lebih ketat. */
+  level?: Tier;
   onFinish: (score: number, accuracy: number, maxCombo: number) => void;
-}
-
-interface NoteItem {
-  lane: number;
-  targetTime: number;
-  hit: boolean;
-  missed: boolean;
-  freq: number;
 }
 
 interface Particle {
@@ -39,7 +36,6 @@ interface Particle {
   color: string;
 }
 
-const MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 783.99, 880.0, 783.99];
 const LANE_COLORS = ['#772394', '#A855F7', '#E5C158', '#38BDF8'];
 const LANE_KEYS = ['D', 'F', 'J', 'K'];
 const LANE_SYMBOLS = ['♪', '♫', '★', 'XI'];
@@ -54,104 +50,6 @@ const PHASE_CANDIDATES: Record<EpisodePhase, string[]> = {
   COMEBACK: ['/music/comeback.mp3', '/music/rhythm.mp3'],
 };
 
-function buildBeatSyncedNotes(
-  phase: EpisodePhase,
-  beatMap: BeatMap | null,
-  startElapsedMs: number,
-  songDurationMs: number,
-  difficulty: 'NORMAL' | 'HARD' = 'NORMAL'
-): { notes: NoteItem[]; beatIntervalMs: number; offsetMs: number } {
-  const minTarget = Math.max(1150, Math.round(startElapsedMs + 950));
-  const maxTarget = songDurationMs - 750;
-
-  let rawTimes: number[] = [];
-  let beatIntervalMs =
-    phase === 'AUDITION'
-      ? 540
-      : phase === 'THEME'
-        ? 450
-        : phase === 'BATTLE'
-          ? 410
-          : phase === 'POSITION'
-            ? 380
-            : phase === 'CONCEPT'
-              ? 360
-              : 335;
-  let offsetMs = 0;
-
-  if (beatMap && beatMap.beats.length > 0) {
-    beatIntervalMs = beatMap.beatMs;
-    offsetMs = beatMap.offsetMs;
-    const includeHalfBeats =
-      difficulty === 'HARD' ||
-      phase === 'BATTLE' ||
-      phase === 'POSITION' ||
-      phase === 'CONCEPT' ||
-      phase === 'FINAL' ||
-      (phase === 'THEME' && beatMap.bpm < 110);
-
-    const combined = includeHalfBeats
-      ? [...beatMap.beats, ...beatMap.halfBeats].sort((a, b) => a - b)
-      : beatMap.beats;
-
-    // If track is shorter than songDuration, repeat beat grid cyclically
-    const loopLen = Math.max(1000, beatMap.durationMs);
-    const expanded: number[] = [];
-    for (let cycle = 0; cycle * loopLen <= maxTarget; cycle++) {
-      for (const t of combined) {
-        expanded.push(cycle * loopLen + t);
-      }
-    }
-
-    const baseSpacing = phase === 'AUDITION' ? 320 : phase === 'THEME' ? 270 : 210;
-    const minSpacing = difficulty === 'HARD' ? Math.min(185, baseSpacing) : baseSpacing;
-    for (const t of expanded) {
-      if (t < minTarget || t > maxTarget) continue;
-      if (rawTimes.length === 0 || t - rawTimes[rawTimes.length - 1] >= minSpacing) {
-        rawTimes.push(t);
-      }
-    }
-  }
-
-  if (rawTimes.length < 8) {
-    rawTimes = [];
-    const count = Math.floor((maxTarget - minTarget) / beatIntervalMs);
-    for (let i = 0; i <= count; i++) {
-      rawTimes.push(minTarget + i * beatIntervalMs);
-    }
-  }
-
-  // Musical 4-lane phrasing rather than chaotic jumps
-  const motifs = [
-    [0, 1, 2, 3],
-    [3, 2, 1, 0],
-    [0, 2, 1, 3],
-    [1, 2, 0, 3],
-  ];
-  let currentMotif = motifs[0];
-  let lastLane = 0;
-
-  const notes: NoteItem[] = rawTimes.map((targetTime, i) => {
-    if (i % 4 === 0) {
-      currentMotif = motifs[Math.floor(Math.random() * motifs.length)];
-    }
-    let lane = currentMotif[i % 4];
-    if (Math.random() < 0.25) {
-      lane = (lastLane + 1 + Math.floor(Math.random() * 3)) % 4;
-    }
-    lastLane = lane;
-    return {
-      lane,
-      targetTime,
-      hit: false,
-      missed: false,
-      freq: MELODY[i % MELODY.length],
-    };
-  });
-
-  return { notes, beatIntervalMs, offsetMs };
-}
-
 export const RhythmGame: React.FC<RhythmGameProps> = ({
   phase,
   title,
@@ -161,8 +59,11 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   customTrackUrl,
   trackCandidates,
   difficulty = 'NORMAL',
+  level,
   onFinish,
 }) => {
+  const tier: Tier = level && level !== 'NORMAL' ? level : difficulty === 'HARD' ? 'HARD' : 'NORMAL';
+  const rules = TIER_RULES[tier];
   const { tr } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onFinishRef = useRef(onFinish);
@@ -192,6 +93,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       color: '#E5C158',
     })),
     laneFlash: [0, 0, 0, 0],
+    lanesDown: [false, false, false, false],
     score: 0,
     combo: 0,
     maxCombo: 0,
@@ -232,18 +134,20 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     const s = simRef.current;
     if (s.paused || s.finished) return;
     s.laneFlash[lane] = 1;
+    s.lanesDown[lane] = true;
 
     const cand = s.notes.find(
       (n) =>
         !n.hit &&
         !n.missed &&
         n.lane === lane &&
-        Math.abs(n.targetTime - s.elapsed) < 235
+        Math.abs(n.targetTime - s.elapsed) < rules.hitWindow
     );
 
     if (cand) {
       const err = Math.abs(cand.targetTime - s.elapsed);
       cand.hit = true;
+      if (cand.holdMs) cand.holding = true;
       s.hits++;
       s.combo++;
       if (s.combo > s.maxCombo) s.maxCombo = s.combo;
@@ -252,7 +156,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       }
       let jTxt = 'GOOD';
       let jCol = '#38BDF8';
-      if (err < 115) {
+      if (err < rules.perfectWindow) {
         s.score += 120 + s.combo * 5;
         jTxt = 'PERFECT';
         jCol = '#E5C158';
@@ -279,7 +183,47 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     } else {
       soundEngine.playTone(175, 0.05, 'sawtooth', 0.04);
     }
+  }, [rules]);
+
+  const finishHold = useCallback((n: NoteItem, ok: boolean) => {
+    const s = simRef.current;
+    n.holding = false;
+    n.holdDone = true;
+    if (ok) {
+      s.score += 90 + Math.min(s.combo, 50) * 2;
+      s.combo++;
+      if (s.combo > s.maxCombo) s.maxCombo = s.combo;
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const lW = canvas.width / 4;
+        spawnBurst(n.lane * lW + lW / 2, canvas.height - 38, '#FFF8DC');
+      }
+      setHud((prev) => ({ ...prev, score: s.score, combo: s.combo, judgeText: 'PERFECT', judgeColor: '#E5C158' }));
+    } else {
+      // lepas terlalu cepat: head yang tadi dihitung berubah jadi miss
+      s.hits = Math.max(0, s.hits - 1);
+      s.misses++;
+      s.combo = 0;
+      const judged = s.hits + s.misses;
+      setHud((prev) => ({
+        ...prev,
+        combo: 0,
+        acc: judged ? Math.round((s.hits / judged) * 100) : 100,
+        judgeText: 'MISS',
+        judgeColor: '#FB7185',
+      }));
+    }
   }, []);
+
+  const releaseLane = useCallback((lane: number) => {
+    const s = simRef.current;
+    s.lanesDown[lane] = false;
+    if (s.paused || s.finished) return;
+    const n = s.notes.find((x) => x.lane === lane && x.holding && !x.holdDone);
+    if (!n) return;
+    const end = n.targetTime + (n.holdMs ?? 0);
+    finishHold(n, s.elapsed >= end - 140);
+  }, [finishHold]);
 
   const togglePause = useCallback(() => {
     const s = simRef.current;
@@ -305,7 +249,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             : phase === 'POSITION'
               ? 0.31
               : 0.29;
-    const spd = difficulty === 'HARD' ? baseSpd + 0.06 : baseSpd;
+    const spd = baseSpd + Math.max(difficulty === 'HARD' ? 0.06 : 0, rules.speedAdd);
 
     const startStage = async () => {
       const candidates = trackCandidates?.length
@@ -327,7 +271,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       // Durasi game disamakan 60 detik (1 menit) untuk semua episode
       const dur = 60000;
 
-      const chart = buildBeatSyncedNotes(phase, beatMap, startElapsed, dur, difficulty);
+      const chart = buildBeatSyncedNotes(phase, beatMap, startElapsed, dur, difficulty, tier);
       s.notes = chart.notes;
       s.total = chart.notes.length;
       s.songDuration = dur;
@@ -452,6 +396,24 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             let missTriggered = false;
             for (let i = 0; i < s.notes.length; i++) {
               const n = s.notes[i];
+              if (n.hit && n.holdMs && n.holding && !n.holdDone) {
+                // note panjang yang sedang ditahan
+                const endT = n.targetTime + n.holdMs;
+                if (s.elapsed >= endT) {
+                  finishHold(n, true);
+                  continue;
+                }
+                const yTail = hitY - (endT - s.elapsed) * spd;
+                ctx.fillStyle = LANE_COLORS[n.lane];
+                ctx.globalAlpha = 0.85;
+                ctx.fillRect(n.lane * lW + lW / 2 - 10, Math.max(-30, yTail), 20, hitY - Math.max(-30, yTail));
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#FFF8DC';
+                ctx.beginPath();
+                ctx.roundRect(n.lane * lW + 14, hitY - 12, lW - 28, 24, 7);
+                ctx.fill();
+                continue;
+              }
               if (n.hit || n.missed) continue;
               const y = hitY - (n.targetTime - s.elapsed) * spd;
               if (y > H + 24) {
@@ -461,13 +423,23 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
                 missTriggered = true;
                 continue;
               }
-              if (y > -30) {
+              if (y > -30 || (n.holdMs && y - n.holdMs * spd < H)) {
+                if (n.holdMs) {
+                  const yTail = y - n.holdMs * spd;
+                  ctx.fillStyle = LANE_COLORS[n.lane];
+                  ctx.globalAlpha = 0.45;
+                  ctx.fillRect(n.lane * lW + lW / 2 - 10, yTail, 20, y - yTail);
+                  ctx.globalAlpha = 1;
+                  ctx.strokeStyle = '#FFF8DC';
+                  ctx.lineWidth = 1;
+                  ctx.strokeRect(n.lane * lW + lW / 2 - 10, yTail, 20, y - yTail);
+                }
                 ctx.fillStyle = LANE_COLORS[n.lane];
                 ctx.beginPath();
                 ctx.roundRect(n.lane * lW + 14, y - 12, lW - 28, 24, 7);
                 ctx.fill();
-                ctx.strokeStyle = '#FFF8DC';
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = n.holdMs ? '#FFD76A' : '#FFF8DC';
+                ctx.lineWidth = n.holdMs ? 2.5 : 1.5;
                 ctx.stroke();
               }
             }
@@ -530,13 +502,23 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       else if (k === 'P' || e.key === 'Escape') togglePause();
     };
 
+    const onKeyUp = (e: KeyboardEvent) => {
+      const k = e.key.toUpperCase();
+      if (k === 'D' || k === '1') releaseLane(0);
+      else if (k === 'F' || k === '2') releaseLane(1);
+      else if (k === 'J' || k === '3') releaseLane(2);
+      else if (k === 'K' || k === '4') releaseLane(3);
+    };
+
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
     };
-  }, [phase, customTrackUrl, trackCandidates?.join('|'), difficulty, hitLane, togglePause]);
+  }, [phase, customTrackUrl, trackCandidates?.join('|'), difficulty, tier, hitLane, releaseLane, finishHold, togglePause]);
 
   const pointerStampRef = useRef<number[]>([0, 0, 0, 0]);
   const featuredName =
@@ -704,6 +686,12 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
                 pointerStampRef.current[laneIdx] = performance.now();
                 hitLane(laneIdx);
               }}
+              onPointerUp={() => {
+                pointerStampRef.current[laneIdx] = performance.now();
+                releaseLane(laneIdx);
+              }}
+              onPointerCancel={() => releaseLane(laneIdx)}
+              onPointerLeave={() => releaseLane(laneIdx)}
               onClick={() => {
                 if (performance.now() - pointerStampRef.current[laneIdx] < 450) return;
                 hitLane(laneIdx);
