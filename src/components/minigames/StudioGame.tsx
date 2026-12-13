@@ -4,8 +4,10 @@ import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
+import type { Tier } from './RhythmGame';
 
 interface StudioGameProps {
+  level?: Tier;
   songTitle: string;
   performers?: Trainee[];
   biasId?: string | null;
@@ -16,6 +18,7 @@ export const StudioGame: React.FC<StudioGameProps> = ({
   songTitle,
   performers = [],
   biasId = null,
+  level = 'NORMAL',
   onFinish,
 }) => {
   const { tr } = useLanguage();
@@ -46,7 +49,7 @@ export const StudioGame: React.FC<StudioGameProps> = ({
   onFinishRef.current = onFinish;
 
   const setupTake = useCallback((nextTake: number) => {
-    const perfW = Math.max(8, 18 - nextTake * 2);
+    const perfW = Math.max(level === 'NIGHTMARE' ? 5 : level === 'HARD' ? 6 : 8, 18 - nextTake * 2 - (level === 'NIGHTMARE' ? 4 : level === 'HARD' ? 2 : 0));
     const goodW = perfW + 22;
     const perfStart = 20 + Math.random() * (60 - perfW);
     const goodStart = Math.max(4, perfStart - 11);
@@ -64,7 +67,7 @@ export const StudioGame: React.FC<StudioGameProps> = ({
     setCanTap(true);
     setJudgeKey('ready');
     setJudgeColor('#F6F2EB');
-  }, []);
+  }, [level]);
 
   useEffect(() => {
     setupTake(1);
@@ -79,7 +82,7 @@ export const StudioGame: React.FC<StudioGameProps> = ({
       lastT = now;
       const st = stateRef.current;
       if (st.canTap) {
-        const speed = 0.082 + st.take * 0.015;
+        const speed = (0.082 + st.take * 0.015) * (level === 'NIGHTMARE' ? 1.45 : level === 'HARD' ? 1.2 : 1);
         st.pos += st.dir * speed * dt;
         if (st.pos >= 98) {
           st.pos = 98;

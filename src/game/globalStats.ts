@@ -573,7 +573,7 @@ export async function recordArcadeGlobal(params: {
   trackTitle: string;
   score: number;
   accuracy: number;
-  difficulty: 'NORMAL' | 'HARD';
+  difficulty: 'NORMAL' | 'HARD' | 'NIGHTMARE';
 }): Promise<boolean> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return false;

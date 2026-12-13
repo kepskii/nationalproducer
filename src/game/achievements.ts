@@ -41,7 +41,7 @@ export interface HallOfFameEntry {
 export interface ArcadeHighScore {
   bestScore: number;
   bestAcc: number;
-  difficulty: 'NORMAL' | 'HARD';
+  difficulty: 'NORMAL' | 'HARD' | 'NIGHTMARE';
 }
 
 export interface ProducerRecords {
@@ -226,7 +226,7 @@ export function recordArcadeResult(
   score: number,
   accuracy: number,
   maxCombo: number,
-  difficulty: 'NORMAL' | 'HARD',
+  difficulty: 'NORMAL' | 'HARD' | 'NIGHTMARE',
   nowIso = new Date().toISOString()
 ): { next: ProducerRecords; newlyUnlocked: BadgeDef[]; isNewHighScore: boolean } {
   const prev = records.arcadeScores[trackId];
@@ -243,7 +243,7 @@ export function recordArcadeResult(
   const earned: BadgeId[] = [];
   if (accuracy >= 0.95) earned.push('perfect_stage');
   if (maxCombo >= 25) earned.push('combo_master');
-  if (difficulty === 'HARD' && accuracy >= 0.85) earned.push('arcade_pro');
+  if (difficulty !== 'NORMAL' && accuracy >= 0.85) earned.push('arcade_pro');
 
   const withScore: ProducerRecords = {
     ...records,

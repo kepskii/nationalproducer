@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { DIFFICULTIES } from '../game/difficulty';
 import { tr } from '../i18n';
+import { localizeDifficulty } from '../i18n/gameData';
 import { Difficulty } from '../types/game';
 
 interface DifficultyModalProps {
@@ -11,7 +12,7 @@ interface DifficultyModalProps {
 
 const DIFF_TXT: Record<string, [() => string, () => string]> = {
   NORMAL: [
-    () => tr('Normal', 'Normal', '보통', 'ノーマル'),
+    () => localizeDifficulty('NORMAL'),
     () => tr(
       'Skor minigame cukup besar memengaruhi vote. Biasmu punya peluang debut yang realistis. 1× Planet Pass menyelamatkan bias dari eliminasi.',
       'Minigame scores noticeably affect votes. Your bias has a realistic shot at debuting. One Planet Pass saves your bias from elimination.',
@@ -20,7 +21,7 @@ const DIFF_TXT: Record<string, [() => string, () => string]> = {
     ),
   ],
   HARD: [
-    () => tr('Sulit', 'Hard', '어려움', 'ハード'),
+    () => localizeDifficulty('HARD'),
     () => tr(
       'Skor minigame jauh lebih kecil pengaruhnya. Butuh tiket dan permainan hampir sempurna. Bias bisa tersingkir tanpa penyelamat.',
       'Minigame scores matter far less. You need tickets and near-perfect play. Your bias can be eliminated with no safety net.',
@@ -29,7 +30,7 @@ const DIFF_TXT: Record<string, [() => string, () => string]> = {
     ),
   ],
   NIGHTMARE: [
-    () => tr('Neraka', 'Nightmare', '지옥', 'ナイトメア'),
+    () => localizeDifficulty('NIGHTMARE'),
     () => tr(
       'Hampir mustahil. Sad ending sangat mungkin. Debut di sini adalah legenda.',
       'Nearly impossible. A sad ending is very likely. Debuting here is legendary.',

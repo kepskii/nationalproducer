@@ -1815,6 +1815,7 @@ export default function App() {
 
       {screen === 'STUDIO' && (
         <StudioGame
+          level={state.difficulty ?? 'NORMAL'}
           songTitle={
             EP4_CONCEPTS.find((c) => c.id === state.ep4ConceptId)?.title ??
             'Concept Track'
@@ -1834,6 +1835,7 @@ export default function App() {
 
       {screen === 'PUZZLE' && (
         <PuzzleGame
+          level={state.difficulty ?? 'NORMAL'}
           performers={activePerformers}
           biasId={state.biasId}
           stageLabel={tr(`Ep 3 Duel · ${state.ep2GroupName}`, `Ep 3 Duel · ${state.ep2GroupName}`, `3화 대결 · ${state.ep2GroupName}`, `第3話 対決 · ${state.ep2GroupName}`)}
@@ -1850,6 +1852,7 @@ export default function App() {
 
       {screen === 'SEQUENCE' && (
         <SequenceGame
+          level={state.difficulty ?? 'NORMAL'}
           performers={activePerformers}
           biasId={state.biasId}
           stageLabel={tr(`Ep 4 Position · ${state.ep3GroupName}`, `Ep 4 Position · ${state.ep3GroupName}`, `4화 포지션 · ${state.ep3GroupName}`, `第4話 ポジション · ${state.ep3GroupName}`)}
@@ -1871,6 +1874,7 @@ export default function App() {
           banner={getRhythmMeta().banner}
           performers={activePerformers}
           biasId={state.biasId}
+          level={state.difficulty ?? 'NORMAL'}
           trackCandidates={
             state.phase === 'FINAL'
               ? finalTrackCandidates(state.ep5Teams.find((t) => t.isPlayer)?.songId)
@@ -1884,6 +1888,7 @@ export default function App() {
 
       {screen === 'OSU' && (
         <OsuEndingFairy
+          level={state.difficulty ?? 'NORMAL'}
           long={state.phase === 'FINAL'}
           performers={activePerformers}
           biasId={state.biasId}

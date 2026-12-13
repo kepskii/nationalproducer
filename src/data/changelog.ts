@@ -28,6 +28,42 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-14-v1.11',
+    version: 'v1.11',
+    date: '14 Des 2026',
+    titleId: 'Rhythm Lebih Sulit & Nama Kesulitan Seragam',
+    titleEn: 'Harder Rhythm & Unified Difficulty Names',
+    titleKo: '더 어려운 리듬 & 난이도 이름 통일',
+    titleJa: 'リズムゲームが高難度に＆難易度名を統一',
+    summaryId: 'Mode Sulit dan Neraka kini punya note panjang, dua tombol sekaligus, dan semua minigame lebih menantang.',
+    summaryEn: 'Hard and Nightmare now add hold notes, two-lane chords, and tougher minigames.',
+    summaryKo: '어려움과 지옥 난이도에 롱노트, 동시치기가 추가되고 모든 미니게임이 더 까다로워졌습니다.',
+    summaryJa: 'ハードとナイトメアにロングノーツと同時押しを追加し、全ミニゲームを高難度化しました。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Rhythm di mode Sulit & Neraka punya note panjang (tahan tombol) dan dua tombol sekaligus. Neraka lebih cepat dengan jendela tekan lebih ketat.',
+        en: 'Rhythm on Hard & Nightmare adds hold notes and two-lane chords. Nightmare is faster with tighter timing windows.',
+        ko: '어려움·지옥 난이도의 리듬 게임에 롱노트와 동시치기가 추가됩니다. 지옥은 더 빠르고 판정이 엄격합니다.',
+        ja: 'ハード／ナイトメアのリズムゲームにロングノーツと同時押しを追加。ナイトメアはより速く判定も厳しくなります。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Puzzle, Sequence, Studio, dan Ending Fairy ikut makin menantang di Sulit & Neraka. Panggung Bebas kini punya pilihan Neraka.',
+        en: 'Puzzle, Sequence, Studio and Ending Fairy are tougher on Hard & Nightmare. Free Play now offers Nightmare.',
+        ko: '퍼즐, 시퀀스, 스튜디오, 엔딩 요정도 어려움·지옥에서 더 까다로워졌습니다. 프리 플레이에 지옥 난이도가 추가됩니다.',
+        ja: 'パズル、シーケンス、スタジオ、エンディングフェアリーもハード／ナイトメアで難化。フリープレイにナイトメアを追加。',
+      },
+      {
+        kind: 'FIX',
+        id: 'Nama tingkat kesulitan kini seragam di seluruh game: Normal, Sulit, Neraka (EN: Normal, Hard, Nightmare).',
+        en: 'Difficulty names are now consistent everywhere: Normal, Hard, Nightmare.',
+        ko: '난이도 이름이 게임 전체에서 보통, 어려움, 지옥으로 통일되었습니다.',
+        ja: '難易度名をゲーム全体でノーマル／ハード／ナイトメアに統一しました。',
+      },
+    ],
+  },
+  {
     id: '2026-12-13-v1.10',
     version: 'v1.10',
     date: '13 Des 2026',

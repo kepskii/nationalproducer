@@ -29,6 +29,7 @@ import {
   updateGlobalTraineeStat,
 } from '../game/globalStats';
 import { useLanguage } from '../i18n';
+import { localizeDifficulty } from '../i18n/gameData';
 
 interface DeveloperPanelModalProps {
   open: boolean;
@@ -740,7 +741,7 @@ export const DeveloperPanelModal: React.FC<DeveloperPanelModalProps> = ({
                           </span>
                         </div>
                         <div className="truncate text-[11px] text-purple-200/80">
-                          {entry.producerName} · {entry.difficulty}
+                          {entry.producerName} · {localizeDifficulty(entry.difficulty)}
                           {entry.mode === 'SEASON' ? ` · ${entry.biasName} (#${entry.rankOrAcc})` : ` · ${entry.rankOrAcc}%`}
                         </div>
                       </div>

@@ -3,8 +3,10 @@ import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
+import type { Tier } from './RhythmGame';
 
 interface PuzzleGameProps {
+  level?: Tier;
   performers?: Trainee[];
   biasId?: string | null;
   stageLabel?: string;
@@ -34,6 +36,7 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
   performers = [],
   biasId = null,
   stageLabel,
+  level = 'NORMAL',
   onFinish,
 }) => {
   const { tr } = useLanguage();
@@ -47,7 +50,7 @@ export const PuzzleGame: React.FC<PuzzleGameProps> = ({
   );
   const [flipped, setFlipped] = useState<number[]>([]);
   const [matched, setMatched] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(25);
+  const [timeLeft, setTimeLeft] = useState(level === 'NIGHTMARE' ? 16 : level === 'HARD' ? 20 : 25);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {

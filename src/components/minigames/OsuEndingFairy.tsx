@@ -4,8 +4,10 @@ import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
+import type { Tier } from './RhythmGame';
 
 interface OsuEndingFairyProps {
+  level?: Tier;
   long?: boolean;
   performers?: Trainee[];
   biasId?: string | null;
@@ -25,8 +27,10 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
   biasId = null,
   stageLabel,
   long = false,
+  level = 'NORMAL',
   onFinish,
 }) => {
+  const hard = level === 'NIGHTMARE' ? 2 : level === 'HARD' ? 1 : 0;
   const { tr } = useLanguage();
   const resolvedStageLabel =
     stageLabel ?? tr('Ending Fairy Close-Up', 'Ending Fairy Close-Up', '엔딩 요정 클로즈업');
@@ -48,7 +52,7 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
     const spawnTimers: ReturnType<typeof setTimeout>[] = [];
 
     const spawnNext = () => {
-      if (!active || countRef.current >= (long ? 17 : 6)) return;
+      if (!active || countRef.current >= (long ? [17, 20, 24][hard] : [6, 7, 9][hard])) return;
       countRef.current += 1;
       const id = countRef.current;
       const bubble: TargetBubble = {
@@ -62,10 +66,10 @@ export const OsuEndingFairy: React.FC<OsuEndingFairyProps> = ({
       const expire = setTimeout(() => {
         if (!active) return;
         setTargets((prev) => prev.filter((b) => b.id !== id));
-      }, 1150);
+      }, [1150, 950, 780][hard]);
       spawnTimers.push(expire);
 
-      const next = setTimeout(spawnNext, 950);
+      const next = setTimeout(spawnNext, [950, 800, 650][hard]);
       spawnTimers.push(next);
     };
 

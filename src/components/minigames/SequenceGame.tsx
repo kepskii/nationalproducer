@@ -3,13 +3,21 @@ import { useLanguage } from '../../i18n';
 import { Trainee } from '../../types/game';
 import { soundEngine } from '../../utils/audio';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
+import type { Tier } from './RhythmGame';
 
 interface SequenceGameProps {
+  level?: Tier;
   performers?: Trainee[];
   biasId?: string | null;
   stageLabel?: string;
   onFinish: (seqScore: number, chemGain: number) => void;
 }
+
+const SEQ_RULES: Record<Tier, { extra: number; stepMs: number; litMs: number }> = {
+  NORMAL: { extra: 0, stepMs: 500, litMs: 300 },
+  HARD: { extra: 1, stepMs: 420, litMs: 250 },
+  NIGHTMARE: { extra: 2, stepMs: 340, litMs: 200 },
+};
 
 const SEQ_FREQS = [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880];
 
@@ -17,8 +25,10 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
   performers = [],
   biasId = null,
   stageLabel,
+  level = 'NORMAL',
   onFinish,
 }) => {
+  const rules = SEQ_RULES[level];
   const { tr } = useLanguage();
   const resolvedStageLabel =
     stageLabel ?? tr('Position Battle Ep 4', 'Ep 4 Position Battle', '4화 포지션 배틀');
@@ -41,7 +51,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
 
   useEffect(() => {
     let active = true;
-    const nextPat = Array.from({ length: 2 + round }, () =>
+    const nextPat = Array.from({ length: 2 + round + rules.extra }, () =>
       Math.floor(Math.random() * 9)
     );
     setPattern(nextPat);
@@ -57,7 +67,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
         soundEngine.playTone(SEQ_FREQS[pIdx], 0.16, 'sine', 0.15);
         const t2 = setTimeout(() => {
           if (active) setLitIdx(null);
-        }, 300);
+        }, rules.litMs);
         timers.push(t2);
 
         if (step === nextPat.length - 1) {
@@ -68,7 +78,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
           }, 420);
           timers.push(t3);
         }
-      }, 500 + step * 500);
+      }, 500 + step * rules.stepMs);
       timers.push(t1);
     });
 
@@ -76,7 +86,7 @@ export const SequenceGame: React.FC<SequenceGameProps> = ({
       active = false;
       timers.forEach(clearTimeout);
     };
-  }, [round]);
+  }, [round, rules]);
 
   const handlePadTap = (idx: number) => {
     if (!canTap) return;
