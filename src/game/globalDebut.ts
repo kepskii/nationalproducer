@@ -39,6 +39,46 @@ export interface RecentDebutGroup {
   createdAt: string;
   members: { id: string; name: string; grade?: string }[];
   isLocal: boolean;
+  isSynced?: boolean;
+  localEntry?: HallOfFameEntry;
+}
+
+function hashString36(input: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * ID dokumen Firestore deterministik untuk setiap entri HallOfFameEntry per user.
+ */
+export function globalGroupDocId(uid: string, localEntryId: string): string {
+  const safeUid = uid.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'user';
+  return `grp_${safeUid}_${hashString36(localEntryId)}`.slice(0, 80);
+}
+
+/**
+ * Cek apakah entri grup debut lokal sudah tercatat di leaderboard global.
+ */
+export function isDebutGroupSynced(
+  entry: HallOfFameEntry,
+  leaderboard: GlobalLeaderboardEntry[],
+  uid?: string | null
+): boolean {
+  const targetName = entry.debutName.trim().toLowerCase();
+  const targetScore = Math.round(Number(entry.totalVotes) || 0);
+  const expectedDocId = uid ? globalGroupDocId(uid, entry.id) : null;
+  return leaderboard.some((e) => {
+    if (e.mode !== 'SEASON') return false;
+    if (expectedDocId && e.id === expectedDocId) return true;
+    return (
+      e.debutName.trim().toLowerCase() === targetName &&
+      Math.round(Number(e.score) || 0) === targetScore
+    );
+  });
 }
 
 /**
@@ -179,7 +219,8 @@ export function buildGlobalPickRankings(
 export function buildRecentDebutGroups(
   leaderboard: GlobalLeaderboardEntry[],
   localRecords?: ProducerRecords,
-  roster: Trainee[] = []
+  roster: Trainee[] = [],
+  uid?: string | null
 ): RecentDebutGroup[] {
   const rosterMap = new Map(roster.map((t) => [t.id, t]));
   const list: RecentDebutGroup[] = [];
@@ -187,6 +228,7 @@ export function buildRecentDebutGroups(
   // Grup yang sama bisa punya id berbeda di lokal vs cloud: samakan lewat nama grup + skor
   const seenKeys = new Set<string>();
   const keyOf = (name: string, score: number) => `${name.trim().toLowerCase()}|${score}`;
+  const seasonRuns = leaderboard.filter((e) => e.mode === 'SEASON');
 
   // 1. Tambahkan grup lokal pemain terlebih dahulu (karena baru saja selesai dimainkan pemain)
   if (localRecords?.debutGroups) {
@@ -207,13 +249,14 @@ export function buildRecentDebutGroups(
           createdAt: g.createdAt,
           members: g.members,
           isLocal: true,
+          isSynced: isDebutGroupSynced(g, seasonRuns, uid),
+          localEntry: g,
         });
       }
     }
   }
 
   // 2. Tambahkan entri dari cloud leaderboard mode SEASON
-  const seasonRuns = leaderboard.filter((e) => e.mode === 'SEASON');
   for (const entry of seasonRuns) {
     if (!seenIds.has(entry.id) && entry.debutName && !seenKeys.has(keyOf(entry.debutName, entry.score))) {
       seenIds.add(entry.id);
@@ -239,9 +282,10 @@ export function buildRecentDebutGroups(
             ? [{ id: biasTrainee.id, name: biasTrainee.name, grade: biasTrainee.grade }]
             : [],
         isLocal: false,
+        isSynced: true,
       });
     }
   }
 
-  return list.slice(0, 20);
+  return list.slice(0, 40);
 }

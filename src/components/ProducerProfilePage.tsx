@@ -3,6 +3,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   ArrowLeft,
   Award,
+  CheckCircle2,
   Crown,
   Edit3,
   Flame,
@@ -14,14 +15,17 @@ import {
   RefreshCw,
   Trash2,
   Trophy,
+  UploadCloud,
   UserCheck,
 } from 'lucide-react';
 import { auth, signInWithGoogle, signOutProducer } from '../firebase';
-import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
+import { BADGE_CATALOG, HallOfFameEntry, ProducerRecords } from '../game/achievements';
+import { isDebutGroupSynced } from '../game/globalDebut';
 import {
   fetchGlobalLeaderboard,
   fetchGlobalTraineeStats,
   GlobalLeaderboardEntry,
+  publishDebutGroupToGlobal,
   TraineeGlobalStat,
 } from '../game/globalStats';
 import { COLLECTOR_PHOTOCARDS } from '../game/photocards';
@@ -72,9 +76,15 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [traineeStats, setTraineeStats] = useState<TraineeGlobalStat[]>([]);
   const [leaderboard, setLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+  const [postingId, setPostingId] = useState<string | null>(null);
+  const [postingAll, setPostingAll] = useState(false);
+  const [postNotice, setPostNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
-    if (open) setTab(initialTab);
+    if (open) {
+      setTab(initialTab);
+      setPostNotice(null);
+    }
   }, [open, initialTab]);
 
   useEffect(() => {
@@ -116,7 +126,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   }, [tr]);
 
   useEffect(() => {
-    if (open && tab === 'GLOBAL') {
+    if (open && (tab === 'GLOBAL' || tab === 'GROUPS')) {
       void loadGlobalData();
     }
   }, [open, tab, loadGlobalData]);
@@ -157,6 +167,99 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
       return;
     }
     await signOutProducer();
+  };
+
+  const unpostedGroups = records.debutGroups.filter(
+    (g) => !isDebutGroupSynced(g, leaderboard, cloudUser?.uid)
+  );
+
+  const ensureSignedInUser = async (): Promise<User | null> => {
+    if (auth.currentUser) return auth.currentUser;
+    try {
+      return await signInWithGoogle();
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Login Google diperlukan untuk memposting grup ke Global Hub.',
+          'Google sign-in is required to post groups to Global Hub.',
+          '글로벌 허브에 그룹을 게시하려면 Google 로그인이 필요합니다.',
+          'グローバルハブへ投稿するにはGoogleログインが必要です。'
+        ),
+      });
+      return null;
+    }
+  };
+
+  const handlePostGroup = async (entry: HallOfFameEntry) => {
+    setPostNotice(null);
+    setPostingId(entry.id);
+    try {
+      const user = await ensureSignedInUser();
+      if (!user) return;
+      const posted = await publishDebutGroupToGlobal(entry);
+      setLeaderboard((prev) => [posted, ...prev.filter((e) => e.id !== posted.id)]);
+      setPostNotice({
+        type: 'ok',
+        text: tr(
+          `"${entry.debutName}" berhasil diposting ke Global Hub!`,
+          `"${entry.debutName}" posted to Global Hub!`,
+          `"${entry.debutName}" 그룹이 글로벌 허브에 게시되었습니다!`,
+          `「${entry.debutName}」をグローバルハブに投稿しました！`
+        ),
+      });
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Gagal memposting ke Global Hub. Coba lagi.',
+          'Failed to post to Global Hub. Please try again.',
+          '글로벌 허브 게시에 실패했습니다. 다시 시도해 주세요.',
+          'グローバルハブへの投稿に失敗しました。再試行してください。'
+        ),
+      });
+    } finally {
+      setPostingId(null);
+    }
+  };
+
+  const handlePostAllGroups = async () => {
+    if (unpostedGroups.length === 0) return;
+    setPostNotice(null);
+    setPostingAll(true);
+    try {
+      const user = await ensureSignedInUser();
+      if (!user) return;
+      const uploaded: GlobalLeaderboardEntry[] = [];
+      for (const entry of unpostedGroups) {
+        uploaded.push(await publishDebutGroupToGlobal(entry));
+      }
+      if (uploaded.length > 0) {
+        const ids = new Set(uploaded.map((u) => u.id));
+        setLeaderboard((prev) => [...uploaded, ...prev.filter((e) => !ids.has(e.id))]);
+        setPostNotice({
+          type: 'ok',
+          text: tr(
+            `${uploaded.length} grup debut berhasil diposting ke Global Hub!`,
+            `${uploaded.length} debut group(s) posted to Global Hub!`,
+            `${uploaded.length}개 데뷔 그룹이 글로벌 허브에 게시되었습니다!`,
+            `${uploaded.length}組のデビューグループを投稿しました！`
+          ),
+        });
+      }
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Sebagian grup gagal diposting. Coba lagi.',
+          'Some groups failed to post. Please try again.',
+          '일부 그룹 게시에 실패했습니다. 다시 시도해 주세요.',
+          '一部の投稿に失敗しました。もう一度お試しください。'
+        ),
+      });
+    } finally {
+      setPostingAll(false);
+    }
   };
 
   const tabs: { id: ProducerProfileTab; label: string; icon: React.ReactNode }[] = [
@@ -439,63 +542,138 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                 </div>
               ) : (
                 <div className="space-y-3.5">
-                  {records.debutGroups.map((g) => (
+                  {postNotice && (
                     <div
-                      key={g.id}
-                      className="rounded-3xl border border-[#e2b556]/40 bg-gradient-to-br from-[#2a104a]/90 to-[#190730]/95 p-4 sm:p-5"
+                      role="status"
+                      className={`rounded-2xl border px-4 py-3 text-xs font-bold ${
+                        postNotice.type === 'ok'
+                          ? 'border-emerald-400/50 bg-emerald-950/60 text-emerald-200'
+                          : 'border-rose-400/50 bg-rose-950/60 text-rose-100'
+                      }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <Award className="h-4 w-4 shrink-0 text-amber-300" />
-                            <h3 className="truncate font-display text-lg font-black text-white">
-                              {g.debutName}
-                            </h3>
-                          </div>
-                          <p className="mt-0.5 text-xs font-semibold text-pink-200">
-                            {tr(
-                              `Center #1: ${g.centerName} · Biasmu: ${g.biasName} (#${g.biasRank})`,
-                              `#1 Center: ${g.centerName} · Your Bias: ${g.biasName} (#${g.biasRank})`,
-                              `1위 센터: ${g.centerName} · 최애: ${g.biasName} (${g.biasRank}위)`,
-                              `1位センター: ${g.centerName} · 推し: ${g.biasName} (${g.biasRank}位)`
-                            )}
-                          </p>
-                        </div>
+                      {postNotice.text}
+                    </div>
+                  )}
 
-                        <div className="flex items-center gap-3">
-                          <div className="font-mono-num text-right text-sm font-black text-amber-300">
-                            {g.totalVotes.toLocaleString(numLocale)} pts
-                          </div>
-                          {onDeleteDebutGroup && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteDebutGroup(g.id)}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-900/70 cursor-pointer"
-                              title={tr('Hapus grup debut ini', 'Delete this debut group', '이 데뷔 그룹 삭제', 'このデビューグループを削除')}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>{tr('Hapus', 'Delete', '삭제', '削除')}</span>
-                            </button>
+                  {!loadingGlobal && unpostedGroups.length > 0 && (
+                    <div className="flex flex-col gap-3 rounded-3xl border border-[#e2b556]/60 bg-gradient-to-r from-[#3a1763]/90 to-[#240d42]/90 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <div className="text-sm font-black text-amber-200">
+                          {tr(
+                            `${unpostedGroups.length} Grup Belum Diposting ke Global Hub`,
+                            `${unpostedGroups.length} Group(s) Not Posted to Global Hub`,
+                            `글로벌 허브 미등록 그룹 ${unpostedGroups.length}개`,
+                            `グローバルハブ未投稿のグループ ${unpostedGroups.length}件`
                           )}
                         </div>
+                        <p className="mt-0.5 text-xs text-purple-200/85">
+                          {tr(
+                            'Posting grup dari perangkat ini ke Global Hub agar terlihat di perangkat lain.',
+                            'Post groups from this device to Global Hub so they appear on other devices.',
+                            '다른 기기에서도 확인할 수 있도록 글로벌 허브에 게시하세요.',
+                            '他の端末からも見られるようグローバルハブへ投稿しましょう。'
+                          )}
+                        </p>
                       </div>
-
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {g.members.map((m, i) => (
-                          <span
-                            key={m.id}
-                            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                              i === 0
-                                ? 'border border-amber-300/60 bg-amber-400/20 text-amber-200'
-                                : 'border border-white/10 bg-white/5 text-purple-100'
-                            }`}
-                          >
-                            #{i + 1} {m.name}
-                          </span>
-                        ))}
-                      </div>
+                      <button
+                        type="button"
+                        disabled={postingAll || Boolean(postingId)}
+                        onClick={() => void handlePostAllGroups()}
+                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#fff0b8] bg-gradient-to-r from-[#f9e7a6] to-[#e2b556] px-4 py-2 text-xs font-black text-[#24103A] shadow-sm transition hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                      >
+                        <UploadCloud className="h-4 w-4" />
+                        <span>
+                          {postingAll
+                            ? tr('Memposting…', 'Posting…', '게시 중…', '投稿中…')
+                            : cloudUser
+                              ? tr(`Posting Semua (${unpostedGroups.length})`, `Post All (${unpostedGroups.length})`, `모두 게시 (${unpostedGroups.length})`, `すべて投稿 (${unpostedGroups.length})`)
+                              : tr('Masuk Google & Posting', 'Sign In & Post', '로그인 후 게시', 'ログインして投稿')}
+                        </span>
+                      </button>
                     </div>
-                  ))}
+                  )}
+
+                  {records.debutGroups.map((g) => {
+                    const synced = !loadingGlobal && isDebutGroupSynced(g, leaderboard, cloudUser?.uid);
+                    return (
+                      <div
+                        key={g.id}
+                        className="rounded-3xl border border-[#e2b556]/40 bg-gradient-to-br from-[#2a104a]/90 to-[#190730]/95 p-4 sm:p-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Award className="h-4 w-4 shrink-0 text-amber-300" />
+                              <h3 className="truncate font-display text-lg font-black text-white">
+                                {g.debutName}
+                              </h3>
+                              {synced && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-950/60 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-200">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  <span>{tr('Tersinkron Global', 'Synced to Global', '글로벌 동기화됨', '世界同期済み')}</span>
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs font-semibold text-pink-200">
+                              {tr(
+                                `Center #1: ${g.centerName} · Biasmu: ${g.biasName} (#${g.biasRank})`,
+                                `#1 Center: ${g.centerName} · Your Bias: ${g.biasName} (#${g.biasRank})`,
+                                `1위 센터: ${g.centerName} · 최애: ${g.biasName} (${g.biasRank}위)`,
+                                `1位センター: ${g.centerName} · 推し: ${g.biasName} (${g.biasRank}位)`
+                              )}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <div className="font-mono-num text-right text-sm font-black text-amber-300">
+                              {g.totalVotes.toLocaleString(numLocale)} pts
+                            </div>
+                            {!synced && (
+                              <button
+                                type="button"
+                                disabled={postingAll || postingId === g.id}
+                                onClick={() => void handlePostGroup(g)}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#fff0b8] bg-gradient-to-r from-[#f9e7a6] to-[#e2b556] px-3 py-1.5 text-xs font-black text-[#24103A] transition hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                              >
+                                <UploadCloud className="h-3.5 w-3.5" />
+                                <span>
+                                  {postingId === g.id
+                                    ? tr('Memposting…', 'Posting…', '게시 중…', '投稿中…')
+                                    : tr('Posting ke Global Hub', 'Post to Global Hub', '글로벌 허브 게시', 'グローバルハブ投稿')}
+                                </span>
+                              </button>
+                            )}
+                            {onDeleteDebutGroup && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteDebutGroup(g.id)}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-900/70 cursor-pointer"
+                                title={tr('Hapus grup debut ini', 'Delete this debut group', '이 데뷔 그룹 삭제', 'このデビューグループを削除')}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>{tr('Hapus', 'Delete', '삭제', '削除')}</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {g.members.map((m, i) => (
+                            <span
+                              key={m.id}
+                              className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                                i === 0
+                                  ? 'border border-amber-300/60 bg-amber-400/20 text-amber-200'
+                                  : 'border border-white/10 bg-white/5 text-purple-100'
+                              }`}
+                            >
+                              #{i + 1} {m.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </>

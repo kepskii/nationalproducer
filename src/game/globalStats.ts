@@ -12,6 +12,8 @@ import {
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { producerNameFor } from './producerName';
+import { globalGroupDocId } from './globalDebut';
+import type { HallOfFameEntry } from './achievements';
 import { Difficulty, RegionCode, Trainee } from '../types/game';
 
 export interface TraineeGlobalStat {
@@ -46,7 +48,7 @@ function sanitizeDisplayName(raw?: string | null): string {
 }
 
 function sanitizeSafeId(raw: string): string {
-  return raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'track';
+  return raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'track';
 }
 
 export async function fetchGlobalTraineeStats(): Promise<TraineeGlobalStat[]> {
@@ -84,7 +86,7 @@ export async function fetchGlobalLeaderboard(
       collection(db, path),
       where('score', '>=', 0),
       orderBy('score', 'desc'),
-      limit(50)
+      limit(150)
     );
     const snap = await getDocs(q);
     const rows: GlobalLeaderboardEntry[] = snap.docs.map((d) => {
@@ -174,6 +176,81 @@ export async function recordBiasPickGlobal(trainee: Trainee): Promise<boolean> {
   return true;
 }
 
+export async function publishDebutGroupToGlobal(
+  entry: HallOfFameEntry,
+  opts?: { fandomName?: string; difficulty?: Difficulty }
+): Promise<GlobalLeaderboardEntry> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('AUTH_REQUIRED');
+  }
+
+  const docId = globalGroupDocId(user.uid, entry.id);
+  const lbPath = `leaderboard/${docId}`;
+  const producerName = sanitizeDisplayName(producerNameFor(user));
+  const difficulty: Difficulty =
+    opts?.difficulty === 'HARD' || opts?.difficulty === 'NIGHTMARE'
+      ? opts.difficulty
+      : 'NORMAL';
+  const biasId = (entry.biasId || 'K01').trim().slice(0, 32) || 'K01';
+  const biasName = (entry.biasName || 'Trainee').trim().slice(0, 60) || 'Trainee';
+  const debutName = (entry.debutName || 'XI').trim().slice(0, 40) || 'XI';
+  const fandomName = (opts?.fandomName ?? '').trim().slice(0, 30);
+  const score = Math.max(0, Math.min(50000000, Math.round(Number(entry.totalVotes) || 0)));
+  const rankOrAcc = Math.max(1, Math.min(96, Math.round(Number(entry.biasRank) || 1)));
+  const lineup = entry.members
+    .map((m) => m.id)
+    .filter((id) => /^[KJG][0-9]{2}$/.test(id))
+    .slice(0, 11);
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'leaderboard', docId);
+      const snap = await tx.get(ref);
+      const updatable = {
+        producerName,
+        difficulty,
+        biasId,
+        biasName,
+        debutName,
+        fandomName,
+        score,
+        rankOrAcc,
+        ...(lineup.length ? { lineup } : {}),
+        updatedAt: serverTimestamp(),
+      };
+      if (!snap.exists()) {
+        tx.set(ref, {
+          ownerId: user.uid,
+          mode: 'SEASON',
+          ...updatable,
+          createdAt: serverTimestamp(),
+        });
+      } else {
+        tx.update(ref, updatable);
+      }
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, lbPath);
+  }
+
+  return {
+    id: docId,
+    ownerId: user.uid,
+    producerName,
+    mode: 'SEASON',
+    difficulty,
+    biasId,
+    biasName,
+    debutName,
+    fandomName,
+    score,
+    rankOrAcc,
+    ...(lineup.length ? { lineup } : {}),
+    updatedAtMs: Date.now(),
+  };
+}
+
 export async function recordDebutGlobal(params: {
   bias: Trainee;
   biasRank: number;
@@ -230,10 +307,8 @@ export async function recordDebutGlobal(params: {
     await runTransaction(db, async (tx) => {
       const ref = doc(db, 'leaderboard', entryId);
       const snap = await tx.get(ref);
-      const payload = {
-        ownerId: user.uid,
+      const updatable = {
         producerName: sanitizeDisplayName(producerNameFor(user)),
-        mode: 'SEASON',
         difficulty,
         biasId: bias.id.slice(0, 32),
         biasName: bias.name.slice(0, 60),
@@ -246,18 +321,53 @@ export async function recordDebutGlobal(params: {
       };
       if (!snap.exists()) {
         tx.set(ref, {
-          ...payload,
+          ownerId: user.uid,
+          mode: 'SEASON',
+          ...updatable,
           createdAt: serverTimestamp(),
         });
       } else {
         const prevScore = Number(snap.data().score ?? 0);
         if (cleanScore >= prevScore) {
-          tx.update(ref, payload);
+          tx.update(ref, updatable);
         }
       }
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, lbPath);
+  }
+
+  const localArchiveId = `${debutName}-${bias.id}-${cleanScore}`;
+  const groupDocId = globalGroupDocId(user.uid, localArchiveId);
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'leaderboard', groupDocId);
+      const snap = await tx.get(ref);
+      const updatable = {
+        producerName: sanitizeDisplayName(producerNameFor(user)),
+        difficulty,
+        biasId: bias.id.slice(0, 32),
+        biasName: bias.name.slice(0, 60),
+        debutName: (debutName.trim() || 'XI').slice(0, 40),
+        fandomName: fandomName.trim().slice(0, 30),
+        score: cleanScore,
+        rankOrAcc: cleanRank,
+        ...(lineup.length ? { lineup } : {}),
+        updatedAt: serverTimestamp(),
+      };
+      if (!snap.exists()) {
+        tx.set(ref, {
+          ownerId: user.uid,
+          mode: 'SEASON',
+          ...updatable,
+          createdAt: serverTimestamp(),
+        });
+      } else {
+        tx.update(ref, updatable);
+      }
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `leaderboard/${groupDocId}`);
   }
 
   const profPath = `producerProfiles/${user.uid}`;

@@ -56,7 +56,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
             : null;
 
   const teamIds =
-    state.phase === 'AUDITION' || state.phase === 'THEME'
+    state.phase === 'AUDITION'
       ? state.ep1AuditionIds
       : state.phase === 'BATTLE'
         ? state.ep2SupportIds

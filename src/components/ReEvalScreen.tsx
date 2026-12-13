@@ -76,8 +76,8 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             </div>
             <h1 className="font-display text-2xl font-extrabold text-[#24103A] sm:text-3xl">
               {mode === 'EP2_THEME'
-                ? tr('Center PICK THE XI & Kelas Baru A – F', 'PICK THE XI Center & New Classes A – F', 'PICK THE XI 센터 & 새 등급 A – F')
-                : tr('Perubahan Kelas A – F', 'Class Shifts A – F', '등급 변동 A – F')}
+                ? tr('Pengumuman Kelas Baru A – F', 'New Classes A – F Announcement', '새 등급 A – F 발표', '新クラス A – F 発表')
+                : tr('Perubahan Kelas A – F', 'Class Shifts A – F', '등급 변동 A – F', 'クラス変動 A – F')}
             </h1>
           </div>
           <button
@@ -86,8 +86,8 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
             className="game-btn-pink w-full rounded-2xl px-6 py-3 text-sm font-extrabold sm:w-auto"
           >
             {mode === 'EP2_THEME'
-              ? tr('Lihat Penampilan PICK THE XI', 'Watch the PICK THE XI Stage', 'PICK THE XI 무대 보기')
-              : tr('Lanjut Position Evaluation', 'Continue to Position Evaluation', '포지션 평가로 이동')}
+              ? tr('Lanjut Duel 3 Center PICK THE XI', 'Proceed to 3-Center Duel', '3인 센터 결정전으로 이동', '3人センター決定戦へ')
+              : tr('Lanjut Position Evaluation', 'Continue to Position Evaluation', '포지션 평가로 이동', 'ポジション評価へ進む')}
           </button>
         </div>
 

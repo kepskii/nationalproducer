@@ -72,35 +72,31 @@ export function buildAuditionStory(
 
 export function buildThemeSongStory(
   bias: Trainee,
-  auditionMates: Trainee[]
+  _auditionMates?: Trainee[]
 ): StoryLine[] {
-  const matesText = auditionMates.length
-    ? auditionMates.map((m) => `${m.name} (${m.grade})`).join(', ')
-    : `${bias.name}`;
-
   return [
     {
       speaker: 'MC Kenny',
       text: tr(
-        'Selamat datang di Episode 2: Evaluasi Theme Song "PICK THE XI"! Di misi ini seluruh 96 peserta akan dinilai ulang dan kelas A–F akan diatur kembali.',
-        'Welcome to Episode 2: Theme Song Evaluation "PICK THE XI"! All 96 trainees will be re-assessed and Classes A–F will be reshuffled.',
-        '2화 테마송 평가 "PICK THE XI"에 오신 것을 환영합니다! 이번 미션에서는 96명의 모든 참가자가 재평가를 받아 A–F 등급이 새롭게 재배치됩니다.'
+        'Selamat datang di Episode 2: Evaluasi Theme Song "PICK THE XI"! Di misi ini seluruh 96 peserta dinilai ulang secara individu dan kelas A–F akan diatur kembali.',
+        'Welcome to Episode 2: Theme Song Evaluation "PICK THE XI"! In this mission all 96 trainees are re-assessed individually and Classes A–F will be reshuffled.',
+        '2화 테마송 평가 "PICK THE XI"에 오신 것을 환영합니다! 이번 미션에서는 96명의 모든 참가자가 개별 재평가를 받아 A–F 등급이 새롭게 재배치됩니다.'
       ),
     },
     {
       speaker: tr('Mentor Vokal & Dance', 'Vocal & Dance Mentors', '보컬·댄스 멘토'),
       text: tr(
-        `Peserta dengan skor evaluasi tertinggi pada Theme Song "PICK THE XI" akan dinobatkan menjadi CENTER resmi dan menerima benefit +1.000 poin!`,
-        `The trainee with the highest evaluation score in Theme Song "PICK THE XI" will be crowned the official CENTER and receive a +1,000-point benefit!`,
-        `테마송 "PICK THE XI" 평가에서 최고점을 기록한 참가자는 공식 센터로 발탁되어 +1,000점의 베네핏을 획득합니다!`
+        'Setelah kelas A–F baru diumumkan, peserta terbaik tiap grup K-J-G akan berduel untuk menjadi CENTER resmi Theme Song "PICK THE XI" (+1.000 poin)!',
+        'After the new Classes A–F are announced, the top scorer in each K-J-G group will duel to become the official "PICK THE XI" CENTER (+1,000 pts)!',
+        '새 A–F 등급 발표 후 K·J·G 각 그룹 최고 득점자가 대결을 펼쳐 테마송 "PICK THE XI" 공식 센터(+1,000점) 자리를 두고 맞붙습니다!'
       ),
     },
     {
-      speaker: tr('Asrama Latihan K-J-G', 'K-J-G Practice Dorm', 'K·J·G 합숙 연습실'),
+      speaker: tr('Ruang Latihan Individu', 'Solo Practice Room', '개인 연습실'),
       text: tr(
-        `${bias.name} (Kelas ${bias.grade}) berlatih keras bersama rekan segrupnya (${matesText}) demi merebut posisi Center PICK THE XI.`,
-        `${bias.name} (Class ${bias.grade}) trains relentlessly alongside her unit (${matesText}) to seize the PICK THE XI Center spot.`,
-        `${bias.name}(${bias.grade}클래스)님은 유닛 동료들(${matesText})과 함께 PICK THE XI 센터 자리를 차지하기 위해 밤낮없이 연습하고 있습니다.`
+        `${bias.name} (Kelas ${bias.grade}) berlatih keras seorang diri mematangkan vokal dan koreografi demi menembus Kelas A dan posisi Center PICK THE XI.`,
+        `${bias.name} (Class ${bias.grade}) trains relentlessly all on her own, honing vocals and choreography to reach Class A and the PICK THE XI Center spot.`,
+        `${bias.name}(${bias.grade}클래스)님은 A클래스 진입과 PICK THE XI 센터 자리를 목표로 홀로 보컬과 안무를 완벽히 갈고닦고 있습니다.`
       ),
     },
   ];

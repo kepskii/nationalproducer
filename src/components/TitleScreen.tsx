@@ -164,6 +164,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [cloudLeaderboard, setCloudLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
   const [posterIdx, setPosterIdx] = useState(0);
+  const [cloudRefreshTick, setCloudRefreshTick] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -187,7 +188,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     return () => {
       mounted = false;
     };
-  }, [globalOpen]);
+  }, [globalOpen, cloudRefreshTick]);
 
   const rosterList = useMemo(
     () => (trainees && trainees.length >= 96 ? trainees : createInitialTrainees()),
@@ -498,6 +499,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         roster={rosterList}
         records={records}
         initialTab={globalDebutTab}
+        onPosted={() => setCloudRefreshTick((n) => n + 1)}
       />
     </div>
   );

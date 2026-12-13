@@ -511,6 +511,8 @@ export default function App() {
         setState(mergedState);
 
         if (mergedState.episode === 2 && mergedState.ep2CenterId) {
+          setScreen('INTRO_THEME_VIDEO');
+        } else if (mergedState.episode === 2 && mergedState.themeScore > 0) {
           setScreen('RE_EVAL');
         } else if (mergedState.episode === 3 && mergedState.eliminatedIds.length === 0) {
           setState({ ...mergedState, supportIds: [] });
@@ -588,9 +590,6 @@ export default function App() {
   const handleStartEpisode2ThemeSong = () => {
     if (!bias) return;
     soundEngine.playTone(659.25, 0.12);
-    const auditionMates = trainees.filter(
-      (t) => t.id !== bias.id && state.ep1AuditionIds.includes(t.id)
-    );
     const nextState: GameState = {
       ...state,
       episode: 2,
@@ -602,11 +601,11 @@ export default function App() {
     setStoryQueue(
       withRelation(
         withTopic(
-          buildThemeSongStory(bias, auditionMates),
+          buildThemeSongStory(bias),
           bias,
           trainees,
           null,
-          nextState.ep1AuditionIds
+          []
         ),
         2,
         bias,
@@ -956,7 +955,7 @@ export default function App() {
       setRpsIds(res.contenderIds);
       setThemeBoard(res.board);
       soundEngine.playFanfare();
-      setScreen('CENTER_RPS');
+      setScreen('RE_EVAL');
     } else if (state.phase === 'BATTLE') {
       setState((prev) => ({
         ...prev,
@@ -1626,7 +1625,7 @@ export default function App() {
                 return r.next;
               });
             }
-            setScreen('RE_EVAL');
+            setScreen('INTRO_THEME_VIDEO');
           }}
         />
       )}
@@ -1638,8 +1637,20 @@ export default function App() {
           mode={state.episode === 2 ? 'EP2_THEME' : 'EP4_MENTOR'}
           onProceed={() => {
             if (state.episode === 2) {
-              // Setelah kelas ditentukan: tonton penampilan PICK THE XI, lalu info posisi tier
-              setScreen('INTRO_THEME_VIDEO');
+              if (rpsIds.length === 0) {
+                const res = evaluateThemeSongEp2(
+                  trainees,
+                  state,
+                  state.themeScore || 1200,
+                  state.themeAcc || 0.85
+                );
+                setTrainees(res.trainees);
+                setState({ ...res.state, ep2CenterId: null });
+                setRpsIds(res.contenderIds);
+                setThemeBoard(res.board);
+              }
+              // Setelah kelas A-F diumumkan: lanjut ke pengumuman & duel 3 center PICK THE XI
+              setScreen('CENTER_RPS');
             } else {
               setState((prev) => ({
                 ...prev,

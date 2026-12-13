@@ -66,8 +66,12 @@ export function getActiveStagePerformers(
     return trainees.slice(0, 4);
   }
 
+  if (state.phase === 'THEME') {
+    return [bias];
+  }
+
   let teammateIds: string[] = [];
-  if (state.phase === 'AUDITION' || state.phase === 'THEME') {
+  if (state.phase === 'AUDITION') {
     teammateIds = state.ep1AuditionIds;
   } else if (state.phase === 'BATTLE') {
     teammateIds = state.ep2SupportIds;

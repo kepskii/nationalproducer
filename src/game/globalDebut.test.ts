@@ -5,6 +5,8 @@ import {
   buildGlobalDebutRankings,
   buildGlobalPickRankings,
   buildRecentDebutGroups,
+  globalGroupDocId,
+  isDebutGroupSynced,
 } from './globalDebut';
 import { createInitialTrainees } from '../data/roster';
 import { TraineeGlobalStat } from './globalStats';
@@ -118,4 +120,28 @@ test('buildRecentDebutGroups: entri cloud lama tanpa lineup dan biasRank > 1 tid
   assert.equal(g.biasRank, 4);
 });
 
-
+test('globalGroupDocId menghasilkan ID aman Firestore dan isDebutGroupSynced mendeteksi grup lokal vs cloud', () => {
+  const entry = {
+    id: 'STARLIGHT XI-K01-850000',
+    debutName: 'STARLIGHT XI',
+    createdAt: '2026-12-12T10:00:00.000Z',
+    centerId: 'K01',
+    centerName: 'Kang Ri-an',
+    biasId: 'K01',
+    biasName: 'Kang Ri-an',
+    biasRank: 1,
+    totalVotes: 850000,
+    members: [{ id: 'K01', name: 'Kang Ri-an', grade: 'A' }],
+  };
+  const docId = globalGroupDocId('user123', entry.id);
+  assert.match(docId, /^[a-zA-Z0-9_-]{1,80}$/);
+  assert.equal(isDebutGroupSynced(entry, [], 'user123'), false);
+  assert.equal(
+    isDebutGroupSynced(entry, [{ id: docId, mode: 'SEASON', debutName: 'OTHER', score: 100 } as any], 'user123'),
+    true
+  );
+  assert.equal(
+    isDebutGroupSynced(entry, [{ id: 'legacy', mode: 'SEASON', debutName: 'starlight xi', score: 850000 } as any], 'user123'),
+    true
+  );
+});

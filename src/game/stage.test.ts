@@ -27,6 +27,11 @@ test('getActiveStagePerformers centers bias first and uses ep1AuditionIds in aud
   assert.equal(audPerformers.length, 4);
   assert.equal(audPerformers[0].id, 'G01');
 
+  state.phase = 'THEME';
+  const themePerformers = getActiveStagePerformers(trainees, state);
+  assert.equal(themePerformers.length, 1);
+  assert.equal(themePerformers[0].id, 'G01');
+
   state.phase = 'BATTLE';
   state.ep2SupportIds = ['K01', 'J01', 'K02', 'J02', 'G05'];
   const battlePerformers = getActiveStagePerformers(trainees, state);

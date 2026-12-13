@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Crown,
   Sparkles,
@@ -10,13 +11,17 @@ import {
   Award,
   Globe,
   ChevronRight,
+  UploadCloud,
+  CheckCircle2,
 } from 'lucide-react';
+import { auth, signInWithGoogle } from '../firebase';
 import { Trainee, RegionCode } from '../types/game';
-import { ProducerRecords } from '../game/achievements';
+import { HallOfFameEntry, ProducerRecords } from '../game/achievements';
 import {
   fetchGlobalLeaderboard,
   fetchGlobalTraineeStats,
   GlobalLeaderboardEntry,
+  publishDebutGroupToGlobal,
   TraineeGlobalStat,
 } from '../game/globalStats';
 import {
@@ -25,6 +30,7 @@ import {
   buildRecentDebutGroups,
   buildTopCenterMembers,
   GlobalDebutTraineeEntry,
+  isDebutGroupSynced,
   RecentDebutGroup,
   TopCenterEntry,
 } from '../game/globalDebut';
@@ -37,6 +43,7 @@ interface GlobalDebutModalProps {
   roster: Trainee[];
   records?: ProducerRecords;
   initialTab?: 'CENTERS' | 'GROUPS' | 'MEMBERS';
+  onPosted?: () => void;
 }
 
 const REGION_BADGES: Record<RegionCode, { label: string; bg: string; text: string }> = {
@@ -51,6 +58,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   roster,
   records,
   initialTab = 'CENTERS',
+  onPosted,
 }) => {
   const { tr, numLocale } = useLanguage();
   const [tab, setTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>(initialTab);
@@ -60,9 +68,21 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [traineeStats, setTraineeStats] = useState<TraineeGlobalStat[]>([]);
   const [leaderboard, setLeaderboard] = useState<GlobalLeaderboardEntry[]>([]);
+  const [cloudUser, setCloudUser] = useState<User | null>(() => auth.currentUser);
+  const [postingId, setPostingId] = useState<string | null>(null);
+  const [postingAll, setPostingAll] = useState(false);
+  const [postNotice, setPostNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
-    if (open) setTab(initialTab);
+    const unsub = onAuthStateChanged(auth, (u) => setCloudUser(u));
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setTab(initialTab);
+      setPostNotice(null);
+    }
   }, [open, initialTab]);
 
   const loadCloudStats = useCallback(async () => {
@@ -95,6 +115,103 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
     }
   }, [open, loadCloudStats]);
 
+  const ensureSignedInUser = async (): Promise<User | null> => {
+    if (auth.currentUser) return auth.currentUser;
+    try {
+      return await signInWithGoogle();
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Login Google diperlukan untuk memposting grup ke Global Hub.',
+          'Google sign-in is required to post groups to Global Hub.',
+          '글로벌 허브에 그룹을 게시하려면 Google 로그인이 필요합니다.',
+          'グローバルハブへ投稿するにはGoogleログインが必要です。'
+        ),
+      });
+      return null;
+    }
+  };
+
+  const handlePostEntry = async (entry: HallOfFameEntry) => {
+    setPostNotice(null);
+    setPostingId(entry.id);
+    try {
+      const user = await ensureSignedInUser();
+      if (!user) return;
+      const posted = await publishDebutGroupToGlobal(entry);
+      setLeaderboard((prev) => [posted, ...prev.filter((e) => e.id !== posted.id)]);
+      onPosted?.();
+      setPostNotice({
+        type: 'ok',
+        text: tr(
+          `"${entry.debutName}" berhasil diposting ke Global Hub!`,
+          `"${entry.debutName}" posted to Global Hub!`,
+          `"${entry.debutName}" 그룹이 글로벌 허브에 게시되었습니다!`,
+          `「${entry.debutName}」をグローバルハブに投稿しました！`
+        ),
+      });
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Gagal memposting ke Global Hub. Periksa koneksi lalu coba lagi.',
+          'Failed to post to Global Hub. Check your connection and try again.',
+          '글로벌 허브 게시에 실패했습니다. 연결을 확인하고 다시 시도하세요.',
+          '投稿に失敗しました。接続を確認して再試行してください。'
+        ),
+      });
+    } finally {
+      setPostingId(null);
+    }
+  };
+
+  const unpostedLocalGroups = useMemo(() => {
+    const locals = records?.debutGroups ?? [];
+    return locals.filter((g) => !isDebutGroupSynced(g, leaderboard, cloudUser?.uid));
+  }, [records, leaderboard, cloudUser]);
+
+  const handlePostAllUnposted = async () => {
+    if (unpostedLocalGroups.length === 0) return;
+    setPostNotice(null);
+    setPostingAll(true);
+    try {
+      const user = await ensureSignedInUser();
+      if (!user) return;
+      const uploaded: GlobalLeaderboardEntry[] = [];
+      for (const entry of unpostedLocalGroups) {
+        const res = await publishDebutGroupToGlobal(entry);
+        uploaded.push(res);
+      }
+      if (uploaded.length > 0) {
+        const uploadedIds = new Set(uploaded.map((u) => u.id));
+        setLeaderboard((prev) => [...uploaded, ...prev.filter((e) => !uploadedIds.has(e.id))]);
+        onPosted?.();
+        setPostNotice({
+          type: 'ok',
+          text: tr(
+            `${uploaded.length} grup debut berhasil diposting ke Global Hub!`,
+            `${uploaded.length} debut group(s) posted to Global Hub!`,
+            `${uploaded.length}개 데뷔 그룹이 글로벌 허브에 게시되었습니다!`,
+            `${uploaded.length}組のデビューグループを投稿しました！`
+          ),
+        });
+      }
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Sebagian grup gagal diposting. Coba tekan lagi.',
+          'Some groups failed to post. Please try again.',
+          '일부 그룹 게시에 실패했습니다. 다시 시도해 주세요.',
+          '一部のグループの投稿に失敗しました。もう一度お試しください。'
+        ),
+      });
+    } finally {
+      setPostingAll(false);
+    }
+  };
+
   const topCenters = useMemo(
     () => buildTopCenterMembers(traineeStats, roster),
     [traineeStats, roster]
@@ -109,8 +226,8 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   );
 
   const recentGroups = useMemo(
-    () => buildRecentDebutGroups(leaderboard, records, roster),
-    [leaderboard, records, roster]
+    () => buildRecentDebutGroups(leaderboard, records, roster, cloudUser?.uid),
+    [leaderboard, records, roster, cloudUser]
   );
 
   if (!open) return null;
@@ -363,6 +480,57 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                 </span>
               </div>
 
+              {postNotice && (
+                <div
+                  role="status"
+                  className={`rounded-2xl border px-4 py-2.5 text-xs font-bold ${
+                    postNotice.type === 'ok'
+                      ? 'border-emerald-400/50 bg-emerald-950/60 text-emerald-200'
+                      : 'border-rose-400/50 bg-rose-950/60 text-rose-100'
+                  }`}
+                >
+                  {postNotice.text}
+                </div>
+              )}
+
+              {!loading && unpostedLocalGroups.length > 0 && (
+                <div className="flex flex-col gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#3a1763]/90 to-[#240d42]/90 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-amber-200">
+                      {tr(
+                        `${unpostedLocalGroups.length} grup debut dari perangkat ini belum ada di Global Hub`,
+                        `${unpostedLocalGroups.length} debut group(s) on this device aren't on Global Hub yet`,
+                        `이 기기의 데뷔 그룹 ${unpostedLocalGroups.length}개가 아직 글로벌 허브에 없습니다`,
+                        `この端末のデビュー組${unpostedLocalGroups.length}件がまだグローバルハブにありません`
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-purple-200/85">
+                      {tr(
+                        'Posting ke Global Hub agar grup lama maupun baru muncul di semua perangkat.',
+                        'Post to Global Hub so past and recent groups appear across all devices.',
+                        '모든 기기에서 보이도록 글로벌 허브에 게시하세요.',
+                        'すべての端末で表示されるようグローバルハブへ投稿しましょう。'
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={postingAll || Boolean(postingId)}
+                    onClick={() => void handlePostAllUnposted()}
+                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#fff0b8] bg-gradient-to-r from-[#f9e7a6] to-[#e2b556] px-4 py-2 text-xs font-black text-[#250d42] shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                  >
+                    <UploadCloud className="h-4 w-4" />
+                    <span>
+                      {postingAll
+                        ? tr('Memposting…', 'Posting…', '게시 중…', '投稿中…')
+                        : cloudUser
+                          ? tr('Posting ke Global Hub', 'Post to Global Hub', '글로벌 허브에 게시', 'グローバルハブへ投稿')
+                          : tr('Masuk Google & Posting', 'Sign in & Post', '로그인 후 게시', 'ログインして投稿')}
+                    </span>
+                  </button>
+                </div>
+              )}
+
               {recentGroups.map((g) => (
                 <div
                   key={g.id}
@@ -374,7 +542,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-800/40 pb-2.5">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Award className="h-5 w-5 text-amber-300" />
                         <h3 className="font-display text-lg font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-400">
                           {g.debutName}
@@ -382,6 +550,12 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                         {g.isLocal && (
                           <span className="rounded-full bg-amber-400/20 border border-amber-300/60 px-2 py-0.5 text-[10px] font-black text-amber-200">
                             ⭐ {tr('Grupmu', 'Your Group', '내 그룹')}
+                          </span>
+                        )}
+                        {g.isLocal && g.isSynced && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>{tr('Tersinkron Global', 'Synced Globally', '글로벌 동기화됨')}</span>
                           </span>
                         )}
                       </div>
@@ -393,12 +567,29 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                       </p>
                     </div>
 
-                    <div className="text-right font-mono-num text-xs">
-                      <div className="font-extrabold text-amber-300">
-                        {g.score.toLocaleString(numLocale)} pts
-                      </div>
-                      <div className="text-[10px] text-purple-300/60">
-                        Bias #{g.biasRank}: {g.biasName}
+                    <div className="flex items-center gap-2.5">
+                      {g.isLocal && !g.isSynced && g.localEntry && (
+                        <button
+                          type="button"
+                          disabled={postingAll || postingId === g.id}
+                          onClick={() => void handlePostEntry(g.localEntry!)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#fff0b8]/70 bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1.5 text-[11px] font-black text-[#250d42] transition hover:brightness-105 disabled:opacity-50"
+                        >
+                          <UploadCloud className="h-3.5 w-3.5" />
+                          <span>
+                            {postingId === g.id
+                              ? tr('Memposting…', 'Posting…', '게시 중…')
+                              : tr('Posting ke Global Hub', 'Post to Global Hub', '글로벌 허브에 게시')}
+                          </span>
+                        </button>
+                      )}
+                      <div className="text-right font-mono-num text-xs">
+                        <div className="font-extrabold text-amber-300">
+                          {g.score.toLocaleString(numLocale)} pts
+                        </div>
+                        <div className="text-[10px] text-purple-300/60">
+                          Bias #{g.biasRank}: {g.biasName}
+                        </div>
                       </div>
                     </div>
                   </div>

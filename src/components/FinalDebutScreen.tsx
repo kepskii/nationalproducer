@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart3, Check, Copy, Crown, Globe2, Pencil, RotateCcw, Sparkles } from 'lucide-react';
 import { auth, signInWithGoogle } from '../firebase';
-import { recordDebutGlobal } from '../game/globalStats';
+import { publishDebutGroupToGlobal, recordDebutGlobal } from '../game/globalStats';
 import { GameState, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { Top11PyramidStage } from './ProduceRankingVisuals';
@@ -55,7 +55,7 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   const [editingFandom, setEditingFandom] = useState(false);
   const [copiedSns, setCopiedSns] = useState(false);
   const [syncingGlobal, setSyncingGlobal] = useState(false);
-  const [syncedGlobal, setSyncedGlobal] = useState(() => Boolean(auth.currentUser?.emailVerified));
+  const [syncedGlobal, setSyncedGlobal] = useState(false);
 
   const centerMember = trainees[0];
   const bias = trainees.find((t) => t.id === state.biasId)!;
@@ -101,19 +101,38 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
     }
     setSyncingGlobal(true);
     try {
+      const wasSignedIn = Boolean(auth.currentUser);
       if (!auth.currentUser) {
         await signInWithGoogle();
       }
-      if (auth.currentUser?.emailVerified) {
-        await recordDebutGlobal({
-          bias,
-          biasRank,
-          debutName: state.ep5DebutName,
-          fandomName,
-          difficulty: state.difficulty ?? 'NORMAL',
-          centerScore: centerMember?.points ?? 0,
-          lineupIds: trainees.slice(0, 11).map((t) => t.id),
-        });
+      if (auth.currentUser) {
+        if (wasSignedIn) {
+          await publishDebutGroupToGlobal(
+            {
+              id: `${state.ep5DebutName}-${bias.id}-${centerMember?.points ?? 0}`,
+              debutName: state.ep5DebutName,
+              createdAt: new Date().toISOString(),
+              centerId: centerMember?.id ?? bias.id,
+              centerName: centerMember?.name ?? bias.name,
+              biasId: bias.id,
+              biasName: bias.name,
+              biasRank,
+              totalVotes: centerMember?.points ?? 0,
+              members: trainees.slice(0, 11).map((m) => ({ id: m.id, name: m.name, grade: m.grade })),
+            },
+            { fandomName, difficulty: state.difficulty ?? 'NORMAL' }
+          );
+        } else {
+          await recordDebutGlobal({
+            bias,
+            biasRank,
+            debutName: state.ep5DebutName,
+            fandomName,
+            difficulty: state.difficulty ?? 'NORMAL',
+            centerScore: centerMember?.points ?? 0,
+            lineupIds: trainees.slice(0, 11).map((t) => t.id),
+          });
+        }
         setSyncedGlobal(true);
       }
       onOpenGlobalLeaderboard?.();
@@ -265,9 +284,11 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
           >
             <Globe2 className="h-4 w-4 text-purple-700" />
             <span>
-              {syncedGlobal
-                ? tr('🌐 Lihat Papan Skor Global', '🌐 Global Leaderboard', '🌐 글로벌 랭킹 보기', '🌐 世界ランキングを見る')
-                : tr('🌐 Catat ke Skor Global', '🌐 Post to Global Rank', '🌐 글로벌 랭킹 등록', '🌐 世界ランキングへ登録')}
+              {syncingGlobal
+                ? tr('Memposting ke Global Hub…', 'Posting to Global Hub…', '글로벌 허브 게시 중…', '投稿中…')
+                : syncedGlobal
+                  ? tr('🌐 Tersimpan · Lihat Global Hub', '🌐 Saved · View Global Hub', '🌐 저장됨 · 글로벌 허브 보기', '🌐 保存済・世界ハブを見る')
+                  : tr('🌐 Posting ke Global Hub', '🌐 Post to Global Hub', '🌐 글로벌 허브에 게시', '🌐 グローバルハブに投稿')}
             </span>
           </button>
         </div>
