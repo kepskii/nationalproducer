@@ -1,6 +1,29 @@
 import { soundEngine } from './audio';
+import { tr } from '../i18n';
 
 export const ASSET_CACHE_NAME = 'npxi-media-v2';
+
+const LABEL_TXT: Record<string, [string, string, string]> = {
+  'Poster Utama': ['Main poster', '메인 포스터', 'メインポスター'],
+  'Video Pembuka Panggung': ['Stage opening video', '무대 오프닝 영상', 'ステージオープニング映像'],
+  'Video Penampilan Panggung PICK THE XI': ['PICK THE XI stage performance video', 'PICK THE XI 무대 퍼포먼스 영상', 'PICK THE XI ステージパフォーマンス映像'],
+  'Audio Panggung Umum': ['General stage audio', '일반 무대 오디오', '一般ステージ音声'],
+  'Audio Mini Game Puzzle': ['Puzzle minigame audio', '퍼즐 미니게임 오디오', 'パズルミニゲーム音声'],
+  'Audio Mini Game Sequence': ['Sequence minigame audio', '시퀀스 미니게임 오디오', 'シーケンスミニゲーム音声'],
+  'Audio Mini Game Studio': ['Studio minigame audio', '스튜디오 미니게임 오디오', 'スタジオミニゲーム音声'],
+  'Audio Ending Fairy': ['Ending Fairy audio', '엔딩 요정 오디오', 'エンディングフェアリー音声'],
+  'Audio Mini Game Bonus': ['Bonus minigame audio', '보너스 미니게임 오디오', 'ボーナスミニゲーム音声'],
+};
+
+/** Label unduhan mengikuti bahasa pemain; yang tak terdaftar dipakai apa adanya. */
+function labelOf(label: string): string {
+  const m = label.match(/^Audio (Audisi|Theme Song|Group Battle|Position|Concept|Final Night) (Ep \d)( \(v2\))?$/);
+  if (m) {
+    return tr(label, label.replace('Audio', 'Audio:'), label.replace('Audio', '오디오'), label.replace('Audio', '音声'));
+  }
+  const t = LABEL_TXT[label];
+  return t ? tr(label, t[0], t[1], t[2]) : label;
+}
 
 export interface AssetCatalogEntry {
   url: string;
@@ -103,7 +126,7 @@ export async function discoverAndPreloadAssets(
     audioCount: 0,
     totalFiles: 0,
     completedFiles: 0,
-    currentLabel: 'Memeriksa ukuran data game & musik...',
+    currentLabel: tr('Memeriksa ukuran data game & musik...', 'Checking game & music data size...', '게임 및 음악 데이터 크기 확인 중...', 'ゲームと音楽データのサイズを確認中...'),
     fromCache: false,
   });
 
@@ -169,7 +192,7 @@ export async function discoverAndPreloadAssets(
       audioCount,
       totalFiles,
       completedFiles: totalFiles,
-      currentLabel: 'Semua data sudah tersimpan di perangkat.',
+      currentLabel: tr('Semua data sudah tersimpan di perangkat.', 'All data is already saved on this device.', '모든 데이터가 이미 기기에 저장되어 있습니다.', 'すべてのデータはすでに端末に保存されています。'),
       fromCache: true,
     });
     return true;
@@ -185,7 +208,7 @@ export async function discoverAndPreloadAssets(
       audioCount,
       totalFiles,
       completedFiles,
-      currentLabel: item.label,
+      currentLabel: labelOf(item.label),
       fromCache: false,
     });
 
@@ -212,7 +235,7 @@ export async function discoverAndPreloadAssets(
               audioCount,
               totalFiles,
               completedFiles,
-              currentLabel: item.label,
+              currentLabel: labelOf(item.label),
               fromCache: false,
             });
           }
@@ -243,7 +266,7 @@ export async function discoverAndPreloadAssets(
         audioCount,
         totalFiles,
         completedFiles,
-        currentLabel: item.label,
+        currentLabel: labelOf(item.label),
         fromCache: false,
         errorMessage:
           err instanceof Error ? err.message : 'Koneksi terputus saat mengunduh data.',
@@ -259,7 +282,7 @@ export async function discoverAndPreloadAssets(
     audioCount,
     totalFiles,
     completedFiles: totalFiles,
-    currentLabel: 'Unduhan data selesai!',
+    currentLabel: tr('Unduhan data selesai!', 'Download complete!', '다운로드 완료!', 'ダウンロード完了！'),
     fromCache: false,
   });
   return true;

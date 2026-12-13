@@ -294,6 +294,14 @@ export function localizeEp5Song(s: Ep5Song, lang = getLang()): Ep5Song {
 
 // Badges localized
 const BADGE_EN_KO: Record<string, { title: [string, string, string]; desc: [string, string, string] }> = {
+  debut_hard: {
+    title: ['Hard Mode Debut', '어려움 모드 데뷔', 'ハードモードデビュー'],
+    desc: ['Debut your bias on Hard or Nightmare difficulty.', '어려움 또는 지옥 난이도에서 최애를 데뷔시키세요.', 'ハードまたはナイトメア難易度で推しをデビューさせましょう。'],
+  },
+  debut_nightmare: {
+    title: ['Nightmare Legend', '지옥의 전설', 'ナイトメアの伝説'],
+    desc: ['Debut your bias on Nightmare difficulty.', '지옥 난이도에서 최애를 데뷔시키세요.', 'ナイトメア難易度で推しをデビューさせましょう。'],
+  },
   center_debut: {
     title: ['National Center #1', '내셔널 센터 #1', 'ナショナルセンター #1'],
     desc: ['Debut your bias at the #1 peak of the pyramid.', '최애 연습생을 피라미드 최정상 1위로 데뷔시키세요.', '推し練習生をピラミッドの頂点（1位）でデビューさせましょう。'],
@@ -405,6 +413,41 @@ export function localizeChallenge<T extends { id: string; title: string; desc: s
 
 // Photocards full-body cards localized
 const FULLBODY_EN_KO: Record<string, { edition: [string, string, string]; uniformName: [string, string, string]; quote: [string, string, string] }> = {
+  FB_GALA_02: {
+    edition: ['Final Debut Gala XI · II', 'Final Debut Gala XI · II', 'Final Debut Gala XI · II'],
+    uniformName: ['Pearl White & Plum Epaulettes Gala II', 'Pearl White & Plum Epaulettes Gala II', 'Pearl White & Plum Epaulettes Gala II'],
+    quote: ['Gold-and-pearl coronation gown under the grand spotlights.', '황금빛 레이스와 진주빛 화이트 대관식 드레스, 눈부신 조명 아래에서.', '金のレースとパールホワイトの戴冠ドレス、華やかなスポットライトの下で。'],
+  },
+  FB_GALA_04: {
+    edition: ['Final Debut Gala XI · IV', 'Final Debut Gala XI · IV', 'Final Debut Gala XI · IV'],
+    uniformName: ['Pearl White & Plum Epaulettes Gala IV', 'Pearl White & Plum Epaulettes Gala IV', 'Pearl White & Plum Epaulettes Gala IV'],
+    quote: ['The grand coronation night of The Final XI, captured in formal gala attire.', '더 파이널 XI의 대관식 밤, 격식 있는 갈라 의상으로 남긴 순간.', 'ザ・ファイナルXI戴冠の夜を、正装のガラ衣装で収めた一枚。'],
+  },
+  SP_PRACTICE_DUO_K03: {
+    edition: ['Duo Practice · Mirror Harmony', 'Duo Practice · Mirror Harmony', 'Duo Practice · Mirror Harmony'],
+    uniformName: ['Starlight Trainee Crop Hoodie · Practice Room', 'Starlight Trainee Crop Hoodie · Practice Room', 'Starlight Trainee Crop Hoodie · Practice Room'],
+    quote: ['Duo choreography practice before the big mirror—matching every step until they move as one.', '큰 거울 앞에서 둘이 맞추는 안무 연습—모든 동작이 하나가 될 때까지.', '大きな鏡の前で二人で振り付け練習——一歩一歩が揃うまで。'],
+  },
+  SP_MIDNIGHT_PRACTICE_ALL: {
+    edition: ['Late Night · Full Team Sweat', 'Late Night · Full Team Sweat', 'Late Night · Full Team Sweat'],
+    uniformName: ['Midnight Practice Tracksuits · Spotlight Arena', 'Midnight Practice Tracksuits · Spotlight Arena', 'Midnight Practice Tracksuits · Spotlight Arena'],
+    quote: ['Midnight in the practice room—nonstop hard work and the sweat of the road to debut.', '한밤중의 연습실—쉼 없는 노력과 데뷔를 향한 땀방울.', '真夜中の練習室——休みなく積み重ねる努力と、デビューへ向かう汗。'],
+  },
+  SP_EXECUTIVE_ACE_K01: {
+    edition: ['Executive Ace Edition I', 'Executive Ace Edition I', 'Executive Ace Edition I'],
+    uniformName: ['Deep Plum Velvet & Gold Embroidery Blazer', 'Deep Plum Velvet & Gold Embroidery Blazer', 'Deep Plum Velvet & Gold Embroidery Blazer'],
+    quote: ['A special executive edition in plum velvet with lavish gold embroidery.', '플럼 벨벳과 화려한 금자수가 어우러진 특별 이그제큐티브 에디션.', 'プラムのベルベットと豪華な金の刺繍をまとった特別エグゼクティブエディション。'],
+  },
+  SP_DEBUT_STAGE_1: {
+    edition: ['Debut Night · Crown Ignition', 'Debut Night · Crown Ignition', 'Debut Night · Crown Ignition'],
+    uniformName: ['Crown Ignition Group Performance & Laser Lights', 'Crown Ignition Group Performance & Laser Lights', 'Crown Ignition Group Performance & Laser Lights'],
+    quote: ['A spectacular Crown Ignition performance on debut night with grand staging and pyrotechnics.', '웅장한 무대와 불꽃 연출이 어우러진 데뷔의 밤 Crown Ignition 스페셜 무대.', '壮大なステージ演出と花火が彩るデビューの夜のCrown Ignition。'],
+  },
+  SP_DEBUT_STAGE_3: {
+    edition: ['Debut Night · Moonlit Promise', 'Debut Night · Moonlit Promise', 'Debut Night · Moonlit Promise'],
+    uniformName: ['Moonlit Promise Grand Arena & Fireworks', 'Moonlit Promise Grand Arena & Fireworks', 'Moonlit Promise Grand Arena & Fireworks'],
+    quote: ['The grand peak of Moonlit Promise, with magnificent fireworks over the main concert arena.', '메인 콘서트 아레나에 장대한 불꽃이 터지는 Moonlit Promise의 절정.', 'メインアリーナに壮大な花火が上がるMoonlit Promiseのクライマックス。'],
+  },
   FB_K01: {
     edition: ['Official K-Group Uniform', 'K-그룹 공식 교복', 'K-Group 公式制服'],
     uniformName: ['Royal Navy & Silver Blazer · K-Group', '로열 네이비 & 실버 블레이저 · K-그룹', 'ロイヤルネイビー＆シルバーブレザー · K-Group'],
