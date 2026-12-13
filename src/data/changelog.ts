@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-15-v1.12',
+    version: 'v1.12',
+    date: '15 Des 2026',
+    titleId: 'Malam Sebelum Final & Kartu Rekap Musim',
+    titleEn: 'The Night Before the Finale & Season Recap Card',
+    titleKo: '파이널 전날 밤 & 시즌 리캡 카드',
+    titleJa: '決勝前夜＆シーズンリキャップカード',
+    summaryId: 'Adegan sinematik malam sebelum Final dan kartu rekap musim yang bisa dibagikan.',
+    summaryEn: 'A cinematic night-before-finale scene and a shareable season recap card.',
+    summaryKo: '파이널 전날 밤 시네마틱 장면과 공유 가능한 시즌 리캡 카드.',
+    summaryJa: '決勝前夜のシネマティックシーンと、シェアできるシーズンリキャップカード。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Adegan malam sebelum Final: monolog bias, pesan grup trainee, dan pilihan tidur atau latihan sekali lagi.',
+        en: 'New night-before-finale scene: bias monologue, trainee group chat, and a choice to sleep or practice once more.',
+        ko: '파이널 전날 밤 장면 추가: 최애의 독백, 연습생 단톡방, 일찍 자기 또는 한 번 더 연습하기 선택.',
+        ja: '決勝前夜のシーンを追加：推しのモノローグ、練習生グループチャット、早く寝るかもう一度練習するかの選択。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Kartu Rekap Musim: grafik peringkat bias per evaluasi, perjalanan kelas, kesulitan, dan momen penting. Bisa dibagikan dari layar hasil akhir.',
+        en: 'Season Recap card: your bias\'s rank per evaluation, class journey, difficulty, and highlights. Share it from the final results screen.',
+        ko: '시즌 리캡 카드: 평가별 최애 순위 그래프, 클래스 여정, 난이도, 하이라이트. 최종 결과 화면에서 공유할 수 있습니다.',
+        ja: 'シーズンリキャップカード：評価ごとの推しの順位グラフ、クラスの軌跡、難易度、ハイライト。最終結果画面からシェアできます。',
+      },
+    ],
+  },
+  {
     id: '2026-12-14-v1.11',
     version: 'v1.11',
     date: '14 Des 2026',

@@ -663,7 +663,64 @@ export function buildEp7FinalDrama(
     ep5HeartfeltSpeech: false,
   };
 
+  // Malam sebelum Final: adegan sinematik pribadi bias
+  const alive = trainees.filter((t) => !t.eliminated);
+  const myRank = Math.max(1, [...alive].sort((a, b) => b.points - a.points).findIndex((t) => t.id === bias.id) + 1);
+  const journey = (bias.gradeLog && bias.gradeLog.length ? bias.gradeLog : [bias.oldGrade ?? bias.grade]).join(' › ');
+  const missed = (state.lostBiases ?? []).map((b) => b.name);
+  const preFinal: StoryLine[] = [
+    {
+      scene: 'dorm',
+      speaker: tr('🌙 Malam Sebelum Final', '🌙 The Night Before the Finale', '🌙 파이널 전날 밤'),
+      text: tr(
+        `Asrama sunyi. Tinggal ${alive.length} nama yang masih bertahan, dan besok hanya 11 yang debut. ${bias.name} duduk sendirian di tepi ranjang, menatap jadwal yang ditempel di dinding.`,
+        `The dorm is quiet. Only ${alive.length} names remain, and tomorrow just 11 will debut. ${bias.name} sits alone on the edge of the bed, staring at the schedule taped to the wall.`,
+        `기숙사가 조용합니다. 이제 ${alive.length}명만 남았고, 내일 데뷔하는 건 11명뿐. ${bias.name}님은 침대 끝에 홀로 앉아 벽에 붙은 일정표를 바라봅니다.`
+      ),
+    },
+    {
+      scene: 'dorm',
+      speaker: bias.name,
+      text: tr(
+        `Mulai dari Kelas ${journey}… sekarang peringkat ${myRank}. Dulu aku cuma ingin tidak jadi yang pertama pulang. ${missed.length ? `Aku juga masih kepikiran ${missed[0]}, yang sudah tidak ada di sini.` : 'Aku tidak percaya sudah sejauh ini.'}`,
+        `From Class ${journey} to rank ${myRank} now… I only wanted to avoid being the first to go home. ${missed.length ? `I still think about ${missed[0]}, who isn't here anymore.` : "I can't believe I made it this far."}`,
+        `${journey} 클래스에서 시작해 지금은 ${myRank}위… 처음엔 제일 먼저 집에 가지만 않기를 바랐어요. ${missed.length ? `여기 없는 ${missed[0]} 생각이 아직도 나요.` : '여기까지 왔다는 게 믿기지 않아요.'}`
+      ),
+    },
+    {
+      scene: 'dorm',
+      speaker: tr('Pesan Masuk · Grup Chat Trainee', 'New Message · Trainee Group Chat', '새 메시지 · 연습생 단톡방'),
+      text: tr(
+        `"Besok apa pun hasilnya, kita sudah menang melawan diri sendiri. Tidur ya, ${bias.name}!" Kamu mau melakukan apa malam ini?`,
+        `"Whatever happens tomorrow, we already beat ourselves. Get some sleep, ${bias.name}!" What will you do tonight?`,
+        `"내일 결과가 어떻든 우린 이미 우리 자신을 이겼어. 푹 자, ${bias.name}!" 오늘 밤 무엇을 할까요?`
+      ),
+      choices: [
+        {
+          label: tr('Tidur lebih awal dan menenangkan diri', 'Sleep early and calm down', '일찍 자고 마음을 가라앉힌다'),
+          effectHint: tr('+10 Chemistry · suara lebih stabil', '+10 Chemistry · steadier voice', '+10 케미 · 안정적인 컨디션'),
+          action: (s) => ({ ep5Chem: s.ep5Chem + 10 }),
+        },
+        {
+          label: tr('Latihan sekali lagi di ruang latihan kosong', 'One more run in the empty practice room', '빈 연습실에서 한 번 더 연습한다'),
+          effectHint: tr('+200 Skor Panggung Final', '+200 Final Stage Score', '+200 파이널 무대 점수'),
+          action: (s) => ({ ep5StageBonus: s.ep5StageBonus + 200 }),
+        },
+      ],
+    },
+    {
+      scene: 'stage',
+      speaker: tr('Menjelang Fajar', 'Before Dawn', '동트기 전'),
+      text: tr(
+        `Panggung utama masih kosong, hanya lampu kerja yang menyala. Besok malam tempat ini penuh lightstick, dan satu nama akan mengubah hidup ${bias.name}.`,
+        `The main stage is empty, only work lights on. Tomorrow night it will be full of lightsticks, and one name will change ${bias.name}'s life.`,
+        `메인 무대는 비어 있고 작업등만 켜져 있습니다. 내일 밤 이곳은 응원봉으로 가득 차고, 한 이름이 ${bias.name}님의 인생을 바꿀 거예요.`
+      ),
+    },
+  ];
+
   const lines: StoryLine[] = [
+    ...preFinal,
     {
       speaker: tr(
         'MC Kenny (Siaran Langsung Episode 7)',

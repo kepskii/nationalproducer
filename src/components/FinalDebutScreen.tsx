@@ -15,6 +15,7 @@ import { FinalLiveVote } from './FinalLiveVote';
 import { BadgeDef } from '../game/achievements';
 import { relationEpilogue } from '../game/relations';
 import { buildSocialCaption, shareResultCard, ShareExtras } from '../utils/shareCard';
+import { shareRecapCard } from '../utils/recapCard';
 import { ChallengeDef } from '../game/challenges';
 import { endingTagline } from '../game/photocards';
 import { useLanguage } from '../i18n';
@@ -76,6 +77,9 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
   };
   const doShare = () =>
     void shareResultCard(trainees, state.ep5DebutName, state.biasId, endingTagline(biasRank, bias.oldGrade), shareExtras);
+
+  const doShareRecap = () =>
+    void shareRecapCard(trainees, state, { debutName: state.ep5DebutName, songTitle: debutSongTitle });
 
   const handleCopyCaption = async () => {
     const caption = buildSocialCaption({
@@ -263,6 +267,9 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
         <div className="flex flex-wrap justify-center gap-2.5">
           <button type="button" onClick={doShare} className="game-btn-pink inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold">
             {tr('📤 Bagikan Kartu Debut', '📤 Share Debut Card', '📤 데뷔 카드 공유', '📤 デビューカード共有')}
+          </button>
+          <button type="button" onClick={doShareRecap} className="game-btn-pearl inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold">
+            {tr('🧾 Bagikan Rekap Musim', '🧾 Share Season Recap', '🧾 시즌 리캡 공유', '🧾 シーズンリキャップ共有')}
           </button>
           <button
             type="button"

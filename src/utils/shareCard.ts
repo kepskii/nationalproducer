@@ -28,7 +28,7 @@ export function formatDebutHeadline(date = new Date()): string {
   );
 }
 
-const load = (src: string) =>
+export const load = (src: string) =>
   new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -36,7 +36,7 @@ const load = (src: string) =>
     img.src = src;
   });
 
-function drawRoundedRect(
+export function drawRoundedRect(
   c: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -57,7 +57,7 @@ function drawRoundedRect(
   c.closePath();
 }
 
-function drawWrappedText(
+export function drawWrappedText(
   c: CanvasRenderingContext2D,
   text: string,
   x: number,
