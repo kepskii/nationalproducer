@@ -17,13 +17,15 @@ import {
   Trash2,
   Trophy,
   UploadCloud,
-  UserCheck,
 } from 'lucide-react';
 import { auth, signInWithGoogle, signOutProducer } from '../firebase';
 import { BADGE_CATALOG, HallOfFameEntry, ProducerRecords } from '../game/achievements';
+import { isDeveloperUser } from '../game/developer';
 import { isDebutGroupSynced } from '../game/globalDebut';
 import {
   deleteDebutGroupFromGlobal,
+  deleteGlobalLeaderboardEntryById,
+  deleteGlobalTraineeStat,
   fetchGlobalLeaderboard,
   fetchGlobalTraineeStats,
   GlobalLeaderboardEntry,
@@ -38,6 +40,8 @@ import { localizeBadge, localizeFreePlayTrack } from '../i18n/gameData';
 import { CharacterPortrait } from './CharacterPortrait';
 import { FREE_PLAY_TRACKS } from './FreePlayScreen';
 import { PhotocardCollectorSection } from './PhotocardAlbum';
+import { ProducerAvatar } from './ProducerAvatar';
+import { ProducerAvatarModal } from './ProducerAvatarModal';
 
 export type ProducerProfileTab = 'PHOTOCARD' | 'BADGES' | 'GROUPS' | 'ARCADE' | 'GLOBAL';
 
@@ -85,12 +89,23 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   const [postNotice, setPostNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [pendingDeleteGroup, setPendingDeleteGroup] = useState<HallOfFameEntry | null>(null);
   const [deletingGroup, setDeletingGroup] = useState(false);
+  const [pendingCloudDelete, setPendingCloudDelete] = useState<{
+    kind: 'LEADERBOARD' | 'TRAINEE_STAT';
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deletingCloud, setDeletingCloud] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+
+  const devActive = isDeveloper || isDeveloperUser(cloudUser);
 
   useEffect(() => {
     if (open) {
       setTab(initialTab);
       setPostNotice(null);
       setPendingDeleteGroup(null);
+      setPendingCloudDelete(null);
+      setAvatarModalOpen(false);
     }
   }, [open, initialTab]);
 
@@ -100,10 +115,12 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || avatarModalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (pendingDeleteGroup) {
+        if (pendingCloudDelete) {
+          if (!deletingCloud) setPendingCloudDelete(null);
+        } else if (pendingDeleteGroup) {
           if (!deletingGroup) setPendingDeleteGroup(null);
         } else {
           onClose();
@@ -112,7 +129,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose, pendingDeleteGroup, deletingGroup]);
+  }, [open, avatarModalOpen, onClose, pendingDeleteGroup, deletingGroup, pendingCloudDelete, deletingCloud]);
 
   const loadGlobalData = useCallback(async () => {
     setLoadingGlobal(true);
@@ -337,6 +354,45 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
     }
   };
 
+  const handleConfirmCloudDelete = async () => {
+    if (!pendingCloudDelete || deletingCloud || !devActive) return;
+    const target = pendingCloudDelete;
+    setDeletingCloud(true);
+    setPostNotice(null);
+    try {
+      if (target.kind === 'LEADERBOARD') {
+        await deleteGlobalLeaderboardEntryById(target.id);
+        setLeaderboard((prev) => prev.filter((row) => row.id !== target.id));
+      } else {
+        await deleteGlobalTraineeStat(target.id);
+        setTraineeStats((prev) => prev.filter((st) => st.traineeId !== target.id));
+      }
+      onGlobalHubChanged?.();
+      setPendingCloudDelete(null);
+      setPostNotice({
+        type: 'ok',
+        text: tr(
+          `"${target.label}" telah dihapus dari Global Hub.`,
+          `"${target.label}" has been deleted from Global Hub.`,
+          `"${target.label}" 항목이 글로벌 허브에서 삭제되었습니다.`,
+          `「${target.label}」をグローバルハブから削除しました。`
+        ),
+      });
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Gagal menghapus data dari Global Hub. Periksa koneksi internet lalu coba lagi.',
+          'Failed to delete entry from Global Hub. Check your connection and try again.',
+          '글로벌 허브에서 삭제하지 못했습니다. 다시 시도해 주세요.',
+          'グローバルハブからの削除に失敗しました。再試行してください。'
+        ),
+      });
+    } finally {
+      setDeletingCloud(false);
+    }
+  };
+
   const tabs: { id: ProducerProfileTab; label: string; icon: React.ReactNode }[] = [
     {
       id: 'PHOTOCARD',
@@ -438,9 +494,18 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
         <section className="rounded-3xl border border-[#e2b556]/40 bg-gradient-to-br from-[#2d124f]/90 via-[#1d0a37]/95 to-[#150628]/95 p-5 shadow-[0_14px_38px_rgba(0,0,0,0.45)] sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#e2b556]/60 bg-gradient-to-br from-[#4b1f82] to-[#240b44] text-amber-300 shadow-inner">
-                <UserCheck className="h-7 w-7" />
-              </div>
+              <ProducerAvatar
+                uid={cloudUser?.uid}
+                size="md"
+                editable
+                onClick={() => setAvatarModalOpen(true)}
+                alt={tr(
+                  'Lihat atau ganti foto profil',
+                  'View or change profile photo',
+                  '프로필 사진 보기 또는 변경',
+                  'プロフィール写真を見る・変更'
+                )}
+              />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="truncate font-display text-xl font-black text-white sm:text-2xl">
@@ -460,7 +525,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                 </div>
                 <p className="mt-1 text-xs font-medium text-purple-200/85">
                   {cloudUser
-                    ? isDeveloper
+                    ? devActive
                       ? 'Developer Cloud Account · Synced'
                       : tr(
                           'Akun Google Terhubung · Progres & Hall of Fame tersinkronisasi',
@@ -839,6 +904,19 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                 </button>
               </div>
 
+              {postNotice && (
+                <div
+                  role="status"
+                  className={`rounded-2xl border px-4 py-3 text-xs font-bold ${
+                    postNotice.type === 'ok'
+                      ? 'border-emerald-400/50 bg-emerald-950/60 text-emerald-200'
+                      : 'border-rose-400/50 bg-rose-950/60 text-rose-100'
+                  }`}
+                >
+                  {postNotice.text}
+                </div>
+              )}
+
               {globalError && (
                 <div className="rounded-xl border border-rose-400/40 bg-rose-950/60 px-4 py-3 text-xs font-bold text-rose-100">
                   {globalError}
@@ -909,13 +987,32 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                               />
                             </div>
                           </div>
-                          <div className="shrink-0 text-right font-mono-num">
-                            <div className="text-xs font-black text-white">
-                              {st.pickCount.toLocaleString(numLocale)} {tr('1-Pick', '1-Picks', '원픽', '1pick')} ({share}%)
+                          <div className="flex shrink-0 items-center gap-2.5">
+                            <div className="text-right font-mono-num">
+                              <div className="text-xs font-black text-white">
+                                {st.pickCount.toLocaleString(numLocale)} {tr('1-Pick', '1-Picks', '원픽', '1pick')} ({share}%)
+                              </div>
+                              <div className="text-[11px] font-semibold text-amber-200/85">
+                                {st.debutCount} {tr('Debut', 'Debuts', '데뷔', 'デビュー')} · {st.centerCount} {tr('Center', 'Centers', '센터', 'センター')}
+                              </div>
                             </div>
-                            <div className="text-[11px] font-semibold text-amber-200/85">
-                              {st.debutCount} {tr('Debut', 'Debuts', '데뷔', 'デビュー')} · {st.centerCount} {tr('Center', 'Centers', '센터', 'センター')}
-                            </div>
+                            {devActive && (
+                              <button
+                                type="button"
+                                disabled={deletingCloud}
+                                onClick={() =>
+                                  setPendingCloudDelete({
+                                    kind: 'TRAINEE_STAT',
+                                    id: st.traineeId,
+                                    label: st.name,
+                                  })
+                                }
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-400/40 bg-rose-950/60 text-rose-200 transition hover:bg-rose-900/75 disabled:opacity-50 cursor-pointer"
+                                title={tr('Hapus statistik trainee ini dari Global Hub', 'Delete trainee stats from Global Hub', '글로벌 허브 통계 삭제', 'グローバル統計を削除')}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -968,10 +1065,32 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                           </div>
                         </div>
                       </div>
-                      <div className="shrink-0 font-mono-num text-right">
-                        <div className="text-sm font-black text-amber-300">
-                          {entry.score.toLocaleString(numLocale)} pts
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        <div className="font-mono-num text-right">
+                          <div className="text-sm font-black text-amber-300">
+                            {entry.score.toLocaleString(numLocale)} pts
+                          </div>
                         </div>
+                        {devActive && (
+                          <button
+                            type="button"
+                            disabled={deletingCloud}
+                            onClick={() =>
+                              setPendingCloudDelete({
+                                kind: 'LEADERBOARD',
+                                id: entry.id,
+                                label:
+                                  entry.mode === 'SEASON'
+                                    ? entry.debutName
+                                    : `${entry.biasName} (${entry.producerName})`,
+                              })
+                            }
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-400/40 bg-rose-950/60 text-rose-200 transition hover:bg-rose-900/75 disabled:opacity-50 cursor-pointer"
+                            title={tr('Hapus entri ini dari Global Hub', 'Delete this entry from Global Hub', '글로벌 허브에서 삭제', 'グローバルハブから削除')}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -1056,6 +1175,71 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
           </div>
         </div>
       )}
+
+      {pendingCloudDelete && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-rose-400/50 bg-gradient-to-b from-[#2b104b] to-[#17062c] p-5 shadow-[0_20px_50px_rgba(0,0,0,0.75)] sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-rose-400/40 bg-rose-950/70 text-rose-300">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-base font-black text-white sm:text-lg">
+                  {tr(
+                    `Hapus "${pendingCloudDelete.label}" dari Global Hub?`,
+                    `Remove "${pendingCloudDelete.label}" from Global Hub?`,
+                    `글로벌 허브에서 "${pendingCloudDelete.label}" 삭제할까요?`,
+                    `「${pendingCloudDelete.label}」をグローバルハブから削除しますか？`
+                  )}
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-purple-100/90 sm:text-sm">
+                  {tr(
+                    'Apakah Anda yakin? Tindakan ini tidak dapat dibatalkan.',
+                    'Are you sure? This action cannot be undone.',
+                    '정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
+                    '本当に削除しますか？この操作は取り消せません。'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deletingCloud}
+                onClick={() => setPendingCloudDelete(null)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-extrabold text-purple-100 transition hover:bg-white/10 disabled:opacity-50 cursor-pointer"
+              >
+                {tr('Batal', 'Cancel', '취소', 'キャンセル')}
+              </button>
+              <button
+                type="button"
+                disabled={deletingCloud}
+                onClick={() => void handleConfirmCloudDelete()}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-300/60 bg-rose-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-60 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>
+                  {deletingCloud
+                    ? tr('Menghapus…', 'Deleting…', '삭제 중…', '削除中…')
+                    : tr('Ya, Hapus', 'Yes, Delete', '예, 삭제', 'はい、削除')}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ProducerAvatarModal
+        open={avatarModalOpen}
+        onClose={() => setAvatarModalOpen(false)}
+        uid={cloudUser?.uid}
+        producerName={resolvedProducerName}
+      />
     </div>
   );
 };

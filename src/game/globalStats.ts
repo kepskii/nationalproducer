@@ -311,6 +311,113 @@ export async function deleteDebutGroupFromGlobal(
   return deletedIds;
 }
 
+export async function deleteGlobalLeaderboardEntryById(entryId: string): Promise<boolean> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('AUTH_REQUIRED');
+  const safeId = entryId.trim();
+  if (!safeId) return false;
+  const path = `leaderboard/${safeId}`;
+  const ref = doc(db, 'leaderboard', safeId);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return false;
+    const dev = isDeveloperUser(user);
+    if (!dev && snap.data().ownerId !== user.uid) {
+      throw new Error('PERMISSION_DENIED');
+    }
+    await deleteDoc(ref);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function updateGlobalLeaderboardEntryByDev(
+  entryId: string,
+  patch: { debutName?: string; fandomName?: string; producerName?: string; score?: number }
+): Promise<void> {
+  const user = auth.currentUser;
+  if (!isDeveloperUser(user)) throw new Error('DEVELOPER_ONLY');
+  const safeId = entryId.trim();
+  if (!safeId) return;
+  const path = `leaderboard/${safeId}`;
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'leaderboard', safeId);
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return;
+      const prev = snap.data();
+      const nextProducer =
+        patch.producerName !== undefined
+          ? sanitizeDisplayName(patch.producerName)
+          : String(prev.producerName ?? 'National Producer').slice(0, 40) || 'National Producer';
+      const nextDebut =
+        patch.debutName !== undefined
+          ? (patch.debutName.trim() || 'XI').slice(0, 40)
+          : String(prev.debutName ?? 'XI').slice(0, 40) || 'XI';
+      const nextFandom =
+        patch.fandomName !== undefined
+          ? patch.fandomName.trim().slice(0, 30)
+          : String(prev.fandomName ?? '').slice(0, 30);
+      const nextScore =
+        patch.score !== undefined
+          ? Math.max(0, Math.min(50000000, Math.round(Number(patch.score) || 0)))
+          : Math.max(0, Math.min(50000000, Math.round(Number(prev.score ?? 0))));
+
+      tx.update(ref, {
+        producerName: nextProducer,
+        debutName: nextDebut,
+        fandomName: nextFandom,
+        score: nextScore,
+        updatedAt: serverTimestamp(),
+      });
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteGlobalTraineeStat(traineeId: string): Promise<boolean> {
+  const user = auth.currentUser;
+  if (!isDeveloperUser(user)) throw new Error('DEVELOPER_ONLY');
+  if (!/^[KJG][0-9]{2}$/.test(traineeId)) return false;
+  const path = `traineeStats/${traineeId}`;
+  const ref = doc(db, 'traineeStats', traineeId);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return false;
+    await deleteDoc(ref);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function updateGlobalTraineeStat(
+  traineeId: string,
+  counts: { pickCount: number; debutCount: number; centerCount: number }
+): Promise<void> {
+  const user = auth.currentUser;
+  if (!isDeveloperUser(user)) throw new Error('DEVELOPER_ONLY');
+  if (!/^[KJG][0-9]{2}$/.test(traineeId)) return;
+  const path = `traineeStats/${traineeId}`;
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'traineeStats', traineeId);
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return;
+      tx.update(ref, {
+        pickCount: Math.max(0, Math.min(10000000, Math.round(counts.pickCount || 0))),
+        debutCount: Math.max(0, Math.min(10000000, Math.round(counts.debutCount || 0))),
+        centerCount: Math.max(0, Math.min(10000000, Math.round(counts.centerCount || 0))),
+        updatedAt: serverTimestamp(),
+      });
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function recordDebutGlobal(params: {
   bias: Trainee;
   biasRank: number;

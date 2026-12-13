@@ -1500,6 +1500,8 @@ export default function App() {
           records={records}
           trainees={trainees}
           globalSyncTick={globalSyncTick}
+          producerUid={authUser?.uid ?? null}
+          onGlobalHubChanged={() => setGlobalSyncTick((n) => n + 1)}
         />
       )}
 
@@ -2088,6 +2090,7 @@ export default function App() {
 
       {nameModal && authUser && (
         <ProducerNameModal
+          uid={authUser.uid}
           initial={getProducerName(authUser.uid) ?? ''}
           canSkip={nameModal === 'edit'}
           onClose={() => setNameModal(null)}
@@ -2122,6 +2125,7 @@ export default function App() {
           onResetUnlocks={handleDevResetUnlocks}
           onJumpEpisode={handleDevJumpEpisode}
           onBoostBiasVotes={handleDevBoostBiasVotes}
+          onGlobalHubChanged={() => setGlobalSyncTick((n) => n + 1)}
         />
       )}
     </div>

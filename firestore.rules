@@ -37,7 +37,7 @@ service cloud.firestore {
 
     function isDeveloper() {
       return isVerified() && (
-        request.auth.token.email == 'kevinsetyawanvevo@gmail.com' ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'kevinsetyawanvevo@gmail.com') ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -54,7 +54,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function isValidLeaderboardEntry(data) {
+    function isValidLeaderboardShape(data) {
       return data.keys().hasAll([
           'ownerId', 'producerName', 'mode', 'difficulty',
           'biasId', 'biasName', 'debutName', 'fandomName',
@@ -67,7 +67,6 @@ service cloud.firestore {
         ])
         && (!('lineup' in data) || (data.lineup is list && data.lineup.size() <= 11))
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
-        && data.ownerId == request.auth.uid
         && data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 40
         && data.mode is string && data.mode in ['SEASON', 'ARCADE']
         && data.difficulty is string && data.difficulty in ['NORMAL', 'HARD', 'NIGHTMARE']
@@ -110,9 +109,10 @@ service cloud.firestore {
         && isValidTraineeId(traineeId)
         && isValidTraineeStat(incoming())
         && incoming().traineeId == traineeId
-        && incoming().pickCount <= 1
-        && incoming().debutCount <= 1
-        && incoming().centerCount <= 1
+        && (
+          isDeveloper() ||
+          (incoming().pickCount <= 1 && incoming().debutCount <= 1 && incoming().centerCount <= 1)
+        )
         && incoming().updatedAt == request.time;
 
       allow update: if isVerified()
@@ -122,15 +122,20 @@ service cloud.firestore {
         && incoming().traineeId == existing().traineeId
         && incoming().name == existing().name
         && incoming().cat == existing().cat
-        && incoming().pickCount >= existing().pickCount
-        && incoming().pickCount <= existing().pickCount + 1
-        && incoming().debutCount >= existing().debutCount
-        && incoming().debutCount <= existing().debutCount + 1
-        && incoming().centerCount >= existing().centerCount
-        && incoming().centerCount <= existing().centerCount + 1
+        && (
+          isDeveloper() ||
+          (
+            incoming().pickCount >= existing().pickCount
+            && incoming().pickCount <= existing().pickCount + 1
+            && incoming().debutCount >= existing().debutCount
+            && incoming().debutCount <= existing().debutCount + 1
+            && incoming().centerCount >= existing().centerCount
+            && incoming().centerCount <= existing().centerCount + 1
+          )
+        )
         && incoming().updatedAt == request.time;
 
-      allow delete: if false;
+      allow delete: if isDeveloper() && isValidTraineeId(traineeId);
     }
 
     match /leaderboard/{entryId} {
@@ -139,13 +144,14 @@ service cloud.firestore {
 
       allow create: if isVerified()
         && isValidId(entryId)
-        && isValidLeaderboardEntry(incoming())
+        && isValidLeaderboardShape(incoming())
+        && incoming().ownerId == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isOwner(existing().ownerId)
+      allow update: if (isOwner(existing().ownerId) || isDeveloper())
         && isValidId(entryId)
-        && isValidLeaderboardEntry(incoming())
+        && isValidLeaderboardShape(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'producerName', 'biasId', 'biasName', 'debutName', 'fandomName',
           'score', 'rankOrAcc', 'difficulty', 'updatedAt', 'lineup'

@@ -11,6 +11,8 @@ import { createInitialTrainees } from '../data/roster';
 import { GlobalDebutModal } from './GlobalDebutModal';
 import { GlobalDebutShowcase } from './GlobalDebutShowcase';
 import type { LegalTab } from './LegalModal';
+import { ProducerAvatar } from './ProducerAvatar';
+import { ProducerAvatarModal } from './ProducerAvatarModal';
 import {
   buildTopCenterMembers,
   buildGlobalDebutRankings,
@@ -125,6 +127,8 @@ interface TitleScreenProps {
   records?: ProducerRecords;
   trainees?: Trainee[];
   globalSyncTick?: number;
+  producerUid?: string | null;
+  onGlobalHubChanged?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -156,6 +160,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   records,
   trainees = [],
   globalSyncTick = 0,
+  producerUid = null,
+  onGlobalHubChanged,
 }) => {
   const { tr } = useLanguage();
   const [globalOpen, setGlobalOpen] = useState(false);
@@ -167,6 +173,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [authError, setAuthError] = useState<string | null>(null);
   const [posterIdx, setPosterIdx] = useState(0);
   const [cloudRefreshTick, setCloudRefreshTick] = useState(0);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -294,27 +301,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="lp-authbar lp-in" style={d(0)}>
             {producerName && onSignOut ? (
               <div className="lp-authrow">
-                <div className="lp-authmeta">
-                  <strong>
-                    {isDeveloper
-                      ? 'Developer'
-                      : tr('Produser Terhubung', 'Signed-in Producer', '로그인된 프로듀서', 'ログイン済み')}
-                  </strong>
-                  <span>
-                    {onEditProducerName ? (
-                      <button
-                        type="button"
-                        className="lp-link"
-                        style={{ opacity: 1, fontSize: 12, padding: 0, textAlign: 'left', color: '#fff3c4', fontWeight: 700 }}
-                        onClick={onEditProducerName}
-                        title={tr('Ganti nama produser', 'Change producer name', '프로듀서 이름 변경', 'プロデューサー名を変更')}
-                      >
-                        {producerName} ✎
-                      </button>
-                    ) : (
-                      producerName
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <ProducerAvatar
+                    uid={producerUid}
+                    size="sm"
+                    editable
+                    onClick={() => setAvatarModalOpen(true)}
+                    alt={tr(
+                      'Lihat atau ganti foto profil',
+                      'View or change profile photo',
+                      '프로필 사진 보기 또는 변경',
+                      'プロフィール写真を見る・変更'
                     )}
-                  </span>
+                  />
+                  <div className="lp-authmeta">
+                    <strong>
+                      {isDeveloper
+                        ? 'Developer'
+                        : tr('Produser Terhubung', 'Signed-in Producer', '로그인된 프로듀서', 'ログイン済み')}
+                    </strong>
+                    <span>
+                      {onEditProducerName ? (
+                        <button
+                          type="button"
+                          className="lp-link"
+                          style={{ opacity: 1, fontSize: 12, padding: 0, textAlign: 'left', color: '#fff3c4', fontWeight: 700 }}
+                          onClick={onEditProducerName}
+                          title={tr('Ganti nama produser', 'Change producer name', '프로듀서 이름 변경', 'プロデューサー名を変更')}
+                        >
+                          {producerName} ✎
+                        </button>
+                      ) : (
+                        producerName
+                      )}
+                    </span>
+                  </div>
                 </div>
                 <button type="button" className="lp-signout" onClick={onSignOut}>
                   {tr('Keluar Akun', 'Sign Out', '로그아웃', 'ログアウト')}
@@ -323,16 +344,30 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             ) : (
               <>
                 <div className="lp-authrow">
-                  <div className="lp-authmeta">
-                    <strong>{tr('Mode Tamu', 'Guest Mode', '게스트 모드', 'ゲストモード')}</strong>
-                    <span>
-                      {tr(
-                        'Masuk agar progres & skor tersimpan',
-                        'Sign in to save progress & scores',
-                        '진행도와 점수를 저장하려면 로그인',
-                        '進行状況とスコアを保存'
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <ProducerAvatar
+                      uid={producerUid}
+                      size="sm"
+                      editable
+                      onClick={() => setAvatarModalOpen(true)}
+                      alt={tr(
+                        'Lihat atau ganti foto profil',
+                        'View or change profile photo',
+                        '프로필 사진 보기 또는 변경',
+                        'プロフィール写真を見る・変更'
                       )}
-                    </span>
+                    />
+                    <div className="lp-authmeta">
+                      <strong>{tr('Mode Tamu', 'Guest Mode', '게스트 모드', 'ゲストモード')}</strong>
+                      <span>
+                        {tr(
+                          'Masuk agar progres & skor tersimpan',
+                          'Sign in to save progress & scores',
+                          '진행도와 점수를 저장하려면 로그인',
+                          '進行状況とスコアを保存'
+                        )}
+                      </span>
+                    </div>
                   </div>
                   <GoogleSignInButton variant="header" onError={setAuthError} />
                 </div>
@@ -501,7 +536,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         roster={rosterList}
         records={records}
         initialTab={globalDebutTab}
-        onPosted={() => setCloudRefreshTick((n) => n + 1)}
+        isDeveloper={isDeveloper}
+        onPosted={() => {
+          setCloudRefreshTick((n) => n + 1);
+          onGlobalHubChanged?.();
+        }}
+      />
+      <ProducerAvatarModal
+        open={avatarModalOpen}
+        onClose={() => setAvatarModalOpen(false)}
+        uid={producerUid}
+        producerName={producerName}
       />
     </div>
   );

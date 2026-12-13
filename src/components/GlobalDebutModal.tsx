@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
+  AlertTriangle,
   Crown,
   Sparkles,
   Trophy,
@@ -11,13 +12,18 @@ import {
   Award,
   Globe,
   ChevronRight,
+  Trash2,
   UploadCloud,
   CheckCircle2,
 } from 'lucide-react';
 import { auth, signInWithGoogle } from '../firebase';
+import { isDeveloperUser } from '../game/developer';
 import { Trainee, RegionCode } from '../types/game';
 import { HallOfFameEntry, ProducerRecords } from '../game/achievements';
 import {
+  deleteDebutGroupFromGlobal,
+  deleteGlobalLeaderboardEntryById,
+  deleteGlobalTraineeStat,
   fetchGlobalLeaderboard,
   fetchGlobalTraineeStats,
   GlobalLeaderboardEntry,
@@ -43,6 +49,7 @@ interface GlobalDebutModalProps {
   roster: Trainee[];
   records?: ProducerRecords;
   initialTab?: 'CENTERS' | 'GROUPS' | 'MEMBERS';
+  isDeveloper?: boolean;
   onPosted?: () => void;
 }
 
@@ -58,6 +65,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   roster,
   records,
   initialTab = 'CENTERS',
+  isDeveloper = false,
   onPosted,
 }) => {
   const { tr, numLocale } = useLanguage();
@@ -72,6 +80,14 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
   const [postingId, setPostingId] = useState<string | null>(null);
   const [postingAll, setPostingAll] = useState(false);
   const [postNotice, setPostNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [pendingDevDelete, setPendingDevDelete] = useState<
+    | { kind: 'GROUP'; group: RecentDebutGroup }
+    | { kind: 'TRAINEE'; traineeId: string; name: string }
+    | null
+  >(null);
+  const [devDeleting, setDevDeleting] = useState(false);
+
+  const devActive = isDeveloper || isDeveloperUser(cloudUser);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => setCloudUser(u));
@@ -82,6 +98,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
     if (open) {
       setTab(initialTab);
       setPostNotice(null);
+      setPendingDevDelete(null);
     }
   }, [open, initialTab]);
 
@@ -230,6 +247,61 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
     [leaderboard, records, roster, cloudUser]
   );
 
+  const handleConfirmDevDelete = async () => {
+    if (!pendingDevDelete || devDeleting || !devActive) return;
+    setDevDeleting(true);
+    setPostNotice(null);
+    try {
+      if (pendingDevDelete.kind === 'GROUP') {
+        const g = pendingDevDelete.group;
+        if (g.isLocal && g.localEntry) {
+          const deletedIds = await deleteDebutGroupFromGlobal(g.localEntry);
+          const delSet = new Set(deletedIds);
+          setLeaderboard((prev) => prev.filter((row) => !delSet.has(row.id)));
+        } else {
+          await deleteGlobalLeaderboardEntryById(g.id);
+          setLeaderboard((prev) => prev.filter((row) => row.id !== g.id));
+        }
+        onPosted?.();
+        setPostNotice({
+          type: 'ok',
+          text: tr(
+            `"${g.debutName}" telah dihapus dari Global Hub.`,
+            `"${g.debutName}" has been removed from Global Hub.`,
+            `"${g.debutName}" 그룹이 글로벌 허브에서 삭제되었습니다.`,
+            `「${g.debutName}」をグローバルハブから削除しました。`
+          ),
+        });
+      } else {
+        await deleteGlobalTraineeStat(pendingDevDelete.traineeId);
+        setTraineeStats((prev) => prev.filter((s) => s.traineeId !== pendingDevDelete.traineeId));
+        onPosted?.();
+        setPostNotice({
+          type: 'ok',
+          text: tr(
+            `Statistik global "${pendingDevDelete.name}" berhasil dihapus.`,
+            `Global stats for "${pendingDevDelete.name}" deleted.`,
+            `"${pendingDevDelete.name}" 글로벌 통계가 삭제되었습니다.`,
+            `「${pendingDevDelete.name}」のグローバル統計を削除しました。`
+          ),
+        });
+      }
+      setPendingDevDelete(null);
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Gagal menghapus data dari Global Hub. Coba lagi.',
+          'Failed to delete entry from Global Hub. Please try again.',
+          '글로벌 허브 삭제에 실패했습니다.',
+          'グローバルハブからの削除に失敗しました。'
+        ),
+      });
+    } finally {
+      setDevDeleting(false);
+    }
+  };
+
   if (!open) return null;
 
   return (
@@ -255,6 +327,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                 'Top 5 #1 Centers · Newly Debuted Groups · Trainee Debut Frequency',
                 'Top 5 센터 · 최신 데뷔 그룹 · 연습생 글로벌 데뷔 순위'
               )}
+              {devActive && ' · 🛡️ Mode Developer'}
             </p>
           </div>
 
@@ -567,7 +640,7 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       {g.isLocal && !g.isSynced && g.localEntry && (
                         <button
                           type="button"
@@ -581,6 +654,18 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                               ? tr('Memposting…', 'Posting…', '게시 중…')
                               : tr('Posting ke Global Hub', 'Post to Global Hub', '글로벌 허브에 게시')}
                           </span>
+                        </button>
+                      )}
+                      {devActive && (!g.isLocal || g.isSynced) && (
+                        <button
+                          type="button"
+                          disabled={devDeleting}
+                          onClick={() => setPendingDevDelete({ kind: 'GROUP', group: g })}
+                          className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-rose-400/50 bg-rose-950/70 px-2.5 py-1.5 text-[11px] font-bold text-rose-200 transition hover:bg-rose-900/80 disabled:opacity-50 cursor-pointer"
+                          title={tr('Hapus dari Global Hub (Developer)', 'Delete from Global Hub (Developer)', '글로벌 허브에서 삭제', 'グローバルハブから削除')}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{tr('Hapus', 'Delete', '삭제', '削除')}</span>
                         </button>
                       )}
                       <div className="text-right font-mono-num text-xs">
@@ -780,27 +865,47 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="text-right shrink-0">
-                          {memberMetric === 'PICK' ? (
-                            <>
-                              <div className="font-mono-num text-sm font-black text-pink-300">
-                                {t.pickCount}x {tr('1-Pick', '1-Pick', '원픽')}
-                              </div>
-                              <div className="text-[10px] text-purple-300/70">
-                                {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
-                                {t.centerCount > 0 ? ` · 👑 ${t.centerCount}x` : ''}
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="font-mono-num text-sm font-black text-amber-200">
-                                {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
-                              </div>
-                              <div className="text-[10px] text-purple-300/70">
-                                {t.centerCount > 0 ? `👑 ${t.centerCount}x Center · ` : ''}
-                                {t.pickCount}x 1-Pick
-                              </div>
-                            </>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <div className="text-right">
+                            {memberMetric === 'PICK' ? (
+                              <>
+                                <div className="font-mono-num text-sm font-black text-pink-300">
+                                  {t.pickCount}x {tr('1-Pick', '1-Pick', '원픽')}
+                                </div>
+                                <div className="text-[10px] text-purple-300/70">
+                                  {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
+                                  {t.centerCount > 0 ? ` · 👑 ${t.centerCount}x` : ''}
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="font-mono-num text-sm font-black text-amber-200">
+                                  {t.debutCount}x {tr('Debut', 'Debuts', '데뷔')}
+                                </div>
+                                <div className="text-[10px] text-purple-300/70">
+                                  {t.centerCount > 0 ? `👑 ${t.centerCount}x Center · ` : ''}
+                                  {t.pickCount}x 1-Pick
+                                </div>
+                              </>
+                            )}
+                          </div>
+                          {devActive && (
+                            <button
+                              type="button"
+                              disabled={devDeleting}
+                              onClick={() =>
+                                setPendingDevDelete({
+                                  kind: 'TRAINEE',
+                                  traineeId: t.traineeId,
+                                  name: t.name,
+                                })
+                              }
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-950/60 text-rose-200 hover:bg-rose-900/80 disabled:opacity-50 cursor-pointer"
+                              title={tr('Reset statistik trainee ini (Developer)', 'Reset trainee stats (Developer)', '연습생 통계 삭제', '練習生統計を削除')}
+                              aria-label={tr(`Hapus statistik ${t.name}`, `Delete ${t.name} stats`, `${t.name} 통계 삭제`, `${t.name}の統計を削除`)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           )}
                         </div>
                       </div>
@@ -812,6 +917,70 @@ export const GlobalDebutModal: React.FC<GlobalDebutModalProps> = ({
           )}
         </div>
       </div>
+
+      {pendingDevDelete && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-rose-400/50 bg-gradient-to-b from-[#2b104b] to-[#17062c] p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-rose-400/40 bg-rose-950/70 text-rose-300">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-black text-white sm:text-lg">
+                  {pendingDevDelete.kind === 'GROUP'
+                    ? tr(
+                        `Hapus "${pendingDevDelete.group.debutName}" dari Global Hub?`,
+                        `Remove "${pendingDevDelete.group.debutName}" from Global Hub?`,
+                        `글로벌 허브에서 "${pendingDevDelete.group.debutName}" 삭제할까요?`,
+                        `「${pendingDevDelete.group.debutName}」をグローバルハブから削除しますか？`
+                      )
+                    : tr(
+                        `Hapus statistik global "${pendingDevDelete.name}"?`,
+                        `Delete global stats for "${pendingDevDelete.name}"?`,
+                        `"${pendingDevDelete.name}" 글로벌 통계를 삭제할까요?`,
+                        `「${pendingDevDelete.name}」のグローバル統計を削除しますか？`
+                      )}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-purple-100/90 sm:text-sm">
+                  {tr(
+                    'Apakah Anda yakin? Tindakan ini tidak dapat dibatalkan.',
+                    'Are you sure? This action cannot be undone.',
+                    '정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
+                    '本当に削除しますか？この操作は取り消せません。'
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={devDeleting}
+                onClick={() => setPendingDevDelete(null)}
+                className="min-h-[42px] rounded-xl border border-white/20 bg-white/5 px-4 text-xs font-extrabold text-purple-100 hover:bg-white/10 disabled:opacity-50 cursor-pointer"
+              >
+                {tr('Batal', 'Cancel', '취소', 'キャンセル')}
+              </button>
+              <button
+                type="button"
+                disabled={devDeleting}
+                onClick={() => void handleConfirmDevDelete()}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-black text-white hover:bg-rose-500 disabled:opacity-60 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>
+                  {devDeleting
+                    ? tr('Menghapus…', 'Deleting…', '삭제 중…', '削除中…')
+                    : tr('Ya, Hapus', 'Yes, Delete', '예, 삭제', 'はい、削除')}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
