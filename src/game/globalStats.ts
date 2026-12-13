@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -12,7 +13,8 @@ import {
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { producerNameFor } from './producerName';
-import { globalGroupDocId } from './globalDebut';
+import { isDeveloperUser } from './developer';
+import { findMatchingCloudGroupIds, globalGroupDocId } from './globalDebut';
 import type { HallOfFameEntry } from './achievements';
 import { Difficulty, RegionCode, Trainee } from '../types/game';
 
@@ -249,6 +251,64 @@ export async function publishDebutGroupToGlobal(
     ...(lineup.length ? { lineup } : {}),
     updatedAtMs: Date.now(),
   };
+}
+
+export async function deleteDebutGroupFromGlobal(
+  entry: HallOfFameEntry
+): Promise<string[]> {
+  const user = auth.currentUser;
+  if (!user) return [];
+
+  const dev = isDeveloperUser(user);
+  const expectedId = globalGroupDocId(user.uid, entry.id);
+  const targetName = entry.debutName.trim().toLowerCase();
+  const targetScore = Math.round(Number(entry.totalVotes) || 0);
+  const idsToDelete = new Set<string>();
+
+  // 1. Cek dokumen arsip langsung & id legacy per-difficulty (termasuk format lama terpotong 40 char)
+  const directCandidates = new Set<string>([expectedId]);
+  for (const diff of ['NORMAL', 'HARD', 'NIGHTMARE'] as const) {
+    const raw = `season_${user.uid}_${diff}`;
+    directCandidates.add(sanitizeSafeId(raw));
+    directCandidates.add(raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'track');
+  }
+
+  for (const candId of directCandidates) {
+    const path = `leaderboard/${candId}`;
+    try {
+      const snap = await getDoc(doc(db, 'leaderboard', candId));
+      if (!snap.exists()) continue;
+      const data = snap.data();
+      const canDelete = data.ownerId === user.uid || dev;
+      if (!canDelete) continue;
+      const docName = String(data.debutName ?? '').trim().toLowerCase();
+      const docScore = Math.round(Number(data.score ?? 0));
+      if (candId === expectedId || (docName === targetName && docScore === targetScore)) {
+        idsToDelete.add(candId);
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  }
+
+  // 2. Cek daftar SEASON leaderboard untuk menangkap entri lain yang cocok
+  const seasonRows = await fetchGlobalLeaderboard('SEASON');
+  for (const matchedId of findMatchingCloudGroupIds(entry, seasonRows, user.uid, dev)) {
+    idsToDelete.add(matchedId);
+  }
+
+  const deletedIds: string[] = [];
+  for (const id of idsToDelete) {
+    const path = `leaderboard/${id}`;
+    try {
+      await deleteDoc(doc(db, 'leaderboard', id));
+      deletedIds.push(id);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  }
+
+  return deletedIds;
 }
 
 export async function recordDebutGlobal(params: {

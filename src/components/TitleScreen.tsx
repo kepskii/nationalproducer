@@ -124,6 +124,7 @@ interface TitleScreenProps {
   onResetGame?: () => void;
   records?: ProducerRecords;
   trainees?: Trainee[];
+  globalSyncTick?: number;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -154,6 +155,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onResetGame,
   records,
   trainees = [],
+  globalSyncTick = 0,
 }) => {
   const { tr } = useLanguage();
   const [globalOpen, setGlobalOpen] = useState(false);
@@ -188,7 +190,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     return () => {
       mounted = false;
     };
-  }, [globalOpen, cloudRefreshTick]);
+  }, [globalOpen, cloudRefreshTick, globalSyncTick]);
 
   const rosterList = useMemo(
     () => (trainees && trainees.length >= 96 ? trainees : createInitialTrainees()),

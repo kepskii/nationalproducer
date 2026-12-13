@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
+  AlertTriangle,
   ArrowLeft,
   Award,
   CheckCircle2,
@@ -22,6 +23,7 @@ import { auth, signInWithGoogle, signOutProducer } from '../firebase';
 import { BADGE_CATALOG, HallOfFameEntry, ProducerRecords } from '../game/achievements';
 import { isDebutGroupSynced } from '../game/globalDebut';
 import {
+  deleteDebutGroupFromGlobal,
   fetchGlobalLeaderboard,
   fetchGlobalTraineeStats,
   GlobalLeaderboardEntry,
@@ -51,6 +53,7 @@ interface ProducerProfilePageProps {
   onEditProducerName?: () => void;
   onSignOut?: () => void;
   onDeleteDebutGroup?: (entryId: string) => void;
+  onGlobalHubChanged?: () => void;
 }
 
 export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
@@ -65,6 +68,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   onEditProducerName,
   onSignOut,
   onDeleteDebutGroup,
+  onGlobalHubChanged,
 }) => {
   const { lang, tr, numLocale } = useLanguage();
   const [tab, setTab] = useState<ProducerProfileTab>(initialTab);
@@ -79,11 +83,14 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   const [postingId, setPostingId] = useState<string | null>(null);
   const [postingAll, setPostingAll] = useState(false);
   const [postNotice, setPostNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [pendingDeleteGroup, setPendingDeleteGroup] = useState<HallOfFameEntry | null>(null);
+  const [deletingGroup, setDeletingGroup] = useState(false);
 
   useEffect(() => {
     if (open) {
       setTab(initialTab);
       setPostNotice(null);
+      setPendingDeleteGroup(null);
     }
   }, [open, initialTab]);
 
@@ -95,11 +102,17 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (pendingDeleteGroup) {
+          if (!deletingGroup) setPendingDeleteGroup(null);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, pendingDeleteGroup, deletingGroup]);
 
   const loadGlobalData = useCallback(async () => {
     setLoadingGlobal(true);
@@ -199,6 +212,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
       if (!user) return;
       const posted = await publishDebutGroupToGlobal(entry);
       setLeaderboard((prev) => [posted, ...prev.filter((e) => e.id !== posted.id)]);
+      onGlobalHubChanged?.();
       setPostNotice({
         type: 'ok',
         text: tr(
@@ -237,6 +251,7 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
       if (uploaded.length > 0) {
         const ids = new Set(uploaded.map((u) => u.id));
         setLeaderboard((prev) => [...uploaded, ...prev.filter((e) => !ids.has(e.id))]);
+        onGlobalHubChanged?.();
         setPostNotice({
           type: 'ok',
           text: tr(
@@ -259,6 +274,66 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
       });
     } finally {
       setPostingAll(false);
+    }
+  };
+
+  const handleConfirmDeleteGroup = async () => {
+    if (!pendingDeleteGroup || deletingGroup) return;
+    const target = pendingDeleteGroup;
+    setDeletingGroup(true);
+    setPostNotice(null);
+    try {
+      const deletedIds = await deleteDebutGroupFromGlobal(target);
+      const deletedSet = new Set(deletedIds);
+      const targetName = target.debutName.trim().toLowerCase();
+      const targetScore = Math.round(Number(target.totalVotes) || 0);
+      const uid = auth.currentUser?.uid;
+      setLeaderboard((prev) =>
+        prev.filter((row) => {
+          if (deletedSet.has(row.id)) return false;
+          if (
+            row.mode === 'SEASON' &&
+            (row.ownerId === uid || isDeveloper) &&
+            row.debutName.trim().toLowerCase() === targetName &&
+            Math.round(Number(row.score) || 0) === targetScore
+          ) {
+            return false;
+          }
+          return true;
+        })
+      );
+      onDeleteDebutGroup?.(target.id);
+      onGlobalHubChanged?.();
+      setPendingDeleteGroup(null);
+      setPostNotice({
+        type: 'ok',
+        text:
+          deletedIds.length > 0
+            ? tr(
+                `"${target.debutName}" telah dihapus dari Profile dan Global Hub.`,
+                `"${target.debutName}" has been deleted from Profile and Global Hub.`,
+                `"${target.debutName}" 그룹이 프로필과 글로벌 허브에서 삭제되었습니다.`,
+                `「${target.debutName}」をプロフィールとグローバルハブから削除しました。`
+              )
+            : tr(
+                `"${target.debutName}" telah dihapus dari Profile.`,
+                `"${target.debutName}" has been deleted from Profile.`,
+                `"${target.debutName}" 그룹이 프로필에서 삭제되었습니다.`,
+                `「${target.debutName}」をプロフィールから削除しました。`
+              ),
+      });
+    } catch {
+      setPostNotice({
+        type: 'err',
+        text: tr(
+          'Gagal menghapus grup dari Global Hub. Periksa koneksi internet lalu coba lagi.',
+          'Failed to delete group from Global Hub. Check your connection and try again.',
+          '글로벌 허브에서 그룹 삭제에 실패했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.',
+          'グローバルハブからの削除に失敗しました。接続を確認して再試行してください。'
+        ),
+      });
+    } finally {
+      setDeletingGroup(false);
     }
   };
 
@@ -646,8 +721,9 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
                             {onDeleteDebutGroup && (
                               <button
                                 type="button"
-                                onClick={() => onDeleteDebutGroup(g.id)}
-                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-900/70 cursor-pointer"
+                                disabled={deletingGroup}
+                                onClick={() => setPendingDeleteGroup(g)}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-900/70 disabled:opacity-50 cursor-pointer"
                                 title={tr('Hapus grup debut ini', 'Delete this debut group', '이 데뷔 그룹 삭제', 'このデビューグループを削除')}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -905,6 +981,81 @@ export const ProducerProfilePage: React.FC<ProducerProfilePageProps> = ({
           )}
         </div>
       </main>
+
+      {pendingDeleteGroup && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-group-confirm-title"
+          aria-describedby="delete-group-confirm-desc"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-rose-400/50 bg-gradient-to-b from-[#2b104b] to-[#17062c] p-5 shadow-[0_20px_50px_rgba(0,0,0,0.75)] sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-rose-400/40 bg-rose-950/70 text-rose-300">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2
+                  id="delete-group-confirm-title"
+                  className="font-display text-base font-black text-white sm:text-lg"
+                >
+                  {tr(
+                    `Hapus "${pendingDeleteGroup.debutName}"?`,
+                    `Delete "${pendingDeleteGroup.debutName}"?`,
+                    `"${pendingDeleteGroup.debutName}" 삭제할까요?`,
+                    `「${pendingDeleteGroup.debutName}」を削除しますか？`
+                  )}
+                </h2>
+                <p
+                  id="delete-group-confirm-desc"
+                  className="mt-1.5 text-xs leading-relaxed text-purple-100/90 sm:text-sm"
+                >
+                  {tr(
+                    'Apakah Anda yakin? Tindakan ini tidak dapat dibatalkan. Grup ini juga akan dihapus dari Global Hub.',
+                    'Are you sure? This action cannot be undone. This group will also be removed from Global Hub.',
+                    '정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없으며 글로벌 허브에서도 삭제됩니다.',
+                    '本当に削除しますか？この操作は取り消せず、グローバルハブからも削除されます。'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {postNotice?.type === 'err' && (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-rose-400/40 bg-rose-950/70 px-3 py-2 text-xs font-bold text-rose-100"
+              >
+                {postNotice.text}
+              </div>
+            )}
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deletingGroup}
+                onClick={() => setPendingDeleteGroup(null)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-extrabold text-purple-100 transition hover:bg-white/10 disabled:opacity-50 cursor-pointer"
+              >
+                {tr('Batal', 'Cancel', '취소', 'キャンセル')}
+              </button>
+              <button
+                type="button"
+                disabled={deletingGroup}
+                onClick={() => void handleConfirmDeleteGroup()}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-300/60 bg-rose-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-60 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>
+                  {deletingGroup
+                    ? tr('Menghapus…', 'Deleting…', '삭제 중…', '削除中…')
+                    : tr('Ya, Hapus', 'Yes, Delete', '예, 삭제', 'はい、削除')}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

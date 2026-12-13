@@ -7,6 +7,7 @@ import {
   buildRecentDebutGroups,
   globalGroupDocId,
   isDebutGroupSynced,
+  findMatchingCloudGroupIds,
 } from './globalDebut';
 import { createInitialTrainees } from '../data/roster';
 import { TraineeGlobalStat } from './globalStats';
@@ -144,4 +145,28 @@ test('globalGroupDocId menghasilkan ID aman Firestore dan isDebutGroupSynced men
     isDebutGroupSynced(entry, [{ id: 'legacy', mode: 'SEASON', debutName: 'starlight xi', score: 850000 } as any], 'user123'),
     true
   );
+});
+
+test('findMatchingCloudGroupIds menemukan semua dokumen Global Hub milik produser untuk dihapus', () => {
+  const entry = {
+    id: 'AURORA XI-K01-740000',
+    debutName: 'AURORA XI',
+    createdAt: '2026-12-12T10:00:00.000Z',
+    centerId: 'K01',
+    centerName: 'Kang Ri-an',
+    biasId: 'K01',
+    biasName: 'Kang Ri-an',
+    biasRank: 1,
+    totalVotes: 740000,
+    members: [{ id: 'K01', name: 'Kang Ri-an', grade: 'A' }],
+  };
+  const archiveId = globalGroupDocId('userA', entry.id);
+  const rows: any[] = [
+    { id: archiveId, ownerId: 'userA', mode: 'SEASON', debutName: 'AURORA XI', score: 740000 },
+    { id: 'season_userA_NORMAL', ownerId: 'userA', mode: 'SEASON', debutName: 'aurora xi', score: 740000 },
+    { id: 'season_other_NORMAL', ownerId: 'userB', mode: 'SEASON', debutName: 'AURORA XI', score: 740000 },
+    { id: 'season_userA_HARD', ownerId: 'userA', mode: 'SEASON', debutName: 'OTHER GROUP', score: 900000 },
+  ];
+  assert.deepEqual(findMatchingCloudGroupIds(entry, rows, 'userA', false), [archiveId, 'season_userA_NORMAL']);
+  assert.deepEqual(findMatchingCloudGroupIds(entry, rows, 'userA', true), [archiveId, 'season_userA_NORMAL', 'season_other_NORMAL']);
 });

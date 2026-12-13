@@ -218,6 +218,7 @@ export default function App() {
   const checkedWhatsNewRef = React.useRef(false);
   const [nameModal, setNameModal] = useState<'first' | 'edit' | null>(null);
   const [nameTick, setNameTick] = useState(0);
+  const [globalSyncTick, setGlobalSyncTick] = useState(0);
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
   const [freePlayUrl, setFreePlayUrl] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -1498,6 +1499,7 @@ export default function App() {
           onResetGame={handleResetGame}
           records={records}
           trainees={trainees}
+          globalSyncTick={globalSyncTick}
         />
       )}
 
@@ -2023,6 +2025,7 @@ export default function App() {
           };
           setRecords(nextRecords);
           saveProducerRecords(nextRecords);
+          setGlobalSyncTick((n) => n + 1);
           if (authUser) {
             void syncProducerUnlocksCloud({
               uid: authUser.uid,
@@ -2034,6 +2037,7 @@ export default function App() {
             }).catch(() => {});
           }
         }}
+        onGlobalHubChanged={() => setGlobalSyncTick((n) => n + 1)}
       />
 
       <NetizenForumModal

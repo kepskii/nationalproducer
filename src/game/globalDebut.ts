@@ -82,6 +82,33 @@ export function isDebutGroupSynced(
 }
 
 /**
+ * Temukan semua ID dokumen cloud leaderboard milik user yang cocok dengan grup debut lokal.
+ */
+export function findMatchingCloudGroupIds(
+  entry: HallOfFameEntry,
+  leaderboard: GlobalLeaderboardEntry[],
+  uid: string,
+  isDeveloper = false
+): string[] {
+  const expectedDocId = globalGroupDocId(uid, entry.id);
+  const targetName = entry.debutName.trim().toLowerCase();
+  const targetScore = Math.round(Number(entry.totalVotes) || 0);
+  const matched = new Set<string>();
+  for (const row of leaderboard) {
+    if (row.mode !== 'SEASON') continue;
+    if (row.ownerId !== uid && !isDeveloper) continue;
+    if (
+      row.id === expectedDocId ||
+      (row.debutName.trim().toLowerCase() === targetName &&
+        Math.round(Number(row.score) || 0) === targetScore)
+    ) {
+      matched.add(row.id);
+    }
+  }
+  return Array.from(matched);
+}
+
+/**
  * Bangun daftar Top 5 Member yang paling sering menjadi Center #1 di seluruh dunia.
  */
 export function buildTopCenterMembers(
