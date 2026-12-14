@@ -27,8 +27,9 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Hanya akun dengan email terverifikasi (Google) yang boleh menulis.
     function isVerified() {
-      return isSignedIn();
+      return isSignedIn() && request.auth.token.email_verified == true;
     }
 
     function isOwner(uid) {
@@ -54,6 +55,26 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // Rules tidak punya loop: tiap indeks (maks 11) dicek eksplisit.
+    function lineupOk(l, i) {
+      return l.size() <= i || isValidTraineeId(l[i]);
+    }
+
+    function isValidLineup(l) {
+      return l is list && l.size() <= 11
+        && lineupOk(l, 0) && lineupOk(l, 1) && lineupOk(l, 2) && lineupOk(l, 3)
+        && lineupOk(l, 4) && lineupOk(l, 5) && lineupOk(l, 6) && lineupOk(l, 7)
+        && lineupOk(l, 8) && lineupOk(l, 9) && lineupOk(l, 10);
+    }
+
+    // ID dokumen leaderboard harus memuat UID pemilik, supaya orang lain tidak bisa
+    // "menyerobot" ID milik pemain lain (UID terlihat publik di field ownerId).
+    function isOwnLeaderboardId(entryId) {
+      return entryId.matches('^(season|arcade)_' + request.auth.uid + '_.*')
+        || (entryId.matches('^grp_[a-zA-Z0-9_\\-]+_[a-z0-9]+$')
+            && request.auth.uid.matches('^' + entryId.split('_')[1] + '.*'));
+    }
+
     function isValidLeaderboardShape(data) {
       return data.keys().hasAll([
           'ownerId', 'producerName', 'mode', 'difficulty',
@@ -65,7 +86,7 @@ service cloud.firestore {
           'biasId', 'biasName', 'debutName', 'fandomName',
           'score', 'rankOrAcc', 'createdAt', 'updatedAt', 'lineup'
         ])
-        && (!('lineup' in data) || (data.lineup is list && data.lineup.size() <= 11))
+        && (!('lineup' in data) || isValidLineup(data.lineup))
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 40
         && data.mode is string && data.mode in ['SEASON', 'ARCADE']
@@ -83,7 +104,11 @@ service cloud.firestore {
     function isValidStringArray(listVal, maxLen) {
       return listVal is list
         && listVal.size() <= maxLen
-        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 32));
+        && (listVal.size() == 0 || (
+          listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 32
+          && listVal[listVal.size() - 1] is string
+          && listVal[listVal.size() - 1].size() >= 1 && listVal[listVal.size() - 1].size() <= 32
+        ));
     }
 
     function isValidProducerProfile(data) {
@@ -144,6 +169,7 @@ service cloud.firestore {
 
       allow create: if isVerified()
         && isValidId(entryId)
+        && isOwnLeaderboardId(entryId)
         && isValidLeaderboardShape(incoming())
         && incoming().ownerId == request.auth.uid
         && incoming().createdAt == request.time
