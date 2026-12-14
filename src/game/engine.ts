@@ -20,6 +20,7 @@ import {
 } from '../types/game';
 import { biasMult, difficultyOf, finalBonus, indBonus, rivalBonus } from './difficulty';
 import { getLang, localeOf, tr } from '../i18n';
+import { skillPerfBonus } from './training';
 
 export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameState {
   return {
@@ -263,7 +264,7 @@ export function evaluateThemeSongEp2(
     t.oldGrade = t.grade;
     let perf = gradeBase[t.grade] + Math.round(rng() * 260);
     if (t.id === b.id) {
-      perf = Math.round(620 + acc * 480 + Math.min(220, rScore / 15) + (state.themeScore ? 40 : 0));
+      perf = Math.round(620 + acc * 480 + Math.min(220, rScore / 15) + (state.themeScore ? 40 : 0) + skillPerfBonus(state));
     }
     const mentor = Math.round(gradeBase[t.grade] * 0.25 + rng() * 120);
     const vote = Math.round(rng() * 160 + (t.id === b.id ? 40 : 0));

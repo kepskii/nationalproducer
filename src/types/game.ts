@@ -57,7 +57,8 @@ export type ScreenId =
   | 'THEME_STAGE_INFO'
   | 'VARIETY'
   | 'FAN_MEETING'
-  | 'INTERIM_RANK';
+  | 'INTERIM_RANK'
+  | 'TRAINING';
 
 export interface TraineeAppearance {
   skinTone: string;
@@ -290,6 +291,12 @@ export interface GameState {
   lostBiases?: { id: string; name: string; ep: number }[];
   /** kenangan dari interlude Pulang Kampung, dipanggil di epilog */
   homecomingMemory?: string;
+  /** Poin Latihan (TP) yang bisa dibelanjakan di Ruang Latihan */
+  trainingPoints?: number;
+  /** TP dari penampilan rhythm terakhir (untuk ditampilkan) */
+  lastTpGain?: number;
+  /** level skill bias (0-3) */
+  skills?: { vocal?: number; dance?: number; rap?: number };
   /** interlude setelah Ep2 (Misi Variety & Fan Meeting) */
   interlude?: { startRank: number; varietyMemory?: string; fanMemory?: string; interimRank?: number };
   dramaResult?: { id: string; good: boolean; title: string; text: string; delta: number; heavy?: boolean };

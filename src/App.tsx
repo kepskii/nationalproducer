@@ -61,6 +61,8 @@ import { savePassesLeft } from './game/difficulty';
 import { ThemeStageInfo } from './components/ThemeStageInfo';
 import { FanMeeting, VarietyMission } from './components/Interludes';
 import { InterimRank, interimRankOf } from './components/InterimRank';
+import { TrainingScreen } from './components/TrainingScreen';
+import { buySkill, canAffordAny, skillBonusPoints, trainingGain } from './game/training';
 import { Tutorial, hasSeenTutorial } from './components/Tutorial';
 import { WhatsNewModal } from './components/WhatsNewModal';
 import { LegalModal, type LegalTab } from './components/LegalModal';
@@ -412,6 +414,7 @@ export default function App() {
       screen === 'STORY' ||
       screen === 'RE_EVAL' ||
       screen === 'CENTER_RPS' ||
+      screen === 'TRAINING' ||
       screen === 'VARIETY' ||
       screen === 'FAN_MEETING' ||
       screen === 'INTERIM_RANK' ||
@@ -934,6 +937,8 @@ export default function App() {
     const earnedIds: BadgeId[] = [];
     if (acc >= 0.95) earnedIds.push('perfect_stage');
     if (maxCombo >= 25) earnedIds.push('combo_master');
+    const tpGain = trainingGain(rScore, acc);
+    const tp = { trainingPoints: (state.trainingPoints ?? 0) + tpGain, lastTpGain: tpGain };
 
     if (state.phase === 'AUDITION') {
       const res = evaluateAuditionGrade(
@@ -951,13 +956,14 @@ export default function App() {
         auditionAcc: acc,
         auditionMsg: res.message,
         gradesRevealed: true,
+        ...tp,
       }));
       soundEngine.playFanfare();
       setScreen('REVEAL');
     } else if (state.phase === 'THEME') {
       const res = evaluateThemeSongEp2(trainees, state, rScore, acc);
       setTrainees(res.trainees);
-      setState({ ...res.state, ep2CenterId: null });
+      setState({ ...res.state, ...tp, ep2CenterId: null });
       setRpsIds(res.contenderIds);
       setThemeBoard(res.board);
       soundEngine.playFanfare();
@@ -967,6 +973,7 @@ export default function App() {
         ...prev,
         ep2RhythmScore: rScore,
         ep2RhythmAcc: acc,
+        ...tp,
       }));
       setScreen('OSU');
     } else if (state.phase === 'POSITION') {
@@ -974,6 +981,7 @@ export default function App() {
         ...prev,
         ep3RhythmScore: rScore,
         ep3RhythmAcc: acc,
+        ...tp,
       }));
       setScreen('OSU');
     } else if (state.phase === 'CONCEPT') {
@@ -981,6 +989,7 @@ export default function App() {
         ...prev,
         ep4RhythmScore: rScore,
         ep4RhythmAcc: acc,
+        ...tp,
       }));
       setScreen('OSU');
     } else {
@@ -988,6 +997,7 @@ export default function App() {
         ...prev,
         ep5RhythmScore: rScore,
         ep5RhythmAcc: acc,
+        ...tp,
       }));
       setScreen('OSU');
     }
@@ -1031,7 +1041,7 @@ export default function App() {
     if (!pending || !bias) return;
     const dr = pending.state.dramaResult;
     const boosted = applyPreEval(trainees, bias.id, teamIdsFor(pending.kind, pending.state), outcome, tickets, value).map((t) =>
-      dr && dr.delta !== 0 && t.id === bias.id ? { ...t, points: Math.max(0, t.points + dr.delta) } : t
+      t.id === bias.id ? { ...t, points: Math.max(0, t.points + (dr?.delta ?? 0) + skillBonusPoints(pending.state, pending.kind)) } : t
     );
     const spent = Object.values(tickets).reduce((a, n) => a + n, 0);
     let riskHeadlinePatch: Partial<GameState> = {};
@@ -1164,9 +1174,21 @@ export default function App() {
     }
   };
 
+  const [trainingNext, setTrainingNext] = useState<'EP2' | 'NEXT'>('NEXT');
+  const goTraining = (next: 'EP2' | 'NEXT') => {
+    if (bias && !bias.eliminated && canAffordAny(state)) {
+      setTrainingNext(next);
+      setScreen('TRAINING');
+    } else if (next === 'EP2') {
+      handleStartEpisode2ThemeSong();
+    } else {
+      handleNextEpisodeFromRanking();
+    }
+  };
+
   const goNextFromRanking = () => {
     // Teaser layar hitam dihapus: kartu Episode sudah menampilkan info yang sama.
-    handleNextEpisodeFromRanking();
+    goTraining('NEXT');
   };
 
   useEffect(() => {
@@ -1946,7 +1968,20 @@ export default function App() {
           bias={bias}
           auditionMembers={auditionMembers}
           message={state.auditionMsg}
-          onContinue={handleStartEpisode2ThemeSong}
+          onContinue={() => goTraining('EP2')}
+        />
+      )}
+
+      {screen === 'TRAINING' && bias && (
+        <TrainingScreen
+          bias={bias}
+          state={state}
+          onBuy={(id) => setState((prev) => ({ ...prev, ...(buySkill(prev, id) ?? {}) }))}
+          onContinue={() => {
+            setState((prev) => ({ ...prev, lastTpGain: 0 }));
+            if (trainingNext === 'EP2') handleStartEpisode2ThemeSong();
+            else handleNextEpisodeFromRanking();
+          }}
         />
       )}
 

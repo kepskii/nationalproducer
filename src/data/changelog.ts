@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-17-v1.14',
+    version: 'v1.14',
+    date: '17 Des 2026',
+    titleId: 'Ruang Latihan: Poin Latihan & Skill Bias',
+    titleEn: 'Training Room: Training Points & Bias Skills',
+    titleKo: '연습실: 트레이닝 포인트 & 최애 스킬',
+    titleJa: 'トレーニングルーム：トレーニングポイント＆スキル',
+    summaryId: 'Dapatkan Poin Latihan dari tiap penampilan rhythm, lalu beli skill Vokal, Dance, dan Rap untuk biasmu.',
+    summaryEn: 'Earn Training Points from every rhythm performance, then buy Vocal, Dance and Rap skills for your bias.',
+    summaryKo: '리듬 무대마다 트레이닝 포인트를 얻고 최애의 보컬, 댄스, 랩 스킬을 구매하세요.',
+    summaryJa: 'リズムステージごとにトレーニングポイントを獲得し、推しのボーカル・ダンス・ラップを強化しましょう。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Poin Latihan (TP) didapat dari skor dan akurasi tiap penampilan rhythm. Belanjakan di Ruang Latihan antar-episode untuk skill Vokal, Dance, atau Rap (maks Lv 3).',
+        en: 'Training Points (TP) come from the score and accuracy of every rhythm performance. Spend them in the Training Room between episodes on Vocal, Dance or Rap skills (max Lv 3).',
+        ko: '트레이닝 포인트(TP)는 리듬 무대의 점수와 정확도로 얻습니다. 에피소드 사이 연습실에서 보컬, 댄스, 랩 스킬(최대 Lv 3)에 사용하세요.',
+        ja: 'トレーニングポイント(TP)は各リズムステージのスコアと精度で獲得。エピソード間のトレーニングルームでボーカル・ダンス・ラップ（最大Lv3）に使えます。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Tiap level skill menambah poin bias di setiap evaluasi dan menguatkan penilaian kelas Episode 2. Di Episode 4, skill yang cocok dengan posisimu memberi bonus ekstra.',
+        en: 'Each skill level adds points for your bias in every evaluation and boosts the Episode 2 class assessment. In Episode 4, the skill matching your position gives an extra bonus.',
+        ko: '스킬 레벨마다 모든 평가에서 최애 점수가 오르고 2화 클래스 평가도 강화됩니다. 4화에서는 포지션과 맞는 스킬이 추가 보너스를 줍니다.',
+        ja: 'スキルのレベルごとに全評価で推しに加点され、第2話のクラス評価も強化。第4話ではポジションに合うスキルに追加ボーナス。',
+      },
+    ],
+  },
+  {
     id: '2026-12-16-v1.13',
     version: 'v1.13',
     date: '16 Des 2026',
