@@ -28,6 +28,42 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-16-v1.13',
+    version: 'v1.13',
+    date: '16 Des 2026',
+    titleId: 'Episode Baru: Misi Variety, Fan Meeting & Posisi Sementara',
+    titleEn: 'New Episodes: Variety Mission, Fan Meeting & Interim Standings',
+    titleKo: '새 에피소드: 예능 미션, 팬미팅 & 임시 순위',
+    titleJa: '新エピソード：バラエティミッション・ファンミーティング・暫定順位',
+    summaryId: 'Dua episode selingan setelah Theme Song, plus posisi sementara sebelum Episode 3.',
+    summaryEn: 'Two interlude episodes after the Theme Song, plus interim standings before Episode 3.',
+    summaryKo: '테마송 이후 두 개의 막간 에피소드와 3화 전 임시 순위.',
+    summaryJa: 'テーマソング後に2つの幕間エピソードと、第3話前の暫定順位を追加。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Episode 2.3 Misi Variety Kenny TV dan Episode 2.6 Fan Meeting: pilih aman atau taruhan, tanpa eliminasi, hasilnya mengubah poin biasmu.',
+        en: 'Episode 2.3 Kenny TV Variety Mission and Episode 2.6 Fan Meeting: play it safe or gamble, no eliminations, and the results change your bias\'s points.',
+        ko: '2.3화 케니 TV 예능 미션과 2.6화 팬미팅: 안전하게 갈지 도박할지 선택하며 탈락은 없고 결과가 최애의 점수를 바꿉니다.',
+        ja: '第2.3話 Kenny TVバラエティミッションと第2.6話 ファンミーティング：安全策かギャンブルかを選択。脱落なしで、結果が推しのポイントに反映されます。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Layar Posisi Sementara menampilkan Top 5, posisi biasmu, naik-turun sejak interlude, dan jarak ke garis aman 66 besar.',
+        en: 'An Interim Standings screen shows the Top 5, your bias\'s position, the change since the interludes, and the distance to the Top 66 safety line.',
+        ko: '임시 순위 화면에서 TOP 5, 최애의 위치, 막간 이후 변동, 66위 안전선과의 거리를 확인할 수 있습니다.',
+        ja: '暫定順位画面でTOP5、推しの順位、幕間後の変動、66位の安全ラインまでの距離を確認できます。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Kenangan dari Misi Variety, Fan Meeting, dan posisi sementara dicatat di epilog Debut Night.',
+        en: 'Memories from the Variety Mission, Fan Meeting and interim rank are recorded in the Debut Night epilogue.',
+        ko: '예능 미션, 팬미팅, 임시 순위의 기억이 데뷔 나이트 에필로그에 기록됩니다.',
+        ja: 'バラエティミッション、ファンミーティング、暫定順位の思い出がデビューナイトのエピローグに記録されます。',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-v1.12',
     version: 'v1.12',
     date: '15 Des 2026',

@@ -54,7 +54,10 @@ export type ScreenId =
   | 'RANKING'
   | 'FINAL_DEBUT'
   | 'INTRO_THEME_VIDEO'
-  | 'THEME_STAGE_INFO';
+  | 'THEME_STAGE_INFO'
+  | 'VARIETY'
+  | 'FAN_MEETING'
+  | 'INTERIM_RANK';
 
 export interface TraineeAppearance {
   skinTone: string;
@@ -287,6 +290,8 @@ export interface GameState {
   lostBiases?: { id: string; name: string; ep: number }[];
   /** kenangan dari interlude Pulang Kampung, dipanggil di epilog */
   homecomingMemory?: string;
+  /** interlude setelah Ep2 (Misi Variety & Fan Meeting) */
+  interlude?: { startRank: number; varietyMemory?: string; fanMemory?: string; interimRank?: number };
   dramaResult?: { id: string; good: boolean; title: string; text: string; delta: number; heavy?: boolean };
   episode: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   selectedRegion: RegionCode | null;

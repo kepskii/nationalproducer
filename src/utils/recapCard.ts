@@ -45,6 +45,8 @@ export function recapMoments(state: GameState, bias: Trainee | undefined, finalR
   if ((state.savePassesUsed ?? 0) > 0) {
     out.push(tr('🪐 Planet Pass menyelamatkan biasmu', '🪐 A Planet Pass saved your bias', '🪐 플래닛 패스가 최애를 구했다', '🪐 プラネットパスが推しを救った'));
   }
+  if (state.interlude?.fanMemory) out.push(tr('💜 Fan meeting pertama yang tak terlupakan', '💜 An unforgettable first fan meeting', '💜 잊지 못할 첫 팬미팅', '💜 忘れられない初ファンミーティング'));
+  if (state.interlude?.varietyMemory) out.push(tr('📺 Tampil di misi variety Kenny TV', '📺 Starred in the Kenny TV variety mission', '📺 케니 TV 예능 미션 출연', '📺 Kenny TVバラエティミッションに出演'));
   if (state.homecomingMemory) out.push(tr('🏠 Pulang kampung sebelum comeback', '🏠 Went home before the comeback', '🏠 컴백 전 고향에 다녀옴', '🏠 カムバック前に帰郷'));
   const ranks = bias?.history ?? [];
   if (ranks.length >= 2) {

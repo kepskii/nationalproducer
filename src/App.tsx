@@ -59,6 +59,8 @@ import { PhotocardAlbum } from './components/PhotocardAlbum';
 import { BiasEliminated } from './components/BiasEliminated';
 import { savePassesLeft } from './game/difficulty';
 import { ThemeStageInfo } from './components/ThemeStageInfo';
+import { FanMeeting, VarietyMission } from './components/Interludes';
+import { InterimRank, interimRankOf } from './components/InterimRank';
 import { Tutorial, hasSeenTutorial } from './components/Tutorial';
 import { WhatsNewModal } from './components/WhatsNewModal';
 import { LegalModal, type LegalTab } from './components/LegalModal';
@@ -410,6 +412,9 @@ export default function App() {
       screen === 'STORY' ||
       screen === 'RE_EVAL' ||
       screen === 'CENTER_RPS' ||
+      screen === 'VARIETY' ||
+      screen === 'FAN_MEETING' ||
+      screen === 'INTERIM_RANK' ||
       screen === 'REVEAL';
 
     if (isThemeBgmScreen) {
@@ -1445,6 +1450,45 @@ export default function App() {
       {screen === 'THEME_STAGE_INFO' && bias && (
         <ThemeStageInfo
           bias={bias}
+          onContinue={() => {
+            setState((prev) => ({ ...prev, interlude: { startRank: interimRankOf(trainees, bias.id) } }));
+            setScreen('VARIETY');
+          }}
+        />
+      )}
+
+      {screen === 'VARIETY' && bias && (
+        <VarietyMission
+          bias={bias}
+          rival={[...trainees].filter((t) => t.id !== bias.id && !t.eliminated).sort((a, b) => b.points - a.points)[0] ?? null}
+          onDone={(r) => {
+            setTrainees((prev) => prev.map((t) => (t.id === bias.id && r.delta !== 0 ? { ...t, points: Math.max(0, t.points + r.delta) } : t)));
+            setState((prev) => ({ ...prev, interlude: { startRank: prev.interlude?.startRank ?? 0, ...prev.interlude, varietyMemory: r.memory } }));
+            setScreen('FAN_MEETING');
+          }}
+        />
+      )}
+
+      {screen === 'FAN_MEETING' && bias && (
+        <FanMeeting
+          bias={bias}
+          onDone={(r) => {
+            const next = trainees.map((t) => (t.id === bias.id && r.delta !== 0 ? { ...t, points: Math.max(0, t.points + r.delta) } : t));
+            setTrainees(next);
+            setState((prev) => ({
+              ...prev,
+              interlude: { startRank: prev.interlude?.startRank ?? 0, ...prev.interlude, fanMemory: r.memory, interimRank: interimRankOf(next, bias.id) },
+            }));
+            setScreen('INTERIM_RANK');
+          }}
+        />
+      )}
+
+      {screen === 'INTERIM_RANK' && bias && (
+        <InterimRank
+          trainees={trainees}
+          biasId={state.biasId}
+          startRank={state.interlude?.startRank ?? 0}
           onContinue={() => {
             setState((prev) => ({
               ...prev,
