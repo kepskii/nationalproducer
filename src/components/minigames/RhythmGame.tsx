@@ -249,7 +249,9 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             : phase === 'POSITION'
               ? 0.31
               : 0.29;
-    const spd = baseSpd + Math.max(difficulty === 'HARD' ? 0.06 : 0, rules.speedAdd);
+    const spd =
+      baseSpd +
+      (rules.speedAdd < 0 ? rules.speedAdd : Math.max(difficulty === 'HARD' ? 0.03 : 0, rules.speedAdd));
 
     const startStage = async () => {
       const candidates = trackCandidates?.length

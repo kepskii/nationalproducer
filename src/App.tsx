@@ -24,6 +24,8 @@ import {
   performReEvaluation,
   promoteBiasByWildcard,
   maybeUpsetBias,
+  assistBiasPlacement,
+  normalAssistMaxRank,
   drawSystemAB,
   isLowClassBias,
 } from './game/engine';
@@ -1070,13 +1072,21 @@ export default function App() {
       const cut = pending.kind === 'BATTLE' ? 66 : pending.kind === 'POSITION' ? 33 : 22;
       const up = maybeUpsetBias(res.trainees, res.state, cut);
       if (up.upset) res = { ...res, trainees: up.trainees, state: up.state };
+      if ((res.state.difficulty ?? 'NORMAL') === 'NORMAL') {
+        const as = assistBiasPlacement(res.trainees, res.state, cut, normalAssistMaxRank(pending.kind));
+        if (as.changed) res = { ...res, trainees: as.trainees, state: as.state };
+      }
       setTrainees(res.trainees);
       setState(res.state);
       persistProgress(res.trainees, res.state);
       setScreen('RANKING');
       return;
     }
-    const res = calculateEpisode7FinalResults(boosted, base);
+    let res = calculateEpisode7FinalResults(boosted, base);
+    if ((res.state.difficulty ?? 'NORMAL') === 'NORMAL') {
+      const as = assistBiasPlacement(res.trainees, res.state, 11, normalAssistMaxRank('FINAL', pending.state.ep5RhythmAcc ?? 0));
+      if (as.changed) res = { ...res, trainees: as.trainees, state: as.state };
+    }
     setTrainees(res.trainees);
     setState(res.state);
     persistProgress(res.trainees, res.state);

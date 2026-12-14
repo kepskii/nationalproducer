@@ -73,7 +73,7 @@ export const SongSelectScreen: React.FC<SongSelectScreenProps> = ({
       bottomRight={
         <button
           type="button"
-          disabled={selectedIdx === null}
+          disabled={selectedIdx === null || !groupName.trim()}
           onClick={onConfirm}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >

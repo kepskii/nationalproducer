@@ -28,6 +28,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-18-v1.15',
+    version: 'v1.15',
+    date: '18 Des 2026',
+    titleId: 'Penyeimbangan Kesulitan & Nama Grup Bebas',
+    titleEn: 'Difficulty Rebalance & Free Group Names',
+    titleKo: '난이도 재조정 & 자유로운 그룹명 입력',
+    titleJa: '難易度の再調整＆グループ名の自由入力',
+    summaryId: 'Normal jauh lebih santai, Sulit dan Neraka sedikit dilonggarkan, serta nama grup kini kosong untuk kamu isi sendiri.',
+    summaryEn: 'Normal is much more relaxed, Hard and Nightmare ease up a little, and group names now start blank for you to fill in.',
+    summaryKo: '보통 난이도는 훨씬 여유롭게, 어려움과 지옥은 조금 완화, 그룹명은 직접 입력하도록 비워 두었습니다.',
+    summaryJa: 'ノーマルをぐっと優しく、ハードとナイトメアを少し緩和。グループ名は空欄から自分で入力します。',
+    items: [
+      {
+        kind: 'IMPROVED',
+        id: 'Mode Normal: rhythm lebih lambat dan ketukan lebih jarang, jendela tekan lebih longgar, bias aman dari eliminasi, dan di malam final biasmu debut di peringkat 1-3 tergantung akurasimu.',
+        en: 'Normal mode: slower, sparser rhythm with wider timing windows, your bias is safe from elimination, and on finale night they debut at #1-3 depending on your accuracy.',
+        ko: '보통 난이도: 더 느리고 성긴 리듬, 넉넉한 판정, 최애는 탈락하지 않으며 파이널에서는 정확도에 따라 1~3위로 데뷔합니다.',
+        ja: 'ノーマル：リズムはより遅く疎らに、判定も広め。推しは脱落せず、決勝夜は精度に応じて1〜3位でデビューします。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Sulit dan Neraka sedikit dilonggarkan: note panjang dan dobel lebih jarang, kecepatan dan jendela tekan lebih ramah, vote upset dan drama sedikit berkurang.',
+        en: 'Hard and Nightmare are slightly easier: fewer hold notes and chords, friendlier speed and timing windows, and slightly fewer vote upsets and drama events.',
+        ko: '어려움과 지옥을 소폭 완화: 롱노트와 동시치기 감소, 속도와 판정 완화, 투표 반전과 드라마 이벤트 소폭 감소.',
+        ja: 'ハードとナイトメアを少し緩和：ロングノーツと同時押しを減らし、速度と判定を優しく、投票逆転とドラマも少なめに。',
+      },
+      {
+        kind: 'FIX',
+        id: 'Posisi Sementara kini konsisten dengan peringkat di Episode 3 dan menampilkan seluruh trainee beserta cara hitungnya.',
+        en: 'Interim Standings now match your rank in Episode 3 and list every trainee along with how the ranking is calculated.',
+        ko: '임시 순위가 3화의 순위와 일치하며 모든 연습생과 계산 방법을 보여 줍니다.',
+        ja: '暫定順位が第3話の順位と一致し、全練習生と計算方法を表示します。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Kolom nama grup di semua episode kini kosong, tanpa nama saran. Isi sendiri sebelum lanjut.',
+        en: 'Group name fields in every episode now start empty with no suggested name. Type your own before continuing.',
+        ko: '모든 에피소드의 그룹명 칸이 추천 이름 없이 비어 있습니다. 직접 입력한 후 진행하세요.',
+        ja: '全エピソードのグループ名欄は提案名なしで空欄に。自分で入力してから進みます。',
+      },
+    ],
+  },
+  {
     id: '2026-12-17-v1.14',
     version: 'v1.14',
     date: '17 Des 2026',

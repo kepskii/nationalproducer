@@ -28,9 +28,9 @@ export interface TierRules {
 }
 
 export const TIER_RULES: Record<Tier, TierRules> = {
-  NORMAL: { speedAdd: 0, minSpacing: 0, halfBeats: false, holdChance: 0, doubleChance: 0, hitWindow: 235, perfectWindow: 115 },
-  HARD: { speedAdd: 0.05, minSpacing: 185, halfBeats: true, holdChance: 0.12, doubleChance: 0.12, hitWindow: 205, perfectWindow: 100 },
-  NIGHTMARE: { speedAdd: 0.09, minSpacing: 160, halfBeats: true, holdChance: 0.2, doubleChance: 0.22, hitWindow: 175, perfectWindow: 85 },
+  NORMAL: { speedAdd: -0.07, minSpacing: 0, halfBeats: false, holdChance: 0, doubleChance: 0, hitWindow: 260, perfectWindow: 130 },
+  HARD: { speedAdd: 0.03, minSpacing: 205, halfBeats: true, holdChance: 0.08, doubleChance: 0.08, hitWindow: 220, perfectWindow: 110 },
+  NIGHTMARE: { speedAdd: 0.05, minSpacing: 185, halfBeats: true, holdChance: 0.13, doubleChance: 0.14, hitWindow: 200, perfectWindow: 100 },
 };
 
 
@@ -63,14 +63,8 @@ export function buildBeatSyncedNotes(
   if (beatMap && beatMap.beats.length > 0) {
     beatIntervalMs = beatMap.beatMs;
     offsetMs = beatMap.offsetMs;
-    const includeHalfBeats =
-      difficulty === 'HARD' ||
-      TIER_RULES[tier].halfBeats ||
-      phase === 'BATTLE' ||
-      phase === 'POSITION' ||
-      phase === 'CONCEPT' ||
-      phase === 'FINAL' ||
-      (phase === 'THEME' && beatMap.bpm < 110);
+    // Normal: hanya ketukan utama (mudah). Sulit/Neraka: ketukan setengah ikut dimainkan.
+    const includeHalfBeats = difficulty === 'HARD' || TIER_RULES[tier].halfBeats;
 
     const combined = includeHalfBeats
       ? [...beatMap.beats, ...beatMap.halfBeats].sort((a, b) => a - b)
