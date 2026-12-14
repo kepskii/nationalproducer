@@ -14,7 +14,7 @@ export interface DramaResult {
 }
 
 /** Peluang munculnya kejadian drama per kesulitan. */
-export const DRAMA_CHANCE: Record<string, number> = { NORMAL: 0.4, HARD: 0.65, NIGHTMARE: 0.9 };
+export const DRAMA_CHANCE: Record<string, number> = { NORMAL: 0.4, HARD: 0.55, NIGHTMARE: 0.75 };
 /** Skala penalti per kesulitan (poin). Malam debut memakai pengali tambahan. */
 export const DRAMA_UNIT: Record<string, number> = { NORMAL: 8000, HARD: 16000, NIGHTMARE: 30000 };
 

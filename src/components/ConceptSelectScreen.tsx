@@ -77,7 +77,7 @@ export const ConceptSelectScreen: React.FC<ConceptSelectScreenProps> = ({
       bottomRight={
         <button
           type="button"
-          disabled={conceptId === null}
+          disabled={conceptId === null || !groupName.trim()}
           onClick={onConfirm}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >

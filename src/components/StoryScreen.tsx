@@ -6,6 +6,7 @@ import { RoomScene } from './RoomScene';
 import { SceneStage } from './SceneStage';
 import { Host, useTypewriter } from './Host';
 import { TitleStageBackdrop } from './SceneArt';
+import { interimRankOf } from './InterimRank';
 
 interface StoryScreenProps {
   title: string;
@@ -68,7 +69,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
               ? state.ep5Teams.find((t) => t.isPlayer)?.members
               : [];
   const mates = trainees.filter((t) => t.id !== bias.id && teamIds?.includes(t.id));
-  const biasRank = trainees.findIndex((t) => t.id === bias.id) + 1;
+  const biasRank = interimRankOf(trainees, bias.id) || trainees.findIndex((t) => t.id === bias.id) + 1;
   const hasChoices = Boolean(line.choices && line.choices.length > 0);
 
   const [typed, talking, completeNow] = useTypewriter(line.text, fastSpeed);

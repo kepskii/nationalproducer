@@ -47,7 +47,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     themeScore: 0,
     themeAcc: 1,
     ep2SongIdx: null,
-    ep2GroupName: 'Aurora XI',
+    ep2GroupName: '',
     ep2RivalGroupName: '',
     ep2Bracket: [],
     ep2Chem: 55,
@@ -61,7 +61,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep2OsuScore: 0,
     ep3Pos: 'Vocal',
     ep3SongId: null,
-    ep3GroupName: 'Starlight Unit',
+    ep3GroupName: '',
     ep3Teams: [],
     ep3Chem: 60,
     ep3StageBonus: 0,
@@ -73,7 +73,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep3RhythmAcc: 1,
     ep3OsuScore: 0,
     ep4ConceptId: null,
-    ep4GroupName: 'XI Mirage',
+    ep4GroupName: '',
     ep4Teams: [],
     ep4Chem: 60,
     ep4StageBonus: 0,
@@ -84,7 +84,7 @@ export function createDefaultState(jumpEp: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 1): GameS
     ep4RhythmAcc: 1,
     ep4OsuScore: 0,
     ep5SongId: null,
-    ep5DebutName: 'AURORA XI',
+    ep5DebutName: '',
     ep7FandomName: 'STARLIGHT',
     ep5Teams: [],
     ep5Chem: 65,
@@ -1872,6 +1872,52 @@ export function maybeUpsetBias(
   list.sort((a, c) => c.points - a.points);
   const eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
   return { trainees: list, state: { ...state, eliminatedIds }, upset: true };
+}
+
+/**
+ * Mode Normal: bantuan penempatan. Bias dijaga tidak tersingkir dan, di malam final,
+ * naik ke peringkat 1-3 sesuai akurasi penampilan finalnya. Tidak dipakai di Sulit/Neraka.
+ * `maxRank` = peringkat terburuk yang masih diizinkan di evaluasi ini; `cut` = jumlah yang lolos.
+ */
+export function assistBiasPlacement(
+  trainees: Trainee[],
+  state: GameState,
+  cut: number,
+  maxRank: number
+): { trainees: Trainee[]; state: GameState; changed: boolean } {
+  const list = cloneTrainees(trainees);
+  const b = list.find((t) => t.id === state.biasId);
+  if (!b) return { trainees, state, changed: false };
+  const pool = list
+    .filter((t) => !t.eliminated || t.eliminatedEp === state.episode)
+    .sort((a, c) => c.points - a.points);
+  const idx = pool.findIndex((t) => t.id === b.id);
+  if (idx < 0 || idx + 1 <= maxRank) return { trainees, state, changed: false };
+  const target = pool[maxRank - 1];
+  b.points = target.points + 1;
+  pool.sort((a, c) => c.points - a.points);
+  const slot = Math.max(0, Math.min(3, state.episode - 3));
+  pool.forEach((t, i) => {
+    const out = i >= cut;
+    t.eliminated = out;
+    t.eliminatedEp = out ? state.episode : undefined;
+    if (!out) {
+      const h = [...(t.history ?? [])];
+      h[slot] = i + 1;
+      t.history = h;
+    }
+  });
+  list.sort((a, c) => c.points - a.points);
+  const eliminatedIds = list.filter((t) => t.eliminated).map((t) => t.id);
+  return { trainees: list, state: { ...state, eliminatedIds }, changed: true };
+}
+
+/** Peringkat terburuk yang diizinkan bagi bias di mode Normal pada tiap evaluasi. */
+export function normalAssistMaxRank(kind: 'BATTLE' | 'POSITION' | 'CONCEPT' | 'FINAL', finalAcc = 0): number {
+  if (kind === 'BATTLE') return 30;
+  if (kind === 'POSITION') return 18;
+  if (kind === 'CONCEPT') return 12;
+  return finalAcc >= 0.85 ? 1 : finalAcc >= 0.65 ? 2 : 3;
 }
 
 export function promoteBiasByWildcard(
