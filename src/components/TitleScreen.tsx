@@ -41,7 +41,7 @@ const SPARKS: [number, number, number, number][] = [
 const CSS = `
 .lp{--w:max(min(100vw,560px,calc((100dvh - 255px) * .63)),min(100vw,380px));min-height:100dvh;display:flex;flex-direction:column;align-items:center;color:#f6e7bd;
  background:#12061f;position:relative;overflow-x:clip;font-family:var(--font-sans)}
-.lp-bgblur{position:fixed;inset:-30px;background-position:center;background-size:cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0;transition:opacity .9s ease-in-out}
+.lp-bgblur{transform:translate3d(calc(var(--px,0) * -16px),calc(var(--py,0) * -16px),0) scale(1.06);will-change:transform;position:fixed;inset:-30px;background-position:center;background-size:cover;filter:blur(26px) brightness(.45) saturate(1.2);z-index:0;transition:opacity .9s ease-in-out}
 .lp-authbar{box-sizing:border-box;width:100%;padding:9px 12px;display:flex;flex-direction:column;gap:6px;border-radius:14px;
  background:linear-gradient(180deg,#2d124fe6,#190831eb);border:1px solid #e2b55677;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px #0006,inset 0 1px 0 #ffffff1c}
 .lp-authrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
@@ -56,7 +56,7 @@ const CSS = `
 .lp-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 80%,#221c32 100%),radial-gradient(ellipse at center,transparent 55%,#0008 100%)}
 .lp-glint{position:absolute;left:-30%;top:4%;width:160%;height:34%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
  background:linear-gradient(100deg,transparent 40%,#fff6d8aa 50%,transparent 60%);background-size:260% 100%;animation:lp-glint 7s ease-in-out 1.2s infinite}
-.lp-spark{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9a8 40%,transparent 70%);animation:lp-tw 3.4s ease-in-out infinite;pointer-events:none}
+.lp-spark{translate:calc(var(--px,0) * 10px) calc(var(--py,0) * 10px);position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe9a8 40%,transparent 70%);animation:lp-tw 3.4s ease-in-out infinite;pointer-events:none}
 .lp-lang{position:absolute;left:3%;top:1.6%;z-index:3}
 .lp-tools{position:absolute;right:3%;top:1.6%;z-index:3;display:flex;gap:8px}
 .lp-panel{box-sizing:border-box;position:relative;z-index:2;width:var(--w);margin-top:calc(var(--w) * -.19);padding:0 clamp(14px,5vw,30px) 22px;display:flex;flex-direction:column;gap:9px;
@@ -236,8 +236,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const d = (n: number): React.CSSProperties => ({ animationDelay: `${0.25 + n * 0.09}s` });
   const locChallenge = activeChallenge ? localizeChallenge(activeChallenge) : undefined;
 
+  // Parallax halus: latar buram dan kilau bergeser mengikuti jari/kursor
+  const onParallax = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty('--px', String(((e.clientX / window.innerWidth) * 2 - 1).toFixed(3)));
+    el.style.setProperty('--py', String(((e.clientY / window.innerHeight) * 2 - 1).toFixed(3)));
+  };
+
   return (
-    <div className="lp">
+    <div className="lp" onPointerMove={onParallax}>
       <style>{CSS}</style>
       {LANDING_POSTERS.map((p, idx) => (
         <div

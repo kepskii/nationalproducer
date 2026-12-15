@@ -465,3 +465,29 @@ input {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ── Aksen warna per episode (diset lewat body[data-ep] dari App) ── */
+body { --ep-a: #e2b556; --ep-b: #8a4bb8; }
+body[data-ep="1"] { --ep-a: #ffd54a; --ep-b: #a873d0; }
+body[data-ep="2"] { --ep-a: #7ee0ff; --ep-b: #6d8bff; }
+body[data-ep="3"] { --ep-a: #ff9ec4; --ep-b: #c24b8a; }
+body[data-ep="4"] { --ep-a: #8ff0b0; --ep-b: #2f9e72; }
+body[data-ep="5"] { --ep-a: #ffb454; --ep-b: #d9642a; }
+body[data-ep="6"] { --ep-a: #cbb0ff; --ep-b: #7a4fd6; }
+body[data-ep="7"] { --ep-a: #ffe27a; --ep-b: #e0457b; }
+
+/* cahaya samar di atas layar, berubah warna tiap episode */
+body[data-ep]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(120% 55% at 50% -12%, color-mix(in srgb, var(--ep-b) 30%, transparent), transparent 62%);
+  transition: background 0.8s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-ep]::after { transition: none; }
+}

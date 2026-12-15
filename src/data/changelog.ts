@@ -28,6 +28,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-15-v1.17',
+    version: 'v1.17',
+    date: '15 Des 2026',
+    titleId: 'Tampilan Lebih Hidup',
+    titleEn: 'A More Alive Look',
+    titleKo: '더 생생해진 화면',
+    titleJa: 'より生き生きとした画面',
+    summaryId: 'Transisi antar layar, kartu episode, confetti dan getar saat momen besar, Posisi Sementara bertab, dan potret trainee saat berdialog.',
+    summaryEn: 'Screen transitions, episode cards, confetti and haptics at big moments, tabbed Interim Standings, and trainee portraits in dialogue.',
+    summaryKo: '화면 전환, 에피소드 카드, 큰 순간의 컨페티와 진동, 탭형 중간 순위, 대화 속 연습생 초상.',
+    summaryJa: '画面遷移、エピソードカード、大事な場面の紙吹雪とバイブ、タブ式の暫定順位、会話中の練習生ポートレート。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Tirai transisi emas tiap ganti layar dan kartu "EPISODE n" saat masuk episode baru.',
+        en: 'A golden transition curtain between screens and an "EPISODE n" card when a new episode begins.',
+        ko: '화면 전환 시 황금빛 커튼 효과, 새 에피소드 시작 시 "EPISODE n" 카드.',
+        ja: '画面ごとに金色のトランジション、新エピソード開始時に「EPISODE n」カードを表示。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Confetti dan getar HP saat bias terungkap di pengumuman peringkat, saat debut, dan saat naik peringkat di Posisi Sementara.',
+        en: 'Confetti and phone haptics when your bias is revealed in the rank announcement, at debut, and when climbing in Interim Standings.',
+        ko: '순위 발표에서 최애가 공개될 때, 데뷔 때, 중간 순위가 오를 때 컨페티와 진동.',
+        ja: '順位発表で推しが発表される時、デビュー時、暫定順位が上がった時に紙吹雪とバイブ。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Posisi Sementara kini bertab (Top 11 / Aman / Zona Bahaya) dengan kartu bias di atas, angka peringkat menghitung naik, dan baris muncul bertahap.',
+        en: 'Interim Standings now has tabs (Top 11 / Safe / Danger Zone), a bias card on top, a counting rank number, and rows that animate in.',
+        ko: '중간 순위가 탭(상위 11 / 안전 / 위험)으로 바뀌고, 최애 카드와 숫자 카운트업, 순차 등장 효과가 추가되었습니다.',
+        ja: '暫定順位がタブ式(トップ11/安全圏/危険)になり、推しカード、順位のカウントアップ、順次表示を追加。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Saat trainee berbicara, potretnya muncul di samping kotak dialog. Warna aksen berubah tiap episode, dan latar halaman utama bergeser halus mengikuti jari.',
+        en: 'When a trainee speaks, their portrait appears beside the dialogue box. The accent colour shifts each episode, and the title background drifts gently with your finger.',
+        ko: '연습생이 말할 때 대화창 옆에 초상이 나타납니다. 에피소드마다 강조 색이 바뀌고, 메인 화면 배경이 손가락을 따라 부드럽게 움직입니다.',
+        ja: '練習生が話す時、ダイアログの横にポートレートを表示。エピソードごとにアクセントカラーが変わり、タイトル背景が指に合わせてゆるやかに動きます。',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-v1.16',
     version: 'v1.16',
     date: '15 Des 2026',

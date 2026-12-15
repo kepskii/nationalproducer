@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BarChart3, Check, Copy, Crown, Globe2, Pencil, RotateCcw, Sparkles } from 'lucide-react';
 import { auth, signInWithGoogle } from '../firebase';
 import { publishDebutGroupToGlobal, recordDebutGlobal } from '../game/globalStats';
@@ -19,6 +19,8 @@ import { shareRecapCard } from '../utils/recapCard';
 import { ChallengeDef } from '../game/challenges';
 import { endingTagline } from '../game/photocards';
 import { useLanguage } from '../i18n';
+import { Confetti } from './Fx';
+import { haptic } from '../utils/fx';
 import { localizeBadge, localizeChallenge, localizeCountry, localizePos } from '../i18n/gameData';
 
 interface FinalDebutScreenProps {
@@ -147,9 +149,15 @@ export const FinalDebutScreen: React.FC<FinalDebutScreenProps> = ({
     }
   };
 
+  const celebrating = !voting && !revealing && !classView && !farewell && !ending && !showcase;
+  useEffect(() => {
+    if (celebrating) haptic([60, 50, 60, 50, 120]);
+  }, [celebrating]);
+
   return (
     <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-5 sm:px-6 sm:py-6">
       <TitleStageBackdrop />
+      {celebrating && <Confetti count={160} />}
       {voting && (
         <FinalLiveVote teams={state.ep5Teams} trainees={trainees} biasId={state.biasId} onDone={() => setVoting(false)} />
       )}

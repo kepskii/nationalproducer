@@ -66,6 +66,7 @@ import { InterimRank, interimRankOf } from './components/InterimRank';
 import { TrainingScreen } from './components/TrainingScreen';
 import { buySkill, canAffordAny, skillBonusPoints, trainingGain } from './game/training';
 import { Tutorial, hasSeenTutorial } from './components/Tutorial';
+import { ScreenCurtain } from './components/Fx';
 import { WhatsNewModal } from './components/WhatsNewModal';
 import { LegalModal, type LegalTab } from './components/LegalModal';
 import { FeedbackModal } from './components/FeedbackModal';
@@ -345,6 +346,12 @@ export default function App() {
       // ignore
     }
   }, []);
+
+  // Warna aksen per episode (dipakai lewat CSS var --ep-a / --ep-b)
+  useEffect(() => {
+    if (screen === 'TITLE') delete document.body.dataset.ep;
+    else document.body.dataset.ep = String(state.episode);
+  }, [screen, state.episode]);
 
   useEffect(() => {
     if (screen === 'TITLE') document.body.dataset.state = 'title';
@@ -1452,6 +1459,23 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <ScreenCurtain
+        screenKey={screen}
+        episode={state.episode}
+        inGame={screen !== 'TITLE'}
+        enabled={
+          screen !== 'KEPSDEV' &&
+          screen !== 'LOADING' &&
+          screen !== 'INTRO' &&
+          screen !== 'INTRO_THEME_VIDEO' &&
+          screen !== 'RHYTHM' &&
+          screen !== 'PUZZLE' &&
+          screen !== 'SEQUENCE' &&
+          screen !== 'STUDIO' &&
+          screen !== 'OSU'
+        }
+      />
 
       {screen === 'KEPSDEV' && <KepsdevSplashScreen onComplete={handleKepsdevComplete} />}
 
