@@ -9,28 +9,21 @@ import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
 import { haptic, reducedMotion } from '../utils/fx';
 
-const GROUP_THEME: Record<RegionCode, [string, string]> = {
-  K: ['#4263ff', '#1b1a66'],
-  J: ['#e04aa8', '#561248'],
-  G: ['#14b88a', '#06443a'],
-};
-
 const CAROUSEL_CSS = `
 .gc{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 11% 14px;margin:0 -8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .gc::-webkit-scrollbar{display:none}
-.gc-tile{flex:0 0 min(76%,300px);scroll-snap-align:center;text-align:left;border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:16px 16px 14px;color:#fff;position:relative;overflow:hidden;
+.gc-tile{flex:0 0 min(70%,270px);aspect-ratio:3/4.15;scroll-snap-align:center;text-align:left;border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:0;color:#fff;position:relative;overflow:hidden;background:#12091f;display:block;
   transform:scale(.88);opacity:.55;filter:saturate(.7);transition:transform .35s cubic-bezier(.2,1,.3,1),opacity .3s,filter .3s,box-shadow .3s}
 .gc-tile.on{transform:scale(1);opacity:1;filter:none;border-color:#ffd54a;box-shadow:0 14px 34px rgba(36,16,58,.45),0 0 0 3px rgba(255,213,74,.35)}
 .gc-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 .gc-tile.on::after{animation:gc-shine 3.2s ease-in-out infinite}
 @keyframes gc-shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.gc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.gc-info{position:absolute;left:0;right:0;bottom:0;padding:46px 12px 12px;background:linear-gradient(to top,rgba(10,4,20,.96) 55%,rgba(10,4,20,.82) 72%,transparent)}
 .gc-lab{display:inline-block;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.18);font-weight:900;font-size:11px;letter-spacing:1px}
-.gc-ttl{margin:12px 0 4px;font-size:22px;font-weight:900;line-height:1.1}
-.gc-desc{font-size:12.5px;line-height:1.5;font-weight:600;opacity:.9;min-height:56px}
-.gc-ports{display:flex;margin:12px 0 10px}
-.gc-ports>div{margin-left:-10px;border-radius:9999px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
-.gc-ports>div:first-child{margin-left:0}
-.gc-start{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:9px;font-weight:900;font-size:13px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.gc-ttl{margin:6px 0 2px;font-size:19px;font-weight:900;line-height:1.1}
+.gc-desc{font-size:11.5px;line-height:1.4;font-weight:600;opacity:.88;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc-start{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:8px;font-weight:900;font-size:13px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
 .gc-tile.on .gc-start{opacity:1;transform:none}
 .gc-dots{display:flex;justify-content:center;gap:7px;margin-top:-2px}
 .gc-dots i{width:8px;height:8px;border-radius:9999px;background:#d9c7f5;transition:all .25s}
@@ -227,10 +220,6 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
           }}
         >
           {regionMeta.map((grp, i) => {
-            const sampleTrainees = grp.samples
-              .map((id) => trainees.find((t) => t.id === id))
-              .filter((t): t is Trainee => Boolean(t));
-            const [c1, c2] = GROUP_THEME[grp.code];
             const on = i === groupFocus;
             return (
               <button
@@ -242,7 +231,6 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                 role="option"
                 aria-selected={on}
                 className={`gc-tile${on ? ' on' : ''}`}
-                style={{ background: `linear-gradient(160deg, ${c1}, ${c2})` }}
                 onClick={() => {
                   if (on) {
                     setQuery('');
@@ -257,20 +245,16 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                   }
                 }}
               >
-                <span className="gc-lab">{grp.groupLabel}</span>
-                <div className="gc-ttl">{grp.title}</div>
-                <div className="gc-desc">{grp.desc}</div>
-                <div className="gc-ports">
-                  {sampleTrainees.map((st) => (
-                    <div key={st.id}>
-                      <CharacterPortrait trainee={st} size="xs" />
-                    </div>
-                  ))}
-                </div>
-                <div className="mb-2 text-[11px] font-extrabold tracking-wider text-white/80">{grp.badge}</div>
-                <div className="gc-start">
-                  <Sparkles className="h-4 w-4" />
-                  <span>{tr('Mulai · Pilih Grup', 'Start · Select Group', '시작 · 그룹 선택')}</span>
+                <img className="gc-img" src={`/assets/groups/group-${grp.code.toLowerCase()}.jpg`} alt={grp.title} draggable={false} />
+                <div className="gc-info">
+                  <span className="gc-lab">{grp.groupLabel}</span>
+                  <span className="ml-2 text-[10.5px] font-extrabold tracking-wider text-white/80">{grp.badge}</span>
+                  <div className="gc-ttl">{grp.title}</div>
+                  <div className="gc-desc">{grp.desc}</div>
+                  <div className="gc-start">
+                    <Sparkles className="h-4 w-4" />
+                    <span>{tr('Mulai · Pilih Grup', 'Start · Select Group', '시작 · 그룹 선택')}</span>
+                  </div>
                 </div>
               </button>
             );
