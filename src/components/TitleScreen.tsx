@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { BADGE_CATALOG, ProducerRecords } from '../game/achievements';
 import type { ChallengeDef } from '../game/challenges';
-import { HelpCircle, ChevronDown, Globe, Image as ImageIcon, Maximize, Medal, Music, Sparkles, UserCheck, Volume2, VolumeX } from 'lucide-react';
+import { Settings as SettingsIcon, HelpCircle, ChevronDown, Globe, Image as ImageIcon, Maximize, Medal, Music, Sparkles, UserCheck, Volume2, VolumeX } from 'lucide-react';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 import { localizeChallenge } from '../i18n/gameData';
 import { LATEST_RELEASE } from '../data/changelog';
 import { Trainee } from '../types/game';
 import { createInitialTrainees } from '../data/roster';
 import { GlobalDebutModal } from './GlobalDebutModal';
+import { SettingsModal } from './SettingsModal';
 import { GlobalDebutShowcase } from './GlobalDebutShowcase';
 import type { LegalTab } from './LegalModal';
 import { ProducerAvatar } from './ProducerAvatar';
@@ -165,6 +166,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const { tr } = useLanguage();
   const [globalOpen, setGlobalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [globalDebutOpen, setGlobalDebutOpen] = useState(false);
   const [globalDebutTab, setGlobalDebutTab] = useState<'CENTERS' | 'GROUPS' | 'MEMBERS'>('CENTERS');
@@ -290,6 +292,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <HelpCircle size={17} />
             </button>
           )}
+          <button type="button" className="lp-glass lp-round" aria-label={tr('Pengaturan', 'Settings', '설정', '設定')} onClick={() => setSettingsOpen(true)}>
+            <SettingsIcon size={17} />
+          </button>
           <button type="button" className="lp-glass lp-round" aria-label={tr('Layar penuh', 'Fullscreen', '전체 화면', '全画面表示')} onClick={toggleFullscreen}>
             <Maximize size={17} />
           </button>
@@ -548,6 +553,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         uid={producerUid}
         producerName={producerName}
       />
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 };
