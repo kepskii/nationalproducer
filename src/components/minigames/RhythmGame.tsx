@@ -8,6 +8,7 @@ import { getLiveStageComment } from '../../game/netizen';
 import { chatLine } from '../../game/live';
 import { ConcertArenaBackdrop, PerformingGroupStage } from '../ConcertStageBackdrop';
 import { buildBeatSyncedNotes, NoteItem, Tier, TIER_RULES } from '../../game/rhythmChart';
+import { loadSettings } from '../../utils/gameSettings';
 
 export type { Tier };
 
@@ -249,9 +250,13 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
             : phase === 'POSITION'
               ? 0.31
               : 0.29;
+    // Preferensi pemain: kecepatan jatuh note + kalibrasi delay audio (mis. Bluetooth)
+    const prefs = loadSettings();
+    const calib = prefs.audioOffsetMs;
     const spd =
-      baseSpd +
-      (rules.speedAdd < 0 ? rules.speedAdd : Math.max(difficulty === 'HARD' ? 0.03 : 0, rules.speedAdd));
+      (baseSpd +
+        (rules.speedAdd < 0 ? rules.speedAdd : Math.max(difficulty === 'HARD' ? 0.03 : 0, rules.speedAdd))) *
+      prefs.noteSpeed;
 
     const startStage = async () => {
       const candidates = trackCandidates?.length
@@ -285,7 +290,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       s.maxCombo = 0;
       s.hits = 0;
       s.misses = 0;
-      s.elapsed = startElapsed;
+      // jam game tertinggal sebesar delay audio supaya visual selaras dengan suara yang terdengar
+      s.elapsed = startElapsed - calib;
       s.nextBeatIdx = 0;
       s.lastSec = Math.ceil((dur - startElapsed) / 1000);
       s.paused = false;
@@ -316,7 +322,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
               audioLoopOffset += pb.durationMs;
             }
             prevAudioMs = pb.currentMs;
-            const targetElapsed = audioLoopOffset + pb.currentMs;
+            const targetElapsed = audioLoopOffset + pb.currentMs - calib;
             if (Math.abs(targetElapsed - s.elapsed) > 600) {
               s.elapsed = targetElapsed;
             }

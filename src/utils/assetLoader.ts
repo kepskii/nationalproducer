@@ -198,81 +198,108 @@ export async function discoverAndPreloadAssets(
     return true;
   }
 
-  for (const item of toDownload) {
-    if (signal?.aborted) return false;
+  // Unduh paralel (3 sekaligus) supaya pemakaian jaringan HP lebih penuh daripada satu per satu.
+  const received = new Map<string, number>();
+  let latestLabel = '';
+  let failure: Error | null = null;
+  let nextIdx = 0;
 
+  const emitProgress = () => {
+    let inflight = 0;
+    for (const item of toDownload) {
+      const r = received.get(item.url);
+      if (r !== undefined) inflight += Math.min(item.bytes, r);
+    }
     onProgress({
       phase: 'downloading',
-      totalBytes: Math.max(totalBytes, loadedBytes),
+      totalBytes: Math.max(totalBytes, loadedBytes + inflight),
+      loadedBytes: loadedBytes + inflight,
+      audioCount,
+      totalFiles,
+      completedFiles,
+      currentLabel: latestLabel,
+      fromCache: false,
+    });
+  };
+
+  const downloadOne = async (item: DiscoveredAsset): Promise<void> => {
+    latestLabel = labelOf(item.label);
+    received.set(item.url, 0);
+    emitProgress();
+
+    const res = await fetch(item.url, { signal });
+    if (!res.ok) {
+      received.delete(item.url);
+      return;
+    }
+
+    let itemReceived = 0;
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+
+    if (res.body) {
+      const reader = res.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (signal?.aborted || failure) return;
+        if (value) {
+          chunks.push(new Uint8Array(value));
+          itemReceived += value.byteLength;
+          received.set(item.url, itemReceived);
+          emitProgress();
+        }
+      }
+    } else {
+      const buf = await res.arrayBuffer();
+      itemReceived = buf.byteLength;
+      chunks.push(new Uint8Array(buf));
+    }
+
+    if (cache && chunks.length > 0) {
+      const headers = new Headers();
+      const ct = res.headers.get('content-type');
+      if (ct) headers.set('content-type', ct);
+      headers.set('content-length', String(itemReceived));
+      const blob = new Blob(chunks, { type: ct || 'application/octet-stream' });
+      await cache.put(item.url, new Response(blob, { status: 200, headers }));
+    }
+
+    received.delete(item.url);
+    loadedBytes += Math.max(item.bytes, itemReceived);
+    completedFiles++;
+  };
+
+  const worker = async () => {
+    while (!failure && !signal?.aborted) {
+      const item = toDownload[nextIdx++];
+      if (!item) return;
+      try {
+        await downloadOne(item);
+      } catch (err) {
+        if (signal?.aborted) return;
+        failure = err instanceof Error ? err : new Error('Koneksi terputus saat mengunduh data.');
+        latestLabel = labelOf(item.label);
+        return;
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(3, toDownload.length) }, () => worker()));
+
+  if (signal?.aborted) return false;
+  if (failure) {
+    onProgress({
+      phase: 'error',
+      totalBytes,
       loadedBytes,
       audioCount,
       totalFiles,
       completedFiles,
-      currentLabel: labelOf(item.label),
+      currentLabel: latestLabel,
       fromCache: false,
+      errorMessage: (failure as Error).message || 'Koneksi terputus saat mengunduh data.',
     });
-
-    try {
-      const res = await fetch(item.url, { signal });
-      if (!res.ok) continue;
-
-      let itemReceived = 0;
-      const chunks: Uint8Array<ArrayBuffer>[] = [];
-
-      if (res.body) {
-        const reader = res.body.getReader();
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (signal?.aborted) return false;
-          if (value) {
-            chunks.push(new Uint8Array(value));
-            itemReceived += value.byteLength;
-            onProgress({
-              phase: 'downloading',
-              totalBytes: Math.max(totalBytes, loadedBytes + itemReceived),
-              loadedBytes: loadedBytes + Math.min(item.bytes, itemReceived),
-              audioCount,
-              totalFiles,
-              completedFiles,
-              currentLabel: labelOf(item.label),
-              fromCache: false,
-            });
-          }
-        }
-      } else {
-        const buf = await res.arrayBuffer();
-        itemReceived = buf.byteLength;
-        chunks.push(new Uint8Array(buf));
-      }
-
-      if (cache && chunks.length > 0) {
-        const headers = new Headers();
-        const ct = res.headers.get('content-type');
-        if (ct) headers.set('content-type', ct);
-        headers.set('content-length', String(itemReceived));
-        const blob = new Blob(chunks, { type: ct || 'application/octet-stream' });
-        await cache.put(item.url, new Response(blob, { status: 200, headers }));
-      }
-
-      loadedBytes += Math.max(item.bytes, itemReceived);
-      completedFiles++;
-    } catch (err) {
-      if (signal?.aborted) return false;
-      onProgress({
-        phase: 'error',
-        totalBytes,
-        loadedBytes,
-        audioCount,
-        totalFiles,
-        completedFiles,
-        currentLabel: labelOf(item.label),
-        fromCache: false,
-        errorMessage:
-          err instanceof Error ? err.message : 'Koneksi terputus saat mengunduh data.',
-      });
-      return false;
-    }
+    return false;
   }
 
   onProgress({

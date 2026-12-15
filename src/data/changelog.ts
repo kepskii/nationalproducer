@@ -28,6 +28,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-15-v1.16',
+    version: 'v1.16',
+    date: '15 Des 2026',
+    titleId: 'Pengaturan, Kalibrasi Rhythm & Backup Save',
+    titleEn: 'Settings, Rhythm Calibration & Save Backup',
+    titleKo: '설정, 리듬 보정 & 세이브 백업',
+    titleJa: '設定・リズム調整・セーブバックアップ',
+    summaryId: 'Tombol ⚙️ baru di halaman utama: kalibrasi delay audio, atur kecepatan note, dan backup save. Loading pertama juga lebih cepat.',
+    summaryEn: 'A new ⚙️ button on the title screen: calibrate audio delay, set note speed, and back up your save. First load is faster too.',
+    summaryKo: '메인 화면에 ⚙️ 버튼 추가: 오디오 지연 보정, 노트 속도, 세이브 백업. 첫 로딩도 빨라졌습니다.',
+    summaryJa: 'タイトル画面に⚙️ボタンを追加：音声遅延の調整、ノーツ速度、セーブのバックアップ。初回の読み込みも高速化しました。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Kalibrasi rhythm otomatis (8 ketukan) untuk delay audio, berguna di earphone Bluetooth, plus pengaturan kecepatan note. Penilaian dan skor tidak berubah.',
+        en: 'Automatic rhythm calibration (8 taps) for audio delay, handy with Bluetooth earphones, plus a note speed setting. Judging and scoring are unchanged.',
+        ko: '오디오 지연을 위한 자동 리듬 보정(8회 탭, 블루투스 이어폰에 유용)과 노트 속도 설정. 판정과 점수는 그대로입니다.',
+        ja: '音声遅延の自動リズム調整(8回タップ、Bluetoothイヤホンに便利)とノーツ速度設定。判定とスコアは変わりません。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Backup save: ekspor ke file atau kode teks, lalu impor di HP lain atau setelah data browser terhapus.',
+        en: 'Save backup: export to a file or text code, then import on another phone or after browser data is cleared.',
+        ko: '세이브 백업: 파일이나 텍스트 코드로 내보내고, 다른 폰이나 브라우저 데이터 삭제 후 가져올 수 있습니다.',
+        ja: 'セーブのバックアップ：ファイルまたはテキストコードでエクスポートし、別の端末やブラウザのデータ消去後にインポートできます。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Tutorial bertambah 3 halaman: Latihan & Skill, Episode Spesial & Posisi Sementara, serta Pengaturan.',
+        en: 'The tutorial gains 3 pages: Training & Skills, Bonus Episodes & Interim Rank, and Settings.',
+        ko: '튜토리얼에 훈련과 스킬, 스페셜 에피소드와 중간 순위, 설정 3페이지가 추가되었습니다.',
+        ja: 'チュートリアルに「練習とスキル」「スペシャル回と暫定順位」「設定」の3ページを追加。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Loading pertama lebih cepat: unduhan data dibuat paralel dan gambar poster dikompres (sekitar 4 MB lebih kecil).',
+        en: 'Faster first load: downloads now run in parallel and poster images are compressed (about 4 MB smaller).',
+        ko: '첫 로딩이 빨라졌습니다: 병렬 다운로드와 포스터 이미지 압축(약 4MB 감소).',
+        ja: '初回読み込みを高速化：並列ダウンロードとポスター画像の圧縮(約4MB削減)。',
+      },
+    ],
+  },
+  {
     id: '2026-12-18-v1.15',
     version: 'v1.15',
     date: '18 Des 2026',

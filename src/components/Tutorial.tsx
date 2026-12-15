@@ -82,6 +82,36 @@ export const Tutorial: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         '등급이 무대 위치와 팀원을 결정합니다. C–F 등급 최애는 A/B 팀원을 고를 수 없습니다. 어려움·악몽에서는 구제 없이 탈락할 수 있습니다.'
       ),
     },
+    {
+      ic: '🏋️',
+      t: tr('Latihan & Skill', 'Training & Skills', '훈련과 스킬', '練習とスキル'),
+      d: tr(
+        'Selesai minigame, kamu dapat Poin Latihan (TP). Tukar TP di Ruang Latihan untuk skill yang menambah poin biasmu, terutama di episode yang cocok dengan skillnya.',
+        'After each minigame you earn Training Points (TP). Spend them in the Training Room on skills that boost your bias, most of all in the episode that matches the skill.',
+        '미니게임 후 훈련 포인트(TP)를 얻습니다. 훈련실에서 TP로 스킬을 사서 최애의 점수를 올리세요. 해당 에피소드에서 효과가 가장 큽니다.',
+        'ミニゲームの後に練習ポイント(TP)を獲得。練習ルームでスキルに交換して、推しのポイントを伸ばしましょう。'
+      ),
+    },
+    {
+      ic: '📺',
+      t: tr('Episode Spesial & Posisi Sementara', 'Bonus Episodes & Interim Rank', '스페셜 에피소드와 중간 순위', 'スペシャル回と暫定順位'),
+      d: tr(
+        'Setelah Theme Song ada Variety Mission dan Fan Meeting, lalu Posisi Sementara yang menampilkan semua trainee. Urutannya berdasarkan poin; garis potong ada di peringkat 66.',
+        'After the Theme Song come the Variety Mission and Fan Meeting, then the Interim Standings showing every trainee. Ranking follows points; the cut line sits at rank 66.',
+        '테마송 이후 버라이어티 미션과 팬미팅이 이어지고, 모든 연습생이 나오는 중간 순위가 공개됩니다. 점수 순이며 66위에 컷라인이 있습니다.',
+        'テーマソングの後にバラエティミッションとファンミーティング、続いて全練習生の暫定順位が発表されます。順位はポイント順で、66位がカットラインです。'
+      ),
+    },
+    {
+      ic: '⚙️',
+      t: tr('Atur & Amankan Progres', 'Tune & Back Up', '설정과 백업', '設定とバックアップ'),
+      d: tr(
+        'Di halaman utama, tombol ⚙️ untuk kalibrasi delay audio (berguna untuk earphone Bluetooth), kecepatan note, dan backup save ke file atau kode.',
+        'On the title screen, the ⚙️ button lets you calibrate audio delay (handy for Bluetooth earphones), set note speed, and back up your save as a file or code.',
+        '메인 화면의 ⚙️ 버튼에서 오디오 지연 보정(블루투스 이어폰에 유용), 노트 속도, 세이브 백업을 할 수 있습니다.',
+        'タイトル画面の⚙️で、音声遅延の調整(Bluetoothイヤホンに便利)、ノーツ速度、セーブのバックアップができます。'
+      ),
+    },
   ];
   const s = slides[i];
   const last = i === slides.length - 1;
