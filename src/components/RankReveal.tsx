@@ -7,6 +7,8 @@ import { Audience, LiveChat, LiveTicker } from './LiveBroadcast';
 import { Bench } from './Bench';
 import { tickerItems } from '../game/live';
 import { useLanguage } from '../i18n';
+import { Confetti } from './Fx';
+import { haptic } from '../utils/fx';
 
 const SPOT_CSS = `
 @keyframes rr-swing{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
@@ -79,6 +81,13 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
     }
   }, [rank, duel, biasId]);
 
+  // Bias terungkap: getar + confetti (bias di Top 11 atau jadi #1)
+  const biasRevealed = open && !duel && shown.some((t) => t?.id === biasId);
+  useEffect(() => {
+    if (biasRevealed) haptic([50, 40, 50, 40, 100]);
+    else if (open && duel && trainees[0]?.id === biasId) haptic([80, 60, 80, 60, 160]);
+  }, [biasRevealed, open, duel]);
+
   const next = () => {
     if (!open) return;
     if (duel) onDone();
@@ -97,6 +106,7 @@ export const RankReveal: React.FC<RankRevealProps> = ({ trainees, biasId, episod
       style={{ background: '#12041f' }}
     >
       <style>{SPOT_CSS}</style>
+      {(biasRevealed || (open && duel && trainees[0]?.id === biasId)) && <Confetti key={`cf-${rank}`} count={rank <= 3 ? 170 : 110} />}
       <i className="rr-spot" style={{ left: '4%' }} />
       <i className="rr-spot" style={{ left: '38%', animationDelay: '-1.6s' }} />
       <i className="rr-spot" style={{ right: '4%', animationDelay: '-3s' }} />

@@ -25,6 +25,15 @@ interface StoryScreenProps {
   modalPaused?: boolean;
 }
 
+const VN_CSS = `
+.vn-sp{width:104px;height:104px;border-radius:50%;padding:3px;margin-bottom:-6px;background:linear-gradient(135deg,#fff0b8,var(--ep-a,#e2b556));box-shadow:0 8px 24px rgba(0,0,0,.5);animation:vn-in .35s cubic-bezier(.2,1.2,.4,1) both}
+.vn-sp img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%;display:block;border:2px solid #1b0b32}
+.vn-sp.talking{animation:vn-in .35s cubic-bezier(.2,1.2,.4,1) both,vn-bob .5s ease-in-out .35s infinite alternate;box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 26px var(--ep-a,#e2b556)}
+@keyframes vn-in{from{opacity:0;transform:translateY(14px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes vn-bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.vn-sp,.vn-sp.talking{animation:none}}
+`;
+
 export const StoryScreen: React.FC<StoryScreenProps> = ({
   title,
   tag,
@@ -71,6 +80,8 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   const mates = trainees.filter((t) => t.id !== bias.id && teamIds?.includes(t.id));
   const biasRank = interimRankOf(trainees, bias.id) || trainees.findIndex((t) => t.id === bias.id) + 1;
   const hasChoices = Boolean(line.choices && line.choices.length > 0);
+  // Gaya visual novel: bila yang bicara adalah trainee, tampilkan potretnya besar di samping kotak dialog
+  const speakerT = trainees.find((t) => t.name === line.speaker);
 
   const [typed, talking, completeNow] = useTypewriter(line.text, fastSpeed);
 
@@ -118,12 +129,16 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip px-3 py-3 sm:px-6 sm:py-5">
+      <style>{VN_CSS}</style>
       <TitleStageBackdrop />
 
       {/* Top Slanted Idol-Manager HUD Strip + Playback Controls */}
       <header className="relative z-20 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 rounded-xl border-2 border-pink-400/70 bg-[#1B0B32]/90 px-3.5 py-1.5 text-white shadow-lg">
-          <span className="rounded bg-pink-600 px-2 py-0.5 font-mono-num text-[11px] font-extrabold">
+          <span
+            className="rounded bg-pink-600 px-2 py-0.5 font-mono-num text-[11px] font-extrabold"
+            style={{ background: 'var(--ep-a, #db2777)', color: '#2b0f45' }}
+          >
             {tr(`EP ${state.episode}`, `EP ${state.episode}`, `${state.episode}화`, `第${state.episode}話`)}
           </span>
           <div className="min-w-0">
@@ -208,7 +223,13 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
       {/* Bottom Visual Novel Checkered Dialogue Box */}
       <section className="relative z-20 mx-auto w-full max-w-5xl pt-2">
         <div className="pointer-events-none -mb-2 flex justify-end pr-3">
-          <Host speaker={line.speaker} talking={talking} />
+          {speakerT ? (
+            <div key={speakerT.id} className={`vn-sp${talking ? ' talking' : ''}`}>
+              <img src={`/portraits/${speakerT.id}.jpg`} alt={speakerT.name} />
+            </div>
+          ) : (
+            <Host speaker={line.speaker} talking={talking} />
+          )}
         </div>
         <div className="-mb-3 ml-3 inline-block rounded-lg border-2 border-white bg-gradient-to-r from-[#9c17cb] to-[#762892] px-4 py-1 text-xs font-extrabold tracking-wide text-white shadow-md sm:ml-5 sm:text-sm">
           {line.speaker}
@@ -218,6 +239,7 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           onClick={() => {
             if (talking) completeNow();
           }}
+          style={{ borderColor: 'var(--ep-a, #f472b6)' }}
           className="vn-checkered-panel rounded-2xl border-2 border-pink-400 px-4 pb-4 pt-5 text-white shadow-[0_12px_36px_rgba(12,4,24,0.65)] sm:px-6 sm:pb-5 sm:pt-6"
         >
           <p className="text-sm font-semibold leading-relaxed text-pink-50 sm:text-lg">
