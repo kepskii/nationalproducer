@@ -1,20 +1,19 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Flame, Globe2, Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../i18n';
-import { localizeArch, localizeCountry, localizePos } from '../i18n/gameData';
+import { localizeArch, localizeBio, localizeCountry, localizePos } from '../i18n/gameData';
 import { fetchGlobalTraineeStats, TraineeGlobalStat } from '../game/globalStats';
 import { buildGlobalDebutRankings, buildGlobalPickRankings } from '../game/globalDebut';
 import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
-import { haptic, reducedMotion } from '../utils/fx';
+import { haptic } from '../utils/fx';
+import { Coverflow } from './Coverflow';
+import { SKILL_ORDER, hash32, traineeProfile } from '../game/traineeProfile';
 
 const CAROUSEL_CSS = `
-.gc{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 11% 14px;margin:0 -8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.gc::-webkit-scrollbar{display:none}
-.gc-tile{flex:0 0 min(70%,270px);aspect-ratio:3/4.15;scroll-snap-align:center;text-align:left;border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:0;color:#fff;position:relative;overflow:hidden;background:#12091f;display:block;
-  transform:scale(.88);opacity:.55;filter:saturate(.7);transition:transform .35s cubic-bezier(.2,1,.3,1),opacity .3s,filter .3s,box-shadow .3s}
-.gc-tile.on{transform:scale(1);opacity:1;filter:none;border-color:#ffd54a;box-shadow:0 14px 34px rgba(36,16,58,.45),0 0 0 3px rgba(255,213,74,.35)}
+.gc-tile{position:relative;aspect-ratio:3/4.15;border-radius:22px;overflow:hidden;color:#fff;background:#12091f;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 26px rgba(20,8,38,.45)}
+.gc-tile.on{border-color:#ffd54a;box-shadow:0 16px 36px rgba(36,16,58,.55),0 0 0 3px rgba(255,213,74,.4)}
 .gc-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 .gc-tile.on::after{animation:gc-shine 3.2s ease-in-out infinite}
 @keyframes gc-shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -25,10 +24,32 @@ const CAROUSEL_CSS = `
 .gc-desc{font-size:11.5px;line-height:1.4;font-weight:600;opacity:.88;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gc-start{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:8px;font-weight:900;font-size:13px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
 .gc-tile.on .gc-start{opacity:1;transform:none}
-.gc-dots{display:flex;justify-content:center;gap:7px;margin-top:-2px}
+.gc-dots{display:flex;justify-content:center;gap:7px;margin-top:-6px}
 .gc-dots i{width:8px;height:8px;border-radius:9999px;background:#d9c7f5;transition:all .25s}
 .gc-dots i.on{width:24px;background:#e2b556}
-@media (prefers-reduced-motion:reduce){.gc-tile,.gc-start{transition:none}.gc-tile.on::after{animation:none}}
+
+.bc{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#2b1250,#150a28);border:2px solid rgba(255,255,255,.16);color:#fff;box-shadow:0 10px 26px rgba(20,8,38,.45)}
+.bc.on{border-color:#ffd54a;box-shadow:0 16px 36px rgba(36,16,58,.55),0 0 0 3px rgba(255,213,74,.4)}
+.bc.sel{border-color:#ff6fb1;box-shadow:0 16px 36px rgba(36,16,58,.55),0 0 0 3px rgba(255,111,177,.55)}
+.bc-ph{position:relative;aspect-ratio:1/1.02;background:#150f22}
+.bc-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.bc-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,#150a28,transparent)}
+.bc-tags{position:absolute;top:8px;right:8px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.bc-tags span{padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:900;background:rgba(255,255,255,.92);color:#2b0f45}
+.bc-nm{position:absolute;left:10px;right:10px;bottom:6px;z-index:2;text-shadow:0 2px 8px #000}
+.bc-nm b{display:block;font-size:19px;font-weight:900;line-height:1.1}
+.bc-nm span{font-size:11.5px;font-weight:700;opacity:.92}
+.bc-body{padding:8px 12px 12px}
+.bc-meta{font-size:11.5px;font-weight:700;color:#e6d8ff;line-height:1.45}
+.bc-exp{margin:6px 0 8px;font-size:11px;line-height:1.4;color:#ffe9a8;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bc-sk{display:grid;grid-template-columns:auto 1fr 26px;align-items:center;gap:3px 8px;font-size:11px;font-weight:800}
+.bc-sk .bar{height:7px;border-radius:9999px;background:rgba(255,255,255,.14);overflow:hidden}
+.bc-sk .bar i{display:block;height:100%;border-radius:9999px;background:linear-gradient(90deg,#c9a5ff,#ffd54a)}
+.bc-sk em{font-style:normal;text-align:right;color:#fff0b8}
+.bc-pick{margin-top:9px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:8px;font-weight:900;font-size:13px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;opacity:0;transform:translateY(5px);transition:opacity .25s,transform .25s}
+.bc.on .bc-pick{opacity:1;transform:none}
+.bc.sel .bc-pick{background:linear-gradient(115deg,#ff9ac9,#ff6fb1);color:#fff}
+@media (prefers-reduced-motion:reduce){.gc-tile.on::after{animation:none}.gc-start,.bc-pick{transition:none}}
 `;
 
 interface BiasSelectScreenProps {
@@ -53,8 +74,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   const { lang, tr, numLocale } = useLanguage();
   const [query, setQuery] = useState('');
   const [groupFocus, setGroupFocus] = useState(0);
-  const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const scrollRaf = useRef(0);
+  const [biasFocus, setBiasFocus] = useState(0);
   const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
 
   useEffect(() => {
@@ -134,7 +154,9 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   const filtered = useMemo(() => {
     if (!selectedRegion) return [];
     const q = query.trim().toLowerCase();
-    return trainees.filter((t) => {
+    // ID roster berurutan menurut kelas (A dulu), jadi urutan tampil diacak stabil agar kelas tidak terbaca
+    const shuffled = [...trainees].sort((a, b) => hash32(`ord:${a.id}`) - hash32(`ord:${b.id}`));
+    return shuffled.filter((t) => {
       if (t.cat !== selectedRegion) return false;
       if (!q) return true;
       return (
@@ -148,6 +170,15 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   }, [trainees, selectedRegion, query, lang]);
 
   const selectedBias = trainees.find((t) => t.id === biasId && t.cat === selectedRegion) ?? null;
+  const focusIdx = Math.max(0, Math.min(biasFocus, filtered.length - 1));
+  const focusedT = filtered[focusIdx] ?? null;
+
+  // masuk grup / ganti pencarian: fokus ke bias terpilih (kalau ada) atau kartu pertama
+  useEffect(() => {
+    const idx = filtered.findIndex((t) => t.id === biasId);
+    setBiasFocus(query.trim() ? 0 : Math.max(0, idx));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRegion, query]);
   const activeRegionMeta = regionMeta.find((r) => r.code === selectedRegion) ?? null;
 
   if (!selectedRegion || !activeRegionMeta) {
@@ -193,73 +224,36 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
         }
       >
         <style>{CAROUSEL_CSS}</style>
-        <div
-          className="gc"
-          role="listbox"
-          aria-label={tr('Pilih grup', 'Choose a group', '그룹 선택')}
-          onScroll={(e) => {
-            const box = e.currentTarget;
-            cancelAnimationFrame(scrollRaf.current);
-            scrollRaf.current = requestAnimationFrame(() => {
-              const mid = box.scrollLeft + box.clientWidth / 2;
-              let best = 0;
-              let bestD = Infinity;
-              tileRefs.current.forEach((el, i) => {
-                if (!el) return;
-                const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
-                if (d < bestD) {
-                  bestD = d;
-                  best = i;
-                }
-              });
-              setGroupFocus((cur) => {
-                if (cur !== best) haptic(8);
-                return best;
-              });
-            });
+        <Coverflow
+          items={regionMeta}
+          index={groupFocus}
+          onIndexChange={(i) => {
+            haptic(8);
+            setGroupFocus(i);
           }}
-        >
-          {regionMeta.map((grp, i) => {
-            const on = i === groupFocus;
-            return (
-              <button
-                key={grp.code}
-                ref={(el) => {
-                  tileRefs.current[i] = el;
-                }}
-                type="button"
-                role="option"
-                aria-selected={on}
-                className={`gc-tile${on ? ' on' : ''}`}
-                onClick={() => {
-                  if (on) {
-                    setQuery('');
-                    onSelectRegion(grp.code);
-                  } else {
-                    setGroupFocus(i);
-                    tileRefs.current[i]?.scrollIntoView({
-                      behavior: reducedMotion() ? 'auto' : 'smooth',
-                      inline: 'center',
-                      block: 'nearest',
-                    });
-                  }
-                }}
-              >
-                <img className="gc-img" src={`/assets/groups/group-${grp.code.toLowerCase()}.jpg`} alt={grp.title} draggable={false} />
-                <div className="gc-info">
-                  <span className="gc-lab">{grp.groupLabel}</span>
-                  <span className="ml-2 text-[10.5px] font-extrabold tracking-wider text-white/80">{grp.badge}</span>
-                  <div className="gc-ttl">{grp.title}</div>
-                  <div className="gc-desc">{grp.desc}</div>
-                  <div className="gc-start">
-                    <Sparkles className="h-4 w-4" />
-                    <span>{tr('Mulai · Pilih Grup', 'Start · Select Group', '시작 · 그룹 선택')}</span>
-                  </div>
+          onActivate={(i) => {
+            setQuery('');
+            onSelectRegion(regionMeta[i].code);
+          }}
+          getKey={(g) => g.code}
+          itemWidth="min(58vw, 240px)"
+          ariaLabel={tr('Pilih grup', 'Choose a group', '그룹 선택')}
+          renderItem={(grp, i, on) => (
+            <div className={`gc-tile${on ? ' on' : ''}`}>
+              <img className="gc-img" src={`/assets/groups/group-${grp.code.toLowerCase()}.jpg`} alt={grp.title} draggable={false} />
+              <div className="gc-info">
+                <span className="gc-lab">{grp.groupLabel}</span>
+                <span className="ml-2 text-[10.5px] font-extrabold tracking-wider text-white/80">{grp.badge}</span>
+                <div className="gc-ttl">{grp.title}</div>
+                <div className="gc-desc">{grp.desc}</div>
+                <div className="gc-start">
+                  <Sparkles className="h-4 w-4" />
+                  <span>{tr('Mulai · Pilih Grup', 'Start · Select Group', '시작 · 그룹 선택')}</span>
                 </div>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+            </div>
+          )}
+        />
         <div className="gc-dots" aria-hidden="true">
           {regionMeta.map((g, i) => (
             <i key={g.code} className={i === groupFocus ? 'on' : ''} />
@@ -333,13 +327,19 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
       bottomRight={
         <button
           type="button"
-          disabled={!selectedBias}
-          onClick={onConfirmBias}
+          disabled={!focusedT}
+          onClick={() => {
+            if (!focusedT) return;
+            if (selectedBias?.id === focusedT.id) onConfirmBias();
+            else onSelectBias(focusedT.id);
+          }}
           className="game-btn-pink w-full rounded-xl px-6 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
         >
-          {selectedBias
-            ? tr('Kunci Bias & Mulai Audisi!', 'Lock Bias & Start Audition!', '최애 확정 & 오디션 시작!', '推しを確定＆オーディション開始！')
-            : tr('Pilih 1 Bias', 'Pick 1 Bias', '최애 1명 선택', '推しを1名選択')}
+          {!focusedT
+            ? tr('Pilih 1 Bias', 'Pick 1 Bias', '최애 1명 선택', '推しを1名選択')
+            : selectedBias?.id === focusedT.id
+              ? tr('Kunci Bias & Mulai Audisi!', 'Lock Bias & Start Audition!', '최애 확정 & 오디션 시작!', '推しを確定＆オーディション開始！')
+              : tr(`Pilih ${focusedT.name}`, `Pick ${focusedT.name}`, `${focusedT.name} 선택`, `${focusedT.name}を選ぶ`)}
         </button>
       }
     >
@@ -375,46 +375,91 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
         </div>
       </div>
 
-      {/* Visual Portrait Card Grid */}
-      <div className="grid max-h-[54dvh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4">
-        {filtered.map((t) => {
-          const isSel = t.id === biasId;
-          const dRank = debutRankMap[t.id];
-          const pRank = pickRankMap[t.id];
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onSelectBias(t.id)}
-              className={`relative flex flex-col items-center rounded-2xl border-2 p-3 text-center transition-transform active:scale-95 ${
-                isSel
-                  ? 'border-pink-500 bg-pink-50 shadow-md ring-2 ring-pink-300'
-                  : 'border-purple-100 bg-white hover:border-pink-300 hover:bg-pink-50/40'
-              }`}
-            >
-              {dRank && dRank.rank <= 11 ? (
-                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-1.5 py-0.5 text-[9px] font-black text-[#250d42] shadow-sm">
-                  👑 Debut #{dRank.rank}
-                </span>
-              ) : pRank && pRank.rank <= 11 ? (
-                <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
-                  ❤️ Pick #{pRank.rank}
-                </span>
-              ) : null}
-              <CharacterPortrait trainee={t} size="md" showCrown={isSel} />
-              <div className="mt-2 flex w-full items-center justify-center gap-1">
-                <span className="truncate text-xs font-extrabold text-[#24103A] sm:text-sm">
-                  {t.name}
-                </span>
-                {isSel && <Check className="h-3.5 w-3.5 shrink-0 text-pink-600" />}
+      <style>{CAROUSEL_CSS}</style>
+      {filtered.length === 0 ? (
+        <div className="py-10 text-center text-sm font-bold text-purple-900/70">
+          {tr('Tidak ada peserta yang cocok.', 'No contestants match.', '일치하는 연습생이 없습니다.', '該当する練習生がいません。')}
+        </div>
+      ) : (
+        <Coverflow
+          items={filtered}
+          index={focusIdx}
+          onIndexChange={(i) => {
+            haptic(6);
+            setBiasFocus(i);
+          }}
+          onActivate={(i) => onSelectBias(filtered[i].id)}
+          getKey={(t) => t.id}
+          itemWidth="min(58vw, 236px)"
+          ariaLabel={tr('Pilih bias', 'Choose your bias', '최애 선택')}
+          renderItem={(t, _i, on) => {
+            const isSel = t.id === biasId;
+            const dRank = debutRankMap[t.id];
+            const pRank = pickRankMap[t.id];
+            const prof = traineeProfile(t);
+            const skillLabel: Record<string, string> = {
+              dance: tr('Dance', 'Dance', '댄스', 'ダンス'),
+              vocal: tr('Vokal', 'Vocal', '보컬', 'ボーカル'),
+              rap: tr('Rap', 'Rap', '랩', 'ラップ'),
+              stage: tr('Stage Presence', 'Stage Presence', '무대 장악력', 'ステージ力'),
+            };
+            return (
+              <div className={`bc${on ? ' on' : ''}${isSel ? ' sel' : ''}`}>
+                <div className="bc-ph">
+                  <img src={`/portraits/${t.id}.jpg`} alt={t.name} loading="lazy" draggable={false} />
+                  <div className="bc-tags">
+                    {isSel && <span style={{ background: '#ff6fb1', color: '#fff' }}>✓ {tr('TERPILIH', 'SELECTED', '선택됨', '選択中')}</span>}
+                    {dRank && dRank.rank <= 11 && <span>👑 Debut #{dRank.rank}</span>}
+                    {pRank && pRank.rank <= 11 && <span>❤️ Pick #{pRank.rank}</span>}
+                  </div>
+                  <div className="bc-nm">
+                    <b>{t.name}</b>
+                    <span>
+                      {t.age} {tr('thn', 'y/o', '세', '歳')} · {localizeCountry(t.country, lang)}
+                    </span>
+                  </div>
+                </div>
+                <div className="bc-body">
+                  <div className="bc-meta">
+                    {localizePos(t.pos, lang)} · {localizeArch(t.arch, lang)}
+                  </div>
+                  <div className="bc-exp">
+                    🎓{' '}
+                    {tr(
+                      `${prof.years} tahun berlatih`,
+                      `${prof.years} yrs of training`,
+                      `연습생 ${prof.years}년차`,
+                      `練習生歴${prof.years}年`
+                    )}{' '}
+                    · {localizeBio(t, lang)}
+                  </div>
+                  <div className="bc-sk">
+                    {SKILL_ORDER.map((k) => (
+                      <React.Fragment key={k}>
+                        <span>{skillLabel[k]}</span>
+                        <span className="bar">
+                          <i style={{ width: `${prof.skills[k]}%` }} />
+                        </span>
+                        <em>{prof.skills[k]}</em>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  <div className="bc-pick">
+                    {isSel
+                      ? tr('Bias terpilih ✓', 'Bias selected ✓', '선택된 최애 ✓', '選択中の推し ✓')
+                      : tr('Ketuk untuk pilih', 'Tap to pick', '탭하여 선택', 'タップして選択')}
+                  </div>
+                </div>
               </div>
-              <div className="mt-0.5 w-full truncate text-[11px] font-semibold text-purple-800/75">
-                {localizeCountry(t.country, lang)} · {localizePos(t.pos, lang)}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+            );
+          }}
+        />
+      )}
+      {filtered.length > 1 && (
+        <div className="mt-1 text-center text-[11px] font-extrabold text-purple-900/60">
+          {focusIdx + 1} / {filtered.length}
+        </div>
+      )}
     </CozyCounterShell>
   );
 };

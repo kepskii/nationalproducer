@@ -39,9 +39,26 @@ test('roster contains 96 unique characters with 32 K, 32 J, 32 G and 19 Grade F'
   assert.equal(trainees.filter((t) => t.grade === 'F').length, 19);
 });
 
+test('kelas awal diacak tiap permainan, komposisi tiap grup tetap', () => {
+  const fixed = createInitialTrainees(makeSeededRng(1), { fixedGrades: true });
+  const count = (list: typeof fixed, cat: string) => {
+    const m: Record<string, number> = {};
+    list.filter((t) => t.cat === cat).forEach((t) => (m[t.grade] = (m[t.grade] ?? 0) + 1));
+    return m;
+  };
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 30; seed++) {
+    const t = createInitialTrainees(makeSeededRng(seed * 977));
+    for (const cat of ['K', 'J', 'G']) assert.deepEqual(count(t, cat), count(fixed, cat), `seed ${seed} ${cat}`);
+    t.forEach((x) => assert.equal(x.oldGrade, x.grade));
+    seen.add(t.find((x) => x.id === 'K01')!.grade);
+  }
+  assert.ok(seen.size >= 3, `K01 hanya mendapat kelas: ${[...seen].join(',')}`);
+});
+
 test('episode 1 draws 3-4 members from same region and assigns audition classes A-F', () => {
   const rng = makeSeededRng(7);
-  const trainees = createInitialTrainees(rng);
+  const trainees = createInitialTrainees(rng, { fixedGrades: true });
   const groupIds = drawEp1AuditionGroup(trainees, 'J05', rng);
   assert.ok(groupIds.length === 3 || groupIds.length === 4);
   assert.equal(groupIds[0], 'J05');
@@ -56,7 +73,7 @@ test('episode 1 draws 3-4 members from same region and assigns audition classes 
 
 test('episode 3 quota enforces 2A, 2BCD, 1F and excludes Ep 1 supports & Bias', () => {
   const rng = makeSeededRng(10);
-  const trainees = createInitialTrainees(rng);
+  const trainees = createInitialTrainees(rng, { fixedGrades: true });
   const biasId = 'K01';
   const ep1SupportIds = ['K02', 'K06', 'K16', 'K26'];
 

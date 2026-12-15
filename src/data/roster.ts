@@ -173,24 +173,57 @@ export function buildAppearance(id: string, country: string, cat: RegionCode, ar
   };
 }
 
-export function createInitialTrainees(rng: () => number = Math.random): Trainee[] {
-  return RAW_ROSTER.map(([id, name, age, cat, country, pos, grade, arch, bio]) => ({
-    id,
-    name,
-    age,
-    cat,
-    country,
-    pos,
-    grade,
-    oldGrade: grade,
-    gradeShift: 0,
-    arch,
-    bio,
-    points: Math.round(GRADE_BASE_POP[grade] * (0.7 + rng() * 0.6)),
-    playerPoints: 0,
-    prevRank: null,
-    lastEvent: '',
-    eliminated: false,
-    appearance: buildAppearance(id, country, cat, arch, grade),
-  }));
+/** Fisher-Yates dengan rng yang diberikan (in-place). */
+function shuffleInPlace<T>(arr: T[], rng: () => number): T[] {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Kelas awal diacak tiap permainan baru. Komposisi kelas tiap grup (K/J/G) tetap sama seperti
+ * di roster (jadi keseimbangan grup terjaga), hanya siapa yang mendapat kelas apa yang berubah.
+ * Dengan begitu trainee favorit tidak selalu berkelas sama. `fixedGrades` mematikan pengacakan
+ * (dipakai tes yang butuh roster tetap).
+ */
+export function createInitialTrainees(
+  rng: () => number = Math.random,
+  opts: { fixedGrades?: boolean } = {}
+): Trainee[] {
+  const gradeById = new Map<string, Grade>();
+  for (const [id, , , , , , grade] of RAW_ROSTER) gradeById.set(id, grade);
+  if (!opts.fixedGrades) {
+    for (const region of ['K', 'J', 'G'] as const) {
+      const rows = RAW_ROSTER.filter((r) => r[3] === region);
+      const pool = shuffleInPlace(
+        rows.map((r) => r[6]),
+        rng
+      );
+      rows.forEach((r, i) => gradeById.set(r[0], pool[i]));
+    }
+  }
+  return RAW_ROSTER.map(([id, name, age, cat, country, pos, , arch, bio]) => {
+    const grade = gradeById.get(id) as Grade;
+    return {
+      id,
+      name,
+      age,
+      cat,
+      country,
+      pos,
+      grade,
+      oldGrade: grade,
+      gradeShift: 0,
+      arch,
+      bio,
+      points: Math.round(GRADE_BASE_POP[grade] * (0.7 + rng() * 0.6)),
+      playerPoints: 0,
+      prevRank: null,
+      lastEvent: '',
+      eliminated: false,
+      appearance: buildAppearance(id, country, cat, arch, grade),
+    };
+  });
 }
