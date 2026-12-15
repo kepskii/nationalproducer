@@ -1,9 +1,11 @@
-import { Archetype, Grade, Trainee } from '../types/game';
+import { Archetype, Trainee } from '../types/game';
 
 /**
  * Profil tampilan trainee (skill & pengalaman) untuk layar pilih bias.
- * Diturunkan secara deterministik dari kelas, posisi, arketipe, dan ID, jadi selalu sama
- * untuk trainee yang sama. Murni informasi tampilan; tidak memengaruhi perhitungan skor.
+ * Diturunkan secara deterministik dari posisi, arketipe, dan ID, jadi selalu sama untuk
+ * trainee yang sama. SENGAJA tidak memakai kelas (A-F): kelas baru diumumkan setelah audisi,
+ * jadi angka di layar pilih bias tidak boleh membocorkannya. Murni informasi tampilan;
+ * tidak memengaruhi perhitungan skor.
  */
 export interface TraineeSkills {
   dance: number;
@@ -20,7 +22,7 @@ export interface TraineeProfile {
   overall: number;
 }
 
-const GRADE_BASE: Record<Grade, number> = { A: 80, B: 70, C: 60, D: 51, F: 43 };
+const BASE = 62;
 
 type Delta = Partial<TraineeSkills>;
 
@@ -49,10 +51,10 @@ export function hash32(input: string): number {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /** Noise stabil di rentang [-4, +4] untuk satu (id, skill). */
-const noise = (id: string, key: string) => (hash32(`${id}:${key}`) % 9) - 4;
+const noise = (id: string, key: string) => (hash32(`${id}:${key}`) % 15) - 7;
 
-export function traineeProfile(t: Pick<Trainee, 'id' | 'age' | 'grade' | 'pos' | 'arch'>): TraineeProfile {
-  const base = GRADE_BASE[t.grade] ?? 55;
+export function traineeProfile(t: Pick<Trainee, 'id' | 'age' | 'pos' | 'arch'>): TraineeProfile {
+  const base = BASE;
   const pos = t.pos.toLowerCase();
   const all = pos.includes('all-rounder');
   const focus = {
@@ -77,11 +79,10 @@ export function traineeProfile(t: Pick<Trainee, 'id' | 'age' | 'grade' | 'pos' |
   const skills: TraineeSkills = { dance: build('dance'), vocal: build('vocal'), rap: build('rap'), stage: build('stage') };
   const overall = Math.round((skills.dance + skills.vocal + skills.rap + skills.stage) / 4);
 
-  // Pengalaman: mulai berlatih sekitar usia 14-15; veteran lebih lama, kelas bawah lebih singkat.
+  // Pengalaman: mulai berlatih sekitar usia 14-15; veteran lebih lama, underdog lebih singkat.
   let years = t.age - 14 - (hash32(`${t.id}:yrs`) % 3);
   if (t.arch === 'Veteran') years += 2;
   if (t.arch === 'Underdog') years -= 1;
-  if (t.grade === 'F') years -= 1;
   years = clamp(years, 1, 10);
 
   return { skills, years, overall };

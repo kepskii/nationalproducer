@@ -9,7 +9,7 @@ import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
 import { haptic } from '../utils/fx';
 import { Coverflow } from './Coverflow';
-import { SKILL_ORDER, traineeProfile } from '../game/traineeProfile';
+import { SKILL_ORDER, hash32, traineeProfile } from '../game/traineeProfile';
 
 const CAROUSEL_CSS = `
 .gc-tile{position:relative;aspect-ratio:3/4.15;border-radius:22px;overflow:hidden;color:#fff;background:#12091f;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 26px rgba(20,8,38,.45)}
@@ -34,7 +34,6 @@ const CAROUSEL_CSS = `
 .bc-ph{position:relative;aspect-ratio:1/1.02;background:#150f22}
 .bc-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .bc-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,#150a28,transparent)}
-.bc-g{position:absolute;top:8px;left:8px;z-index:2;min-width:30px;text-align:center;padding:3px 8px;border-radius:9px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;font-weight:900;font-size:13px}
 .bc-tags{position:absolute;top:8px;right:8px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .bc-tags span{padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:900;background:rgba(255,255,255,.92);color:#2b0f45}
 .bc-nm{position:absolute;left:10px;right:10px;bottom:6px;z-index:2;text-shadow:0 2px 8px #000}
@@ -155,7 +154,9 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
   const filtered = useMemo(() => {
     if (!selectedRegion) return [];
     const q = query.trim().toLowerCase();
-    return trainees.filter((t) => {
+    // ID roster berurutan menurut kelas (A dulu), jadi urutan tampil diacak stabil agar kelas tidak terbaca
+    const shuffled = [...trainees].sort((a, b) => hash32(`ord:${a.id}`) - hash32(`ord:${b.id}`));
+    return shuffled.filter((t) => {
       if (t.cat !== selectedRegion) return false;
       if (!q) return true;
       return (
@@ -406,7 +407,6 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
               <div className={`bc${on ? ' on' : ''}${isSel ? ' sel' : ''}`}>
                 <div className="bc-ph">
                   <img src={`/portraits/${t.id}.jpg`} alt={t.name} loading="lazy" draggable={false} />
-                  <span className="bc-g">{t.grade}</span>
                   <div className="bc-tags">
                     {isSel && <span style={{ background: '#ff6fb1', color: '#fff' }}>✓ {tr('TERPILIH', 'SELECTED', '선택됨', '選択中')}</span>}
                     {dRank && dRank.rank <= 11 && <span>👑 Debut #{dRank.rank}</span>}

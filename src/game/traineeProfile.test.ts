@@ -17,12 +17,18 @@ test('semua skill 20-99 dan pengalaman 1-10 untuk seluruh roster', () => {
   }
 });
 
-test('kelas A rata-rata lebih tinggi dari kelas F', () => {
+test('skill tidak membocorkan kelas: selisih rata-rata A vs F kecil', () => {
   const avg = (g: string) => {
     const xs = roster.filter((t) => t.grade === g).map((t) => traineeProfile(t).overall);
     return xs.reduce((a, b) => a + b, 0) / xs.length;
   };
-  assert.ok(avg('A') > avg('B') && avg('B') > avg('C') && avg('C') > avg('D') && avg('D') > avg('F'));
+  assert.ok(Math.abs(avg('A') - avg('F')) < 5, `A=${avg('A')} F=${avg('F')}`);
+  assert.ok(Math.abs(avg('A') - avg('C')) < 5);
+});
+
+test('hasil tidak berubah bila kelas diubah (kelas bukan masukan)', () => {
+  const t = roster[0];
+  assert.deepEqual(traineeProfile({ ...t, grade: 'A' } as typeof t), traineeProfile({ ...t, grade: 'F' } as typeof t));
 });
 
 test('posisi spesialis unggul di bidangnya (rata-rata)', () => {
