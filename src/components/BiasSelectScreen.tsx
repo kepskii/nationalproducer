@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Flame, Globe2, Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { localizeArch, localizeCountry, localizePos } from '../i18n/gameData';
@@ -7,6 +7,29 @@ import { buildGlobalDebutRankings, buildGlobalPickRankings } from '../game/globa
 import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
+import { haptic, reducedMotion } from '../utils/fx';
+
+const CAROUSEL_CSS = `
+.gc{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 11% 14px;margin:0 -8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.gc::-webkit-scrollbar{display:none}
+.gc-tile{flex:0 0 min(70%,270px);aspect-ratio:3/4.15;scroll-snap-align:center;text-align:left;border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:0;color:#fff;position:relative;overflow:hidden;background:#12091f;display:block;
+  transform:scale(.88);opacity:.55;filter:saturate(.7);transition:transform .35s cubic-bezier(.2,1,.3,1),opacity .3s,filter .3s,box-shadow .3s}
+.gc-tile.on{transform:scale(1);opacity:1;filter:none;border-color:#ffd54a;box-shadow:0 14px 34px rgba(36,16,58,.45),0 0 0 3px rgba(255,213,74,.35)}
+.gc-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.gc-tile.on::after{animation:gc-shine 3.2s ease-in-out infinite}
+@keyframes gc-shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.gc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.gc-info{position:absolute;left:0;right:0;bottom:0;padding:46px 12px 12px;background:linear-gradient(to top,rgba(10,4,20,.96) 55%,rgba(10,4,20,.82) 72%,transparent)}
+.gc-lab{display:inline-block;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.18);font-weight:900;font-size:11px;letter-spacing:1px}
+.gc-ttl{margin:6px 0 2px;font-size:19px;font-weight:900;line-height:1.1}
+.gc-desc{font-size:11.5px;line-height:1.4;font-weight:600;opacity:.88;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc-start{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:8px;font-weight:900;font-size:13px;background:linear-gradient(115deg,#f9e7a6,#e2b556);color:#2b0f45;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.gc-tile.on .gc-start{opacity:1;transform:none}
+.gc-dots{display:flex;justify-content:center;gap:7px;margin-top:-2px}
+.gc-dots i{width:8px;height:8px;border-radius:9999px;background:#d9c7f5;transition:all .25s}
+.gc-dots i.on{width:24px;background:#e2b556}
+@media (prefers-reduced-motion:reduce){.gc-tile,.gc-start{transition:none}.gc-tile.on::after{animation:none}}
+`;
 
 interface BiasSelectScreenProps {
   trainees: Trainee[];
@@ -29,6 +52,9 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
 }) => {
   const { lang, tr, numLocale } = useLanguage();
   const [query, setQuery] = useState('');
+  const [groupFocus, setGroupFocus] = useState(0);
+  const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const scrollRaf = useRef(0);
   const [cloudStats, setCloudStats] = useState<TraineeGlobalStat[]>([]);
 
   useEffect(() => {
@@ -159,65 +185,85 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
         bottomRight={
           <div className="text-xs font-extrabold text-pink-700">
             {tr(
-              'Ketuk salah satu kartu grup di atas',
-              'Tap one of the group cards above',
-              '위 그룹 카드 중 하나를 선택하세요'
+              'Geser kartu, ketuk kartu yang menyala',
+              'Swipe the cards, tap the highlighted one',
+              '카드를 넘기고, 강조된 카드를 탭하세요'
             )}
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {regionMeta.map((grp) => {
-            const sampleTrainees = grp.samples
-              .map((id) => trainees.find((t) => t.id === id))
-              .filter((t): t is Trainee => Boolean(t));
-
+        <style>{CAROUSEL_CSS}</style>
+        <div
+          className="gc"
+          role="listbox"
+          aria-label={tr('Pilih grup', 'Choose a group', '그룹 선택')}
+          onScroll={(e) => {
+            const box = e.currentTarget;
+            cancelAnimationFrame(scrollRaf.current);
+            scrollRaf.current = requestAnimationFrame(() => {
+              const mid = box.scrollLeft + box.clientWidth / 2;
+              let best = 0;
+              let bestD = Infinity;
+              tileRefs.current.forEach((el, i) => {
+                if (!el) return;
+                const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+                if (d < bestD) {
+                  bestD = d;
+                  best = i;
+                }
+              });
+              setGroupFocus((cur) => {
+                if (cur !== best) haptic(8);
+                return best;
+              });
+            });
+          }}
+        >
+          {regionMeta.map((grp, i) => {
+            const on = i === groupFocus;
             return (
               <button
                 key={grp.code}
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  onSelectRegion(grp.code);
+                ref={(el) => {
+                  tileRefs.current[i] = el;
                 }}
-                className="group flex flex-col justify-between rounded-2xl border-2 border-purple-200 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-pink-500 hover:shadow-lg active:scale-95"
+                type="button"
+                role="option"
+                aria-selected={on}
+                className={`gc-tile${on ? ' on' : ''}`}
+                onClick={() => {
+                  if (on) {
+                    setQuery('');
+                    onSelectRegion(grp.code);
+                  } else {
+                    setGroupFocus(i);
+                    tileRefs.current[i]?.scrollIntoView({
+                      behavior: reducedMotion() ? 'auto' : 'smooth',
+                      inline: 'center',
+                      block: 'nearest',
+                    });
+                  }
+                }}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded-lg bg-gradient-to-r ${grp.accent} px-2.5 py-1 font-mono-num text-[11px] font-extrabold text-white shadow-sm`}
-                    >
-                      {grp.groupLabel}
-                    </span>
-                    <span className="font-mono-num text-[11px] font-extrabold text-purple-700">
-                      {grp.badge}
-                    </span>
+                <img className="gc-img" src={`/assets/groups/group-${grp.code.toLowerCase()}.jpg`} alt={grp.title} draggable={false} />
+                <div className="gc-info">
+                  <span className="gc-lab">{grp.groupLabel}</span>
+                  <span className="ml-2 text-[10.5px] font-extrabold tracking-wider text-white/80">{grp.badge}</span>
+                  <div className="gc-ttl">{grp.title}</div>
+                  <div className="gc-desc">{grp.desc}</div>
+                  <div className="gc-start">
+                    <Sparkles className="h-4 w-4" />
+                    <span>{tr('Mulai · Pilih Grup', 'Start · Select Group', '시작 · 그룹 선택')}</span>
                   </div>
-
-                  <h2 className="mt-3 font-display text-xl font-extrabold text-[#24103A] group-hover:text-pink-700">
-                    {grp.title}
-                  </h2>
-                  <p className="mt-1 text-xs font-semibold leading-relaxed text-purple-900/75">
-                    {grp.desc}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-purple-100 pt-3">
-                  <div className="flex -space-x-2">
-                    {sampleTrainees.map((st) => (
-                      <div key={st.id} className="rounded-full ring-2 ring-white">
-                        <CharacterPortrait trainee={st} size="xs" />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-pink-600">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{tr('Pilih Grup →', 'Select Group →', '그룹 선택 →')}</span>
-                  </span>
                 </div>
               </button>
             );
           })}
+        </div>
+        <div className="gc-dots" aria-hidden="true">
+          {regionMeta.map((g, i) => (
+            <i key={g.code} className={i === groupFocus ? 'on' : ''} />
+          ))}
         </div>
       </CozyCounterShell>
     );

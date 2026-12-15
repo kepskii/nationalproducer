@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-15-v1.18',
+    version: 'v1.18',
+    date: '15 Des 2026',
+    titleId: 'Pilih Grup Ala Menu Konsol',
+    titleEn: 'Console-Style Group Select',
+    titleKo: '콘솔 메뉴식 그룹 선택',
+    titleJa: 'コンソール風のグループ選択',
+    summaryId: 'Layar Pilih Grup kini berupa kartu yang digeser menyamping; kartu yang menyala membesar dan tinggal diketuk untuk mulai.',
+    summaryEn: 'Group select is now a swipeable card row; the highlighted card grows and you just tap it to start.',
+    summaryKo: '그룹 선택이 옆으로 넘기는 카드 방식으로 바뀌었습니다. 강조된 카드를 탭하면 시작합니다.',
+    summaryJa: 'グループ選択が横にスワイプするカード形式になりました。光っているカードをタップして開始します。',
+    items: [
+      {
+        kind: 'IMPROVED',
+        id: 'Pilih Grup (K/J/G) bergaya menu konsol: geser kartu, kartu di tengah membesar dan berkilau, ketuk untuk memilih. Ada getar halus tiap berpindah kartu.',
+        en: 'Group select (K/J/G) in console-menu style: swipe cards, the centred card grows and shines, tap to choose. A light haptic tick on each card change.',
+        ko: '그룹 선택(K/J/G)이 콘솔 메뉴처럼 바뀌었습니다. 카드를 넘기면 가운데 카드가 커지고 빛나며, 탭하면 선택됩니다. 카드 전환마다 가벼운 진동이 있습니다.',
+        ja: 'グループ選択(K/J/G)をコンソールメニュー風に。カードをスワイプすると中央のカードが拡大して輝き、タップで選択。カード切替ごとに軽いバイブ。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Kartu grup kini memakai poster resmi 32 trainee tiap grup (K, J, G).',
+        en: 'Group cards now use the official 32-trainee poster of each group (K, J, G).',
+        ko: '그룹 카드에 각 그룹(K, J, G)의 32명 연습생 공식 포스터를 사용합니다.',
+        ja: 'グループカードに各グループ(K・J・G)の32人の練習生ポスターを使用。',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-v1.17',
     version: 'v1.17',
     date: '15 Des 2026',
