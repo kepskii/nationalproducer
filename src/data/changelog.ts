@@ -42,6 +42,13 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     items: [
       {
         kind: 'IMPROVED',
+        id: 'Kelas awal trainee kini diacak tiap permainan baru (komposisi tiap grup K/J/G tetap seimbang), jadi bias favoritmu tidak selalu berkelas sama.',
+        en: 'Starting classes are now shuffled every new game (each K/J/G group keeps its balance), so your favourite bias is no longer always the same class.',
+        ko: '시작 등급이 새 게임마다 무작위로 섞입니다(K/J/G 그룹별 구성은 균형 유지). 좋아하는 최애가 항상 같은 등급이 아닙니다.',
+        ja: '開始クラスが新しいゲームごとにシャッフルされます(K/J/Gの各グループのバランスは維持)。お気に入りの推しがいつも同じクラスとは限りません。',
+      },
+      {
+        kind: 'IMPROVED',
         id: 'Kartu di tengah tampil besar, kartu di kiri-kanannya mengecil, miring, dan menyelip di belakang (efek 3D). Bisa digeser, atau pakai panah di komputer.',
         en: 'The centred card is large while the cards beside it shrink, tilt, and tuck behind (3D effect). Swipe, or use the arrows on desktop.',
         ko: '가운데 카드는 크게, 양옆 카드는 작아지고 기울어져 뒤로 들어갑니다(3D 효과). 스와이프하거나 PC에서는 화살표를 사용하세요.',
