@@ -64,18 +64,11 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     titleEn: 'A More Alive Look',
     titleKo: '더 생생해진 화면',
     titleJa: 'より生き生きとした画面',
-    summaryId: 'Transisi antar layar, kartu episode, confetti dan getar saat momen besar, Posisi Sementara bertab, dan potret trainee saat berdialog.',
-    summaryEn: 'Screen transitions, episode cards, confetti and haptics at big moments, tabbed Interim Standings, and trainee portraits in dialogue.',
-    summaryKo: '화면 전환, 에피소드 카드, 큰 순간의 컨페티와 진동, 탭형 중간 순위, 대화 속 연습생 초상.',
-    summaryJa: '画面遷移、エピソードカード、大事な場面の紙吹雪とバイブ、タブ式の暫定順位、会話中の練習生ポートレート。',
+    summaryId: 'Confetti dan getar saat momen besar, Posisi Sementara bertab, dan potret trainee saat berdialog.',
+    summaryEn: 'Confetti and haptics at big moments, tabbed Interim Standings, and trainee portraits in dialogue.',
+    summaryKo: '큰 순간의 컨페티와 진동, 탭형 중간 순위, 대화 속 연습생 초상.',
+    summaryJa: '大事な場面の紙吹雪とバイブ、タブ式の暫定順位、会話中の練習生ポートレート。',
     items: [
-      {
-        kind: 'NEW',
-        id: 'Tirai transisi emas tiap ganti layar dan kartu "EPISODE n" saat masuk episode baru.',
-        en: 'A golden transition curtain between screens and an "EPISODE n" card when a new episode begins.',
-        ko: '화면 전환 시 황금빛 커튼 효과, 새 에피소드 시작 시 "EPISODE n" 카드.',
-        ja: '画面ごとに金色のトランジション、新エピソード開始時に「EPISODE n」カードを表示。',
-      },
       {
         kind: 'NEW',
         id: 'Confetti dan getar HP saat bias terungkap di pengumuman peringkat, saat debut, dan saat naik peringkat di Posisi Sementara.',
