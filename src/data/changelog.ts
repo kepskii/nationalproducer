@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-15-v1.19',
+    version: 'v1.19',
+    date: '15 Des 2026',
+    titleId: 'Pilih Grup & Bias Efek 3D + Profil Skill',
+    titleEn: '3D Group & Bias Select + Skill Profiles',
+    titleKo: '3D 그룹·최애 선택 + 스킬 프로필',
+    titleJa: '3Dグループ・推し選択＋スキルプロフィール',
+    summaryId: 'Pilih grup dan pilih bias kini bergaya cover flow 3D. Kartu bias menampilkan nama, umur, negara, pengalaman, dan skill (Dance, Vokal, Rap, Stage Presence).',
+    summaryEn: 'Group and bias select now use a 3D cover-flow. Bias cards show name, age, country, experience, and skills (Dance, Vocal, Rap, Stage Presence).',
+    summaryKo: '그룹·최애 선택이 3D 커버플로 방식으로 바뀌었습니다. 최애 카드에 이름, 나이, 국가, 경력, 스킬(댄스, 보컬, 랩, 무대 장악력)이 표시됩니다.',
+    summaryJa: 'グループ・推し選択が3Dカバーフロー形式に。推しカードに名前・年齢・国・経験・スキル(ダンス/ボーカル/ラップ/ステージ力)を表示。',
+    items: [
+      {
+        kind: 'IMPROVED',
+        id: 'Kartu di tengah tampil besar, kartu di kiri-kanannya mengecil, miring, dan menyelip di belakang (efek 3D). Bisa digeser, atau pakai panah di komputer.',
+        en: 'The centred card is large while the cards beside it shrink, tilt, and tuck behind (3D effect). Swipe, or use the arrows on desktop.',
+        ko: '가운데 카드는 크게, 양옆 카드는 작아지고 기울어져 뒤로 들어갑니다(3D 효과). 스와이프하거나 PC에서는 화살표를 사용하세요.',
+        ja: '中央のカードは大きく、左右のカードは小さく傾いて後ろに重なります(3D効果)。スワイプ、またはPCでは矢印キーで操作できます。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Kartu bias menampilkan nama, umur, negara, lama berlatih, dan poin Dance, Vokal, Rap, serta Stage Presence. Poin skill adalah informasi tampilan dan tidak mengubah perhitungan skor.',
+        en: 'Bias cards show name, age, country, years of training, and Dance, Vocal, Rap and Stage Presence points. Skill points are for display and do not change score calculations.',
+        ko: '최애 카드에 이름, 나이, 국가, 연습 기간, 댄스·보컬·랩·무대 장악력 점수가 표시됩니다. 스킬 점수는 표시용이며 점수 계산에는 영향이 없습니다.',
+        ja: '推しカードに名前・年齢・国・練習歴、ダンス/ボーカル/ラップ/ステージ力のポイントを表示。スキルポイントは表示用で、スコア計算には影響しません。',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-v1.18',
     version: 'v1.18',
     date: '15 Des 2026',
