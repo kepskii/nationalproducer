@@ -29,7 +29,7 @@ import {
 // Poster halaman utama yang berganti tiap 5 detik
 const LANDING_POSTERS = [
   { src: '/assets/landing-bg.webp', alt: 'National Producer XI' },
-  { src: '/assets/aistudio/1797101139290_4e14c4ab.jpg', alt: 'National Producer : XI — 96 Trainees Grand Showcase' },
+  { src: '/assets/images/1797101139290_4e14c4ab.jpg', alt: 'National Producer : XI — 96 Trainees Grand Showcase' },
 ] as const;
 
 // Kilau emas yang berkelip di atas poster. [x%, y%, ukuran px, jeda s]

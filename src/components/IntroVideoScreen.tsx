@@ -11,7 +11,7 @@ interface IntroVideoScreenProps {
   isStagePerformance?: boolean;
 }
 
-const DEFAULT_VIDEO_SRC = '/assets/aistudio/gemini_generated_video_b968a9d6_18cb6323.mp4';
+const DEFAULT_VIDEO_SRC = '/assets/videos/gemini_generated_video_b968a9d6_18cb6323.mp4';
 
 export const IntroVideoScreen: React.FC<IntroVideoScreenProps> = ({
   onContinue,

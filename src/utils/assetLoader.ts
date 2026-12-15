@@ -52,12 +52,12 @@ export const ASSET_CATALOG: AssetCatalogEntry[] = [
   { url: '/logo-np.png?v=2', label: 'Logo National Producer XI', kind: 'image' },
   { url: '/assets/landing-bg.webp', label: 'Poster Utama', kind: 'image' },
   {
-    url: '/assets/aistudio/gemini_generated_video_b968a9d6_18cb6323.mp4',
+    url: '/assets/videos/gemini_generated_video_b968a9d6_18cb6323.mp4',
     label: 'Video Pembuka Panggung',
     kind: 'video',
   },
   {
-    url: '/assets/aistudio/IMG_4011_2c299be3.MP4',
+    url: '/assets/videos/IMG_4011_2c299be3.MP4',
     label: 'Video Penampilan Panggung PICK THE XI',
     kind: 'video',
   },

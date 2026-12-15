@@ -1493,7 +1493,7 @@ export default function App() {
 
       {screen === 'INTRO_THEME_VIDEO' && (
         <IntroVideoScreen
-          videoSrc="/assets/aistudio/IMG_4011_2c299be3.MP4"
+          videoSrc="/assets/videos/IMG_4011_2c299be3.MP4"
           title={tr('Penampilan Panggung: PICK THE XI', 'Stage Performance: PICK THE XI', '테마송 무대: PICK THE XI', 'ステージパフォーマンス: PICK THE XI')}
           subtitle={tr('Simulasi Panggung Evaluasi Center · Episode 2', 'Center Evaluation Stage Simulation · Episode 2', '2화 센터 평가 스페셜 무대', 'センター評価スペシャルステージ · 第2話')}
           isStagePerformance={true}
