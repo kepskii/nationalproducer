@@ -700,6 +700,10 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
               }}
               onPointerCancel={() => releaseLane(laneIdx)}
               onPointerLeave={() => releaseLane(laneIdx)}
+              // Layar sentuh: cegah gestur browser (zoom/scroll/menu tekan-lama) mencuri jari,
+              // yang membuat note panjang terlepas sendiri dan ketukan beruntun terasa meleset.
+              onContextMenu={(e) => e.preventDefault()}
+              style={{ touchAction: 'none', WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
               onClick={() => {
                 if (performance.now() - pointerStampRef.current[laneIdx] < 450) return;
                 hitLane(laneIdx);

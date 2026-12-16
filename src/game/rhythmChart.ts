@@ -116,10 +116,20 @@ export function buildBeatSyncedNotes(
     return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
   };
   let lastWasDouble = false;
+  // Ramah layar sentuh: maksimal 2 jari bersamaan. Saat ada note panjang ditahan (1 jari),
+  // hanya boleh 1 note tap lain (bukan dobel, bukan note panjang kedua).
+  let holdStart = -1;
+  let holdEnd = -1;
+  let lastDoubleTime = -99999;
   rawTimes.forEach((targetTime, i) => {
     if (i % 4 === 0) {
       currentMotif = motifs[Math.floor(Math.random() * motifs.length)];
     }
+    const holdActive = targetTime < holdEnd + 60;
+    // beri ruang: jangan ada tap tepat setelah note panjang mulai / tepat saat dilepas
+    if (holdActive && (targetTime < holdStart + 260 || targetTime > holdEnd - 150)) return;
+    // beri napas setelah dobel
+    if (targetTime - lastDoubleTime < 300) return;
     let lane = currentMotif[i % 4];
     if (Math.random() < 0.25) {
       lane = (lastLane + 1 + Math.floor(Math.random() * 3)) % 4;
@@ -133,19 +143,23 @@ export function buildBeatSyncedNotes(
     const canSpecial = i >= 8;
     const roll = Math.random();
     let holdMs: number | undefined;
-    if (canSpecial && roll < rules.holdChance) {
+    if (canSpecial && !holdActive && roll < rules.holdChance) {
       const beats = Math.random() < 0.5 ? 1 : 2;
       holdMs = Math.max(420, Math.min(1100, Math.round(beatIntervalMs * beats)));
       laneBusyUntil[lane] = targetTime + holdMs;
+      holdStart = targetTime;
+      holdEnd = targetTime + holdMs;
     } else {
       laneBusyUntil[lane] = targetTime;
     }
     notes.push({ lane, targetTime, hit: false, missed: false, freq: MELODY[i % MELODY.length], holdMs });
 
-    // Dua tombol sekaligus (chord)
-    if (canSpecial && !lastWasDouble && !holdMs && Math.random() < rules.doubleChance) {
-      const second = pickFreeLane(targetTime, [lane]);
+    // Dua tombol sekaligus (chord): tidak saat note panjang ditahan, dan jalurnya tidak
+    // bersebelahan supaya muat untuk dua jempol.
+    if (canSpecial && !holdActive && !lastWasDouble && !holdMs && Math.random() < rules.doubleChance) {
+      const second = pickFreeLane(targetTime, [lane, lane - 1, lane + 1]);
       if (second >= 0) {
+        lastDoubleTime = targetTime;
         laneBusyUntil[second] = targetTime;
         notes.push({ lane: second, targetTime, hit: false, missed: false, freq: MELODY[(i + 2) % MELODY.length] });
         lastWasDouble = true;
