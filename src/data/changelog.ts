@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-16-v1.20',
+    version: 'v1.20',
+    date: '16 Des 2026',
+    titleId: 'Rhythm Lebih Ramah Layar Sentuh',
+    titleEn: 'Touch-Friendlier Rhythm',
+    titleKo: '터치 화면에 더 친화적인 리듬',
+    titleJa: 'タッチ画面に優しいリズム',
+    summaryId: 'Maksimal 2 note/jari bersamaan di semua tingkat kesulitan, dobel hanya di jalur yang tidak bersebelahan, dan kontrol sentuh lebih stabil.',
+    summaryEn: 'At most 2 simultaneous notes/fingers at every difficulty, doubles only on non-adjacent lanes, and steadier touch controls.',
+    summaryKo: '모든 난이도에서 동시 노트/손가락은 최대 2개, 동시 노트는 인접하지 않은 레인에만, 터치 조작이 더 안정적입니다.',
+    summaryJa: '全難易度で同時ノーツ/指は最大2本、同時押しは隣り合わないレーンのみ、タッチ操作もより安定しました。',
+    items: [
+      {
+        kind: 'IMPROVED',
+        id: 'Tidak pernah ada lebih dari 2 note berbarengan. Saat note panjang ditahan, hanya boleh 1 note tap lain (tidak ada dobel atau note panjang kedua), dan ada jeda singkat setelah dobel.',
+        en: 'Never more than 2 notes at once. While a hold note is held, only one other tap note can appear (no doubles or second hold), with a short breather after doubles.',
+        ko: '동시에 2개를 넘는 노트는 나오지 않습니다. 롱노트를 누르는 동안에는 탭 노트 1개만 나오며(동시 노트·두 번째 롱노트 없음), 동시 노트 뒤에는 짧은 여유가 있습니다.',
+        ja: '同時に3つ以上のノーツは出ません。ロングノーツを押している間は他のタップ1つだけ(同時押しや2本目のロングなし)で、同時押しの後には短い間隔を設けています。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Dobel hanya muncul di jalur yang tidak bersebelahan (muat untuk dua jempol). Kontrol sentuh dicegah dari gestur browser (zoom, scroll, menu tekan-lama) yang bisa melepas note panjang sendiri.',
+        en: 'Doubles only appear on non-adjacent lanes (fits two thumbs). Touch controls block browser gestures (zoom, scroll, long-press menu) that could drop a hold note by themselves.',
+        ko: '동시 노트는 인접하지 않은 레인에만 나옵니다(두 엄지에 알맞음). 롱노트가 저절로 풀리게 하던 브라우저 제스처(확대, 스크롤, 길게 누르기 메뉴)를 차단했습니다.',
+        ja: '同時押しは隣り合わないレーンのみ(両親指で押しやすい配置)。ロングノーツが勝手に外れる原因だったブラウザのジェスチャー(ズーム・スクロール・長押しメニュー)を無効化しました。',
+      },
+    ],
+  },
+  {
     id: '2026-12-15-v1.19',
     version: 'v1.19',
     date: '15 Des 2026',
