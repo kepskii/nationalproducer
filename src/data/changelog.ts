@@ -28,6 +28,35 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-21-v1.21',
+    version: 'v1.21',
+    date: '21 Des 2026',
+    titleId: 'Perkenalan Trainee ala Idol',
+    titleEn: 'Idol-Style Trainee Intros',
+    titleKo: '아이돌 스타일 자기소개',
+    titleJa: 'アイドル風の自己紹介',
+    summaryId: 'Bio 96 trainee ditulis ulang jadi perkenalan diri yang manis dan personal, tanpa membocorkan kelas.',
+    summaryEn: 'All 96 trainee bios rewritten as sweet, personal self-introductions that never hint at their class.',
+    summaryKo: '96명 연습생의 소개 문구를 개성 있는 자기소개로 새로 썼습니다. 등급 힌트는 없습니다.',
+    summaryJa: '96人の練習生の紹介文を、等級のヒントを含まない自己紹介に書き直しました。',
+    items: [
+      {
+        kind: 'IMPROVED',
+        id: 'Bio trainee kini berupa perkenalan diri dengan kalimat pembuka khas, sifat atau hobi, dan ditutup dengan memanggil nama sendiri. Tersedia dalam Indonesia, Inggris, dan Korea.',
+        en: 'Trainee bios are now self-introductions with a signature opener, a trait or hobby, and a closing call of their own name. Available in Indonesian, English, and Korean.',
+        ko: '연습생 소개가 특유의 첫 문장, 성격이나 취미, 이름을 부르는 마무리로 구성된 자기소개로 바뀌었습니다. 인도네시아어·영어·한국어로 제공됩니다.',
+        ja: '練習生の紹介文を、決め台詞・性格や趣味・名前の呼びかけで締める自己紹介にしました。(日本語は現在インドネシア語表示)',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Bio tampil di baris sendiri pada kartu pilih bias, dan tidak lagi membahas kemampuan atau kelas.',
+        en: 'The bio now has its own line on bias cards and no longer mentions skill or class.',
+        ko: '소개 문구가 바이어스 선택 카드에 별도 줄로 표시되며, 실력이나 등급은 더 이상 언급하지 않습니다.',
+        ja: '紹介文はバイアス選択カードで独立した行に表示され、実力や等級には触れなくなりました。',
+      },
+    ],
+  },
+  {
     id: '2026-12-16-v1.20',
     version: 'v1.20',
     date: '16 Des 2026',
