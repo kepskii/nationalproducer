@@ -41,6 +41,7 @@ const CAROUSEL_CSS = `
 .bc-nm span{font-size:11.5px;font-weight:700;opacity:.92}
 .bc-body{padding:8px 12px 12px}
 .bc-meta{font-size:11.5px;font-weight:700;color:#e6d8ff;line-height:1.45}
+.bc-bio{margin:6px 0 0;font-size:11px;line-height:1.4;font-style:italic;color:#e9dcff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bc-exp{margin:6px 0 8px;font-size:11px;line-height:1.4;color:#ffe9a8;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bc-sk{display:grid;grid-template-columns:auto 1fr 26px;align-items:center;gap:3px 8px;font-size:11px;font-weight:800}
 .bc-sk .bar{height:7px;border-radius:9999px;background:rgba(255,255,255,.14);overflow:hidden}
@@ -423,6 +424,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                   <div className="bc-meta">
                     {localizePos(t.pos, lang)} · {localizeArch(t.arch, lang)}
                   </div>
+                  <div className="bc-bio">“{localizeBio(t, lang)}”</div>
                   <div className="bc-exp">
                     🎓{' '}
                     {tr(
@@ -430,8 +432,7 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                       `${prof.years} yrs of training`,
                       `연습생 ${prof.years}년차`,
                       `練習生歴${prof.years}年`
-                    )}{' '}
-                    · {localizeBio(t, lang)}
+                    )}
                   </div>
                   <div className="bc-sk">
                     {SKILL_ORDER.map((k) => (
