@@ -42,10 +42,10 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     items: [
       {
         kind: 'IMPROVED',
-        id: 'Bio trainee kini berupa perkenalan diri dengan kalimat pembuka khas, sifat atau hobi, dan ditutup dengan memanggil nama sendiri. Tersedia dalam Indonesia, Inggris, dan Korea.',
-        en: 'Trainee bios are now self-introductions with a signature opener, a trait or hobby, and a closing call of their own name. Available in Indonesian, English, and Korean.',
-        ko: '연습생 소개가 특유의 첫 문장, 성격이나 취미, 이름을 부르는 마무리로 구성된 자기소개로 바뀌었습니다. 인도네시아어·영어·한국어로 제공됩니다.',
-        ja: '練習生の紹介文を、決め台詞・性格や趣味・名前の呼びかけで締める自己紹介にしました。(日本語は現在インドネシア語表示)',
+        id: 'Bio trainee kini berupa perkenalan diri dengan kalimat pembuka khas, sifat atau hobi, dan ditutup dengan memanggil nama sendiri. Tersedia dalam Indonesia, Inggris, Korea, dan Jepang.',
+        en: 'Trainee bios are now self-introductions with a signature opener, a trait or hobby, and a closing call of their own name. Available in Indonesian, English, Korean, and Japanese.',
+        ko: '연습생 소개가 특유의 첫 문장, 성격이나 취미, 이름을 부르는 마무리로 구성된 자기소개로 바뀌었습니다. 인도네시아어·영어·한국어·일본어로 제공됩니다.',
+        ja: '練習生の紹介文を、決め台詞・性格や趣味・名前の呼びかけで締める自己紹介にしました。日本語・英語・韓国語・インドネシア語に対応しています。',
       },
       {
         kind: 'IMPROVED',
