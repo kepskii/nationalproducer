@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, Flame, Music, Play, RotateCcw, Trophy } from 'lucide-react';
+import { ChevronLeft, Dumbbell, Flame, Music, Play, RotateCcw, Trophy } from 'lucide-react';
 import { EpisodePhase, Trainee } from '../types/game';
 import { BadgeDef, ProducerRecords } from '../game/achievements';
 import { CharacterPortrait } from './CharacterPortrait';
@@ -110,6 +110,8 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
   const { lang, tr, numLocale } = useLanguage();
   const [selectedId, setSelectedId] = useState<string>(FREE_PLAY_TRACKS[1].id);
   const [difficulty, setDifficulty] = useState<'NORMAL' | 'HARD' | 'NIGHTMARE'>('NORMAL');
+  const [practice, setPractice] = useState(false);
+  const [practiceSpeed, setPracticeSpeed] = useState<0.6 | 0.8 | 1>(0.8);
   const [centerId, setCenterId] = useState<string>(trainees[0]?.id ?? 'K01');
   const [search, setSearch] = useState('');
   const [result, setResult] = useState<{
@@ -119,6 +121,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
     rank: 'S' | 'A' | 'B' | 'C';
     isNewHighScore: boolean;
     newlyUnlocked: BadgeDef[];
+    practice: boolean;
   } | null>(null);
 
   const rawSelectedTrack =
@@ -152,7 +155,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
       <div className="flex min-h-dvh w-full flex-col bg-[#160928]">
         <div className="flex items-center justify-between border-b border-pink-400/30 bg-[#1F0B3B] px-4 py-2 text-white">
           <span className="font-display text-xs font-extrabold text-pink-300 sm:text-sm">
-            {tr(`Mode Panggung Bebas · ${localizeDifficulty(difficulty)}`, `Free Play Mode · ${localizeDifficulty(difficulty)}`, `프리 플레이 모드 · ${localizeDifficulty(difficulty)}`, `フリープレイ · ${localizeDifficulty(difficulty)}`)}
+            {tr(`${practice ? 'Latihan' : 'Mode Panggung Bebas'} · ${localizeDifficulty(difficulty)}${practice ? ` · ${practiceSpeed}x` : ''}`, `${practice ? 'Practice' : 'Free Play Mode'} · ${localizeDifficulty(difficulty)}${practice ? ` · ${practiceSpeed}x` : ''}`, `${practice ? '연습' : '프리 플레이 모드'} · ${localizeDifficulty(difficulty)}${practice ? ` · ${practiceSpeed}x` : ''}`, `${practice ? '練習' : 'フリープレイ'} · ${localizeDifficulty(difficulty)}${practice ? ` · ${practiceSpeed}x` : ''}`)}
           </span>
           <button
             type="button"
@@ -172,18 +175,15 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
           customTrackUrl={playingUrl}
           difficulty={difficulty === 'NORMAL' ? 'NORMAL' : 'HARD'}
           level={difficulty}
+          practiceSpeed={practice ? practiceSpeed : undefined}
           onFinish={(score, acc, maxCombo) => {
             onStopPlay();
             const accPct = Math.round(acc * 100);
             const rank =
               accPct >= 92 ? 'S' : accPct >= 78 ? 'A' : accPct >= 60 ? 'B' : 'C';
-            const outcome = onRecordScore(
-              selectedTrack.id,
-              score,
-              acc,
-              maxCombo,
-              difficulty
-            );
+            const outcome = practice
+              ? { isNewHighScore: false, newlyUnlocked: [] as BadgeDef[] }
+              : onRecordScore(selectedTrack.id, score, acc, maxCombo, difficulty);
             setResult({
               score,
               accPct,
@@ -191,6 +191,7 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
               rank,
               isNewHighScore: outcome.isNewHighScore,
               newlyUnlocked: outcome.newlyUnlocked,
+              practice,
             });
           }}
         />
@@ -238,6 +239,11 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     <span className="font-display text-lg font-black text-[#24103A]">
                       {selectedTrack.title}
                     </span>
+                    {result.practice && (
+                      <span className="rounded bg-purple-200 px-1.5 py-0.5 text-[10px] font-extrabold text-purple-900">
+                        {tr('LATIHAN · skor tidak disimpan', 'PRACTICE · score not saved', '연습 · 점수 저장 안 됨', '練習・スコア非保存')}
+                      </span>
+                    )}
                     {result.isNewHighScore && (
                       <span className="rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-extrabold text-[#24103A]">
                         {tr('REKOR BARU!', 'NEW RECORD!', '신기록!')}
@@ -375,6 +381,53 @@ export const FreePlayScreen: React.FC<FreePlayScreenProps> = ({
                     <span>{tr('NERAKA (Dobel + Cepat)', 'NIGHTMARE (Chords + Fast)', '지옥 (동시치기 + 고속)', 'ナイトメア（同時押し・高速）')}</span>
                   </button>
                 </div>
+              </div>
+
+              <div className="rounded-xl border-2 border-purple-200 bg-white p-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPractice((v) => !v)}
+                  aria-pressed={practice}
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#24103A]">
+                    <Dumbbell className="h-4 w-4 text-pink-600" />
+                    {tr('Mode Latihan', 'Practice Mode', '연습 모드', '練習モード')}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                      practice ? 'bg-pink-600 text-white' : 'bg-purple-100 text-purple-900'
+                    }`}
+                  >
+                    {practice ? tr('AKTIF', 'ON', '켜짐', 'ON') : tr('MATI', 'OFF', '꺼짐', 'OFF')}
+                  </span>
+                </button>
+                <p className="mt-1 text-[11px] font-medium leading-snug text-purple-800/80">
+                  {tr(
+                    'Note jatuh lebih pelan supaya mudah dibaca. Skor tidak masuk rekor dan lencana.',
+                    'Notes fall slower so they are easier to read. Scores do not count for records or badges.',
+                    '노트가 더 천천히 떨어져 읽기 쉽습니다. 점수는 기록과 배지에 반영되지 않습니다.',
+                    'ノーツがゆっくり落ちて見やすくなります。スコアは記録やバッジに反映されません。'
+                  )}
+                </p>
+                {practice && (
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {([0.6, 0.8, 1] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setPracticeSpeed(v)}
+                        className={`rounded-lg border-2 py-1.5 text-xs font-extrabold ${
+                          practiceSpeed === v
+                            ? 'border-pink-500 bg-pink-600 text-white'
+                            : 'border-purple-200 bg-white text-[#24103A]'
+                        }`}
+                      >
+                        {v === 1 ? tr('Normal 1x', 'Normal 1x', '기본 1x', '通常 1x') : `${v}x`}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

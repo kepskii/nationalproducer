@@ -8,6 +8,7 @@ import { RegionCode, Trainee } from '../types/game';
 import { CharacterPortrait } from './CharacterPortrait';
 import { CozyCounterShell } from './CozyCounterShell';
 import { haptic } from '../utils/fx';
+import { IntroBubble } from './IntroBubble';
 import { Coverflow } from './Coverflow';
 import { SKILL_ORDER, hash32, traineeProfile } from '../game/traineeProfile';
 
@@ -41,7 +42,12 @@ const CAROUSEL_CSS = `
 .bc-nm span{font-size:11.5px;font-weight:700;opacity:.92}
 .bc-body{padding:8px 12px 12px}
 .bc-meta{font-size:11.5px;font-weight:700;color:#e6d8ff;line-height:1.45}
-.bc-bio{margin:6px 0 0;font-size:11px;line-height:1.4;font-style:italic;color:#e9dcff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bc-bio{position:relative;margin:8px 0 0;padding:7px 30px 7px 10px;border-radius:12px;border:1px solid rgba(255,225,150,.35);background:rgba(255,255,255,.08);font-size:11px;line-height:1.4;font-style:italic;color:#f1e7ff;display:grid;min-height:0}
+.bc-bio::before{content:'';position:absolute;left:14px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#2a1347;border-left:1px solid rgba(255,225,150,.35);border-top:1px solid rgba(255,225,150,.35)}
+.bc-bio-ghost,.bc-bio-live{grid-area:1/1;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.bc-bio-ghost{visibility:hidden}
+.bc-listen{position:absolute;right:5px;top:5px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,225,150,.5);background:rgba(255,200,87,.18);color:#ffe9a8;cursor:pointer}
+.bc-listen:active{transform:scale(.92)}
 .bc-exp{margin:6px 0 8px;font-size:11px;line-height:1.4;color:#ffe9a8;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bc-sk{display:grid;grid-template-columns:auto 1fr 26px;align-items:center;gap:3px 8px;font-size:11px;font-weight:800}
 .bc-sk .bar{height:7px;border-radius:9999px;background:rgba(255,255,255,.14);overflow:hidden}
@@ -424,7 +430,13 @@ export const BiasSelectScreen: React.FC<BiasSelectScreenProps> = ({
                   <div className="bc-meta">
                     {localizePos(t.pos, lang)} · {localizeArch(t.arch, lang)}
                   </div>
-                  <div className="bc-bio">“{localizeBio(t, lang)}”</div>
+                  <IntroBubble
+                    text={localizeBio(t, lang)}
+                    lang={lang}
+                    active={on}
+                    listenLabel={tr('Dengar perkenalan', 'Hear intro', '소개 듣기', '自己紹介を聞く')}
+                    stopLabel={tr('Hentikan suara', 'Stop audio', '소리 끄기', '音声を止める')}
+                  />
                   <div className="bc-exp">
                     🎓{' '}
                     {tr(

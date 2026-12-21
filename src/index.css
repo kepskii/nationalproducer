@@ -137,6 +137,25 @@ input {
 }
 
 /* Panel kaca-gading dengan bingkai emas tipis */
+.cta-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: -6px -8px 0;
+  padding: 8px 8px 10px;
+  background: linear-gradient(180deg, #fffefb 84%, rgba(255, 254, 251, 0));
+  border-radius: 20px 20px 0 0;
+}
+.cta-bottom {
+  position: sticky;
+  bottom: 10px;
+  z-index: 30;
+  margin-top: 20px;
+  padding-top: 6px;
+}
+.cta-bottom > button {
+  box-shadow: 0 10px 26px rgba(18, 5, 36, 0.45);
+}
 .game-panel {
   background: linear-gradient(180deg, #fffefb 0%, #fbf5ff 100%);
   border: 1.5px solid #e8cf8f;

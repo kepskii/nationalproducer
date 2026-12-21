@@ -24,6 +24,8 @@ interface RhythmGameProps {
   difficulty?: 'NORMAL' | 'HARD';
   /** Tingkat kesulitan permainan (Normal/Sulit/Neraka). Sulit & Neraka: note panjang, dua tombol sekaligus, jendela tekan lebih ketat. */
   level?: Tier;
+  /** Mode latihan: pengali kecepatan jatuh note (0.5-1). Jarak waktu tetap, hanya lebih lambat dilihat & dibaca. */
+  practiceSpeed?: number;
   onFinish: (score: number, accuracy: number, maxCombo: number) => void;
 }
 
@@ -61,6 +63,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
   trackCandidates,
   difficulty = 'NORMAL',
   level,
+  practiceSpeed,
   onFinish,
 }) => {
   const tier: Tier = level && level !== 'NORMAL' ? level : difficulty === 'HARD' ? 'HARD' : 'NORMAL';
@@ -256,7 +259,8 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
     const spd =
       (baseSpd +
         (rules.speedAdd < 0 ? rules.speedAdd : Math.max(difficulty === 'HARD' ? 0.03 : 0, rules.speedAdd))) *
-      prefs.noteSpeed;
+      prefs.noteSpeed *
+      (practiceSpeed ? Math.min(1, Math.max(0.5, practiceSpeed)) : 1);
 
     const startStage = async () => {
       const candidates = trackCandidates?.length
@@ -526,7 +530,7 @@ export const RhythmGame: React.FC<RhythmGameProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [phase, customTrackUrl, trackCandidates?.join('|'), difficulty, tier, hitLane, releaseLane, finishHold, togglePause]);
+  }, [phase, customTrackUrl, trackCandidates?.join('|'), difficulty, tier, practiceSpeed, hitLane, releaseLane, finishHold, togglePause]);
 
   const pointerStampRef = useRef<number[]>([0, 0, 0, 0]);
   const featuredName =

@@ -118,7 +118,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
   }
 
   return (
-    <div className="relative block min-h-dvh w-full overflow-y-auto px-3 py-3 sm:px-6 sm:py-5">
+    <div className="relative block min-h-dvh w-full overflow-x-clip px-3 py-3 sm:px-6 sm:py-5">
       <BroadcastStudioBackdrop />
 
       {farewell && (
@@ -152,7 +152,7 @@ export const RankingScreen: React.FC<RankingScreenProps> = ({
       </div>
 
       <div className="game-panel relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-4 rounded-3xl p-3.5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
+        <div className="cta-top flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div className="min-w-0">
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
               {tr(

@@ -59,7 +59,7 @@ export const ReEvalScreen: React.FC<ReEvalScreenProps> = ({
     <div className="relative flex min-h-dvh w-full flex-col px-3 py-4 sm:px-6 sm:py-6">
       <BroadcastStudioBackdrop />
       <div className="game-panel relative z-10 mx-auto my-auto flex w-full max-w-6xl flex-col gap-4 rounded-3xl p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
+        <div className="cta-top flex flex-wrap items-center justify-between gap-3 border-b-2 border-pink-100 pb-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-pink-600">
               {mode === 'EP2_THEME'

@@ -112,17 +112,19 @@ export const GradeRevealScreen: React.FC<GradeRevealScreenProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onContinue}
-          className="game-btn-pink mt-5 w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
-        >
-          {tr(
-            'Lanjut Episode 2 · Evaluasi Theme Song PICK THE XI',
-            'Continue to Episode 2 · PICK THE XI Theme Song Evaluation',
-            '2화로 이동 · PICK THE XI 테마송 평가'
-          )}
-        </button>
+        <div className="cta-bottom">
+          <button
+            type="button"
+            onClick={onContinue}
+            className="game-btn-pink w-full rounded-2xl px-6 py-3.5 text-sm font-extrabold"
+          >
+            {tr(
+              'Lanjut Episode 2 · Evaluasi Theme Song PICK THE XI',
+              'Continue to Episode 2 · PICK THE XI Theme Song Evaluation',
+              '2화로 이동 · PICK THE XI 테마송 평가'
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

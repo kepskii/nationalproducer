@@ -28,6 +28,42 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-21-v1.22',
+    version: 'v1.22',
+    date: '21 Des 2026',
+    titleId: 'Mode Latihan, Tombol Menempel, Bubble Perkenalan',
+    titleEn: 'Practice Mode, Sticky Buttons, Intro Bubbles',
+    titleKo: '연습 모드, 고정 버튼, 소개 말풍선',
+    titleJa: '練習モード・固定ボタン・自己紹介の吹き出し',
+    summaryId: 'Latih rhythm tanpa risiko dengan note lebih lambat, tombol lanjut tetap terlihat di layar panjang, dan perkenalan trainee tampil sebagai bubble yang bisa didengar.',
+    summaryEn: 'Practice rhythm risk-free with slower notes, continue buttons stay visible on long screens, and trainee intros appear as speech bubbles you can listen to.',
+    summaryKo: '느린 노트로 부담 없이 리듬을 연습하고, 긴 화면에서도 계속 버튼이 보이며, 연습생 소개가 들을 수 있는 말풍선으로 표시됩니다.',
+    summaryJa: 'ゆっくりのノーツで気軽にリズム練習、長い画面でも続行ボタンが見え、練習生の紹介は聞ける吹き出しになりました。',
+    items: [
+      {
+        kind: 'NEW',
+        id: 'Mode Latihan di Panggung Bebas: pilih kecepatan note 0.6x, 0.8x, atau 1x. Skor latihan tidak masuk rekor dan lencana.',
+        en: 'Practice Mode in Free Play: choose note speed 0.6x, 0.8x, or 1x. Practice scores do not count toward records or badges.',
+        ko: '프리 플레이에 연습 모드 추가: 노트 속도를 0.6x, 0.8x, 1x 중에서 고를 수 있습니다. 연습 점수는 기록과 배지에 반영되지 않습니다.',
+        ja: 'フリープレイに練習モードを追加。ノーツ速度を0.6x・0.8x・1xから選べます。練習スコアは記録やバッジに反映されません。',
+      },
+      {
+        kind: 'IMPROVED',
+        id: 'Tombol utama kini menempel di layar Peringkat, Perubahan Kelas, dan Hasil Kelas Audisi, jadi tidak perlu scroll untuk lanjut.',
+        en: 'The main button now stays pinned on the Ranking, Class Change, and Audition Class Result screens, so no scrolling is needed to continue.',
+        ko: '순위, 등급 변동, 오디션 등급 결과 화면에서 메인 버튼이 고정되어 스크롤 없이 계속할 수 있습니다.',
+        ja: '順位・クラス変動・オーディションのクラス結果画面で、メインボタンが固定表示されスクロール不要になりました。',
+      },
+      {
+        kind: 'NEW',
+        id: 'Perkenalan trainee di kartu bias kini berupa bubble ucapan dengan efek mengetik. Ketuk ikon speaker untuk mendengarnya (jika perangkat mendukung suara bahasa tersebut).',
+        en: 'Trainee intros on bias cards are now speech bubbles with a typing effect. Tap the speaker icon to hear them (if your device has a voice for that language).',
+        ko: '최애 카드의 연습생 소개가 타이핑 효과가 있는 말풍선으로 바뀌었습니다. 스피커 아이콘을 누르면 들을 수 있습니다(기기가 해당 언어 음성을 지원하는 경우).',
+        ja: 'バイアスカードの自己紹介が、タイピング演出つきの吹き出しになりました。スピーカーアイコンで読み上げを聞けます(端末が対応している場合)。',
+      },
+    ],
+  },
+  {
     id: '2026-12-21-v1.21',
     version: 'v1.21',
     date: '21 Des 2026',
